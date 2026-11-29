@@ -9,14 +9,14 @@ import Shell from '../layouts/Shell.astro';
 
 const contact = 'mailto:demo@ktema.systems';
 
-// The targets and their state. The package column is the artifact, the verification column is the
-// run, and the ships column is what arrives for that target, so the three never stand in for each
-// other. A package state is a fact about the packager: available where it produced an artifact,
-// planned where the release names the class and this tree has not produced one. The words carry the
-// state, and one tone covers everything that is not ready yet.
+// The targets and their state. The package column is what the trial offers, the verification
+// column is the run behind it, and the ships column is what arrives for that target, so the three
+// never stand in for each other. A target is available when the build ships today, in preparation
+// when the artifact builds and the board that proves it is on order, and planned when no packager
+// class exists to promise one.
 const state = {
   available: { label: 'Available', tone: 'done' },
-  preparing: { label: 'Planned', tone: 'dim' },
+  preparing: { label: 'In preparation', tone: 'dim' },
   planned: { label: 'Planned', tone: 'dim' },
 };
 
@@ -45,7 +45,7 @@ const platforms = [
   {
     target: 'riscv32imac-unknown-none-elf',
     kind: 'bare metal',
-    pkg: state.available,
+    pkg: state.preparing,
     hardware: false,
     emulation: true,
     ships: 'Header, static library, example',
@@ -118,10 +118,10 @@ const axes = (row: (typeof platforms)[number]) =>
   <section class="section">
     <h2>Platforms</h2>
     <p class="section__lede">
-      Four targets have a package today and three are planned. A target is verified on the axes that can run for it,
-      hardware and emulation, and a passed axis is the one in the accent colour. The ships column names the files a
-      package carries, which is fixed by the target class. A port to another target, or to a board with its own storage,
-      is built to order.
+      Three targets have a package today, two are in preparation, and two are planned. A target is verified on the axes
+      that can run for it, hardware and emulation, and a passed axis is the one in the accent colour. The ships column
+      names the files a package carries, which is fixed by the target class. A port to another target, or to a board
+      with its own storage, is built to order.
     </p>
     <div class="platforms-wrap">
       <table class="platforms">
