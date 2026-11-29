@@ -11,9 +11,9 @@ const contact = 'mailto:demo@ktema.systems';
 
 // The targets and their state. The package column is the artifact, the verification column is the
 // run, and the ships column is what arrives for that target, so the three never stand in for each
-// other. A package state is a fact about the packager: available where it produced an artifact, in
-// preparation where the release names the class and this tree has not produced one. The words carry
-// the state, and one tone covers everything that is not ready yet.
+// other. A package state is a fact about the packager: available where it produced an artifact,
+// planned where the release names the class and this tree has not produced one. The words carry the
+// state, and one tone covers everything that is not ready yet.
 const state = {
   available: { label: 'Available', tone: 'done' },
   preparing: { label: 'Planned', tone: 'dim' },
@@ -118,10 +118,10 @@ const axes = (row) =>
   <section class="section">
     <h2>Platforms</h2>
     <p class="section__lede">
-      Four targets have a package today, one is in preparation, and two are planned. A target is verified on the axes
-      that can run for it, hardware and emulation, and a passed axis is the one in the accent colour. The ships column
-      names the files a package carries, which is fixed by the target class. A port to another target, or to a board
-      with its own storage, is built to order.
+      Four targets have a package today and three are planned. A target is verified on the axes that can run for it,
+      hardware and emulation, and a passed axis is the one in the accent colour. The ships column names the files a
+      package carries, which is fixed by the target class. A port to another target, or to a board with its own storage,
+      is built to order.
     </p>
     <div class="platforms-wrap">
       <table class="platforms">
@@ -278,7 +278,7 @@ const axes = (row) =>
   .platforms td code {
     font-family: var(--mono);
     font-size: 0.9em;
-    color: var(--fg-2);
+    color: var(--fg);
   }
 
   /* The triple names the target; the line under it names what kind of machine that is. */
