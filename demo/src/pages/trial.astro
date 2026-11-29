@@ -9,30 +9,90 @@ import Shell from '../layouts/Shell.astro';
 
 const contact = 'mailto:demo@ktema.systems';
 
-// The classes one build carries. The archive's own manifest states which of them it got, and a
-// class that is not here is built to order rather than promised.
+// The targets and their state. The package column is the artifact, the verification column is the
+// run, and the ships column is what arrives for that target, so the three never stand in for each
+// other. A package state is a fact about the packager: available where it produced an artifact, in
+// preparation where the release names the class and this tree has not produced one. The words carry
+// the state, and one tone covers everything that is not ready yet.
+const state = {
+  available: { label: 'Available', tone: 'done' },
+  preparing: { label: 'In preparation', tone: 'dim' },
+  planned: { label: 'Planned', tone: 'dim' },
+};
+
+// Ships is the package's fixed content, so it moves only when the artifact changes: a bare-metal
+// target carries the archive alone, and a target with an operating system adds the two forms that
+// reach it from a program. The two verification axes are kept apart, because a target passes one
+// and not the other and a merged word would hide which. A target with no emulator carries no
+// emulation axis: a row that can never light up is a row that says nothing.
 const platforms = [
   {
-    machine: 'Part, no operating system',
-    target: 'riscv32imac-unknown-none-elf',
-    you: 'The header, the static library, and the worked example',
-  },
-  {
-    machine: 'Part, no operating system',
-    target: 'thumbv7em-none-eabihf',
-    you: 'The header, the static library, and the worked example',
-  },
-  {
-    machine: 'Workstation or server',
     target: 'x86_64-unknown-linux-gnu',
-    you: 'Those, a shared object, a Python binding, and the daemon',
+    kind: 'hosted',
+    pkg: state.available,
+    hardware: true,
+    emulation: true,
+    ships: 'Header, static library, example, shared object, Python binding, daemon',
   },
   {
-    machine: 'Single-board computer',
     target: 'aarch64-unknown-linux-gnu',
-    you: 'Those, a shared object, a Python binding, and the daemon',
+    kind: 'hosted',
+    pkg: state.available,
+    hardware: true,
+    emulation: false,
+    ships: 'Header, static library, example, shared object, Python binding, daemon',
+  },
+  {
+    target: 'riscv32imac-unknown-none-elf',
+    kind: 'bare metal',
+    pkg: state.available,
+    hardware: false,
+    emulation: true,
+    ships: 'Header, static library, example',
+  },
+  {
+    target: 'thumbv7em-none-eabihf',
+    kind: 'bare metal',
+    pkg: state.preparing,
+    hardware: false,
+    emulation: true,
+    ships: 'Header, static library, example',
+  },
+  {
+    target: 'xtensa-esp32s3-none-elf',
+    kind: 'bare metal',
+    pkg: state.available,
+    hardware: true,
+    emulation: null,
+    ships: 'Header, static library, example',
+  },
+  {
+    target: 'riscv64gc-unknown-linux-gnu',
+    kind: 'hosted',
+    pkg: state.planned,
+    hardware: false,
+    emulation: false,
+    ships: 'Header, static library, example, shared object, Python binding, daemon',
+  },
+  {
+    target: 'armv7-unknown-linux-gnueabihf',
+    kind: 'hosted',
+    pkg: state.planned,
+    hardware: false,
+    emulation: false,
+    ships: 'Header, static library, example, shared object, Python binding, daemon',
   },
 ];
+
+// The verification axes in the order the column reads them, with a target that has no emulator
+// stating the hardware axis alone.
+const axes = (row) =>
+  row.emulation === null
+    ? [{ label: 'Hardware', passed: row.hardware }]
+    : [
+        { label: 'Hardware', passed: row.hardware },
+        { label: 'Emulation', passed: row.emulation },
+      ];
 ---
 
 <Shell
@@ -58,27 +118,42 @@ const platforms = [
   <section class="section">
     <h2>Platforms</h2>
     <p class="section__lede">
-      These are the classes one build carries. A port to another class, or to a board with its own storage, is built
-      to order.
+      Four targets have a package today, one is in preparation, and two are planned. A target is verified on the axes
+      that can run for it, hardware and emulation, and a passed axis is the one in the accent colour. The ships column
+      names the files a package carries, which is fixed by the target class. A port to another target, or to a board
+      with its own storage, is built to order.
     </p>
     <div class="platforms-wrap">
       <table class="platforms">
         <thead>
           <tr>
-            <th scope="col">Machine</th>
             <th scope="col">Target</th>
-            <th scope="col">What you get</th>
+            <th scope="col">Package</th>
+            <th scope="col">Verified on</th>
+            <th scope="col">Ships</th>
           </tr>
         </thead>
         <tbody>
           {
             platforms.map((row) => (
               <tr>
-                <td>{row.machine}</td>
-                <td>
+                <td data-label="Target">
                   <code>{row.target}</code>
+                  <span class="kind">{row.kind}</span>
                 </td>
-                <td>{row.you}</td>
+                <td data-label="Package">
+                  <span class={`status status--${row.pkg.tone}`}>{row.pkg.label}</span>
+                </td>
+                <td data-label="Verified on">
+                  <ul class="axes">
+                    {axes(row).map((axis) => (
+                      <li class={`status status--${axis.passed ? 'done' : 'dim'}`}>{axis.label}</li>
+                    ))}
+                  </ul>
+                </td>
+                <td class="ships" data-label="Ships">
+                  {row.ships}
+                </td>
               </tr>
             ))
           }
@@ -90,11 +165,10 @@ const platforms = [
   <section class="section">
     <h2>What you receive</h2>
     <dl class="ready">
-      <dt>Build</dt>
+      <dt>Package</dt>
       <dd>
-        A C header, a static library, and a worked example for each class above; a shared object and a Python binding
-        where the class has an operating system; a daemon for each Linux class. The manifest states the classes it
-        got and the ones it did not.
+        The table names what arrives for each target. The manifest states the targets a build got and the ones it did
+        not.
       </dd>
       <dt>Specification</dt>
       <dd>
@@ -168,16 +242,18 @@ const platforms = [
     max-inline-size: 64ch;
   }
 
-  /* A narrow screen scrolls the table rather than stacking it: the three columns are read
-     across, and a stacked row loses the comparison the table exists for. */
+  /* A narrow screen reads the rows as cards: six columns do not fit, and the status icons keep
+     the two verification axes scannable without the header. */
   .platforms-wrap {
     margin-block-start: 1.5rem;
     overflow-x: auto;
   }
 
   .platforms {
-    width: 100%;
-    min-width: 44rem;
+    /* One tone below the page's own secondary grey, for a state that has not happened yet. */
+    --dim: color-mix(in srgb, var(--fg-3) 78%, var(--bg));
+    width: auto;
+    min-width: 0;
     border-collapse: collapse;
     font-size: 0.92em;
   }
@@ -186,7 +262,7 @@ const platforms = [
   .platforms td {
     text-align: left;
     vertical-align: top;
-    padding: 0.7rem 1.5rem 0.7rem 0;
+    padding: 0.7rem 1.75rem 0.7rem 0;
     border-bottom: 1px solid var(--line);
   }
 
@@ -203,6 +279,48 @@ const platforms = [
     font-family: var(--mono);
     font-size: 0.9em;
     color: var(--fg-2);
+  }
+
+  /* The triple names the target; the line under it names what kind of machine that is. */
+  .kind {
+    display: block;
+    margin-block-start: 0.15rem;
+    font-family: var(--mono);
+    font-size: 0.72em;
+    line-height: 1.3;
+    color: var(--fg-3);
+  }
+
+  /* Ships wraps before the state columns do, so the table stays narrower than the page. */
+  .platforms .ships {
+    max-inline-size: 20rem;
+    color: var(--fg-3);
+    font-size: 0.88em;
+  }
+
+
+  .status {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.78em;
+  }
+
+  /* Two rows in one cell: the tone marks the axis a target passed, and an axis without it is
+     stated in the muted tone so the column stays a comparison rather than a run of sentences. */
+  .axes {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .status--done {
+    color: var(--accent);
+  }
+
+  .status--dim {
+    color: var(--dim);
   }
 
   /* What a partner is deciding about, read as a list rather than a paragraph: the three things
@@ -241,6 +359,71 @@ const platforms = [
     color: var(--fg-3);
     font-size: 0.88em;
     max-inline-size: 64ch;
+  }
+
+  @media (max-width: 900px) {
+    .platforms-wrap {
+      overflow-x: visible;
+    }
+
+    .platforms {
+      min-width: 0;
+      display: block;
+    }
+
+    .platforms thead {
+      display: none;
+    }
+
+    .platforms tbody {
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .platforms tr {
+      display: block;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .platforms td {
+      display: grid;
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      gap: 0.5rem;
+      padding: 0.25rem 0;
+      border: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .platforms td > * {
+      min-width: 0;
+    }
+
+    .platforms td::before {
+      content: attr(data-label);
+      font-family: var(--mono);
+      font-size: 0.7em;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--fg-3);
+      padding-block-start: 0.2rem;
+    }
+
+    .platforms td:first-child {
+      display: block;
+      padding: 0;
+      margin-block-end: 0.5rem;
+    }
+
+    .platforms td:first-child::before {
+      content: none;
+    }
+
+    .platforms td:first-child code {
+      color: var(--fg);
+      font-size: 0.95em;
+      font-weight: 600;
+    }
   }
 
   @media (max-width: 640px) {
