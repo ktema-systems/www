@@ -86,7 +86,7 @@ const platforms = [
 
 // The verification axes in the order the column reads them, with a target that has no emulator
 // stating the hardware axis alone.
-const axes = (row) =>
+const axes = (row: (typeof platforms)[number]) =>
   row.emulation === null
     ? [{ label: 'Hardware', passed: row.hardware }]
     : [
