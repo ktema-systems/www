@@ -72,6 +72,13 @@ const whyOf = (part: Part, kind: string) =>
 
   <section class="section">
     <h2>Coverage</h2>
+    <div class="sphere" id="sphere">
+      <canvas id="sphere-canvas" aria-hidden="true"></canvas>
+    </div>
+    <p class="sphere__readout" id="sphere-readout">
+      The same {total} cells wrapped on a sphere: one latitude band a part, one longitude wedge a kind. Drag to turn it;
+      the table below names every cell.
+    </p>
     <div class="grid-wrap">
       <table class="grid">
         <caption class="visually-hidden"> Parts by the kind of evidence recorded for each </caption>
@@ -128,6 +135,259 @@ const whyOf = (part: Part, kind: string) =>
         ))
       }
     </dl>
+    <script
+      type="application/json"
+      id="sphere-cells"
+      set:html={JSON.stringify({
+        kinds: kinds.map((kind) => ({ label: kind.label, name: kind.name })),
+        groups: groups.map((group) => ({
+          label: group.label,
+          parts: group.rows.map((part) => ({
+            name: part.name,
+            states: part.cells.map((cell) => cell.state),
+          })),
+        })),
+      })}
+    />
+    <script is:inline>
+      // The lattice, wrapped on a sphere: one latitude band a part, one longitude wedge a kind, and
+      // a patch where the two cross. The projection is the orthographic basis the product page uses,
+      // so the space reads the same wherever it appears. Nothing animates: what moves is the camera,
+      // and only when a hand moves it.
+      (() => {
+        const host = document.getElementById('sphere');
+        const canvas = document.getElementById('sphere-canvas');
+        const readout = document.getElementById('sphere-readout');
+        const source = document.getElementById('sphere-cells');
+        if (!host || !canvas || !readout || !source) return;
+
+        const data = JSON.parse(source.textContent);
+        const context = canvas.getContext('2d');
+        if (!context) return;
+
+        const style = getComputedStyle(host);
+        const accent = style.getPropertyValue('--accent').trim() || '#8fb0ff';
+        const ink = style.getPropertyValue('--fg-3').trim() || 'rgb(163,162,160)';
+
+        const degrees = Math.PI / 180;
+        // The bands are spaced by the sine of the latitude rather than by the angle, so every row
+        // takes the same height on screen; spacing them by angle would squeeze the top rows into
+        // slivers and leave the poles as holes.
+        const TOP = 1;
+        const BOTTOM = -1;
+        const GAP = 0.03;
+        const unit =
+          (TOP - BOTTOM - GAP * (data.groups.length - 1)) /
+          data.groups.reduce((n, group) => n + group.parts.length, 0);
+        const wedge = 360 / data.kinds.length;
+
+        // One band a part, in the order the table reads them, with the gap the classes need.
+        const bands = [];
+        let edge = TOP;
+        for (const group of data.groups) {
+          for (const part of group.parts) {
+            const top = Math.asin(edge) / degrees;
+            const bottom = Math.asin(edge - unit) / degrees;
+            bands.push({ part, top, bottom });
+            edge -= unit;
+          }
+          edge -= GAP;
+        }
+
+        const at = (lat, lon) => [
+          Math.cos(lat * degrees) * Math.cos(lon * degrees),
+          Math.sin(lat * degrees),
+          Math.cos(lat * degrees) * Math.sin(lon * degrees),
+        ];
+
+        const patches = [];
+        bands.forEach((band, row) => {
+          band.part.states.forEach((state, column) => {
+            const lon0 = column * wedge - 90;
+            patches.push({
+              row,
+              column,
+              state,
+              name: band.part.name,
+              corners: [
+                at(band.top, lon0),
+                at(band.top, lon0 + wedge),
+                at(band.bottom, lon0 + wedge),
+                at(band.bottom, lon0),
+              ],
+            });
+          });
+        });
+
+        let azimuth = -34 * degrees;
+        let elevation = 16 * degrees;
+        let width = 0;
+        let height = 0;
+        let radius = 0;
+        let centreX = 0;
+        let centreY = 0;
+        let picked = null;
+
+        /** One rotation, then the orthographic drop of the third axis. */
+        const project = (point) => {
+          const x = point[0] * Math.cos(azimuth) + point[2] * Math.sin(azimuth);
+          const z = -point[0] * Math.sin(azimuth) + point[2] * Math.cos(azimuth);
+          const y = point[1] * Math.cos(elevation) - z * Math.sin(elevation);
+          const depth = point[1] * Math.sin(elevation) + z * Math.cos(elevation);
+          return [centreX + radius * x, centreY - radius * y, depth];
+        };
+
+        const draw = () => {
+          context.setTransform(1, 0, 0, 1, 0, 0);
+          context.clearRect(0, 0, canvas.width, canvas.height);
+          const ratio = canvas.width / Math.max(width, 1);
+          context.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+          // The silhouette of the sphere, so the field has an edge rather than floating.
+          context.beginPath();
+          context.arc(centreX, centreY, radius, 0, Math.PI * 2);
+          context.strokeStyle = ink;
+          context.globalAlpha = 0.1;
+          context.lineWidth = 1;
+          context.stroke();
+
+          const drawn = patches
+            .map((patch) => {
+              const points = patch.corners.map(project);
+              const depth = points.reduce((sum, point) => sum + point[2], 0) / points.length;
+              return { patch, points, depth };
+            })
+            .sort((left, right) => left.depth - right.depth);
+
+          const trace = (points) => {
+            context.beginPath();
+            context.moveTo(points[0][0], points[0][1]);
+            for (let i = 1; i < points.length; i += 1) context.lineTo(points[i][0], points[i][1]);
+            context.closePath();
+          };
+
+          // The fills first and the edges after them, so a cell drawn over its neighbour cannot bury
+          // the line that separates them.
+          for (const { patch, points, depth } of drawn) {
+            const near = (depth + 1) / 2;
+            trace(points);
+            if (patch.state === 'established') {
+              context.globalAlpha = 0.14 + 0.82 * near * near;
+              context.fillStyle = accent;
+            } else {
+              context.globalAlpha = 0.04 + 0.08 * near;
+              context.fillStyle = ink;
+            }
+            context.fill();
+          }
+
+          for (const { points, depth } of drawn) {
+            const near = (depth + 1) / 2;
+            trace(points);
+            context.globalAlpha = 0.1 + 0.22 * near;
+            context.strokeStyle = ink;
+            context.lineWidth = 0.7;
+            context.stroke();
+          }
+
+          if (picked) {
+            trace(picked.points);
+            context.globalAlpha = 1;
+            context.strokeStyle = accent;
+            context.lineWidth = 1.3;
+            context.stroke();
+          }
+
+          context.globalAlpha = 1;
+        };
+
+        const resize = () => {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = host.clientWidth;
+          height = host.clientHeight;
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          centreX = width / 2;
+          centreY = height / 2;
+          radius = Math.min(width, height) * 0.46;
+          draw();
+        };
+
+        const describe = (patch) => {
+          const kind = data.kinds[patch.column].name;
+          const state =
+            patch.state === 'established'
+              ? 'established'
+              : patch.state === 'impossible'
+                ? 'not possible here'
+                : 'not established yet';
+          return `${patch.name} \u00b7 ${kind} \u00b7 ${state}`;
+        };
+
+        // The patch nearest the pointer, and among those the one in front, so the readout names what
+        // the eye is on rather than what a hidden layer would be.
+        const pickAt = (x, y) => {
+          let best = null;
+          let bestDepth = -Infinity;
+          for (const patch of patches) {
+            const points = patch.corners.map(project);
+            const cx = (points[0][0] + points[1][0] + points[2][0] + points[3][0]) / 4;
+            const cy = (points[0][1] + points[1][1] + points[2][1] + points[3][1]) / 4;
+            const distance = Math.hypot(cx - x, cy - y);
+            if (distance > radius * 0.22) continue;
+            const depth = (points[0][2] + points[1][2] + points[2][2] + points[3][2]) / 4;
+            if (depth > bestDepth) {
+              bestDepth = depth;
+              best = { patch, points };
+            }
+          }
+          return best;
+        };
+
+        let dragging = null;
+        canvas.addEventListener('pointerdown', (event) => {
+          dragging = { x: event.clientX, y: event.clientY, azimuth, elevation };
+          canvas.setPointerCapture(event.pointerId);
+        });
+
+        canvas.addEventListener('pointermove', (event) => {
+          if (dragging) {
+            azimuth = dragging.azimuth - (event.clientX - dragging.x) * 0.008;
+            const next = dragging.elevation + (event.clientY - dragging.y) * 0.006;
+            elevation = Math.max(-70 * degrees, Math.min(70 * degrees, next));
+            picked = null;
+            draw();
+            return;
+          }
+          const at = pickAt(event.offsetX, event.offsetY);
+          const changed = (at?.patch ?? null) !== (picked?.patch ?? null);
+          picked = at;
+          if (changed) {
+            readout.textContent = at
+              ? describe(at.patch)
+              : `The same ${patches.length} cells wrapped on a sphere. Drag to turn it; the table below names every cell.`;
+            draw();
+          }
+        });
+
+        const release = (event) => {
+          dragging = null;
+          if (canvas.hasPointerCapture?.(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+        };
+        canvas.addEventListener('pointerup', release);
+        canvas.addEventListener('pointercancel', release);
+        canvas.addEventListener('pointerleave', () => {
+          if (!dragging && picked) {
+            picked = null;
+            readout.textContent = `The same ${patches.length} cells wrapped on a sphere. Drag to turn it; the table below names every cell.`;
+            draw();
+          }
+        });
+
+        if ('ResizeObserver' in window) new ResizeObserver(resize).observe(host);
+        resize();
+      })();
+    </script>
   </section>
 
   <section class="section">
@@ -374,6 +634,34 @@ const whyOf = (part: Part, kind: string) =>
     margin: 0;
     color: var(--fg-3);
     font-size: 0.88em;
+  }
+
+  .sphere {
+    position: relative;
+    block-size: clamp(280px, 52vh, 500px);
+    margin-block-end: 1rem;
+    /* A vertical swipe still scrolls the page; a sideways drag is what turns the sphere. */
+    touch-action: pan-y;
+  }
+
+  .sphere canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    cursor: grab;
+  }
+
+  .sphere canvas:active {
+    cursor: grabbing;
+  }
+
+  .sphere__readout {
+    margin: 0;
+    min-block-size: 2.6em;
+    font-family: var(--mono);
+    font-size: 0.78em;
+    color: var(--fg-3);
+    max-inline-size: 60ch;
   }
 
   .platforms-wrap {
