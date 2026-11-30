@@ -207,6 +207,14 @@ h1 {
   }
 }
 
+/* The request is the one action a narrow row can lose: every page carries the same call in its own last
+   section. Below this width the brand, the trail, and the two calls are what the row holds. */
+@media (max-width: 700px) {
+  .bar__action--demo {
+    display: none;
+  }
+}
+
 /* The bar's own call is a box the row can close. On the front page the hero carries the same call, so this one takes no
    width until that one has passed under the bar; the button inside keeps its shape, so only the box moves. A page with
    no hero call has no `data-hero-cta`, and the box is open from the first paint. */
@@ -1162,11 +1170,9 @@ h1 {
   }
 }
 
-/* Below the width where the whole name, the way back and the request cannot share one row, the trail takes a second
-   row. The name is the one thing the bar does not shorten, so the row count is what changes. */
-/* Below the width where the whole name, the way back and the request cannot share one row, the trail takes a second
-   row. The name is the one thing the bar does not shorten, so the row count is what changes. A measurement carries one
-   more action than a demonstration, so the width where its row stops fitting is wider. */
+/* Below the width where the whole name, the way back and the two calls cannot share one row, the trail
+   takes a second row. The name is the one thing the bar does not shorten, so the row count is what
+   changes. A measurement carries one more action than a demonstration, so its row stops fitting wider. */
 @media (max-width: 500px) {
   .bar:has(.bar__action--figures) {
     height: auto;
@@ -1188,7 +1194,7 @@ h1 {
   }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 460px) {
   .bar:has(.bar__crumb) {
     height: auto;
   }

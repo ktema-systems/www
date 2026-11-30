@@ -1331,6 +1331,11 @@ const whyOf = (part: Part, kind: string) =>
   }
 
   @media (max-width: 640px) {
+    /* The bar takes a second or third row here, so a link to the table clears the taller bar. */
+    .matrix-wrap {
+      scroll-margin-block-start: calc(var(--bar) + 3rem);
+    }
+
     /* The ball is bounded by the width here, so the block only needs the room the ball takes. */
     /* A ledger keeps its shape on a narrow screen: the name column stays, the artifact line moves
        under the target, and the six marks fit without a sideways scroll. */
