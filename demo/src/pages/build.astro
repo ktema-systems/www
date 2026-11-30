@@ -140,7 +140,7 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     <h2>Coverage</h2>
     <p class="section__lede">
       An orbit is a kind, an axis a platform, and their crossing a cell. The table reads the same space row by row:
-      a target, what its package carries, and the parts it compiles for. A ring around a mark opens the run it cites.
+      a target, what its package carries, and the parts it compiles for. A ringed mark opens its page in the corpus.
     </p>
     <div class="sphere" id="sphere">
       <canvas id="sphere-canvas" aria-hidden="true"></canvas>
@@ -149,7 +149,8 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
       {drawn.length} cells. Click a dot, an orbit, or an axis to read it. Drag to turn, scroll to zoom.
     </p>
     <p class="marks__key">
-      <span class="marks__item"><span class="mark mark--done" aria-hidden="true"></span> evidence, or a trial build</span>
+      <span class="marks__item"><span class="mark mark--done" aria-hidden="true"></span> recorded</span>
+      <span class="marks__item"><span class="mark mark--done mark--ring" aria-hidden="true"></span> linked page</span>
       <span class="marks__item"><span class="mark mark--dim" aria-hidden="true"></span> no evidence yet</span>
       <span class="marks__item"><span class="mark mark--none" aria-hidden="true"></span> not possible here</span>
       <span class="marks__item">no mark: no package</span>
@@ -1397,11 +1398,19 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     );
   }
 
+  /* The ring is the difference between a mark a reader can open and one they can only read, so the
+     legend draws it on a filled mark and the cell draws it around the link. */
+  .mark--ring {
+    outline: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    outline-offset: 1.5px;
+    border-radius: 2px;
+  }
+
   .marks__key {
     display: grid;
-    /* A shrinking maximum keeps the four items on the legend's frame down to the phone
+    /* A shrinking maximum keeps the five items on the legend's frame down to the phone
        breakpoint, where the labels would otherwise push the row past the section edge. */
-    grid-template-columns: repeat(4, minmax(0, max-content));
+    grid-template-columns: repeat(5, minmax(0, max-content));
     justify-content: space-between;
     align-items: center;
     gap: 0.4rem 1.5rem;
