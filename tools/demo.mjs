@@ -193,7 +193,7 @@ function sourceOf() {
   rmSync(into, { recursive: true, force: true });
   mkdirSync(into, { recursive: true });
   say(`corpus: fetching ${url}`);
-  for (const name of ['bench.json', 'corpus.json', 'runs.json', 'values.json', 'digest']) {
+  for (const name of ['bench.json', 'corpus.json', 'runs.json', 'values.json', 'coverage.json', 'digest']) {
     if (!fetchFile(`${url}/${name}`, join(into, name))) fail(`${url}/${name} did not answer`);
   }
   // The index sits at the repository root rather than under export/, and it is
@@ -249,15 +249,15 @@ function indexOf(url) {
 /**
  * An export checked against its own digest.
  *
- * The digest is computed over the four files and the documents, by the same rule the producer's assembly uses. A source
- * that does not match its digest is an export somebody edited after publishing, and a site built from it would state a
- * run nobody made.
+ * The digest is computed over the exported files and the documents, by the same rule the producer's assembly uses. A
+ * source that does not match its digest is an export somebody edited after publishing, and a site built from it would
+ * state a run nobody made.
  */
 function digestOf(directory) {
-  const names = ['bench.json', 'corpus.json', 'runs.json', 'values.json'];
+  const names = ['bench.json', 'corpus.json', 'runs.json', 'values.json', 'coverage.json'];
   const lines = names.map((name) => {
     const file = join(directory, name);
-    if (!existsSync(file)) fail(`${file} is missing: the export states four files and its digest`);
+    if (!existsSync(file)) fail(`${file} is missing: the export states its files and its digest`);
     return `${sha256(readFileSync(file))}  ${name}`;
   });
   const docs = join(directory, 'docs');
@@ -300,8 +300,9 @@ function source() {
  * The records this site draws, taken from the export.
  *
  * The site holds no measurement of its own: `bench.json` is the rows a page draws, `corpus.json` is every record with the
- * claim each one rests on, and `values.json` is the strings a document's placeholders ask for. All of them are written by
- * the producer's assembly, so publishing reads them rather than restating them.
+ * claim each one rests on, `values.json` is the strings a document's placeholders ask for, and `coverage.json` is the
+ * lattice a build page reads. All of them are written by the producer's assembly, so publishing reads them rather than
+ * restating them.
  */
 function corpus() {
   source();
@@ -417,6 +418,7 @@ function pairs() {
     ['bench.json', 'demo/src/data/corpus-bench.json'],
     ['corpus.json', 'demo/src/data/corpus.json'],
     ['values.json', 'demo/src/data/corpus-values.json'],
+    ['coverage.json', 'demo/src/data/coverage.json'],
     ['digest', 'demo/src/data/corpus-digest.txt'],
     // The hub's own index, which is where the artifacts it states by reference are
     // named. A page that lists them reads this rather than walking the repository.
