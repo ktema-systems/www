@@ -142,11 +142,16 @@ const whyOf = (part: Part, kind: string) =>
       <table class="platforms">
         <thead>
           <tr>
-            <th scope="col">Target</th>
-            <th scope="col">Class</th>
-            <th scope="col">Package</th>
-            <th scope="col">Verified on</th>
-            <th scope="col">Ships</th>
+            <th scope="col" rowspan="2">Target</th>
+            <th scope="col" rowspan="2">Class</th>
+            <th scope="col" rowspan="2">Package</th>
+            <th scope="colgroup" colspan="2">Verified</th>
+            <th scope="col" rowspan="2">Ships</th>
+          </tr>
+          <tr>
+            {axes.map((kind) => (
+              <th scope="col">{label(kind)}</th>
+            ))}
           </tr>
         </thead>
         <tbody>
@@ -160,15 +165,20 @@ const whyOf = (part: Part, kind: string) =>
                 <td data-label="Package">
                   <span class={`status status--${stateOf(target).tone}`}>{stateOf(target).label}</span>
                 </td>
-                <td data-label="Verified on">
-                  <ul class="axes">
-                    {axes.map((kind) => (
-                      <li class={`status status--${target.established.includes(kind) ? 'done' : 'dim'}`}>
-                        {nameOf(kind)}
-                      </li>
-                    ))}
-                  </ul>
-                </td>
+                {axes.map((kind, axis) => (
+                  <td class="axis-cell" data-label={axis === 0 ? 'Verified' : ''}>
+                    <span class="axis">
+                      <span
+                        class={`mark mark--${target.established.includes(kind) ? 'done' : 'dim'}`}
+                        aria-hidden="true"
+                      />
+                      <span class="axis__name">{nameOf(kind)}</span>
+                      <span class="visually-hidden">
+                        {target.established.includes(kind) ? 'established' : 'not established'}
+                      </span>
+                    </span>
+                  </td>
+                ))}
                 <td class="ships" data-label="Ships">
                   {target.ships.join(', ')}
                 </td>
@@ -393,6 +403,13 @@ const whyOf = (part: Part, kind: string) =>
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--fg-3);
+    vertical-align: bottom;
+  }
+
+  /* The group header sits over its two columns, so the pair reads as one axis with two readings. */
+  .platforms th[colspan] {
+    text-align: left;
+    padding-block-end: 0.2rem;
   }
 
   .platforms td code {
@@ -418,22 +435,44 @@ const whyOf = (part: Part, kind: string) =>
     font-size: 0.78em;
   }
 
-  /* Two rows in one cell: the tone marks the axis a target passed, and an axis without it is stated in
-     the muted tone so the column stays a comparison rather than a run of sentences. */
-  .axes {
-    display: grid;
-    gap: 0.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
   .status--done {
     color: var(--accent);
   }
 
   .status--dim {
     color: color-mix(in srgb, var(--fg-3) 78%, var(--bg));
+  }
+
+  /* A verified cell is a mark, not a word: the column head names the axis, and the fill carries the
+     state, which is the same language the lattice above uses for a cell. */
+  .axis {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .mark {
+    inline-size: 0.62rem;
+    block-size: 0.62rem;
+    border-radius: 1px;
+    flex: none;
+  }
+
+  .mark--done {
+    background: var(--accent);
+  }
+
+  .mark--dim {
+    background: var(--bg-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  /* The head is hidden on a card, where the axis has no column over it to name it. */
+  .axis__name {
+    display: none;
+    font-family: var(--mono);
+    font-size: 0.78em;
+    color: var(--fg-3);
   }
 
   .ready {
@@ -483,6 +522,10 @@ const whyOf = (part: Part, kind: string) =>
 
     .platforms thead {
       display: none;
+    }
+
+    .axis__name {
+      display: inline;
     }
 
     .platforms tbody {
