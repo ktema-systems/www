@@ -24,15 +24,12 @@ type Part = (typeof parts)[number];
 type Target = (typeof targets)[number];
 
 const available = targets.filter((target) => target.package.state === 'available').length;
-const preparing = targets.filter((target) => target.package.state === 'in preparation').length;
-const planned = targets.filter((target) => target.package.state === 'planned').length;
+const unavailable = targets.length - available;
 
 const stateOf = (target: Target) =>
   target.package.state === 'available'
     ? { label: 'Available', tone: 'done' }
-    : target.package.state === 'in preparation'
-      ? { label: 'In preparation', tone: 'dim' }
-      : { label: 'Planned', tone: 'dim' };
+    : { label: 'Unavailable', tone: 'dim' };
 
 const groups = ['bare metal', 'hosted'].map((group) => ({
   label: group,
@@ -84,15 +81,14 @@ const whyOf = (part: Part, kind: string) =>
       <canvas id="sphere-canvas" aria-hidden="true"></canvas>
     </div>
     <p class="sphere__readout" id="sphere-readout">
-      The same {total} cells wrapped on a sphere: one latitude band a part, one longitude wedge a kind. Drag to turn it;
-      the table below names every cell.
+      The same {total} cells inside one ball: a shell a kind, a ray a part, a dot wherever the two cross. The shells run
+      from the centre outward in the order listed below. Drag to turn the rays.
     </p>
     <p class="section__lede">
-      {available} targets have a package today, {preparing} is in preparation, and {planned} are planned. A target is
-      the row a partner orders against, so its package and the files it carries sit on that row. A part is the row a run
-      is recorded on, so the evidence sits under the target it compiles for. A filled mark is a cell this build
-      establishes today; an outlined mark is one it does not, whether the run has not happened or the part cannot carry
-      it.
+      {available} targets have a package today and {unavailable} do not. A target is the row a partner orders against, so
+      its package and the files it carries sit on that row. A part is the row a run is recorded on, so the evidence sits
+      under the target it compiles for. A filled mark is a cell this build establishes today; an outlined mark is one it
+      does not, whether the run has not happened or the part cannot carry it.
     </p>
     <div class="matrix-wrap">
       <table class="matrix">
@@ -185,10 +181,10 @@ const whyOf = (part: Part, kind: string) =>
       })}
     />
     <script is:inline>
-      // The lattice, wrapped on a sphere: one latitude band a part, one longitude wedge a kind, and
-      // a patch where the two cross. The projection is the orthographic basis the product page uses,
-      // so the space reads the same wherever it appears. Nothing animates: what moves is the camera,
-      // and only when a hand moves it.
+      // The lattice as one ball: a shell a kind of evidence, a ray a part, and a point wherever the two
+      // cross. The kinds are ordered from the most fundamental outward, so the nesting is a reading and
+      // not a decoration. The shells project to circles that hold their size under any rotation, which
+      // is why the labels can stand outside them while the rays turn inside.
       (() => {
         const host = document.getElementById('sphere');
         const canvas = document.getElementById('sphere-canvas');
@@ -203,59 +199,50 @@ const whyOf = (part: Part, kind: string) =>
         const style = getComputedStyle(host);
         const accent = style.getPropertyValue('--accent').trim() || '#8fb0ff';
         const ink = style.getPropertyValue('--fg-3').trim() || 'rgb(163,162,160)';
+        const mono = style.getPropertyValue('--mono').trim() || 'ui-monospace, Menlo, monospace';
+        const ground = style.getPropertyValue('--bg').trim() || 'rgb(19,18,16)';
 
         const degrees = Math.PI / 180;
-        // The bands are spaced by the sine of the latitude rather than by the angle, so every row
-        // takes the same height on screen; spacing them by angle would squeeze the top rows into
-        // slivers and leave the poles as holes.
-        const TOP = 1;
-        const BOTTOM = -1;
-        const GAP = 0.03;
-        const unit =
-          (TOP - BOTTOM - GAP * (data.groups.length - 1)) /
-          data.groups.reduce((n, group) => n + group.parts.length, 0);
-        const wedge = 360 / data.kinds.length;
+        const shells = data.kinds.map((kind, index) => ({
+          kind,
+          radius: 0.32 + (0.68 * index) / Math.max(data.kinds.length - 1, 1),
+        }));
 
-        // One band a part, in the order the table reads them, with the gap the classes need.
-        const bands = [];
+        // A ray a part, spread by the golden angle so no two neighbours share a plane, and banded by
+        // latitude so the classes stay apart.
+        const rows = data.groups.reduce((n, group) => n + group.parts.length, 0);
+        const TOP = 62;
+        const BOTTOM = -62;
+        const GAP = 8;
+        const unit = (TOP - BOTTOM - GAP * (data.groups.length - 1)) / rows;
+        const rays = [];
         let edge = TOP;
+        let row = 0;
         for (const group of data.groups) {
           for (const part of group.parts) {
-            const top = Math.asin(edge) / degrees;
-            const bottom = Math.asin(edge - unit) / degrees;
-            bands.push({ part, top, bottom });
+            rays.push({ part, latitude: edge, longitude: row * 137.5 });
             edge -= unit;
+            row += 1;
           }
           edge -= GAP;
         }
 
-        const at = (lat, lon) => [
-          Math.cos(lat * degrees) * Math.cos(lon * degrees),
-          Math.sin(lat * degrees),
-          Math.cos(lat * degrees) * Math.sin(lon * degrees),
+        const at = (latitude, longitude) => [
+          Math.cos(latitude * degrees) * Math.cos(longitude * degrees),
+          Math.sin(latitude * degrees),
+          Math.cos(latitude * degrees) * Math.sin(longitude * degrees),
         ];
 
-        const patches = [];
-        bands.forEach((band, row) => {
-          band.part.states.forEach((state, column) => {
-            const lon0 = column * wedge - 90;
-            patches.push({
-              row,
-              column,
-              state,
-              name: band.part.name,
-              corners: [
-                at(band.top, lon0),
-                at(band.top, lon0 + wedge),
-                at(band.bottom, lon0 + wedge),
-                at(band.bottom, lon0),
-              ],
-            });
+        const cells = [];
+        for (const ray of rays) {
+          const direction = at(ray.latitude, ray.longitude);
+          ray.part.states.forEach((state, index) => {
+            cells.push({ name: ray.part.name, state, shell: shells[index], direction });
           });
-        });
+        }
 
-        let azimuth = -34 * degrees;
-        let elevation = 16 * degrees;
+        let azimuth = -28 * degrees;
+        let elevation = 18 * degrees;
         let width = 0;
         let height = 0;
         let radius = 0;
@@ -272,64 +259,99 @@ const whyOf = (part: Part, kind: string) =>
           return [centreX + radius * x, centreY - radius * y, depth];
         };
 
+        const pointOf = (cell) => project(cell.direction.map((value) => value * cell.shell.radius));
+
         const draw = () => {
           context.setTransform(1, 0, 0, 1, 0, 0);
           context.clearRect(0, 0, canvas.width, canvas.height);
           const ratio = canvas.width / Math.max(width, 1);
           context.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-          // The silhouette of the sphere, so the field has an edge rather than floating.
-          context.beginPath();
-          context.arc(centreX, centreY, radius, 0, Math.PI * 2);
-          context.strokeStyle = ink;
-          context.globalAlpha = 0.1;
-          context.lineWidth = 1;
-          context.stroke();
-
-          const drawn = patches
-            .map((patch) => {
-              const points = patch.corners.map(project);
-              const depth = points.reduce((sum, point) => sum + point[2], 0) / points.length;
-              return { patch, points, depth };
-            })
-            .sort((left, right) => left.depth - right.depth);
-
-          const trace = (points) => {
+          // The shells. A sphere projects to a circle of its own radius whatever the camera does, so
+          // these hold their size and their label positions while everything inside turns.
+          // Each shell is one great circle, tilted a little further than the one inside it. Coplanar
+          // rings read as a disc; rings that cross read as nested spheres, which is what the nesting
+          // is. The silhouette is left out because it would hide the crossings.
+          shells.forEach((shell, index) => {
+            const tilt = index * 32 * degrees;
+            const ux = Math.cos(tilt);
+            const uz = Math.sin(tilt);
             context.beginPath();
-            context.moveTo(points[0][0], points[0][1]);
-            for (let i = 1; i < points.length; i += 1) context.lineTo(points[i][0], points[i][1]);
-            context.closePath();
-          };
-
-          // The fills first and the edges after them, so a cell drawn over its neighbour cannot bury
-          // the line that separates them.
-          for (const { patch, points, depth } of drawn) {
-            const near = (depth + 1) / 2;
-            trace(points);
-            if (patch.state === 'established') {
-              context.globalAlpha = 0.14 + 0.82 * near * near;
-              context.fillStyle = accent;
-            } else {
-              context.globalAlpha = 0.04 + 0.08 * near;
-              context.fillStyle = ink;
+            for (let step = 0; step <= 96; step += 1) {
+              const angle = (step / 96) * Math.PI * 2;
+              const point = project([
+                Math.cos(angle) * shell.radius * ux,
+                Math.sin(angle) * shell.radius,
+                Math.cos(angle) * shell.radius * uz,
+              ]);
+              if (step === 0) context.moveTo(point[0], point[1]);
+              else context.lineTo(point[0], point[1]);
             }
-            context.fill();
-          }
-
-          for (const { points, depth } of drawn) {
-            const near = (depth + 1) / 2;
-            trace(points);
-            context.globalAlpha = 0.1 + 0.22 * near;
+            context.globalAlpha = 0.1 + 0.16 * shell.radius;
             context.strokeStyle = ink;
-            context.lineWidth = 0.7;
+            context.lineWidth = 0.9;
+            context.stroke();
+          });
+
+          // The rays, dimmer where they leave through the back of the ball.
+          for (const ray of rays) {
+            const tip = project(at(ray.latitude, ray.longitude));
+            context.beginPath();
+            context.moveTo(centreX, centreY);
+            context.lineTo(tip[0], tip[1]);
+            context.strokeStyle = ink;
+            context.globalAlpha = 0.05 + 0.13 * Math.max(0, (tip[2] + 1) / 2);
+            context.lineWidth = 0.8;
             context.stroke();
           }
 
+          // The cells, far ones first so a near dot always reads over a far one.
+          const dots = cells.map((cell) => ({ cell, point: pointOf(cell) })).sort((a, b) => a.point[2] - b.point[2]);
+          for (const { cell, point } of dots) {
+            const near = (point[2] + 1) / 2;
+            context.beginPath();
+            if (cell.state === 'established') {
+              context.arc(point[0], point[1], 3.6, 0, Math.PI * 2);
+              context.globalAlpha = 0.45 + 0.55 * near;
+              context.fillStyle = accent;
+              context.fill();
+            } else {
+              context.arc(point[0], point[1], 1.9, 0, Math.PI * 2);
+              context.globalAlpha = 0.05 + 0.14 * near;
+              context.strokeStyle = ink;
+              context.lineWidth = 0.9;
+              context.stroke();
+            }
+          }
+
+          // A part is named at the end of its ray, on the near side only, so the far side does not
+          // double the label into the front.
+          context.font = `500 9px ${mono}`;
+          context.textBaseline = 'middle';
+          for (const ray of rays) {
+            const tip = project(at(ray.latitude, ray.longitude));
+            if (tip[2] < 0.08) continue;
+            const dx = tip[0] - centreX;
+            const dy = tip[1] - centreY;
+            const length = Math.hypot(dx, dy) || 1;
+            const x = tip[0] + (dx / length) * 12;
+            const y = tip[1] + (dy / length) * 12;
+            context.textAlign = dx >= 0 ? 'left' : 'right';
+            context.globalAlpha = 0.4 + 0.5 * tip[2];
+            // The ground behind the letters, so a name stays legible over the dots it crosses.
+            context.lineWidth = 3;
+            context.strokeStyle = ground;
+            context.strokeText(ray.part.name, x, y);
+            context.fillStyle = ink;
+            context.fillText(ray.part.name, x, y);
+          }
+
           if (picked) {
-            trace(picked.points);
+            context.beginPath();
+            context.arc(picked.point[0], picked.point[1], 5, 0, Math.PI * 2);
             context.globalAlpha = 1;
             context.strokeStyle = accent;
-            context.lineWidth = 1.3;
+            context.lineWidth = 1.2;
             context.stroke();
           }
 
@@ -344,36 +366,33 @@ const whyOf = (part: Part, kind: string) =>
           canvas.height = Math.round(height * dpr);
           centreX = width / 2;
           centreY = height / 2;
-          radius = Math.min(width, height) * 0.46;
+          radius = Math.min(width, height) * 0.4;
           draw();
         };
 
-        const describe = (patch) => {
-          const kind = data.kinds[patch.column].name;
+        const describe = (cell) => {
           const state =
-            patch.state === 'established'
+            cell.state === 'established'
               ? 'established'
-              : patch.state === 'impossible'
+              : cell.state === 'impossible'
                 ? 'not possible here'
                 : 'not established yet';
-          return `${patch.name} \u00b7 ${kind} \u00b7 ${state}`;
+          return `${cell.name} \u00b7 ${cell.shell.kind.name} \u00b7 ${state}`;
         };
 
-        // The patch nearest the pointer, and among those the one in front, so the readout names what
-        // the eye is on rather than what a hidden layer would be.
+        const rest = () =>
+          `The same ${cells.length} cells inside one ball: a shell a kind, a ray a part, a dot wherever the two cross. The shells run from the centre outward in the order listed below. Drag to turn the rays.`;
+
         const pickAt = (x, y) => {
           let best = null;
           let bestDepth = -Infinity;
-          for (const patch of patches) {
-            const points = patch.corners.map(project);
-            const cx = (points[0][0] + points[1][0] + points[2][0] + points[3][0]) / 4;
-            const cy = (points[0][1] + points[1][1] + points[2][1] + points[3][1]) / 4;
-            const distance = Math.hypot(cx - x, cy - y);
-            if (distance > radius * 0.22) continue;
-            const depth = (points[0][2] + points[1][2] + points[2][2] + points[3][2]) / 4;
-            if (depth > bestDepth) {
-              bestDepth = depth;
-              best = { patch, points };
+          for (const cell of cells) {
+            const point = pointOf(cell);
+            const distance = Math.hypot(point[0] - x, point[1] - y);
+            if (distance > 14) continue;
+            if (point[2] > bestDepth) {
+              bestDepth = point[2];
+              best = { cell, point };
             }
           }
           return best;
@@ -395,12 +414,10 @@ const whyOf = (part: Part, kind: string) =>
             return;
           }
           const at = pickAt(event.offsetX, event.offsetY);
-          const changed = (at?.patch ?? null) !== (picked?.patch ?? null);
+          const changed = (at?.cell ?? null) !== (picked?.cell ?? null);
           picked = at;
           if (changed) {
-            readout.textContent = at
-              ? describe(at.patch)
-              : `The same ${patches.length} cells wrapped on a sphere. Drag to turn it; the table below names every cell.`;
+            readout.textContent = at ? describe(at.cell) : rest();
             draw();
           }
         });
@@ -414,7 +431,7 @@ const whyOf = (part: Part, kind: string) =>
         canvas.addEventListener('pointerleave', () => {
           if (!dragging && picked) {
             picked = null;
-            readout.textContent = `The same ${patches.length} cells wrapped on a sphere. Drag to turn it; the table below names every cell.`;
+            readout.textContent = rest();
             draw();
           }
         });
@@ -732,6 +749,11 @@ const whyOf = (part: Part, kind: string) =>
   }
 
   @media (max-width: 640px) {
+    /* The ball is bounded by the width here, so the block only needs the room the ball takes. */
+    .sphere {
+      block-size: 360px;
+    }
+
     /* A ledger keeps its shape on a narrow screen: the name column stays, the cells scroll. */
     .matrix th[scope='rowgroup'],
     .matrix th[scope='row'],
