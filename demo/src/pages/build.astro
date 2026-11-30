@@ -64,10 +64,18 @@ const differing = artifacts.filter((artifact) => !base.includes(artifact));
 const carried = (target: Target | null) =>
   target && hasPackage(target) ? target.ships.filter((artifact) => differing.includes(artifact)) : [];
 
-const isOn = (part: Part, kind: string) =>
-  part.cells.find((cell: Part['cells'][number]) => cell.kind === kind)?.state === 'established';
 const whyOf = (part: Part, kind: string) =>
   part.cells.find((cell: Part['cells'][number]) => cell.kind === kind)?.state ?? 'absent';
+
+// Where a reader can see the run a part's hardware cell cites. The export decides which cells are
+// established; the address a demonstration lives at is the hub's, so the map sits here. A hosted
+// part falls back to the host run, and a part with no page keeps a plain mark.
+const DEMO: Record<string, string> = {
+  'esp32-s3': '/device',
+  ice40: '/fpga',
+};
+const HOST_DEMO = '/bench';
+const demoOf = (part: Part) => DEMO[part.id] ?? (part.class === 'hosted' ? HOST_DEMO : null);
 ---
 
 <Shell
@@ -114,7 +122,7 @@ const whyOf = (part: Part, kind: string) =>
     <h2>Coverage</h2>
     <p class="section__lede">
       An orbit is a kind, an axis a platform, and their crossing a cell. The table reads the same space row by row:
-      a target, what its package carries, and the parts it compiles for.
+      a target, what its package carries, and the parts it compiles for. A ring around a mark opens the run it cites.
     </p>
     <div class="sphere" id="sphere">
       <canvas id="sphere-canvas" aria-hidden="true"></canvas>
@@ -229,17 +237,30 @@ const whyOf = (part: Part, kind: string) =>
                       {part.note ? <span class="kind">{part.note}</span> : null}
                     </th>
                     <td class="blank" />
-                    {verifiedKinds.map((kind) => (
-                      <td class="cell" title={`${part.name}: ${kind.why}, ${whyOf(part, kind.key)}`}>
+                    {verifiedKinds.map((kind) => {
+                      const state = whyOf(part, kind.key);
+                      const href = kind.key === 'hw' && state === 'established' ? demoOf(part) : null;
+                      const mark = (
                         <span
-                          class={`mark mark--${whyOf(part, kind.key) === 'established' ? 'done' : whyOf(part, kind.key) === 'impossible' ? 'none' : 'dim'}`}
+                          class={`mark mark--${state === 'established' ? 'done' : state === 'impossible' ? 'none' : 'dim'}`}
                           aria-hidden="true"
                         />
-                        <span class="visually-hidden">
-                          {kind.name}: {isOn(part, kind.key) ? 'established' : whyOf(part, kind.key)}
-                        </span>
-                      </td>
-                    ))}
+                      );
+                      return (
+                        <td class="cell" title={`${part.name}: ${kind.why}, ${state}`}>
+                          {href ? (
+                            <a class="cell__link" href={href} aria-label={`${part.name}: open the run`}>
+                              {mark}
+                            </a>
+                          ) : (
+                            mark
+                          )}
+                          <span class="visually-hidden">
+                            {kind.name}: {state}
+                          </span>
+                        </td>
+                      );
+                    })}
                     {differing.map(() => (
                       <td class="blank ship-cell" />
                     ))}
@@ -1227,6 +1248,32 @@ const whyOf = (part: Part, kind: string) =>
     inline-size: 1.6rem;
     padding-inline-end: 0.5rem;
     text-align: left;
+  }
+
+  /* A mark with a page behind it reads as a link: the ring is the affordance at rest, and the tint
+     on hover confirms the target. The box is wider than the mark, so the negative margin keeps
+     every square on one line down the column. */
+  .matrix .cell__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.35rem;
+    block-size: 1.35rem;
+    margin: -0.315rem 0 -0.315rem -0.315rem;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+    text-decoration: none;
+  }
+
+  .matrix .cell__link:hover,
+  .matrix .cell__link:focus-visible {
+    box-shadow: inset 0 0 0 1px var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+
+  .matrix .cell__link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .matrix .ships {
