@@ -83,6 +83,14 @@ const whyOf = (part: Part, kind: string) =>
         ))}
       </span>
     </p>
+    <dl class="kinds">
+      {verifiedKinds.map((kind) => (
+        <>
+          <dt>{kind.label}</dt>
+          <dd>{kind.why}.</dd>
+        </>
+      ))}
+    </dl>
     <div class="sphere" id="sphere">
       <canvas id="sphere-canvas" aria-hidden="true"></canvas>
     </div>
@@ -115,7 +123,7 @@ const whyOf = (part: Part, kind: string) =>
             <tbody>
               {group.target ? (
                 <>
-                  <tr class="row-target">
+                  <tr class:list={['row-target', hasPackage(group.target) ? 'row-target--on' : 'row-target--off']}>
                     <th scope="rowgroup">
                       <code>{group.target.id}</code>
                       <span class="kind">{group.target.class}</span>
@@ -143,7 +151,7 @@ const whyOf = (part: Part, kind: string) =>
                 </tr>
               )}
               {group.parts.map((part) => (
-                <tr class="row-part">
+                <tr class:list={['row-part', group.target && hasPackage(group.target) ? 'row-part--on' : 'row-part--off']}>
                   <th scope="row">{part.name}</th>
                   <td class="blank" />
                   {verifiedKinds.map((kind) => (
@@ -174,6 +182,7 @@ const whyOf = (part: Part, kind: string) =>
           group.parts.map((part: Part) => ({
             name: part.name,
             target: group.target?.id ?? 'no target',
+            supported: group.target ? hasPackage(group.target) : false,
             package: group.target?.package.state ?? 'unavailable',
             ships: group.target?.ships.length ?? 0,
             // The package is the target's and is drawn on its axis; the orbits are verification only.
@@ -201,6 +210,7 @@ const whyOf = (part: Part, kind: string) =>
         const style = getComputedStyle(host);
         const accent = style.getPropertyValue('--accent').trim() || '#8fb0ff';
         const ink = style.getPropertyValue('--fg-3').trim() || 'rgb(163,162,160)';
+        const paper = style.getPropertyValue('--fg').trim() || 'rgb(250,249,247)';
         const mono = style.getPropertyValue('--mono').trim() || 'ui-monospace, Menlo, monospace';
         const ground = style.getPropertyValue('--bg').trim() || 'rgb(19,18,16)';
 
@@ -288,8 +298,8 @@ const whyOf = (part: Part, kind: string) =>
 
         // A cell is the point where its orbit and its axis meet: the axis is the projected ray to the
         // part, and the orbit is the ring's projected ellipse, so the cell is the ellipse's intersection
-        // with that ray. Placing it at a radius on the ray would leave it off the drawn ring.
-        const pointOf = (cell) => {
+        // with that ray. The point is returned in the ring's own 3D frame, which also aims the click.
+        const ringOf = (cell) => {
           const surface = project(at(cell.ray.latitude, cell.ray.longitude));
           const phi = Math.atan2(surface[1] - centreY, surface[0] - centreX);
           const shell = cell.shell;
@@ -307,16 +317,12 @@ const whyOf = (part: Part, kind: string) =>
           const A = v1x * Math.sin(phi) - v1y * Math.cos(phi);
           const B = v2x * Math.sin(phi) - v2y * Math.cos(phi);
           let a = Math.atan2(-A, B);
-          let px = Math.cos(a) * v1x + Math.sin(a) * v2x;
-          let py = Math.cos(a) * v1y + Math.sin(a) * v2y;
-          if (px * Math.cos(phi) + py * Math.sin(phi) < 0) {
-            a += Math.PI;
-            px = -px;
-            py = -py;
-          }
-          const depth = project([Math.cos(a) * r * ux, Math.sin(a) * r, Math.cos(a) * r * uz])[2];
-          return [centreX + px, centreY + py, depth];
+          const px = Math.cos(a) * v1x + Math.sin(a) * v2x;
+          const py = Math.cos(a) * v1y + Math.sin(a) * v2y;
+          if (px * Math.cos(phi) + py * Math.sin(phi) < 0) a += Math.PI;
+          return [Math.cos(a) * r * ux, Math.sin(a) * r, Math.cos(a) * r * uz];
         };
+        const pointOf = (cell) => project(ringOf(cell));
 
         const draw = () => {
           context.setTransform(1, 0, 0, 1, 0, 0);
@@ -350,15 +356,20 @@ const whyOf = (part: Part, kind: string) =>
             context.stroke();
           });
 
-          // The axes run from the centre to the silhouette, so every cell on a ray stays on the drawn
-          // line. The part's own point on the sphere is inside the silhouette, and its name stands just
-          // outside the edge.
+          // The axes run from the centre to the canvas edge, so the space continues past the orbits
+          // instead of ending at a ball. The part's own point on the sphere is inside the silhouette,
+          // and its name stands at the edge, inside the canvas.
           for (const ray of rays) {
             const surface = project(at(ray.latitude, ray.longitude));
             const dx = surface[0] - centreX;
             const dy = surface[1] - centreY;
             const length = Math.hypot(dx, dy) || 1;
-            const tip = [centreX + (dx / length) * radius, centreY + (dy / length) * radius];
+            const ux = dx / length;
+            const uy = dy / length;
+            const reachX = Math.abs(ux) > 1e-6 ? width / 2 / Math.abs(ux) : Infinity;
+            const reachY = Math.abs(uy) > 1e-6 ? height / 2 / Math.abs(uy) : Infinity;
+            const reach = Math.min(reachX, reachY);
+            const tip = [centreX + ux * reach, centreY + uy * reach];
             context.beginPath();
             context.moveTo(centreX, centreY);
             context.lineTo(tip[0], tip[1]);
@@ -422,9 +433,9 @@ const whyOf = (part: Part, kind: string) =>
             }
           }
 
-          // A part is named at the end of its ray. The far side is dimmed, so the whole lattice stays
-          // legible while a near name always reads over a far one. Two names that land on the same
-          // place are pushed apart, and a name that moved keeps a leader to its tip.
+          // A part is named at the canvas edge, inside the frame. The name is white where the target
+          // has a package and dim where it has none, so the platforms the build reaches read at once
+          // against the ones it does not. A soft shadow keeps a name legible without an opaque box.
           context.font = `500 10px ${mono}`;
           context.textBaseline = 'middle';
           const labels = rays.map((ray) => {
@@ -434,20 +445,23 @@ const whyOf = (part: Part, kind: string) =>
             const length = Math.hypot(dx, dy) || 1;
             const ux = dx / length;
             const uy = dy / length;
-            const tip = [centreX + ux * radius, centreY + uy * radius, surface[2]];
+            const reachX = Math.abs(ux) > 1e-6 ? width / 2 / Math.abs(ux) : Infinity;
+            const reachY = Math.abs(uy) > 1e-6 ? height / 2 / Math.abs(uy) : Infinity;
+            const reach = Math.min(reachX, reachY);
+            const tip = [centreX + ux * reach, centreY + uy * reach, surface[2]];
             const name = ray.part.name;
-            const x = tip[0] + ux * 13;
-            const y = tip[1] + uy * 13;
+            const x = tip[0] - ux * 26;
+            const y = tip[1] - uy * 26;
             const textWidth = context.measureText(name).width;
-            // A name near an edge turns inward rather than running off the canvas.
-            let left = dx >= 0;
+            // The name sits inside its edge; a name that would still leave the canvas turns inward.
+            let left = ux < 0;
             if (left && x + textWidth > width - 4) left = false;
             if (!left && x - textWidth < 4) left = true;
-            return { name, tip, x, y, textWidth, left, depth: surface[2] };
+            return { name, x, y, textWidth, left, depth: surface[2], supported: ray.part.supported };
           });
 
           labels.sort((a, b) => a.y - b.y);
-          const gap = 12;
+          const gap = 14;
           const spanOf = (label) => [
             label.left ? label.x : label.x - label.textWidth,
             label.left ? label.x + label.textWidth : label.x,
@@ -467,28 +481,16 @@ const whyOf = (part: Part, kind: string) =>
           }
           for (const label of labels) {
             const y = Math.max(12, Math.min(height - 12, label.y));
-            if (Math.hypot(label.x - label.tip[0], y - label.tip[1]) > 4) {
-              context.beginPath();
-              context.moveTo(label.tip[0], label.tip[1]);
-              context.lineTo(label.x, y);
-              context.globalAlpha = 0.18;
-              context.strokeStyle = ink;
-              context.lineWidth = 0.7;
-              context.stroke();
-            }
-            const alpha = 0.12 + 0.78 * ((label.depth + 1) / 2);
+            const near = (label.depth + 1) / 2;
+            const alpha = label.supported ? 0.55 + 0.45 * near : 0.1 + 0.24 * near;
             context.textAlign = label.left ? 'left' : 'right';
-            // The ground behind the letters is opaque, so a ring or a leader does not show through a
-            // name; the letters themselves keep the depth's tone.
-            context.globalAlpha = 0.9;
-            context.fillStyle = ground;
-            context.fillRect(label.left ? label.x - 2 : label.x - label.textWidth - 2, y - 5, label.textWidth + 4, 11);
-            context.lineWidth = 3;
-            context.strokeStyle = ground;
-            context.strokeText(label.name, label.x, y);
             context.globalAlpha = alpha;
-            context.fillStyle = ink;
+            context.fillStyle = label.supported ? paper : ink;
+            // A soft ground shadow, not an opaque box, so the space stays visible behind the name.
+            context.shadowColor = ground;
+            context.shadowBlur = 4;
             context.fillText(label.name, label.x, y);
+            context.shadowBlur = 0;
           }
 
           // A ring names itself: the kind sits at the top of the ring, one label for each nested orbit,
@@ -499,25 +501,23 @@ const whyOf = (part: Part, kind: string) =>
           shells.forEach((shell) => {
             const top = project([0, shell.radius, 0]);
             const label = shell.kind.label;
-            const textWidth = context.measureText(label).width;
             const x = centreX + 8;
             const y = Math.max(10, Math.min(height - 10, top[1]));
             context.textAlign = 'left';
             context.globalAlpha = 0.9;
-            context.fillStyle = ground;
-            context.fillRect(x - 2, y - 5, textWidth + 4, 11);
-            context.lineWidth = 3;
-            context.strokeStyle = ground;
-            context.strokeText(label, x, y);
             context.fillStyle = accent;
+            context.shadowColor = ground;
+            context.shadowBlur = 4;
             context.fillText(label, x, y);
+            context.shadowBlur = 0;
           });
 
           if (picked) {
+            const point = pointOf(picked.cell);
             context.globalAlpha = 1;
             context.strokeStyle = accent;
             context.lineWidth = 1.2;
-            context.strokeRect(picked.point[0] - 7, picked.point[1] - 7, 14, 14);
+            context.strokeRect(point[0] - 7, point[1] - 7, 14, 14);
           }
 
           context.globalAlpha = 1;
@@ -571,9 +571,12 @@ const whyOf = (part: Part, kind: string) =>
         // object would. The motion is measured per move and decays; a reduced-motion reader gets none.
         let dragging = null;
         let spinning = null;
+        let turning = null;
         const still = () => {
           if (spinning !== null) cancelAnimationFrame(spinning);
+          if (turning !== null) cancelAnimationFrame(turning);
           spinning = null;
+          turning = null;
         };
         const spin = (azimuthSpeed, elevationSpeed) => {
           if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
@@ -583,7 +586,7 @@ const whyOf = (part: Part, kind: string) =>
             const elapsed = Math.min(now - previous, 32);
             previous = now;
             azimuth += azimuthSpeed * elapsed;
-            elevation = Math.max(-70 * degrees, Math.min(70 * degrees, elevation + elevationSpeed * elapsed));
+            elevation = Math.max(-85 * degrees, Math.min(85 * degrees, elevation + elevationSpeed * elapsed));
             const decay = Math.exp(-elapsed / 220);
             azimuthSpeed *= decay;
             elevationSpeed *= decay;
@@ -591,6 +594,35 @@ const whyOf = (part: Part, kind: string) =>
             spinning = Math.hypot(azimuthSpeed, elevationSpeed) > 0.00008 ? requestAnimationFrame(step) : null;
           };
           spinning = requestAnimationFrame(step);
+        };
+
+        // A click brings its crossing to the front: the rotation is chosen so the cell's ring point
+        // faces the camera, which puts it at the centre of the space.
+        const focusOn = (cell) => {
+          still();
+          const [px, py, pz] = ringOf(cell);
+          const horizontal = Math.hypot(px, pz) || 1;
+          let targetAzimuth = Math.atan2(-px, pz);
+          targetAzimuth += Math.round((azimuth - targetAzimuth) / (Math.PI * 2)) * Math.PI * 2;
+          const targetElevation = Math.max(-85 * degrees, Math.min(85 * degrees, Math.atan2(py, horizontal)));
+          if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            azimuth = targetAzimuth;
+            elevation = targetElevation;
+            draw();
+            return;
+          }
+          const startAzimuth = azimuth;
+          const startElevation = elevation;
+          const started = performance.now();
+          const step = (now) => {
+            const t = Math.min((now - started) / 420, 1);
+            const ease = 1 - Math.pow(1 - t, 3);
+            azimuth = startAzimuth + (targetAzimuth - startAzimuth) * ease;
+            elevation = startElevation + (targetElevation - startElevation) * ease;
+            draw();
+            turning = t < 1 ? requestAnimationFrame(step) : null;
+          };
+          turning = requestAnimationFrame(step);
         };
 
         canvas.addEventListener('pointerdown', (event) => {
@@ -621,7 +653,7 @@ const whyOf = (part: Part, kind: string) =>
             dragging.lastAt = now;
             azimuth = dragging.azimuth - (event.clientX - dragging.x) * 0.008;
             const next = dragging.elevation + (event.clientY - dragging.y) * 0.006;
-            elevation = Math.max(-70 * degrees, Math.min(70 * degrees, next));
+            elevation = Math.max(-85 * degrees, Math.min(85 * degrees, next));
             picked = null;
             readout.textContent = rest();
             draw();
@@ -659,10 +691,20 @@ const whyOf = (part: Part, kind: string) =>
           if (canvas.hasPointerCapture?.(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
           if (motion) spin(motion[0], motion[1]);
         };
-        canvas.addEventListener('pointerup', release);
+        canvas.addEventListener('pointerup', (event) => {
+          const start = dragging;
+          const moved = start ? Math.hypot(event.clientX - start.x, event.clientY - start.y) : 0;
+          release(event);
+          if (!start || moved >= 4) return;
+          const hit = pickAt(event.offsetX, event.offsetY);
+          if (!hit) return;
+          picked = hit;
+          readout.textContent = describe(hit.cell);
+          focusOn(hit.cell);
+        });
         canvas.addEventListener('pointercancel', release);
         canvas.addEventListener('pointerleave', () => {
-          if (!dragging) {
+          if (!dragging && !turning) {
             canvas.style.cursor = '';
             if (picked) {
               picked = null;
@@ -847,6 +889,24 @@ const whyOf = (part: Part, kind: string) =>
     color: var(--fg-2);
   }
 
+  /* A platform the build reaches carries a white name; one it does not carries a dim one. The
+     package square on the target row is the same fact, repeated where the row begins. */
+  .matrix .row-target--off code {
+    color: var(--fg-3);
+  }
+
+  .matrix .row-target--off .kind {
+    color: color-mix(in srgb, var(--fg-3) 60%, var(--bg));
+  }
+
+  .matrix .row-part--on th {
+    color: var(--fg);
+  }
+
+  .matrix .row-part--off th {
+    color: color-mix(in srgb, var(--fg-3) 70%, var(--bg));
+  }
+
   .matrix .pkg {
     min-inline-size: 3rem;
   }
@@ -973,6 +1033,28 @@ const whyOf = (part: Part, kind: string) =>
     color: var(--accent);
   }
 
+  /* The six names are the orbits; their one-line meanings sit in the legend with them. */
+  .kinds {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr);
+    gap: 0.25rem 1rem;
+    margin: 0.7rem 0 0;
+    max-inline-size: 88ch;
+    font-size: 0.8em;
+    line-height: 1.5;
+    color: var(--fg-3);
+  }
+
+  .kinds dt {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    color: var(--accent);
+  }
+
+  .kinds dd {
+    margin: 0;
+  }
+
   .ready {
     display: grid;
     grid-template-columns: minmax(10rem, max-content) 1fr;
@@ -1080,6 +1162,10 @@ const whyOf = (part: Part, kind: string) =>
 
     .matrix .row-part th {
       padding-inline-start: 0.8rem;
+    }
+
+    .kinds {
+      grid-template-columns: max-content 1fr;
     }
 
     .ready {
