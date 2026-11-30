@@ -216,6 +216,7 @@
     {
       "id": "esp32-s3",
       "name": "ESP32-S3",
+      "note": null,
       "class": "bare metal",
       "target": "xtensa-esp32s3-none-elf",
       "cells": [
@@ -256,6 +257,7 @@
     {
       "id": "esp32-c6",
       "name": "ESP32-C6",
+      "note": null,
       "class": "bare metal",
       "target": "riscv32imac-unknown-none-elf",
       "cells": [
@@ -296,6 +298,7 @@
     {
       "id": "nrf52840",
       "name": "nRF52840",
+      "note": null,
       "class": "bare metal",
       "target": "thumbv7em-none-eabihf",
       "cells": [
@@ -334,6 +337,7 @@
     {
       "id": "stm32f4",
       "name": "STM32F4",
+      "note": null,
       "class": "bare metal",
       "target": "thumbv7em-none-eabihf",
       "cells": [
@@ -372,6 +376,7 @@
     {
       "id": "stm32f7",
       "name": "STM32F7 and H7",
+      "note": null,
       "class": "bare metal",
       "target": "thumbv7em-none-eabihf",
       "cells": [
@@ -408,6 +413,7 @@
     {
       "id": "stm32h5",
       "name": "STM32H5",
+      "note": null,
       "class": "bare metal",
       "target": "thumbv8m.main-none-eabihf",
       "cells": [
@@ -443,7 +449,8 @@
     },
     {
       "id": "ice40",
-      "name": "iCE40 FPGA",
+      "name": "iCE40 UP5K",
+      "note": "Upduino 3.1, the tagma decoder demo",
       "class": "bare metal",
       "target": null,
       "cells": [
@@ -482,6 +489,7 @@
     {
       "id": "x86-64",
       "name": "x86_64 Linux",
+      "note": null,
       "class": "hosted",
       "target": "x86_64-unknown-linux-gnu",
       "cells": [
@@ -524,6 +532,7 @@
     {
       "id": "aarch64",
       "name": "aarch64 Linux",
+      "note": null,
       "class": "hosted",
       "target": "aarch64-unknown-linux-gnu",
       "cells": [
@@ -564,6 +573,7 @@
     {
       "id": "riscv64",
       "name": "riscv64 Linux",
+      "note": null,
       "class": "hosted",
       "target": "riscv64gc-unknown-linux-gnu",
       "cells": [
@@ -600,6 +610,7 @@
     {
       "id": "armv7",
       "name": "armv7 Linux",
+      "note": null,
       "class": "hosted",
       "target": "armv7-unknown-linux-gnueabihf",
       "cells": [

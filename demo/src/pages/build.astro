@@ -54,10 +54,7 @@ const whyOf = (part: Part, kind: string) =>
     <p class="hero__product"><span class="product-tag">Ktema</span></p>
     <h1>Build Space</h1>
     <p class="lede">
-      Ktema is the record engine: a record is found at the address its own fields compute, so a read maintains no index.
-      The space and the table below read one set of facts at two distances: the six kinds of verification the engine is
-      held to, and every part it reaches, from a part with no operating system to a Linux host. An accent mark is
-      evidence recorded today; a crossed mark is a cell the part cannot carry.
+      Every target the build runs on, what each ships, and what is verified for each part it reaches.
     </p>
     <p class="phase">
       <span class="phase__label">PoC partner phase</span> The covered cells are the PoC scope. The build is pre-commercial
@@ -89,7 +86,7 @@ const whyOf = (part: Part, kind: string) =>
       <canvas id="sphere-canvas" aria-hidden="true"></canvas>
     </div>
     <p class="sphere__readout" id="sphere-readout" aria-live="polite">
-      {drawn.length} cells: an orbit a kind, an axis a platform, a crossing a cell. Drag to turn, scroll to zoom.
+      {drawn.length} cells. Click a dot, an orbit, or an axis to read it. Drag to turn, scroll to zoom.
     </p>
     <div class="matrix-wrap">
       <table class="matrix">
@@ -137,16 +134,19 @@ const whyOf = (part: Part, kind: string) =>
                     <td colspan={verifiedKinds.length + 2}>{group.target.ships.join(', ')}</td>
                   </tr>
                 </>
-              ) : (
-                <tr class="row-group">
-                  <th scope="colgroup" colspan={kinds.length + 2}>
-                    No target
-                  </th>
-                </tr>
-              )}
+              ) : null}
               {group.parts.map((part) => (
-                <tr class:list={['row-part', group.target && hasPackage(group.target) ? 'row-part--on' : 'row-part--off']}>
-                  <th scope="row">{part.name}</th>
+                <tr
+                  class:list={[
+                    'row-part',
+                    !group.target && 'row-part--lead',
+                    group.target && hasPackage(group.target) ? 'row-part--on' : 'row-part--off',
+                  ]}
+                >
+                  <th scope="row">
+                    {part.name}
+                    {part.note ? <span class="kind">{part.note}</span> : null}
+                  </th>
                   <td class="blank" />
                   {verifiedKinds.map((kind) => (
                     <td class="cell" title={`${part.name}: ${kind.why}, ${whyOf(part, kind.key)}`}>
@@ -175,7 +175,8 @@ const whyOf = (part: Part, kind: string) =>
         rays: offerGroups.flatMap((group) =>
           group.parts.map((part: Part) => ({
             name: part.name,
-            target: group.target?.id ?? 'no target',
+            target: group.target?.id ?? null,
+            note: part.note,
             supported: group.target ? hasPackage(group.target) : false,
             package: group.target?.package.state ?? 'unavailable',
             ships: group.target?.ships.length ?? 0,
@@ -277,6 +278,7 @@ const whyOf = (part: Part, kind: string) =>
         let centreY = 0;
         let picked = null;
         let selected = null;
+        let hitBoxes = [];
         let pulseStart = 0;
         let pulseFrame = null;
         let zoom = 1;
@@ -321,32 +323,72 @@ const whyOf = (part: Part, kind: string) =>
         };
         const pointOf = (cell) => project(ringOf(cell));
 
+        // An axis runs from the centre to the canvas edge, and a ring is its own projected ellipse.
+        // Drawing and hit-testing read both from here, so a click lands on what the reader sees.
+        const rayEdge = (ray) => {
+          const surface = project(at(ray.latitude, ray.longitude));
+          const dx = surface[0] - centreX;
+          const dy = surface[1] - centreY;
+          const length = Math.hypot(dx, dy) || 1;
+          const ux = dx / length;
+          const uy = dy / length;
+          const reachX = Math.abs(ux) > 1e-6 ? width / 2 / Math.abs(ux) : Infinity;
+          const reachY = Math.abs(uy) > 1e-6 ? height / 2 / Math.abs(uy) : Infinity;
+          return { ux, uy, reach: Math.min(reachX, reachY) };
+        };
+
+        const ringPoints = (shell) => {
+          const tilt = shell.index * 32 * degrees;
+          const ux = Math.cos(tilt);
+          const uz = Math.sin(tilt);
+          const points = [];
+          for (let step = 0; step <= 96; step += 1) {
+            const angle = (step / 96) * Math.PI * 2;
+            points.push(
+              project([
+                Math.cos(angle) * shell.radius * ux,
+                Math.sin(angle) * shell.radius,
+                Math.cos(angle) * shell.radius * uz,
+              ]),
+            );
+          }
+          return points;
+        };
+
+        const strokePoints = (points) => {
+          context.beginPath();
+          points.forEach((point, index) => {
+            if (index === 0) context.moveTo(point[0], point[1]);
+            else context.lineTo(point[0], point[1]);
+          });
+        };
+
+        const strokeRay = (ray) => {
+          const { ux, uy, reach } = rayEdge(ray);
+          context.beginPath();
+          context.moveTo(centreX, centreY);
+          context.lineTo(centreX + ux * reach, centreY + uy * reach);
+        };
+
+        const outlinePoint = (point, size) => {
+          context.beginPath();
+          context.strokeRect(point[0] - size, point[1] - size, size * 2, size * 2);
+        };
+
         const draw = () => {
           context.setTransform(1, 0, 0, 1, 0, 0);
           context.clearRect(0, 0, canvas.width, canvas.height);
           const ratio = canvas.width / Math.max(width, 1);
           context.setTransform(ratio, 0, 0, ratio, 0, 0);
+          hitBoxes = [];
 
           // The shells. A sphere projects to a circle of its own radius whatever the camera does, so
           // these hold their size and their label positions while everything inside turns.
           // Each shell is one great circle, tilted a little further than the one inside it. Coplanar
           // rings read as a disc; rings that cross read as nested spheres, which is what the nesting
           // is. The silhouette is left out because it would hide the crossings.
-          shells.forEach((shell, index) => {
-            const tilt = index * 32 * degrees;
-            const ux = Math.cos(tilt);
-            const uz = Math.sin(tilt);
-            context.beginPath();
-            for (let step = 0; step <= 96; step += 1) {
-              const angle = (step / 96) * Math.PI * 2;
-              const point = project([
-                Math.cos(angle) * shell.radius * ux,
-                Math.sin(angle) * shell.radius,
-                Math.cos(angle) * shell.radius * uz,
-              ]);
-              if (step === 0) context.moveTo(point[0], point[1]);
-              else context.lineTo(point[0], point[1]);
-            }
+          shells.forEach((shell) => {
+            strokePoints(ringPoints(shell));
             context.globalAlpha = 0.14 + 0.2 * shell.radius;
             context.strokeStyle = ink;
             context.lineWidth = 0.9;
@@ -357,21 +399,10 @@ const whyOf = (part: Part, kind: string) =>
           // instead of ending at a ball. The part's own point on the sphere is inside the silhouette,
           // and its name stands at the edge, inside the canvas.
           for (const ray of rays) {
-            const surface = project(at(ray.latitude, ray.longitude));
-            const dx = surface[0] - centreX;
-            const dy = surface[1] - centreY;
-            const length = Math.hypot(dx, dy) || 1;
-            const ux = dx / length;
-            const uy = dy / length;
-            const reachX = Math.abs(ux) > 1e-6 ? width / 2 / Math.abs(ux) : Infinity;
-            const reachY = Math.abs(uy) > 1e-6 ? height / 2 / Math.abs(uy) : Infinity;
-            const reach = Math.min(reachX, reachY);
-            const tip = [centreX + ux * reach, centreY + uy * reach];
-            context.beginPath();
-            context.moveTo(centreX, centreY);
-            context.lineTo(tip[0], tip[1]);
+            const depth = project(at(ray.latitude, ray.longitude))[2];
+            strokeRay(ray);
             context.strokeStyle = ink;
-            context.globalAlpha = 0.05 + 0.15 * Math.max(0, (surface[2] + 1) / 2);
+            context.globalAlpha = 0.05 + 0.15 * Math.max(0, (depth + 1) / 2);
             context.lineWidth = 0.8;
             context.stroke();
           }
@@ -430,51 +461,49 @@ const whyOf = (part: Part, kind: string) =>
             }
           }
 
-          // The clicked cell names its own row and column: its orbit and its axis are drawn again in
-          // the point colour, held while the view turns to it, then blinked three times before the
-          // view goes back to the frame it was left in.
+          // What a click selected is drawn in the point colour. A cell names the orbit and the axis
+          // it sits on; an axis names its platform and lights that platform's cells; an orbit names
+          // its kind and lights the cells on it. The highlight blinks three times and then clears,
+          // and the camera stays where the click put it.
           if (selected) {
             const elapsed = performance.now() - pulseStart;
             const settled = 600;
             const beat = 600;
             const blinking = elapsed >= settled && ((elapsed - settled) / beat) % 1 < 0.5;
             const glow = blinking || elapsed < settled ? 1 : 0.08;
-            const shell = selected.shell;
-            const tilt = shell.index * 32 * degrees;
-            const ux = Math.cos(tilt);
-            const uz = Math.sin(tilt);
-            context.beginPath();
-            for (let step = 0; step <= 96; step += 1) {
-              const angle = (step / 96) * Math.PI * 2;
-              const point = project([
-                Math.cos(angle) * shell.radius * ux,
-                Math.sin(angle) * shell.radius,
-                Math.cos(angle) * shell.radius * uz,
-              ]);
-              if (step === 0) context.moveTo(point[0], point[1]);
-              else context.lineTo(point[0], point[1]);
-            }
-            context.globalAlpha = glow;
-            context.strokeStyle = accent;
-            context.lineWidth = 1.6;
-            context.stroke();
 
-            const surface = project(at(selected.ray.latitude, selected.ray.longitude));
-            const dx = surface[0] - centreX;
-            const dy = surface[1] - centreY;
-            const length = Math.hypot(dx, dy) || 1;
-            const ax = dx / length;
-            const ay = dy / length;
-            const reachX = Math.abs(ax) > 1e-6 ? width / 2 / Math.abs(ax) : Infinity;
-            const reachY = Math.abs(ay) > 1e-6 ? height / 2 / Math.abs(ay) : Infinity;
-            const reach = Math.min(reachX, reachY);
-            context.beginPath();
-            context.moveTo(centreX, centreY);
-            context.lineTo(centreX + ax * reach, centreY + ay * reach);
-            context.globalAlpha = glow;
             context.strokeStyle = accent;
-            context.lineWidth = 1.3;
-            context.stroke();
+            context.globalAlpha = glow;
+            context.lineWidth = 1.6;
+
+            if (selected.type === 'cell') {
+              strokePoints(ringPoints(selected.cell.shell));
+              context.stroke();
+              context.lineWidth = 1.3;
+              strokeRay(selected.cell.ray);
+              context.stroke();
+              context.lineWidth = 1.2;
+              outlinePoint(pointOf(selected.cell), 9);
+              context.stroke();
+            } else if (selected.type === 'axis') {
+              strokeRay(selected.ray);
+              context.stroke();
+              context.lineWidth = 1.1;
+              for (const cell of cells) {
+                if (cell.ray !== selected.ray) continue;
+                outlinePoint(pointOf(cell), 9);
+                context.stroke();
+              }
+            } else {
+              strokePoints(ringPoints(selected.shell));
+              context.stroke();
+              context.lineWidth = 1.1;
+              for (const cell of cells) {
+                if (cell.shell !== selected.shell) continue;
+                outlinePoint(pointOf(cell), 9);
+                context.stroke();
+              }
+            }
           }
 
           // A part is named at the canvas edge, inside the frame. The name is white where the target
@@ -501,7 +530,7 @@ const whyOf = (part: Part, kind: string) =>
             let left = ux < 0;
             if (left && x + textWidth > width - 4) left = false;
             if (!left && x - textWidth < 4) left = true;
-            return { name, x, y, textWidth, left, depth: surface[2], supported: ray.part.supported };
+            return { name, x, y, textWidth, left, depth: surface[2], supported: ray.part.supported, ray };
           });
 
           labels.sort((a, b) => a.y - b.y);
@@ -534,6 +563,13 @@ const whyOf = (part: Part, kind: string) =>
             context.shadowColor = ground;
             context.shadowBlur = 4;
             context.fillText(label.name, label.x, y);
+            hitBoxes.push({
+              subject: { type: 'axis', ray: label.ray },
+              x: label.left ? label.x : label.x - label.textWidth,
+              y: y - 9,
+              width: label.textWidth,
+              height: 18,
+            });
             context.shadowBlur = 0;
           }
 
@@ -554,14 +590,31 @@ const whyOf = (part: Part, kind: string) =>
             context.shadowBlur = 4;
             context.fillText(label, x, y);
             context.shadowBlur = 0;
+            hitBoxes.push({
+              subject: { type: 'orbit', shell },
+              x,
+              y: y - 9,
+              width: context.measureText(label).width,
+              height: 18,
+            });
           });
 
+          // Hover marks the subject the readout already names, faintly, so what a click will do is
+          // visible before it is done.
           if (picked) {
-            const point = pointOf(picked.cell);
-            context.globalAlpha = 1;
             context.strokeStyle = accent;
-            context.lineWidth = 1.2;
-            context.strokeRect(point[0] - 7, point[1] - 7, 14, 14);
+            context.globalAlpha = 0.45;
+            context.lineWidth = 1.1;
+            if (picked.type === 'cell') {
+              outlinePoint(pointOf(picked.cell), 8);
+              context.stroke();
+            } else if (picked.type === 'axis') {
+              strokeRay(picked.ray);
+              context.stroke();
+            } else {
+              strokePoints(ringPoints(picked.shell));
+              context.stroke();
+            }
           }
 
           context.globalAlpha = 1;
@@ -579,36 +632,136 @@ const whyOf = (part: Part, kind: string) =>
           draw();
         };
 
-        const describe = (cell) => {
+        const stateOf = (ray, shell) => ray.part.states[shell.index];
+        const whereOf = (part) => part.target ?? part.note ?? '';
+        const nameOf = (shell) => shell.kind.name.toLowerCase();
+        const listOf = (items) =>
+          items.length <= 1
+            ? (items[0] ?? '')
+            : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+        const packageOf = (part) =>
+          part.package === 'available' ? `package available, ${part.ships} files` : 'no package';
+
+        const describeCell = (cell) => {
           const state =
             cell.state === 'established'
               ? 'established'
               : cell.state === 'impossible'
                 ? 'not possible here'
                 : 'not established yet';
-          const pkg =
-            cell.ray.part.package === 'available'
-              ? `package available, ${cell.ray.part.ships} files`
-              : 'no package';
-          return `${cell.name} \u00b7 ${cell.ray.part.target} \u00b7 ${cell.shell.kind.name} \u00b7 ${state} \u00b7 ${pkg}`;
+          return `${cell.name} \u00b7 ${whereOf(cell.ray.part)} \u00b7 ${cell.shell.kind.name} \u00b7 ${state} \u00b7 ${packageOf(cell.ray.part)}`;
         };
 
-        const rest = () =>
-          `${cells.length} cells: an orbit a kind, an axis a platform, a crossing a cell. Drag to turn, scroll to zoom.`;
+        // A platform is read across its orbits: what it verified, and on how many orbits nothing was
+        // recorded or nothing can be.
+        const describeAxis = (ray) => {
+          const part = ray.part;
+          const verified = shells.filter((shell) => stateOf(ray, shell) === 'established').map(nameOf);
+          const absent = shells.filter((shell) => stateOf(ray, shell) === 'absent').length;
+          const impossible = shells.filter((shell) => stateOf(ray, shell) === 'impossible').length;
+          const clauses = [
+            part.name,
+            whereOf(part),
+            verified.length ? `${listOf(verified)} verified` : 'no verification recorded',
+          ];
+          if (absent) clauses.push(`no evidence on ${absent}`);
+          if (impossible) clauses.push(`not possible on ${impossible}`);
+          clauses.push(packageOf(part));
+          return clauses.join(' \u00b7 ');
+        };
 
-        const pickAt = (x, y) => {
-          let best = null;
-          let bestDepth = -Infinity;
-          for (const cell of cells) {
-            const point = pointOf(cell);
-            const distance = Math.hypot(point[0] - x, point[1] - y);
-            if (distance > 14) continue;
-            if (point[2] > bestDepth) {
-              bestDepth = point[2];
-              best = { cell, point };
-            }
+        // An orbit is read across the platforms: how many verified it, and how many could not.
+        const describeOrbit = (shell) => {
+          const count = (state) => rays.filter((ray) => stateOf(ray, shell) === state).length;
+          const verified = count('established');
+          const absent = count('absent');
+          const impossible = count('impossible');
+          const clauses = [
+            shell.kind.name,
+            verified ? `${verified} of ${rays.length} parts verified` : 'no part verified yet',
+          ];
+          if (absent) clauses.push(`no evidence on ${absent}`);
+          if (impossible) clauses.push(`not possible on ${impossible}`);
+          return clauses.join(' \u00b7 ');
+        };
+
+        const describeSubject = (subject) =>
+          subject.type === 'cell'
+            ? describeCell(subject.cell)
+            : subject.type === 'axis'
+              ? describeAxis(subject.ray)
+              : describeOrbit(subject.shell);
+
+        const rest = () =>
+          `${cells.length} cells. Click a dot, an orbit, or an axis to read it. Drag to turn, scroll to zoom.`;
+
+        const segmentGap = (x, y, ux, uy, reach) => {
+          const along = Math.max(0, Math.min(reach, (x - centreX) * ux + (y - centreY) * uy));
+          // Inside the innermost ring every axis is within a few pixels of the centre, so an axis is
+          // only picked once the click is out on the field.
+          if (along < radius * 0.3) return Infinity;
+          return Math.hypot(x - (centreX + ux * along), y - (centreY + uy * along));
+        };
+
+        const pathGap = (x, y, points) => {
+          let best = Infinity;
+          for (let index = 1; index < points.length; index += 1) {
+            const [ax, ay] = points[index - 1];
+            const [bx, by] = points[index];
+            const dx = bx - ax;
+            const dy = by - ay;
+            const span = dx * dx + dy * dy || 1;
+            const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / span));
+            best = Math.min(best, Math.hypot(x - (ax + dx * t), y - (ay + dy * t)));
           }
           return best;
+        };
+
+        const subjectOf = (subject) => (subject ? (subject.cell ?? subject.ray ?? subject.shell) : null);
+
+        // A click names one of the three readings the space offers: a crossing, an axis, or an orbit.
+        // A name, a crossing, then a line, because that is the order they are read in.
+        const pickAt = (x, y) => {
+          let cell = null;
+          let cellDepth = -Infinity;
+          for (const candidate of cells) {
+            const point = pointOf(candidate);
+            if (Math.hypot(point[0] - x, point[1] - y) > 13) continue;
+            if (point[2] > cellDepth) {
+              cellDepth = point[2];
+              cell = candidate;
+            }
+          }
+          if (cell) return { type: 'cell', cell };
+
+          for (const box of hitBoxes) {
+            if (x < box.x - 2 || x > box.x + box.width + 2) continue;
+            if (y < box.y || y > box.y + box.height) continue;
+            return box.subject;
+          }
+
+          let axis = null;
+          let axisGap = 8;
+          for (const candidate of rays) {
+            const { ux, uy, reach } = rayEdge(candidate);
+            const gap = segmentGap(x, y, ux, uy, reach);
+            if (gap < axisGap) {
+              axisGap = gap;
+              axis = candidate;
+            }
+          }
+          let orbit = null;
+          let orbitGap = 8;
+          for (const candidate of shells) {
+            const gap = pathGap(x, y, ringPoints(candidate));
+            if (gap < orbitGap) {
+              orbitGap = gap;
+              orbit = candidate;
+            }
+          }
+          if (axis && (!orbit || axisGap <= orbitGap)) return { type: 'axis', ray: axis };
+          if (orbit) return { type: 'orbit', shell: orbit };
+          return null;
         };
 
         // A drag that lets go keeps turning and settles, so the ball answers a hand the way a physical
@@ -646,9 +799,8 @@ const whyOf = (part: Part, kind: string) =>
           spinning = requestAnimationFrame(step);
         };
 
-        // A rotation to a stated azimuth and elevation, eased over 420ms. A click uses it twice:
-        // once to bring the cell to the centre and read its row and column, once to put the view
-        // back where it was.
+        // A rotation to a stated azimuth and elevation, eased over 420ms, so a click on a cell
+        // brings it to the centre. The view stays there; only the highlight is cleared afterwards.
         const turnTo = (targetAzimuth, targetElevation) => {
           if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
             azimuth = targetAzimuth;
@@ -718,10 +870,10 @@ const whyOf = (part: Part, kind: string) =>
           }
           const under = pickAt(event.offsetX, event.offsetY);
           canvas.style.cursor = under ? 'pointer' : 'grab';
-          const changed = (under?.cell ?? null) !== (picked?.cell ?? null);
+          const changed = subjectOf(under) !== subjectOf(picked);
           picked = under;
           if (changed) {
-            readout.textContent = under ? describe(under.cell) : rest();
+            readout.textContent = under ? describeSubject(under) : rest();
             draw();
           }
         });
@@ -762,10 +914,8 @@ const whyOf = (part: Part, kind: string) =>
             draw();
             return;
           }
-          const beforeAzimuth = azimuth;
-          const beforeElevation = elevation;
           picked = hit;
-          selected = hit.cell;
+          selected = hit;
           pulseStart = performance.now();
           if (pulseFrame !== null) cancelAnimationFrame(pulseFrame);
           const blink = () => {
@@ -777,11 +927,11 @@ const whyOf = (part: Part, kind: string) =>
             }
             pulseFrame = null;
             selected = null;
-            turnTo(beforeAzimuth, beforeElevation);
+            draw();
           };
           pulseFrame = requestAnimationFrame(blink);
-          readout.textContent = describe(hit.cell);
-          focusOn(hit.cell);
+          readout.textContent = describeSubject(hit);
+          if (hit.type === 'cell') focusOn(hit.cell);
         });
         canvas.addEventListener('pointercancel', release);
         canvas.addEventListener('pointerleave', () => {
@@ -968,6 +1118,11 @@ const whyOf = (part: Part, kind: string) =>
     font-weight: 400;
     font-size: 0.9em;
     color: var(--fg-2);
+  }
+
+  /* A part with no target opens its own group, so it takes the gap a target row would have given it. */
+  .matrix .row-part--lead th {
+    padding-block-start: 1.5rem;
   }
 
   /* A platform the build reaches carries a white name; one it does not carries a dim one. The
