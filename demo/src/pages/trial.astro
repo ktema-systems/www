@@ -27,11 +27,6 @@ const available = targets.filter((target) => target.package.state === 'available
 const preparing = targets.filter((target) => target.package.state === 'in preparation').length;
 const planned = targets.filter((target) => target.package.state === 'planned').length;
 
-// The two kinds a target can be verified by. The rest of the lattice is read in the grid above.
-const axes = ['hw', 'emu'];
-
-const label = (kind: string) => kinds.find((entry: Kind) => entry.key === kind)?.label ?? kind;
-const nameOf = (kind: string) => kinds.find((entry: Kind) => entry.key === kind)?.name ?? kind;
 const stateOf = (target: Target) =>
   target.package.state === 'available'
     ? { label: 'Available', tone: 'done' }
@@ -43,6 +38,19 @@ const groups = ['bare metal', 'hosted'].map((group) => ({
   label: group,
   rows: parts.filter((part: Part) => part.class === group),
 }));
+
+// One table for both projections: the target is the row a partner orders against, and its parts are the
+// rows a run is recorded on. Grouping the parts under their target is what makes the offer and the
+// evidence one reading instead of two tables a reader has to join.
+const offerGroups: { target: Target | null; parts: Part[] }[] = [];
+const placed = new Set<string>();
+for (const target of targets) {
+  const own = parts.filter((part: Part) => part.target === target.id);
+  for (const part of own) placed.add(part.id);
+  offerGroups.push({ target, parts: own });
+}
+const loose = parts.filter((part: Part) => !placed.has(part.id));
+if (loose.length) offerGroups.push({ target: null, parts: loose });
 
 const isOn = (part: Part, kind: string) =>
   part.cells.find((cell: Part['cells'][number]) => cell.kind === kind)?.state === 'established';
@@ -79,50 +87,77 @@ const whyOf = (part: Part, kind: string) =>
       The same {total} cells wrapped on a sphere: one latitude band a part, one longitude wedge a kind. Drag to turn it;
       the table below names every cell.
     </p>
-    <div class="grid-wrap">
-      <table class="grid">
-        <caption class="visually-hidden"> Parts by the kind of evidence recorded for each </caption>
+    <p class="section__lede">
+      {available} targets have a package today, {preparing} is in preparation, and {planned} are planned. A target is
+      the row a partner orders against, so its package and the files it carries sit on that row. A part is the row a run
+      is recorded on, so the evidence sits under the target it compiles for. A filled mark is a cell this build
+      establishes today; an outlined mark is one it does not, whether the run has not happened or the part cannot carry
+      it.
+    </p>
+    <div class="matrix-wrap">
+      <table class="matrix">
+        <caption class="visually-hidden"> The offer per target, and the evidence recorded per part </caption>
         <thead>
           <tr>
-            <th scope="col"><span class="visually-hidden">Part</span></th>
+            <th scope="col"><span class="visually-hidden">Target or part</span></th>
+            <th scope="col">Pkg</th>
             {
-              kinds.map((kind) => (
+              kinds.slice(1).map((kind) => (
                 <th scope="col" title={kind.why}>
                   {kind.label}
                 </th>
               ))
             }
+            <th scope="col">Ships</th>
           </tr>
         </thead>
-        <tbody>
-          {
-            groups.map((group) => (
-              <>
-                <tr class="group">
-                  <th scope="colgroup" colspan={kinds.length + 1}>{group.label}</th>
+        {
+          offerGroups.map((group) => (
+            <tbody>
+              {group.target ? (
+                <tr class="row-target">
+                  <th scope="rowgroup">
+                    <code>{group.target.id}</code>
+                    <span class="kind">{group.target.class}</span>
+                  </th>
+                  <td class="pkg">
+                    <span class={`status status--${stateOf(group.target).tone}`}>
+                      {stateOf(group.target).label}
+                    </span>
+                  </td>
+                  {kinds.slice(1).map(() => (
+                    <td class="blank" />
+                  ))}
+                  <td class="ships">{group.target.ships.join(', ')}</td>
                 </tr>
-                {group.rows.map((part) => (
-                  <tr>
-                    <th scope="row">
-                      <span class="name">{part.name}</span>
-                      <span class="target">{part.target ?? 'no Rust target'}</span>
-                    </th>
-                    {kinds.map((kind) => (
-                      <td
-                        class={isOn(part, kind.key) ? 'cell is-on' : 'cell'}
-                        title={`${part.name}: ${kind.why}, ${whyOf(part, kind.key)}`}
-                      >
-                        <span class="visually-hidden">
-                          {kind.label}: {isOn(part, kind.key) ? 'established' : whyOf(part, kind.key)}
-                        </span>
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </>
-            ))
-          }
-        </tbody>
+              ) : (
+                <tr class="row-group">
+                  <th scope="colgroup" colspan={kinds.length + 2}>
+                    No target
+                  </th>
+                </tr>
+              )}
+              {group.parts.map((part) => (
+                <tr class="row-part">
+                  <th scope="row">{part.name}</th>
+                  <td class="blank" />
+                  {kinds.slice(1).map((kind) => (
+                    <td class="cell" title={`${part.name}: ${kind.why}, ${whyOf(part, kind.key)}`}>
+                      <span
+                        class={`mark mark--${isOn(part, kind.key) ? 'done' : 'dim'}`}
+                        aria-hidden="true"
+                      />
+                      <span class="visually-hidden">
+                        {kind.name}: {isOn(part, kind.key) ? 'established' : whyOf(part, kind.key)}
+                      </span>
+                    </td>
+                  ))}
+                  <td class="blank" />
+                </tr>
+              ))}
+            </tbody>
+          ))
+        }
       </table>
     </div>
     <dl class="legend">
@@ -391,66 +426,6 @@ const whyOf = (part: Part, kind: string) =>
   </section>
 
   <section class="section">
-    <h2>What the trial offers</h2>
-    <p class="section__lede">
-      {available} targets have a package today, {preparing} is in preparation, and {planned} are planned. A target is
-      verified on the axes that can run for it, hardware and emulation, and a passed axis is the one in the accent
-      colour. The ships column names the files a package carries, which the class decides. A port to another target, or
-      to a board with its own storage, is built to order.
-    </p>
-    <div class="platforms-wrap">
-      <table class="platforms">
-        <thead>
-          <tr>
-            <th scope="col" rowspan="2">Target</th>
-            <th scope="col" rowspan="2">Class</th>
-            <th scope="col" rowspan="2">Package</th>
-            <th scope="colgroup" colspan="2">Verified</th>
-            <th scope="col" rowspan="2">Ships</th>
-          </tr>
-          <tr>
-            {axes.map((kind) => (
-              <th scope="col">{label(kind)}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {
-            targets.map((target) => (
-              <tr>
-                <td data-label="Target">
-                  <code>{target.id}</code>
-                </td>
-                <td data-label="Class">{target.class}</td>
-                <td data-label="Package">
-                  <span class={`status status--${stateOf(target).tone}`}>{stateOf(target).label}</span>
-                </td>
-                {axes.map((kind, axis) => (
-                  <td class="axis-cell" data-label={axis === 0 ? 'Verified' : ''}>
-                    <span class="axis">
-                      <span
-                        class={`mark mark--${target.established.includes(kind) ? 'done' : 'dim'}`}
-                        aria-hidden="true"
-                      />
-                      <span class="axis__name">{nameOf(kind)}</span>
-                      <span class="visually-hidden">
-                        {target.established.includes(kind) ? 'established' : 'not established'}
-                      </span>
-                    </span>
-                  </td>
-                ))}
-                <td class="ships" data-label="Ships">
-                  {target.ships.join(', ')}
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="section">
     <h2>What you receive</h2>
     <dl class="ready">
       <dt>Package</dt>
@@ -545,74 +520,98 @@ const whyOf = (part: Part, kind: string) =>
     white-space: nowrap;
   }
 
-  /* The lattice is the point, so the gaps between cells stay visible: an empty cell is the space the
-     accent cells are read against. */
-  .grid-wrap {
+  /* One table for the offer and the evidence. A target opens a group, its parts follow indented, and
+     the kind columns read the same way at both levels: the target decides the package, the parts carry
+     the runs. */
+  .matrix-wrap {
+    /* Relative, so the visually hidden text of a cell is contained by the scroller rather than
+       positioned against the page and widening it. */
+    position: relative;
+    margin-block-start: 1.5rem;
     overflow-x: auto;
   }
 
-  .grid {
-    border-collapse: separate;
-    border-spacing: 3px;
-    font-family: var(--mono);
+  .matrix {
+    border-collapse: collapse;
+    font-size: 0.92em;
+    min-inline-size: 46rem;
   }
 
-  .grid thead th {
-    padding: 0 0 0.4rem;
-    font-size: 0.66em;
+  .matrix th,
+  .matrix td {
+    text-align: left;
+    vertical-align: middle;
+    padding: 0.45rem 1rem 0.45rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .matrix thead th {
+    padding-block-end: 0.6rem;
+    font-family: var(--mono);
+    font-size: 0.72em;
     font-weight: 500;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--fg-3);
+    vertical-align: bottom;
+  }
+
+  .matrix .row-target th,
+  .matrix .row-target td {
+    padding-block-start: 1.5rem;
+    border-bottom: 0;
+  }
+
+  .matrix tbody:first-of-type .row-target th,
+  .matrix tbody:first-of-type .row-target td {
+    padding-block-start: 0.6rem;
+  }
+
+  .matrix .row-target code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    color: var(--fg);
+  }
+
+  .matrix .kind {
+    display: block;
+    margin-block-start: 0.15rem;
+    font-family: var(--mono);
+    font-size: 0.68em;
+    line-height: 1.3;
+    color: var(--fg-3);
+  }
+
+  .matrix .row-part th {
+    padding-inline-start: 1.2rem;
+    font-weight: 400;
+    font-size: 0.9em;
+    color: var(--fg-2);
+  }
+
+  .matrix .pkg {
+    min-inline-size: 7.5rem;
+  }
+
+  .matrix .cell {
+    inline-size: 1.9rem;
     text-align: center;
   }
 
-  .grid thead th:first-child {
-    min-inline-size: 13rem;
+  .matrix .ships {
+    max-inline-size: 18rem;
+    font-size: 0.86em;
+    color: var(--fg-3);
   }
 
-  .grid .group th {
-    padding: 1.1rem 0 0.35rem;
-    font-size: 0.66em;
+  .matrix .row-group th {
+    padding-block-start: 1.5rem;
+    font-family: var(--mono);
+    font-size: 0.7em;
     font-weight: 500;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--accent-2);
-    text-align: start;
-  }
-
-  .grid tbody th {
-    padding: 0.3rem 1rem 0.3rem 0;
-    text-align: start;
-    vertical-align: middle;
-    font-weight: 400;
-  }
-
-  .grid .name {
-    display: block;
-    color: var(--fg);
-    font-size: 0.86em;
-    line-height: 1.4;
-  }
-
-  .grid .target {
-    display: block;
-    margin-block-start: 0.15rem;
-    color: var(--fg-3);
-    font-size: 0.72em;
-    line-height: 1.3;
-  }
-
-  .grid .cell {
-    inline-size: 2.2rem;
-    block-size: 1.75rem;
-    background: var(--bg-2);
-    box-shadow: inset 0 0 0 1px var(--line);
-    border-radius: 1px;
-  }
-
-  .grid .cell.is-on {
-    background: var(--accent);
   }
 
   .legend {
@@ -656,64 +655,12 @@ const whyOf = (part: Part, kind: string) =>
   }
 
   .sphere__readout {
-    margin: 0;
+    margin: 0 0 1.25rem;
     min-block-size: 2.6em;
     font-family: var(--mono);
     font-size: 0.78em;
     color: var(--fg-3);
     max-inline-size: 60ch;
-  }
-
-  .platforms-wrap {
-    margin-block-start: 1.5rem;
-    overflow-x: auto;
-  }
-
-  .platforms {
-    width: auto;
-    min-width: 0;
-    border-collapse: collapse;
-    font-size: 0.92em;
-  }
-
-  .platforms th,
-  .platforms td {
-    text-align: left;
-    vertical-align: top;
-    padding: 0.7rem 1.75rem 0.7rem 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .platforms th {
-    font-family: var(--mono);
-    font-size: 0.78em;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--fg-3);
-    vertical-align: bottom;
-  }
-
-  /* The group header sits over its two columns, so the pair reads as one axis with two readings. */
-  .platforms th[colspan] {
-    text-align: left;
-    padding-block-end: 0.2rem;
-  }
-
-  .platforms td code {
-    font-family: var(--mono);
-    font-size: 0.9em;
-    color: var(--fg);
-  }
-
-  .platforms td {
-    color: var(--fg-3);
-    font-size: 0.9em;
-  }
-
-  .platforms .ships {
-    max-inline-size: 20rem;
-    font-size: 0.88em;
   }
 
   .status {
@@ -731,17 +678,10 @@ const whyOf = (part: Part, kind: string) =>
     color: color-mix(in srgb, var(--fg-3) 78%, var(--bg));
   }
 
-  /* A verified cell is a mark, not a word: the column head names the axis, and the fill carries the
-     state, which is the same language the lattice above uses for a cell. */
-  .axis {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
   .mark {
-    inline-size: 0.62rem;
-    block-size: 0.62rem;
+    display: inline-block;
+    inline-size: 0.7rem;
+    block-size: 0.7rem;
     border-radius: 1px;
     flex: none;
   }
@@ -752,15 +692,7 @@ const whyOf = (part: Part, kind: string) =>
 
   .mark--dim {
     background: var(--bg-2);
-    box-shadow: inset 0 0 0 1px var(--line);
-  }
-
-  /* The head is hidden on a card, where the axis has no column over it to name it. */
-  .axis__name {
-    display: none;
-    font-family: var(--mono);
-    font-size: 0.78em;
-    color: var(--fg-3);
+    box-shadow: inset 0 0 0 1px var(--line-2);
   }
 
   .ready {
@@ -799,92 +731,20 @@ const whyOf = (part: Part, kind: string) =>
     max-inline-size: 64ch;
   }
 
-  @media (max-width: 900px) {
-    .platforms-wrap {
-      overflow-x: visible;
-    }
-
-    .platforms {
-      display: block;
-    }
-
-    .platforms thead {
-      display: none;
-    }
-
-    .axis__name {
-      display: inline;
-    }
-
-    .platforms tbody {
-      display: grid;
-      gap: 0.25rem;
-    }
-
-    .platforms tr {
-      display: block;
-      padding: 1rem 0;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .platforms td {
-      display: grid;
-      grid-template-columns: 6.5rem minmax(0, 1fr);
-      gap: 0.5rem;
-      padding: 0.25rem 0;
-      border: 0;
-      overflow-wrap: anywhere;
-    }
-
-    .platforms td > * {
-      min-width: 0;
-    }
-
-    .platforms td::before {
-      content: attr(data-label);
-      font-family: var(--mono);
-      font-size: 0.7em;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--fg-3);
-      padding-block-start: 0.2rem;
-    }
-
-    .platforms td:first-child {
-      display: block;
-      padding: 0;
-      margin-block-end: 0.5rem;
-    }
-
-    .platforms td:first-child::before {
-      content: none;
-    }
-
-    .platforms td:first-child code {
-      color: var(--fg);
-      font-size: 0.95em;
-      font-weight: 600;
-    }
-  }
-
   @media (max-width: 640px) {
-    .grid thead th:first-child {
-      min-inline-size: 7.5rem;
+    /* A ledger keeps its shape on a narrow screen: the name column stays, the cells scroll. */
+    .matrix th[scope='rowgroup'],
+    .matrix th[scope='row'],
+    .matrix .row-group th {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: var(--bg);
+      padding-inline-end: 0.8rem;
     }
 
-    .grid .cell {
-      inline-size: 1.6rem;
-      block-size: 1.5rem;
-    }
-
-    /* The shape is the point on a narrow screen, so the row is one line: the part name places it, and
-       the triple is in the page's markdown for a reader who wants it. */
-    .grid .name {
-      font-size: 0.78em;
-    }
-
-    .grid .target {
-      display: none;
+    .matrix .row-part th {
+      padding-inline-start: 0.8rem;
     }
 
     .legend {
