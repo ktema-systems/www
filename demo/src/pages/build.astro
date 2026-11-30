@@ -88,7 +88,7 @@ const whyOf = (part: Part, kind: string) =>
     <p class="sphere__readout" id="sphere-readout" aria-live="polite">
       {drawn.length} cells. Click a dot, an orbit, or an axis to read it. Drag to turn, scroll to zoom.
     </p>
-    <div class="matrix-wrap">
+    <div class="matrix-wrap" id="table">
       <table class="matrix">
         <caption class="visually-hidden"> The offer per target, and the evidence recorded per part </caption>
         <thead>
@@ -1055,6 +1055,8 @@ const whyOf = (part: Part, kind: string) =>
     position: relative;
     margin-block-start: 1.5rem;
     overflow-x: auto;
+    /* A link to the table lands below the sticky bar rather than under it. */
+    scroll-margin-block-start: calc(var(--bar) + 1rem);
   }
 
   .matrix {
