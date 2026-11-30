@@ -1155,10 +1155,10 @@ const whyOf = (part: Part, kind: string) =>
     color: var(--accent);
   }
 
+  /* A target opens a group and carries the same rule as the rows under it, so the group reads as one block. */
   .matrix .row-target th,
   .matrix .row-target td {
     padding-block-start: 1.5rem;
-    border-bottom: 0;
   }
 
   .matrix tbody:first-of-type .row-target th,
