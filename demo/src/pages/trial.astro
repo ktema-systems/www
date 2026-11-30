@@ -81,13 +81,11 @@ const whyOf = (part: Part, kind: string) =>
     </div>
     <p class="sphere__key">
       <span>{counts.established} established &#183; {counts.absent} absent &#183; {counts.impossible} impossible</span>
-      <span>&#9679; established &#183; &#9675; absent &#183; &#215; impossible &#183; &#9632; package</span>
-      <span>solid ray bare metal &#183; dashed ray hosted</span>
+      <span>&#9632; package &#183; solid ray bare metal &#183; dashed ray hosted</span>
       <span>shells from the centre outward: Pkg &#183; HW &#183; Emu &#183; RF &#183; Bus &#183; Blk &#183; NOR</span>
     </p>
     <p class="sphere__readout" id="sphere-readout">
-      The same {total} cells inside one ball: a shell a kind, a ray a part, a dot wherever the two cross. The shells run
-      from the centre outward in the order listed below. Drag to turn the rays, and scroll to zoom.
+      {total} cells: a shell a kind, a ray a part, a dot at each crossing. Drag to turn, scroll to zoom.
     </p>
   </section>
 
@@ -97,6 +95,11 @@ const whyOf = (part: Part, kind: string) =>
       {available} targets carry a package. A row names the target, the files its package carries, and the parts it
       compiles for; the marks under a part are the cells this build establishes on it. A filled mark is a cell with
       evidence, an outlined mark one without, and a crossed mark a cell the part cannot carry.
+    </p>
+    <p class="marks__key">
+      <span class="marks__item"><span class="mark mark--done" aria-hidden="true"></span> evidence</span>
+      <span class="marks__item"><span class="mark mark--dim" aria-hidden="true"></span> no evidence yet</span>
+      <span class="marks__item"><span class="mark mark--none" aria-hidden="true"></span> not possible here</span>
     </p>
     <div class="matrix-wrap">
       <table class="matrix">
@@ -148,7 +151,7 @@ const whyOf = (part: Part, kind: string) =>
                   {kinds.slice(1).map((kind) => (
                     <td class="cell" title={`${part.name}: ${kind.why}, ${whyOf(part, kind.key)}`}>
                       <span
-                        class={`mark mark--${isOn(part, kind.key) ? 'done' : 'dim'}`}
+                        class={`mark mark--${whyOf(part, kind.key) === 'established' ? 'done' : whyOf(part, kind.key) === 'impossible' ? 'none' : 'dim'}`}
                         aria-hidden="true"
                       />
                       <span class="visually-hidden">
@@ -474,7 +477,7 @@ const whyOf = (part: Part, kind: string) =>
         };
 
         const rest = () =>
-          `The same ${cells.length} cells inside one ball: a shell a kind, a ray a part, a dot wherever the two cross. The shells run from the centre outward in the order listed below. Drag to turn the rays, and scroll to zoom.`;
+          `${cells.length} cells: a shell a kind, a ray a part, a dot at each crossing. Drag to turn, scroll to zoom.`;
 
         const pickAt = (x, y) => {
           let best = null;
@@ -718,7 +721,8 @@ const whyOf = (part: Part, kind: string) =>
   }
 
   .matrix .cell {
-    inline-size: 1.9rem;
+    inline-size: 1.5rem;
+    padding-inline-end: 0.35rem;
     text-align: center;
   }
 
@@ -821,8 +825,8 @@ const whyOf = (part: Part, kind: string) =>
 
   .mark {
     display: inline-block;
-    inline-size: 0.7rem;
-    block-size: 0.7rem;
+    inline-size: 0.72rem;
+    block-size: 0.72rem;
     border-radius: 1px;
     flex: none;
   }
@@ -834,6 +838,36 @@ const whyOf = (part: Part, kind: string) =>
   .mark--dim {
     background: var(--bg-2);
     box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+
+  /* A cell the part cannot carry is struck through rather than left hollow, so it is not read as a
+     run that has not happened. */
+  .mark--none {
+    background-color: var(--bg-2);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    background-image: linear-gradient(
+      to top right,
+      transparent calc(50% - 0.5px),
+      var(--fg-3) calc(50% - 0.5px),
+      var(--fg-3) calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    );
+  }
+
+  .marks__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin: 1rem 0 0;
+    font-family: var(--mono);
+    font-size: 0.72em;
+    color: var(--fg-3);
+  }
+
+  .marks__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
   }
 
   .ready {
