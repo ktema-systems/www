@@ -16,4 +16,4 @@ ktma:
 
 The offer, read per target: the package each target ships, the parts it compiles for, and the evidence recorded for every part against the kinds of verification the engine is held to.
 
-The page draws the coverage declaration rather than a second dataset, so the lattice a reader sees and the cells the corpus states are one object.
+The page draws the coverage declaration itself, so the lattice a reader sees and the cells the corpus states are one object.

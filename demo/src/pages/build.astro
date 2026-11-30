@@ -39,12 +39,9 @@ for (const target of targets) {
 const loose = parts.filter((part: Part) => !placed.has(part.id));
 if (loose.length) offerGroups.push({ target: null, parts: loose });
 
-// The artifacts the offer can carry, in the order the class declares them, and the same facts as the "ships"
-// column read the other way: one row a part, one column an artifact, one cell whether the package carries it.
+// The artifacts the offer can carry, in the order the class declares them: the Ships column is one cell per
+// artifact, so the offer and the package are read in one row.
 const artifacts = [...new Set(targets.flatMap((target: Target) => target.ships))];
-const shipRows = offerGroups.flatMap((group) =>
-  group.parts.map((part: Part) => ({ part, target: group.target })),
-);
 const carries = (target: Target | null, artifact: string) => {
   if (!target) return 'none';
   if (!target.ships.includes(artifact)) return 'impossible';
@@ -108,7 +105,7 @@ const whyOf = (part: Part, kind: string) =>
             <th scope="col" rowspan="2"><span class="visually-hidden">Target or part</span></th>
             <th scope="colgroup">Provided</th>
             <th scope="colgroup" colspan={verifiedKinds.length}>Verified</th>
-            <th scope="col" rowspan="2">Ships</th>
+            <th scope="colgroup" colspan={artifacts.length} class="ship-cell">Ships</th>
           </tr>
           <tr>
             <th scope="col" title={packageKind.why}>{packageKind.label}</th>
@@ -119,63 +116,96 @@ const whyOf = (part: Part, kind: string) =>
                 </th>
               ))
             }
+            {
+              artifacts.map((artifact) => (
+                <th scope="col" class="ship-cell">
+                  {artifact}
+                </th>
+              ))
+            }
           </tr>
         </thead>
         {
-          offerGroups.map((group) => (
-            <tbody>
-              {group.target ? (
-                <>
-                  <tr class:list={['row-target', hasPackage(group.target) ? 'row-target--on' : 'row-target--off']}>
-                    <th scope="rowgroup">
-                      <code>{group.target.id}</code>
-                      <span class="kind">{group.target.class}</span>
+          offerGroups.map((group) => {
+            const target = group.target;
+            return (
+              <tbody>
+                {target ? (
+                  <>
+                    <tr class:list={['row-target', hasPackage(target) ? 'row-target--on' : 'row-target--off']}>
+                      <th scope="rowgroup">
+                        <code>{target.id}</code>
+                        <span class="kind">{target.class}</span>
+                      </th>
+                      <td class="pkg" title={hasPackage(target) ? 'Package available' : 'No package'}>
+                        {hasPackage(target) ? <span class="mark mark--done" aria-hidden="true" /> : null}
+                        <span class="visually-hidden">
+                          {hasPackage(target) ? 'Package available' : 'No package'}
+                        </span>
+                      </td>
+                      {verifiedKinds.map(() => (
+                        <td class="blank" />
+                      ))}
+                      {artifacts.map((artifact) => {
+                        const state = carries(target, artifact);
+                        const text =
+                          state === 'done'
+                            ? 'in the package'
+                            : state === 'impossible'
+                              ? 'not built for this class'
+                              : 'no package';
+                        return (
+                          <td class="ship-cell" title={`${target.id}: ${artifact}, ${text}`}>
+                            {state === 'none' ? null : (
+                              <span
+                                class:list={['mark', state === 'done' ? 'mark--done' : 'mark--none']}
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span class="visually-hidden">
+                              {artifact}: {text}
+                            </span>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                    <tr class="row-ships">
+                      <td colspan={verifiedKinds.length + 2 + artifacts.length}>{target.ships.join(', ')}</td>
+                    </tr>
+                  </>
+                ) : null}
+                {group.parts.map((part) => (
+                  <tr
+                    class:list={[
+                      'row-part',
+                      !target && 'row-part--lead',
+                      target && hasPackage(target) ? 'row-part--on' : 'row-part--off',
+                    ]}
+                  >
+                    <th scope="row">
+                      {part.name}
+                      {part.note ? <span class="kind">{part.note}</span> : null}
                     </th>
-                    <td class="pkg" title={hasPackage(group.target) ? 'Package available' : 'No package'}>
-                      {hasPackage(group.target) ? <span class="mark mark--done" aria-hidden="true" /> : null}
-                      <span class="visually-hidden">
-                        {hasPackage(group.target) ? 'Package available' : 'No package'}
-                      </span>
-                    </td>
-                    {verifiedKinds.map(() => (
-                      <td class="blank" />
+                    <td class="blank" />
+                    {verifiedKinds.map((kind) => (
+                      <td class="cell" title={`${part.name}: ${kind.why}, ${whyOf(part, kind.key)}`}>
+                        <span
+                          class={`mark mark--${whyOf(part, kind.key) === 'established' ? 'done' : whyOf(part, kind.key) === 'impossible' ? 'none' : 'dim'}`}
+                          aria-hidden="true"
+                        />
+                        <span class="visually-hidden">
+                          {kind.name}: {isOn(part, kind.key) ? 'established' : whyOf(part, kind.key)}
+                        </span>
+                      </td>
                     ))}
-                    <td class="ships">{group.target.ships.join(', ')}</td>
+                    {artifacts.map(() => (
+                      <td class="blank ship-cell" />
+                    ))}
                   </tr>
-                  <tr class="row-ships">
-                    <td colspan={verifiedKinds.length + 2}>{group.target.ships.join(', ')}</td>
-                  </tr>
-                </>
-              ) : null}
-              {group.parts.map((part) => (
-                <tr
-                  class:list={[
-                    'row-part',
-                    !group.target && 'row-part--lead',
-                    group.target && hasPackage(group.target) ? 'row-part--on' : 'row-part--off',
-                  ]}
-                >
-                  <th scope="row">
-                    {part.name}
-                    {part.note ? <span class="kind">{part.note}</span> : null}
-                  </th>
-                  <td class="blank" />
-                  {verifiedKinds.map((kind) => (
-                    <td class="cell" title={`${part.name}: ${kind.why}, ${whyOf(part, kind.key)}`}>
-                      <span
-                        class={`mark mark--${whyOf(part, kind.key) === 'established' ? 'done' : whyOf(part, kind.key) === 'impossible' ? 'none' : 'dim'}`}
-                        aria-hidden="true"
-                      />
-                      <span class="visually-hidden">
-                        {kind.name}: {isOn(part, kind.key) ? 'established' : whyOf(part, kind.key)}
-                      </span>
-                    </td>
-                  ))}
-                  <td class="blank" />
-                </tr>
-              ))}
-            </tbody>
-          ))
+                ))}
+              </tbody>
+            );
+          })
         }
       </table>
     </div>
@@ -982,56 +1012,6 @@ const whyOf = (part: Part, kind: string) =>
         it.
       </dd>
     </dl>
-    <h3 class="matrix__heading">What arrives, per part</h3>
-    <p class="section__lede">
-      Rows are the parts, columns the artifacts a package can carry. A filled cell is in the package, a crossed cell
-      is one this class of target does not build, and an empty cell is a part with no package. A cell states what
-      arrives, not what ran there: the verification of a part is in the table above.
-    </p>
-    <div class="matrix-wrap">
-      <table class="matrix matrix--ships">
-        <caption class="visually-hidden"> The artifacts each part's package carries </caption>
-        <thead>
-          <tr>
-            <th scope="col"><span class="visually-hidden">Part</span></th>
-            {artifacts.map((artifact) => (
-              <th scope="col">{artifact}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {
-            shipRows.map(({ part, target }) => (
-              <tr class:list={['row-part', target && hasPackage(target) ? 'row-part--on' : 'row-part--off']}>
-                <th scope="row">{part.name}</th>
-                {artifacts.map((artifact) => {
-                  const state = carries(target, artifact);
-                  const text =
-                    state === 'done'
-                      ? 'in the package'
-                      : state === 'impossible'
-                        ? 'not built for this class'
-                        : 'no package';
-                  return (
-                    <td class="cell" title={`${part.name}: ${artifact}, ${text}`}>
-                      {state === 'none' ? null : (
-                        <span
-                          class:list={['mark', state === 'done' ? 'mark--done' : 'mark--none']}
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span class="visually-hidden">
-                        {artifact}: {text}
-                      </span>
-                    </td>
-                  );
-                })}
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
     <p class="note"> It runs where you put it, with no account and no network call. </p>
   </section>
 
@@ -1239,21 +1219,9 @@ const whyOf = (part: Part, kind: string) =>
     color: var(--accent-2);
   }
 
-  /* The artifacts a package carries, per part: the "ships" column read the other way. A cell takes the width of
-     the artifact's name rather than the verification marks' narrow column, and the part is not indented under a
-     target here, because the row already names it. */
-  .matrix__heading {
-    margin: 2rem 0 0.4rem;
-    font-size: 0.95rem;
-  }
-
-  .matrix.matrix--ships .row-part th {
-    padding-inline-start: 0;
-  }
-
-  .matrix.matrix--ships .cell {
-    inline-size: auto;
-    padding-inline-end: 1.2rem;
+  /* The artifacts a package carries, one cell each, so the Ships column is the offer read artifact by artifact. */
+  .matrix .ship-cell {
+    padding-inline-end: 0.6rem;
   }
 
   .sphere {
@@ -1423,11 +1391,9 @@ const whyOf = (part: Part, kind: string) =>
       inline-size: 100%;
     }
 
-    /* The offer table's last column is the ships line, which the ledger shows under the target here. The
-       artifacts table has no such column, so its own header row keeps all six names. */
-    .matrix:not(.matrix--ships) thead tr:first-child th:last-child,
-    .matrix td.ships,
-    .matrix td.blank:last-child {
+    /* A phone reads the ledger as a name and the six marks; the artifact columns are the same facts as the ships
+       line that stands under each target here. */
+    .matrix .ship-cell {
       display: none;
     }
 
