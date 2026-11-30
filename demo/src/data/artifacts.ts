@@ -16,6 +16,12 @@ import type { Platform } from './taxonomy';
 /** Re-exported for the page that maps each kind to the component that draws it. */
 export type { ArtifactKind } from './kinds';
 
+/** A build-space cell a page is the run for, by the ids the coverage export declares. */
+export interface CellClaim {
+  part: string;
+  cell: string;
+}
+
 /** A recorded run of the engine: a page of its own, a still, and the video its page plays with native controls. */
 export interface Recording {
   /** The run's address: `/runs/<id>`. */
@@ -34,6 +40,8 @@ export interface Recording {
   record?: RecordEntry;
   /** The recording as a video, so a reader can pause it, resume it, and scrub through the run. */
   video: string;
+  /** The build-space cells this run is the evidence for. */
+  establishes?: CellClaim[];
 }
 
 export interface ArtifactFact {
@@ -73,8 +81,8 @@ export interface Artifact {
   posterAlt?: string;
   /** The claim it belongs to, in the register. */
   line?: string;
-  /** The build-space cell this page evidences, by the ids the coverage export declares. */
-  establishes?: { part: string; cell: string };
+  /** The build-space cells this page evidences, by the ids the coverage export declares. */
+  establishes?: CellClaim[];
   /** Where the page stands in the grid: the document's `ktma.order`. */
   order: number;
   /** For a `runs` artifact: the runs it lists. */
@@ -87,20 +95,26 @@ export interface Artifact {
 
 const isKind = (value: unknown): value is ArtifactKind => KINDS.includes(value as ArtifactKind);
 
-/** The build-space cell a page is the run for, stated in the page rather than inferred from it. */
-function establishesOf(document: Document): { part: string; cell: string } | undefined {
+/** The build-space cells a page is the run for, stated in the page rather than inferred from it. A page may
+ *  carry one cell or a list, and a row without both ids is dropped with its path. */
+function claimsOf(document: Document): CellClaim[] {
   const value = document.ktma.establishes;
-  if (value === undefined) return undefined;
-  if (typeof value !== 'object' || value === null) {
-    warn(`[artifacts] ${document.path}: ktma.establishes is not a mapping; left out`);
-    return undefined;
+  if (value === undefined) return [];
+  const rows = Array.isArray(value) ? value : [value];
+  const claims: CellClaim[] = [];
+  for (const row of rows) {
+    if (typeof row !== 'object' || row === null) {
+      warn(`[artifacts] ${document.path}: ktma.establishes holds a row that is not a mapping; left out`);
+      continue;
+    }
+    const { part, cell } = row as { part?: unknown; cell?: unknown };
+    if (!isText(part) || !isText(cell)) {
+      warn(`[artifacts] ${document.path}: ktma.establishes needs a part and a cell; row left out`);
+      continue;
+    }
+    claims.push({ part: part.trim(), cell: cell.trim() });
   }
-  const { part, cell } = value as { part?: unknown; cell?: unknown };
-  if (!isText(part) || !isText(cell)) {
-    warn(`[artifacts] ${document.path}: ktma.establishes needs a part and a cell; left out`);
-    return undefined;
-  }
-  return { part: part.trim(), cell: cell.trim() };
+  return claims;
 }
 
 /** Where the grid draws the artifact: `ktma.order`, lowest first, and the ones that state none after them. */
@@ -124,6 +138,7 @@ function recordingOf(document: Document): Recording | undefined {
     }
   }
   const record = recordOf(runName(document.id));
+  const claims = claimsOf(document);
   return {
     id: runName(document.id),
     label: document.title,
@@ -135,6 +150,7 @@ function recordingOf(document: Document): Recording | undefined {
     posterAlt: run.posterAlt as string,
     video: run.video as string,
     record,
+    establishes: claims.length ? claims : undefined,
   };
 }
 
@@ -177,6 +193,8 @@ function artifactOf(document: Document, runs: Map<string, Document>, liveSource?
     );
   }
 
+  const claims = claimsOf(document);
+
   return {
     id: document.id,
     title: document.title,
@@ -198,7 +216,7 @@ function artifactOf(document: Document, runs: Map<string, Document>, liveSource?
     recordings: artifact.recordings ? recordings : undefined,
     body: document.body,
     line: text(artifact.line),
-    establishes: establishesOf(document),
+    establishes: claims.length ? claims : undefined,
     order: orderOf(document),
     facts,
   };

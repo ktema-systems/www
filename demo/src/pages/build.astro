@@ -74,24 +74,33 @@ const whyOf = (part: Part, kind: string) =>
 const kindKeys = new Set(verifiedKinds.map((kind) => kind.key));
 const partIds = new Set(parts.map((part: Part) => part.id));
 const partById = new Map(parts.map((part: Part) => [part.id, part]));
+
+// A page states the cells it is the run for, and the link is that declaration read back. A run under
+// /runs states its cells the same way, because the emulated evidence lives there. An id the export
+// does not declare, or two pages claiming one cell, stops the build: a link that has to be guessed
+// is the one thing this table cannot carry.
+const claims = (await getArtifacts()).flatMap((artifact) => [
+  ...(artifact.establishes ?? []).map((claim) => ({ ...claim, from: artifact.id, href: artifact.page })),
+  ...(artifact.recordings ?? []).flatMap((recording) =>
+    (recording.establishes ?? []).map((claim) => ({ ...claim, from: `runs/${recording.id}`, href: `/runs/${recording.id}` })),
+  ),
+]);
 const demos = new Map<string, string>();
-for (const artifact of await getArtifacts()) {
-  const claim = artifact.establishes;
-  if (!claim) continue;
+for (const claim of claims) {
   if (!partIds.has(claim.part)) {
-    throw new Error(`${artifact.id} states part "${claim.part}", which the coverage export does not declare`);
+    throw new Error(`${claim.from} states part "${claim.part}", which the coverage export does not declare`);
   }
   if (!kindKeys.has(claim.cell)) {
-    throw new Error(`${artifact.id} states cell "${claim.cell}", which the coverage export does not draw`);
+    throw new Error(`${claim.from} states cell "${claim.cell}", which the coverage export does not draw`);
   }
   const key = `${claim.part}:${claim.cell}`;
   const state = partById.get(claim.part)?.cells.find((cell) => cell.kind === claim.cell)?.state;
   if (state !== 'established') {
-    throw new Error(`${artifact.id} is the run for ${key}, and the coverage export states that cell ${state ?? 'not at all'}`);
+    throw new Error(`${claim.from} is the run for ${key}, and the coverage export states that cell ${state ?? 'not at all'}`);
   }
   const other = demos.get(key);
-  if (other) throw new Error(`${artifact.id} and ${other} both state ${key}`);
-  demos.set(key, artifact.page);
+  if (other) throw new Error(`${claim.from} and ${other} both state ${key}`);
+  demos.set(key, claim.href);
 }
 const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? null;
 ---
@@ -150,7 +159,7 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     </p>
     <p class="marks__key">
       <span class="marks__item"><span class="mark mark--done" aria-hidden="true"></span> recorded</span>
-      <span class="marks__item"><span class="mark mark--done mark--ring" aria-hidden="true"></span> linked page</span>
+      <span class="marks__item"><span class="mark mark--done mark--ring" aria-hidden="true"></span> linked corpus</span>
       <span class="marks__item"><span class="mark mark--dim" aria-hidden="true"></span> no evidence yet</span>
       <span class="marks__item"><span class="mark mark--none" aria-hidden="true"></span> not possible here</span>
       <span class="marks__item">no mark: no package</span>

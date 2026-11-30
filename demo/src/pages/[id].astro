@@ -95,13 +95,13 @@ if (artifact && !ArtifactBody) throw new Error(`the center draws no page for a $
     </span>
     <p class="artifact__claim">{claim}</p>
     {
-      artifact?.establishes && (
-        <p class="artifact__establishes">
-          <a href={`/build/#part-${artifact.establishes.part}`}>
-            Build space: <code>{artifact.establishes.part}</code> / <code>{artifact.establishes.cell}</code>
+      artifact?.establishes?.map((cell) => (
+        <p class="build-cell">
+          <a href={`/build/#part-${cell.part}`}>
+            Build space: <code>{cell.part}</code> / <code>{cell.cell}</code>
           </a>
         </p>
-      )
+      ))
     }
     {
       brief?.record && (
@@ -121,24 +121,3 @@ if (artifact && !ArtifactBody) throw new Error(`the center draws no page for a $
     )
   }
 </Shell>
-
-<style>
-  /* The page states the cell it evidences, so the run and the row it fills are one address apart. */
-  .artifact__establishes {
-    margin: 0.85rem 0 0;
-    font-family: var(--mono);
-    font-size: 0.78em;
-  }
-
-  .artifact__establishes a {
-    color: var(--fg-3);
-    text-decoration: none;
-    border-bottom: 1px solid var(--line-2);
-  }
-
-  .artifact__establishes a:hover,
-  .artifact__establishes a:focus-visible {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-  }
-</style>

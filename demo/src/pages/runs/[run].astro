@@ -69,4 +69,20 @@ const crumbs = [
       )
     }
   </dl>
+
+  {
+    run.establishes?.length ? (
+      <p class="build-cell">
+        Build space:{' '}
+        {run.establishes.map((cell, index) => (
+          <>
+            {index > 0 && ', '}
+            <a href={`/build/#part-${cell.part}`}>
+              <code>{cell.part}</code> / <code>{cell.cell}</code>
+            </a>
+          </>
+        ))}
+      </p>
+    ) : null
+  }
 </Shell>
