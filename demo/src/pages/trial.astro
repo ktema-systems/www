@@ -24,7 +24,6 @@ type Part = (typeof parts)[number];
 type Target = (typeof targets)[number];
 
 const available = targets.filter((target) => target.package.state === 'available').length;
-const unavailable = targets.length - available;
 
 const stateOf = (target: Target) =>
   target.package.state === 'available'
@@ -80,15 +79,19 @@ const whyOf = (part: Part, kind: string) =>
     <div class="sphere" id="sphere">
       <canvas id="sphere-canvas" aria-hidden="true"></canvas>
     </div>
+    <p class="sphere__key">
+      <span aria-hidden="true">&#9679;</span> established &#183; <span aria-hidden="true">&#9675;</span> absent &#183;
+      <span aria-hidden="true">&#215;</span> impossible &#183; <span aria-hidden="true">&#9632;</span> package &#183;
+      solid ray bare metal, dashed hosted
+    </p>
     <p class="sphere__readout" id="sphere-readout">
       The same {total} cells inside one ball: a shell a kind, a ray a part, a dot wherever the two cross. The shells run
-      from the centre outward in the order listed below. Drag to turn the rays.
+      from the centre outward in the order listed below. Drag to turn the rays, and scroll to zoom.
     </p>
     <p class="section__lede">
-      {available} targets have a package today and {unavailable} do not. A target is the row a partner orders against, so
-      its package and the files it carries sit on that row. A part is the row a run is recorded on, so the evidence sits
-      under the target it compiles for. A filled mark is a cell this build establishes today; an outlined mark is one it
-      does not, whether the run has not happened or the part cannot carry it.
+      {available} targets carry a package. A row names the target, the files its package carries, and the parts it
+      compiles for; the marks under a part are the cells this build establishes on it. A filled mark is a cell with
+      evidence, an outlined mark one without, and a crossed mark a cell the part cannot carry.
     </p>
     <div class="matrix-wrap">
       <table class="matrix">
@@ -173,10 +176,15 @@ const whyOf = (part: Part, kind: string) =>
         kinds: kinds.map((kind) => ({ label: kind.label, name: kind.name })),
         groups: groups.map((group) => ({
           label: group.label,
-          parts: group.rows.map((part) => ({
-            name: part.name,
-            states: part.cells.map((cell) => cell.state),
-          })),
+          parts: group.rows.map((part) => {
+            const target = targets.find((entry: Target) => entry.id === part.target);
+            return {
+              name: part.name,
+              states: part.cells.map((cell) => cell.state),
+              package: target?.package.state ?? 'unavailable',
+              ships: target?.ships.length ?? 0,
+            };
+          }),
         })),
       })}
     />
@@ -220,7 +228,7 @@ const whyOf = (part: Part, kind: string) =>
         let row = 0;
         for (const group of data.groups) {
           for (const part of group.parts) {
-            rays.push({ part, latitude: edge, longitude: row * 137.5 });
+            rays.push({ part, group: group.label, latitude: edge, longitude: row * 137.5 });
             edge -= unit;
             row += 1;
           }
@@ -237,7 +245,7 @@ const whyOf = (part: Part, kind: string) =>
         for (const ray of rays) {
           const direction = at(ray.latitude, ray.longitude);
           ray.part.states.forEach((state, index) => {
-            cells.push({ name: ray.part.name, state, shell: shells[index], direction });
+            cells.push({ ray, name: ray.part.name, state, shell: shells[index], direction });
           });
         }
 
@@ -249,6 +257,10 @@ const whyOf = (part: Part, kind: string) =>
         let centreX = 0;
         let centreY = 0;
         let picked = null;
+        let zoom = 1;
+
+        /** The radius the ball is drawn at, which the wheel moves between the bounds below. */
+        const fit = () => Math.min(width, height) * 0.44 * zoom;
 
         /** One rotation, then the orthographic drop of the third axis. */
         const project = (point) => {
@@ -300,10 +312,12 @@ const whyOf = (part: Part, kind: string) =>
             context.moveTo(centreX, centreY);
             context.lineTo(tip[0], tip[1]);
             context.strokeStyle = ink;
-            context.globalAlpha = 0.05 + 0.13 * Math.max(0, (tip[2] + 1) / 2);
+            context.globalAlpha = 0.05 + 0.15 * Math.max(0, (tip[2] + 1) / 2);
             context.lineWidth = 0.8;
+            context.setLineDash(ray.group === 'hosted' ? [3, 3] : []);
             context.stroke();
           }
+          context.setLineDash([]);
 
           // The cells, far ones first so a near dot always reads over a far one.
           const dots = cells.map((cell) => ({ cell, point: pointOf(cell) })).sort((a, b) => a.point[2] - b.point[2]);
@@ -315,6 +329,17 @@ const whyOf = (part: Part, kind: string) =>
               context.globalAlpha = 0.45 + 0.55 * near;
               context.fillStyle = accent;
               context.fill();
+            } else if (cell.state === 'impossible') {
+              const arm = 2.4;
+              context.globalAlpha = 0.12 + 0.3 * near;
+              context.strokeStyle = ink;
+              context.lineWidth = 0.9;
+              context.beginPath();
+              context.moveTo(point[0] - arm, point[1] - arm);
+              context.lineTo(point[0] + arm, point[1] + arm);
+              context.moveTo(point[0] + arm, point[1] - arm);
+              context.lineTo(point[0] - arm, point[1] + arm);
+              context.stroke();
             } else {
               context.arc(point[0], point[1], 1.9, 0, Math.PI * 2);
               context.globalAlpha = 0.05 + 0.14 * near;
@@ -334,16 +359,35 @@ const whyOf = (part: Part, kind: string) =>
             const dx = tip[0] - centreX;
             const dy = tip[1] - centreY;
             const length = Math.hypot(dx, dy) || 1;
-            const x = tip[0] + (dx / length) * 12;
-            const y = tip[1] + (dy / length) * 12;
-            context.textAlign = dx >= 0 ? 'left' : 'right';
+            const name = ray.part.name;
+            const x = tip[0] + (dx / length) * 14;
+            // A name that would leave the block is held inside it, at the same distance from its ray.
+            const y = Math.max(14, Math.min(height - 14, tip[1] + (dy / length) * 14));
+            const textWidth = context.measureText(name).width;
+            // A name near an edge turns inward rather than running off the canvas.
+            let left = dx >= 0;
+            if (left && x + 9 + textWidth > width - 4) left = false;
+            if (!left && x - 9 - textWidth < 4) left = true;
+            const textX = left ? x + 9 : x;
+            const squareX = left ? x : x - textWidth - 9;
             context.globalAlpha = 0.4 + 0.5 * tip[2];
-            // The ground behind the letters, so a name stays legible over the dots it crosses.
+            // The ground behind the mark and the letters, so a name stays legible over the dots it crosses.
+            context.fillStyle = ground;
+            context.fillRect(squareX - 1.5, y - 4, 8, 8);
             context.lineWidth = 3;
             context.strokeStyle = ground;
-            context.strokeText(ray.part.name, x, y);
+            context.strokeText(name, textX, y);
+            context.textAlign = left ? 'left' : 'right';
+            if (ray.part.package === 'available') {
+              context.fillStyle = accent;
+              context.fillRect(squareX, y - 2.5, 5, 5);
+            } else {
+              context.strokeStyle = ink;
+              context.lineWidth = 1;
+              context.strokeRect(squareX + 0.5, y - 2, 4, 4);
+            }
             context.fillStyle = ink;
-            context.fillText(ray.part.name, x, y);
+            context.fillText(name, textX, y);
           }
 
           if (picked) {
@@ -366,7 +410,7 @@ const whyOf = (part: Part, kind: string) =>
           canvas.height = Math.round(height * dpr);
           centreX = width / 2;
           centreY = height / 2;
-          radius = Math.min(width, height) * 0.4;
+          radius = fit();
           draw();
         };
 
@@ -377,11 +421,15 @@ const whyOf = (part: Part, kind: string) =>
               : cell.state === 'impossible'
                 ? 'not possible here'
                 : 'not established yet';
-          return `${cell.name} \u00b7 ${cell.shell.kind.name} \u00b7 ${state}`;
+          const pkg =
+            cell.ray.part.package === 'available'
+              ? `package available, ${cell.ray.part.ships} files`
+              : 'no package';
+          return `${cell.name} \u00b7 ${cell.shell.kind.name} \u00b7 ${state} \u00b7 ${pkg}`;
         };
 
         const rest = () =>
-          `The same ${cells.length} cells inside one ball: a shell a kind, a ray a part, a dot wherever the two cross. The shells run from the centre outward in the order listed below. Drag to turn the rays.`;
+          `The same ${cells.length} cells inside one ball: a shell a kind, a ray a part, a dot wherever the two cross. The shells run from the centre outward in the order listed below. Drag to turn the rays, and scroll to zoom.`;
 
         const pickAt = (x, y) => {
           let best = null;
@@ -421,6 +469,20 @@ const whyOf = (part: Part, kind: string) =>
             draw();
           }
         });
+
+        // A wheel over the ball scales it rather than scrolling the page: the page scroll stays on the
+        // block above and below, which is where a reader expects it.
+        canvas.addEventListener(
+          'wheel',
+          (event) => {
+            event.preventDefault();
+            zoom = Math.max(0.6, Math.min(1.8, zoom * (event.deltaY < 0 ? 1.08 : 1 / 1.08)));
+            radius = fit();
+            picked = null;
+            draw();
+          },
+          { passive: false },
+        );
 
         const release = (event) => {
           dragging = null;
@@ -654,7 +716,7 @@ const whyOf = (part: Part, kind: string) =>
 
   .sphere {
     position: relative;
-    block-size: clamp(280px, 52vh, 500px);
+    block-size: clamp(320px, 60vh, 580px);
     margin-block-end: 1rem;
     /* A vertical swipe still scrolls the page; a sideways drag is what turns the sphere. */
     touch-action: pan-y;
@@ -669,6 +731,13 @@ const whyOf = (part: Part, kind: string) =>
 
   .sphere canvas:active {
     cursor: grabbing;
+  }
+
+  .sphere__key {
+    margin: 0 0 0.4rem;
+    font-family: var(--mono);
+    font-size: 0.7em;
+    color: var(--fg-3);
   }
 
   .sphere__readout {
@@ -751,7 +820,7 @@ const whyOf = (part: Part, kind: string) =>
   @media (max-width: 640px) {
     /* The ball is bounded by the width here, so the block only needs the room the ball takes. */
     .sphere {
-      block-size: 360px;
+      block-size: 420px;
     }
 
     /* A ledger keeps its shape on a narrow screen: the name column stays, the cells scroll. */
