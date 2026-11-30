@@ -1,0 +1,642 @@
+{
+  "format": "ktema-coverage/0.1",
+  "revision": "7f772ae+",
+  "kinds": [
+    {
+      "key": "pkg",
+      "label": "Pkg",
+      "name": "Package",
+      "why": "a package a recipient can build for the part's target"
+    },
+    {
+      "key": "hw",
+      "label": "HW",
+      "name": "Hardware",
+      "why": "a run recorded on the part"
+    },
+    {
+      "key": "emu",
+      "label": "Emu",
+      "name": "Emulation",
+      "why": "a run under an emulator that models the part's core"
+    },
+    {
+      "key": "rf",
+      "label": "RF",
+      "name": "Radio",
+      "why": "a run whose medium is a radio link"
+    },
+    {
+      "key": "bus",
+      "label": "Bus",
+      "name": "Bus",
+      "why": "a run whose medium is CAN, CAN FD, or Ethernet"
+    },
+    {
+      "key": "blk",
+      "label": "Blk",
+      "name": "Block storage",
+      "why": "a run whose medium is a block device behind a translation layer"
+    },
+    {
+      "key": "nor",
+      "label": "NOR",
+      "name": "External flash",
+      "why": "a run whose medium is external SPI or QSPI flash"
+    }
+  ],
+  "targets": [
+    {
+      "id": "x86_64-unknown-linux-gnu",
+      "class": "hosted",
+      "package": {
+        "state": "available",
+        "provisional": true
+      },
+      "ships": [
+        "Header",
+        "static library",
+        "example",
+        "shared object",
+        "Python binding",
+        "daemon"
+      ],
+      "parts": [
+        "x86-64"
+      ],
+      "established": [
+        "pkg",
+        "hw",
+        "emu"
+      ]
+    },
+    {
+      "id": "aarch64-unknown-linux-gnu",
+      "class": "hosted",
+      "package": {
+        "state": "available",
+        "provisional": true
+      },
+      "ships": [
+        "Header",
+        "static library",
+        "example",
+        "shared object",
+        "Python binding",
+        "daemon"
+      ],
+      "parts": [
+        "aarch64"
+      ],
+      "established": [
+        "pkg",
+        "hw"
+      ]
+    },
+    {
+      "id": "xtensa-esp32s3-none-elf",
+      "class": "bare metal",
+      "package": {
+        "state": "available",
+        "provisional": true
+      },
+      "ships": [
+        "Header",
+        "static library",
+        "example"
+      ],
+      "parts": [
+        "esp32-s3"
+      ],
+      "established": [
+        "pkg",
+        "hw"
+      ]
+    },
+    {
+      "id": "riscv32imac-unknown-none-elf",
+      "class": "bare metal",
+      "package": {
+        "state": "available",
+        "provisional": true
+      },
+      "ships": [
+        "Header",
+        "static library",
+        "example"
+      ],
+      "parts": [
+        "esp32-c6"
+      ],
+      "established": [
+        "pkg",
+        "emu"
+      ]
+    },
+    {
+      "id": "thumbv7em-none-eabihf",
+      "class": "bare metal",
+      "package": {
+        "state": "in preparation",
+        "provisional": false
+      },
+      "ships": [
+        "Header",
+        "static library",
+        "example"
+      ],
+      "parts": [
+        "nrf52840",
+        "stm32f4",
+        "stm32f7"
+      ],
+      "established": [
+        "emu"
+      ]
+    },
+    {
+      "id": "thumbv8m.main-none-eabihf",
+      "class": "bare metal",
+      "package": {
+        "state": "planned",
+        "provisional": false
+      },
+      "ships": [
+        "Header",
+        "static library",
+        "example"
+      ],
+      "parts": [
+        "stm32h5"
+      ],
+      "established": []
+    },
+    {
+      "id": "riscv64gc-unknown-linux-gnu",
+      "class": "hosted",
+      "package": {
+        "state": "planned",
+        "provisional": false
+      },
+      "ships": [
+        "Header",
+        "static library",
+        "example",
+        "shared object",
+        "Python binding",
+        "daemon"
+      ],
+      "parts": [
+        "riscv64"
+      ],
+      "established": []
+    },
+    {
+      "id": "armv7-unknown-linux-gnueabihf",
+      "class": "hosted",
+      "package": {
+        "state": "planned",
+        "provisional": false
+      },
+      "ships": [
+        "Header",
+        "static library",
+        "example",
+        "shared object",
+        "Python binding",
+        "daemon"
+      ],
+      "parts": [
+        "armv7"
+      ],
+      "established": []
+    }
+  ],
+  "parts": [
+    {
+      "id": "esp32-s3",
+      "name": "ESP32-S3",
+      "class": "bare metal",
+      "target": "xtensa-esp32s3-none-elf",
+      "cells": [
+        {
+          "kind": "pkg",
+          "state": "established",
+          "provisional": true,
+          "records": []
+        },
+        {
+          "kind": "hw",
+          "state": "established",
+          "provisional": true,
+          "records": []
+        },
+        {
+          "kind": "emu",
+          "state": "impossible"
+        },
+        {
+          "kind": "rf",
+          "state": "absent"
+        },
+        {
+          "kind": "bus",
+          "state": "absent"
+        },
+        {
+          "kind": "blk",
+          "state": "impossible"
+        },
+        {
+          "kind": "nor",
+          "state": "absent"
+        }
+      ]
+    },
+    {
+      "id": "esp32-c6",
+      "name": "ESP32-C6",
+      "class": "bare metal",
+      "target": "riscv32imac-unknown-none-elf",
+      "cells": [
+        {
+          "kind": "pkg",
+          "state": "established",
+          "provisional": true,
+          "records": []
+        },
+        {
+          "kind": "hw",
+          "state": "absent"
+        },
+        {
+          "kind": "emu",
+          "state": "established",
+          "provisional": true,
+          "records": []
+        },
+        {
+          "kind": "rf",
+          "state": "absent"
+        },
+        {
+          "kind": "bus",
+          "state": "absent"
+        },
+        {
+          "kind": "blk",
+          "state": "impossible"
+        },
+        {
+          "kind": "nor",
+          "state": "absent"
+        }
+      ]
+    },
+    {
+      "id": "nrf52840",
+      "name": "nRF52840",
+      "class": "bare metal",
+      "target": "thumbv7em-none-eabihf",
+      "cells": [
+        {
+          "kind": "pkg",
+          "state": "absent"
+        },
+        {
+          "kind": "hw",
+          "state": "absent"
+        },
+        {
+          "kind": "emu",
+          "state": "established",
+          "provisional": true,
+          "records": []
+        },
+        {
+          "kind": "rf",
+          "state": "absent"
+        },
+        {
+          "kind": "bus",
+          "state": "absent"
+        },
+        {
+          "kind": "blk",
+          "state": "impossible"
+        },
+        {
+          "kind": "nor",
+          "state": "absent"
+        }
+      ]
+    },
+    {
+      "id": "stm32f4",
+      "name": "STM32F4",
+      "class": "bare metal",
+      "target": "thumbv7em-none-eabihf",
+      "cells": [
+        {
+          "kind": "pkg",
+          "state": "absent"
+        },
+        {
+          "kind": "hw",
+          "state": "absent"
+        },
+        {
+          "kind": "emu",
+          "state": "established",
+          "provisional": true,
+          "records": []
+        },
+        {
+          "kind": "rf",
+          "state": "absent"
+        },
+        {
+          "kind": "bus",
+          "state": "absent"
+        },
+        {
+          "kind": "blk",
+          "state": "absent"
+        },
+        {
+          "kind": "nor",
+          "state": "absent"
+        }
+      ]
+    },
+    {
+      "id": "stm32f7",
+      "name": "STM32F7 and H7",
+      "class": "bare metal",
+      "target": "thumbv7em-none-eabihf",
+      "cells": [
+        {
+          "kind": "pkg",
+          "state": "absent"
+        },
+        {
+          "kind": "hw",
+          "state": "absent"
+        },
+        {
+          "kind": "emu",
+          "state": "absent"
+        },
+        {
+          "kind": "rf",
+          "state": "absent"
+        },
+        {
+          "kind": "bus",
+          "state": "absent"
+        },
+        {
+          "kind": "blk",
+          "state": "absent"
+        },
+        {
+          "kind": "nor",
+          "state": "absent"
+        }
+      ]
+    },
+    {
+      "id": "stm32h5",
+      "name": "STM32H5",
+      "class": "bare metal",
+      "target": "thumbv8m.main-none-eabihf",
+      "cells": [
+        {
+          "kind": "pkg",
+          "state": "absent"
+        },
+        {
+          "kind": "hw",
+          "state": "absent"
+        },
+        {
+          "kind": "emu",
+          "state": "absent"
+        },
+        {
+          "kind": "rf",
+          "state": "absent"
+        },
+        {
+          "kind": "bus",
+          "state": "absent"
+        },
+        {
+          "kind": "blk",
+          "state": "absent"
+        },
+        {
+          "kind": "nor",
+          "state": "absent"
+        }
+      ]
+    },
+    {
+      "id": "ice40",
+      "name": "iCE40 FPGA",
+      "class": "bare metal",
+      "target": null,
+      "cells": [
+        {
+          "kind": "pkg",
+          "state": "impossible"
+        },
+        {
+          "kind": "hw",
+          "state": "established",
+          "provisional": true,
+          "records": []
+        },
+        {
+          "kind": "emu",
+          "state": "impossible"
+        },
+        {
+          "kind": "rf",
+          "state": "impossible"
+        },
+        {
+          "kind": "bus",
+          "state": "absent"
+        },
+        {
+          "kind": "blk",
+          "state": "impossible"
+        },
+        {
+          "kind": "nor",
+          "state": "absent"
+        }
+      ]
+    },
+    {
+      "id": "x86-64",
+      "name": "x86_64 Linux",
+      "class": "hosted",
+      "target": "x86_64-unknown-linux-gnu",
+      "cells": [
+        {
+          "kind": "pkg",
+          "state": "established",
+          "provisional": true,
+          "records": []
+        },
+        {
+          "kind": "hw",
+          "state": "established",
+          "provisional": true,
+          "records": []
+        },
+        {
+          "kind": "emu",
+          "state": "established",
+          "provisional": true,
+          "records": []
+        },
+        {
+          "kind": "rf",
+          "state": "absent"
+        },
+        {
+          "kind": "bus",
+          "state": "absent"
+        },
+        {
+          "kind": "blk",
+          "state": "absent"
+        },
+        {
+          "kind": "nor",
+          "state": "absent"
+        }
+      ]
+    },
+    {
+      "id": "aarch64",
+      "name": "aarch64 Linux",
+      "class": "hosted",
+      "target": "aarch64-unknown-linux-gnu",
+      "cells": [
+        {
+          "kind": "pkg",
+          "state": "established",
+          "provisional": true,
+          "records": []
+        },
+        {
+          "kind": "hw",
+          "state": "established",
+          "provisional": true,
+          "records": []
+        },
+        {
+          "kind": "emu",
+          "state": "absent"
+        },
+        {
+          "kind": "rf",
+          "state": "absent"
+        },
+        {
+          "kind": "bus",
+          "state": "absent"
+        },
+        {
+          "kind": "blk",
+          "state": "absent"
+        },
+        {
+          "kind": "nor",
+          "state": "absent"
+        }
+      ]
+    },
+    {
+      "id": "riscv64",
+      "name": "riscv64 Linux",
+      "class": "hosted",
+      "target": "riscv64gc-unknown-linux-gnu",
+      "cells": [
+        {
+          "kind": "pkg",
+          "state": "absent"
+        },
+        {
+          "kind": "hw",
+          "state": "absent"
+        },
+        {
+          "kind": "emu",
+          "state": "absent"
+        },
+        {
+          "kind": "rf",
+          "state": "absent"
+        },
+        {
+          "kind": "bus",
+          "state": "absent"
+        },
+        {
+          "kind": "blk",
+          "state": "absent"
+        },
+        {
+          "kind": "nor",
+          "state": "absent"
+        }
+      ]
+    },
+    {
+      "id": "armv7",
+      "name": "armv7 Linux",
+      "class": "hosted",
+      "target": "armv7-unknown-linux-gnueabihf",
+      "cells": [
+        {
+          "kind": "pkg",
+          "state": "absent"
+        },
+        {
+          "kind": "hw",
+          "state": "absent"
+        },
+        {
+          "kind": "emu",
+          "state": "absent"
+        },
+        {
+          "kind": "rf",
+          "state": "absent"
+        },
+        {
+          "kind": "bus",
+          "state": "absent"
+        },
+        {
+          "kind": "blk",
+          "state": "absent"
+        },
+        {
+          "kind": "nor",
+          "state": "absent"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "established": 12,
+    "absent": 57,
+    "impossible": 8
+  }
+}

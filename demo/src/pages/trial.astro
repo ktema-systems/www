@@ -1,133 +1,149 @@
 ---
 // The page a partner reads before asking for the trial build.
 //
-// It answers three questions in the order an evaluation program usually asks them: what runs
-// here, what arrives, and what is owed on both sides before it travels. The build is not offered
-// as a download: it is sent under an evaluation agreement, so the page states the terms and asks
-// for the call. It lists no files; the evidence those carry is on the pages that describe the runs.
+// It answers three questions in the order an evaluation program asks them: what runs here and where it
+// stops, what arrives, and what is owed on both sides before it travels. The build is not offered as a
+// download: it is sent under an evaluation agreement, so the page states the terms and asks for the
+// call. Every number and every mark is read from the coverage export, which is generated from the
+// declaration and cites its records; nothing here is typed in.
 import Shell from '../layouts/Shell.astro';
+import coverage from '../data/coverage.json';
 
 const contact = 'mailto:demo@ktema.systems';
 
-// The targets and their state. The package column is what the trial offers, the verification
-// column is the run behind it, and the ships column is what arrives for that target, so the three
-// never stand in for each other. A target is available when the build ships today, in preparation
-// when the artifact builds and the board that proves it is on order, and planned when no packager
-// class exists to promise one.
-const state = {
-  available: { label: 'Available', tone: 'done' },
-  preparing: { label: 'In preparation', tone: 'dim' },
-  planned: { label: 'Planned', tone: 'dim' },
-};
+// One lattice of every part the engine could reach, and the offer resolved per target. The two are the
+// same facts read at two granularities, so a page never decides either for itself.
+const kinds = coverage.kinds;
+const parts = coverage.parts;
+const targets = coverage.targets;
+const counts = coverage.counts;
+const total = counts.established + counts.absent + counts.impossible;
 
-// Ships is the package's fixed content, so it moves only when the artifact changes: a bare-metal
-// target carries the archive alone, and a target with an operating system adds the two forms that
-// reach it from a program. The two verification axes are kept apart, because a target passes one
-// and not the other and a merged word would hide which. A target with no emulator carries no
-// emulation axis: a row that can never light up is a row that says nothing.
-const platforms = [
-  {
-    target: 'x86_64-unknown-linux-gnu',
-    kind: 'hosted',
-    pkg: state.available,
-    hardware: true,
-    emulation: true,
-    ships: 'Header, static library, example, shared object, Python binding, daemon',
-  },
-  {
-    target: 'aarch64-unknown-linux-gnu',
-    kind: 'hosted',
-    pkg: state.available,
-    hardware: true,
-    emulation: false,
-    ships: 'Header, static library, example, shared object, Python binding, daemon',
-  },
-  {
-    target: 'riscv32imac-unknown-none-elf',
-    kind: 'bare metal',
-    pkg: state.preparing,
-    hardware: false,
-    emulation: true,
-    ships: 'Header, static library, example',
-  },
-  {
-    target: 'thumbv7em-none-eabihf',
-    kind: 'bare metal',
-    pkg: state.preparing,
-    hardware: false,
-    emulation: true,
-    ships: 'Header, static library, example',
-  },
-  {
-    target: 'xtensa-esp32s3-none-elf',
-    kind: 'bare metal',
-    pkg: state.available,
-    hardware: true,
-    emulation: null,
-    ships: 'Header, static library, example',
-  },
-  {
-    target: 'riscv64gc-unknown-linux-gnu',
-    kind: 'hosted',
-    pkg: state.planned,
-    hardware: false,
-    emulation: false,
-    ships: 'Header, static library, example, shared object, Python binding, daemon',
-  },
-  {
-    target: 'armv7-unknown-linux-gnueabihf',
-    kind: 'hosted',
-    pkg: state.planned,
-    hardware: false,
-    emulation: false,
-    ships: 'Header, static library, example, shared object, Python binding, daemon',
-  },
-];
+type Kind = (typeof kinds)[number];
+type Part = (typeof parts)[number];
+type Target = (typeof targets)[number];
 
-// The verification axes in the order the column reads them, with a target that has no emulator
-// stating the hardware axis alone.
-const axes = (row: (typeof platforms)[number]) =>
-  row.emulation === null
-    ? [{ label: 'Hardware', passed: row.hardware }]
-    : [
-        { label: 'Hardware', passed: row.hardware },
-        { label: 'Emulation', passed: row.emulation },
-      ];
+const available = targets.filter((target) => target.package.state === 'available').length;
+const preparing = targets.filter((target) => target.package.state === 'in preparation').length;
+const planned = targets.filter((target) => target.package.state === 'planned').length;
+
+// The two kinds a target can be verified by. The rest of the lattice is read in the grid above.
+const axes = ['hw', 'emu'];
+
+const label = (kind: string) => kinds.find((entry: Kind) => entry.key === kind)?.label ?? kind;
+const nameOf = (kind: string) => kinds.find((entry: Kind) => entry.key === kind)?.name ?? kind;
+const stateOf = (target: Target) =>
+  target.package.state === 'available'
+    ? { label: 'Available', tone: 'done' }
+    : target.package.state === 'in preparation'
+      ? { label: 'In preparation', tone: 'dim' }
+      : { label: 'Planned', tone: 'dim' };
+
+const groups = ['bare metal', 'hosted'].map((group) => ({
+  label: group,
+  rows: parts.filter((part: Part) => part.class === group),
+}));
+
+const isOn = (part: Part, kind: string) =>
+  part.cells.find((cell: Part['cells'][number]) => cell.kind === kind)?.state === 'established';
+const whyOf = (part: Part, kind: string) =>
+  part.cells.find((cell: Part['cells'][number]) => cell.kind === kind)?.state ?? 'absent';
 ---
 
 <Shell
-  title="Ktema trial build"
-  description="The Ktema record engine as a pre-commercial evaluation build: the platforms it runs on, what arrives, and the terms it is sent under."
+  title="Trial build"
+  description="The Ktema record engine as a pre-commercial evaluation build: the parts it runs on, the evidence recorded for each, what arrives, and the terms it is sent under."
   crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Ktema trial build' }]}
 >
   <section class="hero">
     <p class="hero__product"><span class="product-tag">Ktema</span></p>
     <h1>Trial build</h1>
     <p class="lede">
-      Ktema is the record engine: a record is found at the address its own fields compute, so a read
-      maintains no index. Kletos runs verifiable execution on that base, and Krisis sets what a run may do,
-      over which model, at what cost, with what authority. The upper tiers attach to the same foundation,
-      and this build is the foundation, from a part with no operating system to a Linux host.
+      Ktema is the record engine: a record is found at the address its own fields compute, so a read maintains no index.
+      Below is every part the engine could reach and the evidence recorded on each, from a part with no operating system
+      to a Linux host. An accent is a cell this build establishes today; a dark cell is one it does not, whether the run
+      has not happened or the part cannot carry it.
     </p>
     <p class="phase">
-      <span class="phase__label">PoC partner phase</span> The build is pre-commercial and covers Ktema alone, not
-      the tiers above it.
+      <span class="phase__label">PoC partner phase</span> {counts.established} of {total} cells carry evidence. The build is
+      pre-commercial and covers Ktema alone, not the tiers above it.
     </p>
   </section>
 
   <section class="section">
-    <h2>Platforms</h2>
+    <h2>Coverage</h2>
+    <div class="grid-wrap">
+      <table class="grid">
+        <caption class="visually-hidden"> Parts by the kind of evidence recorded for each </caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="visually-hidden">Part</span></th>
+            {
+              kinds.map((kind) => (
+                <th scope="col" title={kind.why}>
+                  {kind.label}
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            groups.map((group) => (
+              <>
+                <tr class="group">
+                  <th scope="colgroup" colspan={kinds.length + 1}>{group.label}</th>
+                </tr>
+                {group.rows.map((part) => (
+                  <tr>
+                    <th scope="row">
+                      <span class="name">{part.name}</span>
+                      <span class="target">{part.target ?? 'no Rust target'}</span>
+                    </th>
+                    {kinds.map((kind) => (
+                      <td
+                        class={isOn(part, kind.key) ? 'cell is-on' : 'cell'}
+                        title={`${part.name}: ${kind.why}, ${whyOf(part, kind.key)}`}
+                      >
+                        <span class="visually-hidden">
+                          {kind.label}: {isOn(part, kind.key) ? 'established' : whyOf(part, kind.key)}
+                        </span>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <dl class="legend">
+      {
+        kinds.map((kind) => (
+          <>
+            <dt>{kind.label}</dt>
+            <dd>{kind.why}.</dd>
+          </>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="section">
+    <h2>What the trial offers</h2>
     <p class="section__lede">
-      Three targets have a package today, two are in preparation, and two are planned. A target is verified on the axes
-      that can run for it, hardware and emulation, and a passed axis is the one in the accent colour. The ships column
-      names the files a package carries, which is fixed by the target class. A port to another target, or to a board
-      with its own storage, is built to order.
+      {available} targets have a package today, {preparing} is in preparation, and {planned} are planned. A target is
+      verified on the axes that can run for it, hardware and emulation, and a passed axis is the one in the accent
+      colour. The ships column names the files a package carries, which the class decides. A port to another target, or
+      to a board with its own storage, is built to order.
     </p>
     <div class="platforms-wrap">
       <table class="platforms">
         <thead>
           <tr>
             <th scope="col">Target</th>
+            <th scope="col">Class</th>
             <th scope="col">Package</th>
             <th scope="col">Verified on</th>
             <th scope="col">Ships</th>
@@ -135,24 +151,26 @@ const axes = (row: (typeof platforms)[number]) =>
         </thead>
         <tbody>
           {
-            platforms.map((row) => (
+            targets.map((target) => (
               <tr>
                 <td data-label="Target">
-                  <code>{row.target}</code>
-                  <span class="kind">{row.kind}</span>
+                  <code>{target.id}</code>
                 </td>
+                <td data-label="Class">{target.class}</td>
                 <td data-label="Package">
-                  <span class={`status status--${row.pkg.tone}`}>{row.pkg.label}</span>
+                  <span class={`status status--${stateOf(target).tone}`}>{stateOf(target).label}</span>
                 </td>
                 <td data-label="Verified on">
                   <ul class="axes">
-                    {axes(row).map((axis) => (
-                      <li class={`status status--${axis.passed ? 'done' : 'dim'}`}>{axis.label}</li>
+                    {axes.map((kind) => (
+                      <li class={`status status--${target.established.includes(kind) ? 'done' : 'dim'}`}>
+                        {nameOf(kind)}
+                      </li>
                     ))}
                   </ul>
                 </td>
                 <td class="ships" data-label="Ships">
-                  {row.ships}
+                  {target.ships.join(', ')}
                 </td>
               </tr>
             ))
@@ -181,9 +199,7 @@ const axes = (row: (typeof platforms)[number]) =>
         it.
       </dd>
     </dl>
-    <p class="note">
-      It runs where you put it, with no account and no network call.
-    </p>
+    <p class="note"> It runs where you put it, with no account and no network call. </p>
   </section>
 
   <section class="section">
@@ -234,6 +250,7 @@ const axes = (row: (typeof platforms)[number]) =>
 
   .section h2 {
     margin-block-end: 1rem;
+    font-size: 1.1rem;
   }
 
   .section__lede {
@@ -242,16 +259,119 @@ const axes = (row: (typeof platforms)[number]) =>
     max-inline-size: 64ch;
   }
 
-  /* A narrow screen reads the rows as cards: six columns do not fit, and the status icons keep
-     the two verification axes scannable without the header. */
+  .note {
+    margin: 1.5rem 0 0;
+    color: var(--fg-3);
+    font-size: 0.88em;
+    max-inline-size: 66ch;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The lattice is the point, so the gaps between cells stay visible: an empty cell is the space the
+     accent cells are read against. */
+  .grid-wrap {
+    overflow-x: auto;
+  }
+
+  .grid {
+    border-collapse: separate;
+    border-spacing: 3px;
+    font-family: var(--mono);
+  }
+
+  .grid thead th {
+    padding: 0 0 0.4rem;
+    font-size: 0.66em;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+    text-align: center;
+  }
+
+  .grid thead th:first-child {
+    min-inline-size: 13rem;
+  }
+
+  .grid .group th {
+    padding: 1.1rem 0 0.35rem;
+    font-size: 0.66em;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    text-align: start;
+  }
+
+  .grid tbody th {
+    padding: 0.3rem 1rem 0.3rem 0;
+    text-align: start;
+    vertical-align: middle;
+    font-weight: 400;
+  }
+
+  .grid .name {
+    display: block;
+    color: var(--fg);
+    font-size: 0.86em;
+    line-height: 1.4;
+  }
+
+  .grid .target {
+    display: block;
+    margin-block-start: 0.15rem;
+    color: var(--fg-3);
+    font-size: 0.72em;
+    line-height: 1.3;
+  }
+
+  .grid .cell {
+    inline-size: 2.2rem;
+    block-size: 1.75rem;
+    background: var(--bg-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+    border-radius: 1px;
+  }
+
+  .grid .cell.is-on {
+    background: var(--accent);
+  }
+
+  .legend {
+    display: grid;
+    grid-template-columns: minmax(3rem, max-content) 1fr;
+    gap: 0.35rem 1.25rem;
+    margin: 1.5rem 0 0;
+    max-inline-size: 66ch;
+  }
+
+  .legend dt {
+    font-family: var(--mono);
+    font-size: 0.76em;
+    color: var(--accent);
+    padding-block-start: 0.1rem;
+  }
+
+  .legend dd {
+    margin: 0;
+    color: var(--fg-3);
+    font-size: 0.88em;
+  }
+
   .platforms-wrap {
     margin-block-start: 1.5rem;
     overflow-x: auto;
   }
 
   .platforms {
-    /* One tone below the page's own secondary grey, for a state that has not happened yet. */
-    --dim: color-mix(in srgb, var(--fg-3) 78%, var(--bg));
     width: auto;
     min-width: 0;
     border-collapse: collapse;
@@ -281,32 +401,25 @@ const axes = (row: (typeof platforms)[number]) =>
     color: var(--fg);
   }
 
-  /* The triple names the target; the line under it names what kind of machine that is. */
-  .kind {
-    display: block;
-    margin-block-start: 0.15rem;
-    font-family: var(--mono);
-    font-size: 0.72em;
-    line-height: 1.3;
+  .platforms td {
     color: var(--fg-3);
+    font-size: 0.9em;
   }
 
-  /* Ships wraps before the state columns do, so the table stays narrower than the page. */
   .platforms .ships {
     max-inline-size: 20rem;
-    color: var(--fg-3);
     font-size: 0.88em;
   }
 
-
   .status {
     display: block;
+    color: var(--fg-3);
     font-family: var(--mono);
     font-size: 0.78em;
   }
 
-  /* Two rows in one cell: the tone marks the axis a target passed, and an axis without it is
-     stated in the muted tone so the column stays a comparison rather than a run of sentences. */
+  /* Two rows in one cell: the tone marks the axis a target passed, and an axis without it is stated in
+     the muted tone so the column stays a comparison rather than a run of sentences. */
   .axes {
     display: grid;
     gap: 0.25rem;
@@ -320,11 +433,9 @@ const axes = (row: (typeof platforms)[number]) =>
   }
 
   .status--dim {
-    color: var(--dim);
+    color: color-mix(in srgb, var(--fg-3) 78%, var(--bg));
   }
 
-  /* What a partner is deciding about, read as a list rather than a paragraph: the three things
-     that arrive are the answer, and each is one line. */
   .ready {
     display: grid;
     grid-template-columns: minmax(10rem, max-content) 1fr;
@@ -367,7 +478,6 @@ const axes = (row: (typeof platforms)[number]) =>
     }
 
     .platforms {
-      min-width: 0;
       display: block;
     }
 
@@ -427,6 +537,34 @@ const axes = (row: (typeof platforms)[number]) =>
   }
 
   @media (max-width: 640px) {
+    .grid thead th:first-child {
+      min-inline-size: 7.5rem;
+    }
+
+    .grid .cell {
+      inline-size: 1.6rem;
+      block-size: 1.5rem;
+    }
+
+    /* The shape is the point on a narrow screen, so the row is one line: the part name places it, and
+       the triple is in the page's markdown for a reader who wants it. */
+    .grid .name {
+      font-size: 0.78em;
+    }
+
+    .grid .target {
+      display: none;
+    }
+
+    .legend {
+      grid-template-columns: 1fr;
+      gap: 0.1rem;
+    }
+
+    .legend dd {
+      margin-block-end: 0.6rem;
+    }
+
     .ready {
       grid-template-columns: 1fr;
       gap: 0.15rem;
