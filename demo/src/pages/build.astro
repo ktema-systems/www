@@ -48,6 +48,18 @@ const carries = (target: Target | null, artifact: string) => {
   return hasPackage(target) ? 'done' : 'none';
 };
 
+// A column holds one mark, so its heading is one word. The artifact's own name stays on the cell and in the
+// accessible text, where there is room for it.
+const ARTIFACT_LABELS: Record<string, string> = {
+  Header: 'Header',
+  'static library': 'Static',
+  example: 'Example',
+  'shared object': 'Shared',
+  Binding: 'Binding',
+  daemon: 'Daemon',
+};
+const labelOf = (artifact: string) => ARTIFACT_LABELS[artifact] ?? artifact;
+
 const isOn = (part: Part, kind: string) =>
   part.cells.find((cell: Part['cells'][number]) => cell.kind === kind)?.state === 'established';
 const whyOf = (part: Part, kind: string) =>
@@ -77,12 +89,17 @@ const whyOf = (part: Part, kind: string) =>
       An orbit is a kind, an axis a platform, and their crossing a cell. The table reads the same space row by row:
       a target, what its package carries, and the parts it compiles for.
     </p>
+    <div class="sphere" id="sphere">
+      <canvas id="sphere-canvas" aria-hidden="true"></canvas>
+    </div>
+    <p class="sphere__readout" id="sphere-readout" aria-live="polite">
+      {drawn.length} cells. Click a dot, an orbit, or an axis to read it. Drag to turn, scroll to zoom.
+    </p>
     <p class="marks__key">
       <span class="marks__item"><span class="mark mark--done" aria-hidden="true"></span> evidence, or package available</span>
       <span class="marks__item"><span class="mark mark--dim" aria-hidden="true"></span> no evidence yet</span>
       <span class="marks__item"><span class="mark mark--none" aria-hidden="true"></span> not possible here</span>
       <span class="marks__item">no mark: no package</span>
-    </p>
     <dl class="kinds">
       {verifiedKinds.map((kind) => (
         <div class="kind-cell">
@@ -91,12 +108,8 @@ const whyOf = (part: Part, kind: string) =>
         </div>
       ))}
     </dl>
-    <div class="sphere" id="sphere">
-      <canvas id="sphere-canvas" aria-hidden="true"></canvas>
-    </div>
-    <p class="sphere__readout" id="sphere-readout" aria-live="polite">
-      {drawn.length} cells. Click a dot, an orbit, or an axis to read it. Drag to turn, scroll to zoom.
     </p>
+    
     <div class="matrix-wrap" id="table">
       <table class="matrix">
         <caption class="visually-hidden"> The offer per target, and the evidence recorded per part </caption>
@@ -118,8 +131,8 @@ const whyOf = (part: Part, kind: string) =>
             }
             {
               artifacts.map((artifact) => (
-                <th scope="col" class="ship-cell">
-                  {artifact}
+                <th scope="col" class="ship-cell" title={artifact}>
+                  {labelOf(artifact)}
                 </th>
               ))
             }

@@ -1,6 +1,6 @@
 {
   "format": "ktema-coverage/0.1",
-  "revision": "dd17971",
+  "revision": "08720b7",
   "kinds": [
     {
       "key": "pkg",
@@ -58,7 +58,7 @@
         "static library",
         "example",
         "shared object",
-        "Python binding",
+        "Binding",
         "daemon"
       ],
       "parts": [
@@ -82,7 +82,7 @@
         "static library",
         "example",
         "shared object",
-        "Python binding",
+        "Binding",
         "daemon"
       ],
       "parts": [
@@ -183,7 +183,7 @@
         "static library",
         "example",
         "shared object",
-        "Python binding",
+        "Binding",
         "daemon"
       ],
       "parts": [
@@ -203,7 +203,7 @@
         "static library",
         "example",
         "shared object",
-        "Python binding",
+        "Binding",
         "daemon"
       ],
       "parts": [
