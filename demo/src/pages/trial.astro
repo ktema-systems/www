@@ -182,18 +182,16 @@ const whyOf = (part: Part, kind: string) =>
       id="sphere-cells"
       set:html={JSON.stringify({
         kinds: kinds.map((kind) => ({ label: kind.label, name: kind.name })),
-        groups: groups.map((group) => ({
-          label: group.label,
-          parts: group.rows.map((part) => {
-            const target = targets.find((entry: Target) => entry.id === part.target);
-            return {
-              name: part.name,
-              states: part.cells.map((cell) => cell.state),
-              package: target?.package.state ?? 'unavailable',
-              ships: target?.ships.length ?? 0,
-            };
-          }),
-        })),
+        rays: offerGroups.flatMap((group) =>
+          group.parts.map((part: Part) => ({
+            name: part.name,
+            group: part.class,
+            target: group.target?.id ?? 'no target',
+            package: group.target?.package.state ?? 'unavailable',
+            ships: group.target?.ships.length ?? 0,
+            states: part.cells.map((cell) => cell.state),
+          })),
+        ),
       })}
     />
     <script is:inline>
@@ -224,24 +222,24 @@ const whyOf = (part: Part, kind: string) =>
           radius: 0.32 + (0.68 * index) / Math.max(data.kinds.length - 1, 1),
         }));
 
-        // A ray a part, spread by the golden angle so no two neighbours share a plane, and banded by
-        // latitude so the classes stay apart.
-        const rows = data.groups.reduce((n, group) => n + group.parts.length, 0);
-        const TOP = 62;
-        const BOTTOM = -62;
-        const GAP = 8;
-        const unit = (TOP - BOTTOM - GAP * (data.groups.length - 1)) / rows;
-        const rays = [];
-        let edge = TOP;
-        let row = 0;
-        for (const group of data.groups) {
-          for (const part of group.parts) {
-            rays.push({ part, group: group.label, latitude: edge, longitude: row * 137.5 });
-            edge -= unit;
-            row += 1;
-          }
-          edge -= GAP;
-        }
+        // A target takes a slot on the sphere and its parts fan inside that slot, so the space is read
+        // the way the table is: a target first, the parts it compiles for second. The slots are spread
+        // in latitude as well as azimuth; spreading them on one circle would flatten the ball into a
+        // ring of dots.
+        const slots = [...new Set(data.rays.map((ray) => ray.target))];
+        const rays = data.rays.map((ray) => {
+          const slot = slots.indexOf(ray.target);
+          const own = data.rays.filter((entry) => entry.target === ray.target);
+          const at = own.indexOf(ray);
+          const spread = own.length === 1 ? 0 : at - (own.length - 1) / 2;
+          return {
+            part: ray,
+            // The fan is mostly sideways: a slot owns 45 degrees of azimuth, and its parts take 8
+            // degrees each side of the slot's own line, which keeps one target off the next.
+            latitude: -46 + (slot * 92) / Math.max(slots.length - 1, 1) + spread * 3,
+            longitude: slot * (360 / slots.length) + spread * 8,
+          };
+        });
 
         const at = (latitude, longitude) => [
           Math.cos(latitude * degrees) * Math.cos(longitude * degrees),
@@ -363,7 +361,6 @@ const whyOf = (part: Part, kind: string) =>
           context.textBaseline = 'middle';
           for (const ray of rays) {
             const tip = project(at(ray.latitude, ray.longitude));
-            if (tip[2] < 0.08) continue;
             const dx = tip[0] - centreX;
             const dy = tip[1] - centreY;
             const length = Math.hypot(dx, dy) || 1;
@@ -378,7 +375,7 @@ const whyOf = (part: Part, kind: string) =>
             if (!left && x - 9 - textWidth < 4) left = true;
             const textX = left ? x + 9 : x;
             const squareX = left ? x : x - textWidth - 9;
-            context.globalAlpha = 0.4 + 0.5 * tip[2];
+            context.globalAlpha = 0.2 + 0.65 * ((tip[2] + 1) / 2);
             // The ground behind the mark and the letters, so a name stays legible over the dots it crosses.
             context.fillStyle = ground;
             context.fillRect(squareX - 1.5, y - 4, 8, 8);
