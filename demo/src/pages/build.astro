@@ -82,8 +82,8 @@ const whyOf = (part: Part, kind: string) =>
       Every target the build runs on, what each ships, and what is verified for each part it reaches.
     </p>
     <p class="phase">
-      <span class="phase__label">PoC partner phase</span> The covered cells are the PoC scope. The build is pre-commercial
-      and covers Ktema alone, not the tiers above it.
+      <span class="phase__label">PoC partner phase</span> The build is pre-commercial and covers Ktema alone, not the
+      tiers above it. The covered cells are the scope of a proof of concept.
     </p>
   </section>
 
@@ -230,7 +230,8 @@ const whyOf = (part: Part, kind: string) =>
     </div>
     {base.length ? (
       <p class="note">
-        Every package carries the same base: {base.map((artifact) => artifact.toLowerCase()).join(', ')}.
+        Every package carries the same base: {base.map((artifact) => artifact.toLowerCase()).join(', ')}. A target
+        outside the table, or a board with its own storage, is built to order.
       </p>
     ) : null}
     <script
@@ -1040,12 +1041,23 @@ const whyOf = (part: Part, kind: string) =>
   </section>
 
   <section class="section">
+    <h2>Terms</h2>
+    <p class="section__lede">
+      The build is sent under an evaluation agreement for ninety days. It may be unpacked, read, and run on a machine
+      you control. Linking it into a product, redistributing it, or publishing a benchmark needs a written agreement.
+      An NDA can be signed before anything is shared, and the terms travel in the archive as <code>LICENSE</code>.
+    </p>
+    <p class="note">
+      A board with its own storage reaches the engine through four storage functions and two critical-section hooks that
+      the integrator supplies.
+    </p>
+  </section>
+
+  <section class="section">
     <h2>Requesting it</h2>
     <p class="section__lede">
-      The build that matches your machine is sent on request, under an evaluation agreement. An NDA can be signed
-      before anything is shared, and the terms it is issued under travel in the archive as <code>LICENSE</code>. A
-      board with its own storage reaches the engine through four storage functions and two critical-section hooks that
-      the integrator supplies.
+      The build that matches your target is sent on request. This is a pre-commercial proof of concept of Ktema alone:
+      payment, invoicing, and customer management are outside it, and the reply is a technical one.
     </p>
     <div class="close">
       <p class="call">

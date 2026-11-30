@@ -234,33 +234,17 @@ const assertNever = (value: never): never => {
           <Section
             id={section.id}
             label={section.label}
-            title="The format is public."
-            lede="The format and the research behind it are published under Apache 2.0 through the SSCCS Initiative. A record is checked by recomputing it from its own fields, so the check needs the specification rather than the system that wrote the record."
+            title="Built on published research."
+            lede="The format and its addressing are published under Apache 2.0 through the SSCCS Initiative. A record is checked by recomputing its address from its fields, so the check needs the specification rather than the system that wrote it."
           >
-            <dl class="spec open">
-              <dt>Format</dt>
-              <dd>
-                Apache 2.0, so a second implementation recomputes an address from the fields and checks a record it did
-                not write. <strong>Ktema Systems provides the reference implementation.</strong>
-              </dd>
-              <dt>Research</dt>
-              <dd>
-                Four preprints on the format and the addressing, from February to September 2026.
-                <ul class="papers">
-                  {papers.map((paper) => (
-                    <li>
-                      <span class="papers__when">{paper.when}</span>
-                      <a href={paper.href}>{paper.title}</a>
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-              <dt>Initiative</dt>
-              <dd>
-                The <a href="https://ssccs.org">SSCCS Initiative</a> publishes the format and holds it independent of
-                any implementation.
-              </dd>
-            </dl>
+            <ul class="papers">
+              {papers.map((paper) => (
+                <li>
+                  <span class="papers__when">{paper.when}</span>
+                  <a href={paper.href}>{paper.title}</a>
+                </li>
+              ))}
+            </ul>
           </Section>
         );
       case 'operations':
@@ -323,18 +307,17 @@ const assertNever = (value: never): never => {
           <Section
             id={section.id}
             label={section.label}
-            title="The build space is ready."
-            lede="One engine, built for a part with no operating system, for a Linux
-            workstation, and for a single-board computer. The archive carries the
-            specification, the C surface for every class it could build, a daemon that answers
-            on a socket, and the pages that state what the build was held to. Write to us and
-            we send the archive that matches your hardware, with the digest and the key
-            fingerprint to check it against."
+            title="The engine is ready to evaluate."
+            lede="One engine, built for a part with no operating system and for Linux
+            machines: the same build a firmware team links and a host runs. It comes with the
+            specification it implements, and it answers no network and needs no account."
             band
           >
             <p class="contact-actions">
-              <a class="btn btn--accent" href={`mailto:${site.contact}`}>Write to us</a>
-              <a class="btn" href={buildHref}>Learn more</a>
+              <a class="btn btn--accent" href={buildHref}>Learn more</a>
+            </p>
+            <p class="contact-note">
+              Ask for it and we send the archive that matches your hardware.
             </p>
           </Section>
         );
@@ -356,6 +339,14 @@ const assertNever = (value: never): never => {
 
   /* The note is a footnote to the call: who can ask for a preview now, and when the
      rest can. */
+  .contact-note {
+    margin: 12px 0 0;
+    color: var(--fg-3);
+    font-size: 14px;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
   .hero-cta-note {
     flex-basis: 100%;
     font-size: 14px;
@@ -397,23 +388,23 @@ const assertNever = (value: never): never => {
     padding-block: clamp(20px, 3vh, 32px) clamp(40px, 6vh, 80px);
   }
 
-  /* The open block reads as a licence sheet: what anyone may use, what is published,
-     and what is licensed. The links are the evidence, so they carry the accent. */
-  .open a {
+  /* The published work rests the claim on something a reader can check, so the links
+     carry the accent and the list is the section's body. */
+  .papers a {
     color: var(--accent);
     text-decoration: none;
     border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
   }
 
-  .open a:hover,
-  .open a:focus-visible {
+  .papers a:hover,
+  .papers a:focus-visible {
     border-bottom-color: var(--accent);
   }
 
   .papers {
     display: grid;
     gap: 7px;
-    margin: 12px 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
