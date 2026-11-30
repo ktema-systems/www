@@ -282,6 +282,9 @@ const whyOf = (part: Part, kind: string) =>
         let centreX = 0;
         let centreY = 0;
         let picked = null;
+        let selected = null;
+        let pulseStart = 0;
+        let pulseFrame = null;
         let zoom = 1;
 
         /** The radius the ball is drawn at, which the wheel moves between the bounds below. */
@@ -433,6 +436,50 @@ const whyOf = (part: Part, kind: string) =>
             }
           }
 
+          // The clicked cell names its own row and column: its orbit and its axis are drawn again in
+          // the point colour and pulse together for three beats, then stay lit while it is selected.
+          if (selected) {
+            const elapsed = performance.now() - pulseStart;
+            const wave = elapsed < 2400 ? 0.5 + 0.5 * Math.cos((elapsed / 800) * Math.PI * 2) : 1;
+            const glow = 0.35 + 0.55 * wave;
+            const shell = selected.shell;
+            const tilt = shell.index * 32 * degrees;
+            const ux = Math.cos(tilt);
+            const uz = Math.sin(tilt);
+            context.beginPath();
+            for (let step = 0; step <= 96; step += 1) {
+              const angle = (step / 96) * Math.PI * 2;
+              const point = project([
+                Math.cos(angle) * shell.radius * ux,
+                Math.sin(angle) * shell.radius,
+                Math.cos(angle) * shell.radius * uz,
+              ]);
+              if (step === 0) context.moveTo(point[0], point[1]);
+              else context.lineTo(point[0], point[1]);
+            }
+            context.globalAlpha = glow;
+            context.strokeStyle = accent;
+            context.lineWidth = 1.6;
+            context.stroke();
+
+            const surface = project(at(selected.ray.latitude, selected.ray.longitude));
+            const dx = surface[0] - centreX;
+            const dy = surface[1] - centreY;
+            const length = Math.hypot(dx, dy) || 1;
+            const ax = dx / length;
+            const ay = dy / length;
+            const reachX = Math.abs(ax) > 1e-6 ? width / 2 / Math.abs(ax) : Infinity;
+            const reachY = Math.abs(ay) > 1e-6 ? height / 2 / Math.abs(ay) : Infinity;
+            const reach = Math.min(reachX, reachY);
+            context.beginPath();
+            context.moveTo(centreX, centreY);
+            context.lineTo(centreX + ax * reach, centreY + ay * reach);
+            context.globalAlpha = glow;
+            context.strokeStyle = accent;
+            context.lineWidth = 1.3;
+            context.stroke();
+          }
+
           // A part is named at the canvas edge, inside the frame. The name is white where the target
           // has a package and dim where it has none, so the platforms the build reaches read at once
           // against the ones it does not. A soft shadow keeps a name legible without an opaque box.
@@ -482,7 +529,7 @@ const whyOf = (part: Part, kind: string) =>
           for (const label of labels) {
             const y = Math.max(12, Math.min(height - 12, label.y));
             const near = (label.depth + 1) / 2;
-            const alpha = label.supported ? 0.55 + 0.45 * near : 0.1 + 0.24 * near;
+            const alpha = label.supported ? 0.65 + 0.35 * near : 0.38 + 0.4 * near;
             context.textAlign = label.left ? 'left' : 'right';
             context.globalAlpha = alpha;
             context.fillStyle = label.supported ? paper : ink;
@@ -697,8 +744,24 @@ const whyOf = (part: Part, kind: string) =>
           release(event);
           if (!start || moved >= 4) return;
           const hit = pickAt(event.offsetX, event.offsetY);
-          if (!hit) return;
+          if (!hit) {
+            selected = null;
+            picked = null;
+            if (pulseFrame !== null) cancelAnimationFrame(pulseFrame);
+            pulseFrame = null;
+            readout.textContent = rest();
+            draw();
+            return;
+          }
           picked = hit;
+          selected = hit.cell;
+          pulseStart = performance.now();
+          if (pulseFrame !== null) cancelAnimationFrame(pulseFrame);
+          const blink = () => {
+            draw();
+            pulseFrame = performance.now() - pulseStart < 2400 ? requestAnimationFrame(blink) : null;
+          };
+          pulseFrame = requestAnimationFrame(blink);
           readout.textContent = describe(hit.cell);
           focusOn(hit.cell);
         });
@@ -892,11 +955,11 @@ const whyOf = (part: Part, kind: string) =>
   /* A platform the build reaches carries a white name; one it does not carries a dim one. The
      package square on the target row is the same fact, repeated where the row begins. */
   .matrix .row-target--off code {
-    color: var(--fg-3);
+    color: var(--fg-2);
   }
 
   .matrix .row-target--off .kind {
-    color: color-mix(in srgb, var(--fg-3) 60%, var(--bg));
+    color: var(--fg-3);
   }
 
   .matrix .row-part--on th {
@@ -904,7 +967,7 @@ const whyOf = (part: Part, kind: string) =>
   }
 
   .matrix .row-part--off th {
-    color: color-mix(in srgb, var(--fg-3) 70%, var(--bg));
+    color: var(--fg-2);
   }
 
   .matrix .pkg {
@@ -1009,7 +1072,8 @@ const whyOf = (part: Part, kind: string) =>
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.4rem 1.25rem;
-    margin: 1rem 0 0;
+    max-inline-size: 52rem;
+    margin: 1rem auto 0;
     font-family: var(--mono);
     font-size: 0.72em;
     color: var(--fg-3);
@@ -1033,13 +1097,14 @@ const whyOf = (part: Part, kind: string) =>
     color: var(--accent);
   }
 
-  /* The six names are the orbits; their one-line meanings sit in the legend with them. */
+  /* The six names are the orbits; their one-line meanings sit under the legend at the space's
+     own width, so a definition fits on one line and the terms line up. */
   .kinds {
     display: grid;
-    grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr);
-    gap: 0.25rem 1rem;
-    margin: 0.7rem 0 0;
-    max-inline-size: 88ch;
+    grid-template-columns: max-content 1fr;
+    gap: 0.3rem 1rem;
+    margin: 0.8rem auto 0;
+    max-inline-size: 52rem;
     font-size: 0.8em;
     line-height: 1.5;
     color: var(--fg-3);
@@ -1162,10 +1227,6 @@ const whyOf = (part: Part, kind: string) =>
 
     .matrix .row-part th {
       padding-inline-start: 0.8rem;
-    }
-
-    .kinds {
-      grid-template-columns: max-content 1fr;
     }
 
     .ready {
