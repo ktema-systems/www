@@ -1,6 +1,13 @@
 ---
 import Section from './Section.astro';
 
+interface Props {
+  // The build page, where the targets and their evidence are listed.
+  href?: string;
+}
+
+const { href } = Astro.props;
+
 const spec = [
   {
     term: 'Runs on',
@@ -63,12 +70,26 @@ const spec = [
     for logging over the life of a high-risk system.
   </p>
 
+  {
+    href ? (
+      <p class="link-row">
+        Every target it runs on, what each ships, and what is verified for each are on the{' '}
+        <a href={href}>build page</a>.
+      </p>
+    ) : null
+  }
 </Section>
 
 <style>
-  .link-row {
-    margin-top: 14px;
-    font-family: var(--mono);
-    font-size: 14px;
+  /* The offer and its evidence are one page, so the section ends by pointing at it. */
+  .link-row a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+
+  .link-row a:hover,
+  .link-row a:focus-visible {
+    border-bottom-color: var(--accent);
   }
 </style>

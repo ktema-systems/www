@@ -7,7 +7,7 @@ import ProofDeck from '../components/ProofDeck.astro';
 import DeviceRun from '../components/DeviceRun.astro';
 import Section from '../components/Section.astro';
 import Contact from '../components/Contact.astro';
-import { demoCta, product, productMenu, type NavItem } from '../config';
+import { buildHref, demoCta, product, productMenu, type NavItem } from '../config';
 
 // The engine's page: what it is, what it measures, and how it ships. The market
 // case and the comparison against other stores stay in the pitch.
@@ -100,10 +100,11 @@ const productNav: readonly NavItem[] = [
 
   <ProofDeck />
   <DeviceRun />
-  <Product />
+  <Product href={buildHref} />
   <Contact
     title="Put the engine inside your product"
     lede="The evaluation build runs on a part with no operating system and on a Linux host, from one build. Take it to your board."
     body="It is the pre-commercial evaluation build of Ktema, the base tier, and it runs where your machine runs. Write to us with what your machine has to answer: we will show you that query on the device, and send the build that matches your hardware."
+    action={{ label: 'See the build space', href: buildHref }}
   />
 </Base>

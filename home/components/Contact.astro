@@ -6,9 +6,11 @@ interface Props {
   title: string;
   lede: string;
   body: string;
+  // A page that can point at the evaluation build offers it before the mail window.
+  action?: { label: string; href: string };
 }
 
-const { title, lede, body } = Astro.props;
+const { title, lede, body, action } = Astro.props;
 ---
 
 <Section id="contact" label="Contact" title={title} lede={lede} band>
@@ -17,7 +19,22 @@ const { title, lede, body } = Astro.props;
   </div>
 
   <div class="actions">
-    <a class="btn btn--accent" href={`mailto:${site.contact}`}>Write to us</a>
+    {
+      action ? (
+        <>
+          <a class="btn btn--accent" href={action.href}>
+            {action.label}
+          </a>
+          <a class="btn" href={`mailto:${site.contact}`}>
+            Write to us
+          </a>
+        </>
+      ) : (
+        <a class="btn btn--accent" href={`mailto:${site.contact}`}>
+          Write to us
+        </a>
+      )
+    }
   </div>
 </Section>
 

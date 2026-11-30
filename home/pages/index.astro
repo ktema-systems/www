@@ -5,7 +5,7 @@ import Layers from '../components/Layers.astro';
 import Reach from '../components/Reach.astro';
 import Section from '../components/Section.astro';
 import Deck from '../components/Deck.astro';
-import { demoCta, papers, productMenu, site, type NavItem } from '../config';
+import { buildHref, demoCta, papers, productMenu, site, type NavItem } from '../config';
 
 // The homepage owns its sections and its strip. The order, labels, and anchors below
 // drive both the page and the header, so they cannot drift.
@@ -26,10 +26,6 @@ const companyNav: readonly NavItem[] = homeSections.map(({ key, label, id }) => 
   href: `#${id}`,
   ...(key === 'stack' ? { items: productMenu } : {}),
 }));
-
-// The build space's page, named relative to the hub the call opens, so the two
-// addresses are decided in one place.
-const buildHref = new URL('build/', demoCta.href).href;
 
 const operationsPanels = [
   {
