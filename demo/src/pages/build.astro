@@ -39,6 +39,18 @@ for (const target of targets) {
 const loose = parts.filter((part: Part) => !placed.has(part.id));
 if (loose.length) offerGroups.push({ target: null, parts: loose });
 
+// The artifacts the offer can carry, in the order the class declares them, and the same facts as the "ships"
+// column read the other way: one row a part, one column an artifact, one cell whether the package carries it.
+const artifacts = [...new Set(targets.flatMap((target: Target) => target.ships))];
+const shipRows = offerGroups.flatMap((group) =>
+  group.parts.map((part: Part) => ({ part, target: group.target })),
+);
+const carries = (target: Target | null, artifact: string) => {
+  if (!target) return 'none';
+  if (!target.ships.includes(artifact)) return 'impossible';
+  return hasPackage(target) ? 'done' : 'none';
+};
+
 const isOn = (part: Part, kind: string) =>
   part.cells.find((cell: Part['cells'][number]) => cell.kind === kind)?.state === 'established';
 const whyOf = (part: Part, kind: string) =>
@@ -970,6 +982,56 @@ const whyOf = (part: Part, kind: string) =>
         it.
       </dd>
     </dl>
+    <h3 class="matrix__heading">What arrives, per part</h3>
+    <p class="section__lede">
+      Rows are the parts, columns the artifacts a package can carry. A filled cell is in the package, a crossed cell
+      is one this class of target does not build, and an empty cell is a part with no package. A cell states what
+      arrives, not what ran there: the verification of a part is in the table above.
+    </p>
+    <div class="matrix-wrap">
+      <table class="matrix matrix--ships">
+        <caption class="visually-hidden"> The artifacts each part's package carries </caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="visually-hidden">Part</span></th>
+            {artifacts.map((artifact) => (
+              <th scope="col">{artifact}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            shipRows.map(({ part, target }) => (
+              <tr class:list={['row-part', target && hasPackage(target) ? 'row-part--on' : 'row-part--off']}>
+                <th scope="row">{part.name}</th>
+                {artifacts.map((artifact) => {
+                  const state = carries(target, artifact);
+                  const text =
+                    state === 'done'
+                      ? 'in the package'
+                      : state === 'impossible'
+                        ? 'not built for this class'
+                        : 'no package';
+                  return (
+                    <td class="cell" title={`${part.name}: ${artifact}, ${text}`}>
+                      {state === 'none' ? null : (
+                        <span
+                          class:list={['mark', state === 'done' ? 'mark--done' : 'mark--none']}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span class="visually-hidden">
+                        {artifact}: {text}
+                      </span>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
     <p class="note"> It runs where you put it, with no account and no network call. </p>
   </section>
 
@@ -1177,6 +1239,23 @@ const whyOf = (part: Part, kind: string) =>
     color: var(--accent-2);
   }
 
+  /* The artifacts a package carries, per part: the "ships" column read the other way. A cell takes the width of
+     the artifact's name rather than the verification marks' narrow column, and the part is not indented under a
+     target here, because the row already names it. */
+  .matrix__heading {
+    margin: 2rem 0 0.4rem;
+    font-size: 0.95rem;
+  }
+
+  .matrix.matrix--ships .row-part th {
+    padding-inline-start: 0;
+  }
+
+  .matrix.matrix--ships .cell {
+    inline-size: auto;
+    padding-inline-end: 1.2rem;
+  }
+
   .sphere {
     position: relative;
     inline-size: min(100%, 52rem);
@@ -1344,7 +1423,9 @@ const whyOf = (part: Part, kind: string) =>
       inline-size: 100%;
     }
 
-    .matrix thead tr:first-child th:last-child,
+    /* The offer table's last column is the ships line, which the ledger shows under the target here. The
+       artifacts table has no such column, so its own header row keeps all six names. */
+    .matrix:not(.matrix--ships) thead tr:first-child th:last-child,
     .matrix td.ships,
     .matrix td.blank:last-child {
       display: none;
