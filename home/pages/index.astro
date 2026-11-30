@@ -27,9 +27,9 @@ const companyNav: readonly NavItem[] = homeSections.map(({ key, label, id }) => 
   ...(key === 'stack' ? { items: productMenu } : {}),
 }));
 
-// The trial build's page, named relative to the hub the call opens, so the two
+// The build space's page, named relative to the hub the call opens, so the two
 // addresses are decided in one place.
-const trialHref = new URL('trial/', demoCta.href).href;
+const buildHref = new URL('build/', demoCta.href).href;
 
 const operationsPanels = [
   {
@@ -323,7 +323,7 @@ const assertNever = (value: never): never => {
           <Section
             id={section.id}
             label={section.label}
-            title="The trial build is ready."
+            title="The build space is ready."
             lede="One engine, built for a part with no operating system, for a Linux
             workstation, and for a single-board computer. The archive carries the
             specification, the C surface for every class it could build, a daemon that answers
@@ -334,7 +334,7 @@ const assertNever = (value: never): never => {
           >
             <p class="contact-actions">
               <a class="btn btn--accent" href={`mailto:${site.contact}`}>Write to us</a>
-              <a class="btn" href={trialHref}>Learn more</a>
+              <a class="btn" href={buildHref}>Learn more</a>
             </p>
           </Section>
         );

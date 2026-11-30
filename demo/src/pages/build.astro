@@ -1,5 +1,5 @@
 ---
-// The page a partner reads before asking for the trial build.
+// The page a partner reads before asking for the build.
 //
 // It answers three questions in the order an evaluation program asks them: what runs here and where it
 // stops, what arrives, and what is owed on both sides before it travels. The build is not offered as a
@@ -46,13 +46,13 @@ const whyOf = (part: Part, kind: string) =>
 ---
 
 <Shell
-  title="Trial build"
+  title="Build Space"
   description="The Ktema record engine as a pre-commercial evaluation build: the parts it runs on, the evidence recorded for each, what arrives, and the terms it is sent under."
-  crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Ktema trial build' }]}
+  crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Build Space' }]}
 >
   <section class="hero">
     <p class="hero__product"><span class="product-tag">Ktema</span></p>
-    <h1>Trial build</h1>
+    <h1>Build Space</h1>
     <p class="lede">
       Ktema is the record engine: a record is found at the address its own fields compute, so a read maintains no index.
       The space and the table below read one set of facts at two distances: the six kinds of verification the engine is
@@ -76,19 +76,13 @@ const whyOf = (part: Part, kind: string) =>
       <span class="marks__item"><span class="mark mark--dim" aria-hidden="true"></span> no evidence yet</span>
       <span class="marks__item"><span class="mark mark--none" aria-hidden="true"></span> not possible here</span>
       <span class="marks__item">no mark: no package</span>
-      <span class="marks__item marks__item--kinds">
-        <span class="marks__prefix">orbit</span>
-        {verifiedKinds.map((kind) => (
-          <span class="marks__kind" title={kind.why}>{kind.label}</span>
-        ))}
-      </span>
     </p>
     <dl class="kinds">
       {verifiedKinds.map((kind) => (
-        <>
+        <div class="kind-cell">
           <dt>{kind.label}</dt>
           <dd>{kind.why}.</dd>
-        </>
+        </div>
       ))}
     </dl>
     <div class="sphere" id="sphere">
@@ -437,11 +431,14 @@ const whyOf = (part: Part, kind: string) =>
           }
 
           // The clicked cell names its own row and column: its orbit and its axis are drawn again in
-          // the point colour and pulse together for three beats, then stay lit while it is selected.
+          // the point colour, held while the view turns to it, then blinked three times before the
+          // view goes back to the frame it was left in.
           if (selected) {
             const elapsed = performance.now() - pulseStart;
-            const wave = elapsed < 2400 ? 0.5 + 0.5 * Math.cos((elapsed / 800) * Math.PI * 2) : 1;
-            const glow = 0.35 + 0.55 * wave;
+            const settled = 600;
+            const beat = 600;
+            const blinking = elapsed >= settled && ((elapsed - settled) / beat) % 1 < 0.5;
+            const glow = blinking || elapsed < settled ? 1 : 0.08;
             const shell = selected.shell;
             const tilt = shell.index * 32 * degrees;
             const ux = Math.cos(tilt);
@@ -625,6 +622,12 @@ const whyOf = (part: Part, kind: string) =>
           spinning = null;
           turning = null;
         };
+
+        const dropFocus = () => {
+          if (pulseFrame !== null) cancelAnimationFrame(pulseFrame);
+          pulseFrame = null;
+          selected = null;
+        };
         const spin = (azimuthSpeed, elevationSpeed) => {
           if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
           if (Math.hypot(azimuthSpeed, elevationSpeed) < 0.00025) return;
@@ -643,15 +646,10 @@ const whyOf = (part: Part, kind: string) =>
           spinning = requestAnimationFrame(step);
         };
 
-        // A click brings its crossing to the front: the rotation is chosen so the cell's ring point
-        // faces the camera, which puts it at the centre of the space.
-        const focusOn = (cell) => {
-          still();
-          const [px, py, pz] = ringOf(cell);
-          const horizontal = Math.hypot(px, pz) || 1;
-          let targetAzimuth = Math.atan2(-px, pz);
-          targetAzimuth += Math.round((azimuth - targetAzimuth) / (Math.PI * 2)) * Math.PI * 2;
-          const targetElevation = Math.max(-85 * degrees, Math.min(85 * degrees, Math.atan2(py, horizontal)));
+        // A rotation to a stated azimuth and elevation, eased over 420ms. A click uses it twice:
+        // once to bring the cell to the centre and read its row and column, once to put the view
+        // back where it was.
+        const turnTo = (targetAzimuth, targetElevation) => {
           if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
             azimuth = targetAzimuth;
             elevation = targetElevation;
@@ -661,6 +659,7 @@ const whyOf = (part: Part, kind: string) =>
           const startAzimuth = azimuth;
           const startElevation = elevation;
           const started = performance.now();
+          if (turning !== null) cancelAnimationFrame(turning);
           const step = (now) => {
             const t = Math.min((now - started) / 420, 1);
             const ease = 1 - Math.pow(1 - t, 3);
@@ -672,8 +671,19 @@ const whyOf = (part: Part, kind: string) =>
           turning = requestAnimationFrame(step);
         };
 
+        const focusOn = (cell) => {
+          still();
+          const [px, py, pz] = ringOf(cell);
+          const horizontal = Math.hypot(px, pz) || 1;
+          let targetAzimuth = Math.atan2(-px, pz);
+          targetAzimuth += Math.round((azimuth - targetAzimuth) / (Math.PI * 2)) * Math.PI * 2;
+          const targetElevation = Math.max(-85 * degrees, Math.min(85 * degrees, Math.atan2(py, horizontal)));
+          turnTo(targetAzimuth, targetElevation);
+        };
+
         canvas.addEventListener('pointerdown', (event) => {
           still();
+          dropFocus();
           dragging = {
             x: event.clientX,
             y: event.clientY,
@@ -723,6 +733,7 @@ const whyOf = (part: Part, kind: string) =>
           (event) => {
             event.preventDefault();
             still();
+            dropFocus();
             zoom = Math.max(0.6, Math.min(2, zoom * (event.deltaY < 0 ? 1.08 : 1 / 1.08)));
             radius = fit();
             picked = null;
@@ -745,21 +756,28 @@ const whyOf = (part: Part, kind: string) =>
           if (!start || moved >= 4) return;
           const hit = pickAt(event.offsetX, event.offsetY);
           if (!hit) {
-            selected = null;
+            dropFocus();
             picked = null;
-            if (pulseFrame !== null) cancelAnimationFrame(pulseFrame);
-            pulseFrame = null;
             readout.textContent = rest();
             draw();
             return;
           }
+          const beforeAzimuth = azimuth;
+          const beforeElevation = elevation;
           picked = hit;
           selected = hit.cell;
           pulseStart = performance.now();
           if (pulseFrame !== null) cancelAnimationFrame(pulseFrame);
           const blink = () => {
+            const elapsed = performance.now() - pulseStart;
             draw();
-            pulseFrame = performance.now() - pulseStart < 2400 ? requestAnimationFrame(blink) : null;
+            if (elapsed < 2400) {
+              pulseFrame = requestAnimationFrame(blink);
+              return;
+            }
+            pulseFrame = null;
+            selected = null;
+            turnTo(beforeAzimuth, beforeElevation);
           };
           pulseFrame = requestAnimationFrame(blink);
           readout.textContent = describe(hit.cell);
@@ -1068,10 +1086,13 @@ const whyOf = (part: Part, kind: string) =>
   }
 
   .marks__key {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.4rem 1.25rem;
+    display: grid;
+    /* A shrinking maximum keeps the four items on the legend's frame down to the phone
+       breakpoint, where the labels would otherwise push the row past the section edge. */
+    grid-template-columns: repeat(4, minmax(0, max-content));
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem 1.5rem;
     max-inline-size: 52rem;
     margin: 1rem auto 0;
     font-family: var(--mono);
@@ -1083,31 +1104,27 @@ const whyOf = (part: Part, kind: string) =>
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
+    min-inline-size: 0;
   }
 
-  .marks__item--kinds {
-    gap: 0.55rem;
-  }
-
-  .marks__prefix {
-    color: var(--fg-3);
-  }
-
-  .marks__kind {
-    color: var(--accent);
-  }
-
-  /* The six names are the orbits; their one-line meanings sit under the legend at the space's
-     own width, so a definition fits on one line and the terms line up. */
+  /* The six names are the orbits; their one-line meanings sit in a two-column, three-row
+     block under the legend, at the same width as the legend and the space. */
   .kinds {
     display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 0.3rem 1rem;
-    margin: 0.8rem auto 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem 2rem;
+    margin: 0.9rem auto 0;
     max-inline-size: 52rem;
     font-size: 0.8em;
     line-height: 1.5;
     color: var(--fg-3);
+  }
+
+  .kind-cell {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
   }
 
   .kinds dt {
@@ -1227,6 +1244,15 @@ const whyOf = (part: Part, kind: string) =>
 
     .matrix .row-part th {
       padding-inline-start: 0.8rem;
+    }
+
+    .kinds {
+      grid-template-columns: 1fr;
+    }
+
+    .marks__key {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 0.55rem;
     }
 
     .ready {
