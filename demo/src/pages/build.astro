@@ -51,14 +51,18 @@ const carries = (target: Target | null, artifact: string) => {
 // A column holds one mark, so its heading is one word. The artifact's own name stays on the cell and in the
 // accessible text, where there is room for it.
 const ARTIFACT_LABELS: Record<string, string> = {
-  Header: 'Header',
-  'static library': 'Static',
-  example: 'Example',
   'shared object': 'Shared',
   Binding: 'Binding',
   daemon: 'Daemon',
 };
 const labelOf = (artifact: string) => ARTIFACT_LABELS[artifact] ?? artifact;
+
+// Every class ships the base, so the table states only the artifacts a class decides; the base is one line under
+// it. A package that is not there carries neither.
+const base = artifacts.filter((artifact) => targets.every((target: Target) => target.ships.includes(artifact)));
+const differing = artifacts.filter((artifact) => !base.includes(artifact));
+const carried = (target: Target | null) =>
+  target && hasPackage(target) ? target.ships.filter((artifact) => differing.includes(artifact)) : [];
 
 const isOn = (part: Part, kind: string) =>
   part.cells.find((cell: Part['cells'][number]) => cell.kind === kind)?.state === 'established';
@@ -118,7 +122,7 @@ const whyOf = (part: Part, kind: string) =>
             <th scope="col" rowspan="2"><span class="visually-hidden">Target or part</span></th>
             <th scope="colgroup">Provided</th>
             <th scope="colgroup" colspan={verifiedKinds.length}>Verified</th>
-            <th scope="colgroup" colspan={artifacts.length} class="ship-cell">Ships</th>
+            <th scope="colgroup" colspan={differing.length} class="ship-cell">Ships</th>
           </tr>
           <tr>
             <th scope="col" title={packageKind.why}>{packageKind.label}</th>
@@ -130,7 +134,7 @@ const whyOf = (part: Part, kind: string) =>
               ))
             }
             {
-              artifacts.map((artifact) => (
+              differing.map((artifact) => (
                 <th scope="col" class="ship-cell" title={artifact}>
                   {labelOf(artifact)}
                 </th>
@@ -159,7 +163,7 @@ const whyOf = (part: Part, kind: string) =>
                       {verifiedKinds.map(() => (
                         <td class="blank" />
                       ))}
-                      {artifacts.map((artifact) => {
+                      {differing.map((artifact) => {
                         const state = carries(target, artifact);
                         const text =
                           state === 'done'
@@ -182,9 +186,11 @@ const whyOf = (part: Part, kind: string) =>
                         );
                       })}
                     </tr>
-                    <tr class="row-ships">
-                      <td colspan={verifiedKinds.length + 2 + artifacts.length}>{target.ships.join(', ')}</td>
-                    </tr>
+                    {carried(target).length ? (
+                      <tr class="row-ships">
+                        <td colspan={verifiedKinds.length + 2 + differing.length}>{carried(target).join(', ')}</td>
+                      </tr>
+                    ) : null}
                   </>
                 ) : null}
                 {group.parts.map((part) => (
@@ -211,7 +217,7 @@ const whyOf = (part: Part, kind: string) =>
                         </span>
                       </td>
                     ))}
-                    {artifacts.map(() => (
+                    {differing.map(() => (
                       <td class="blank ship-cell" />
                     ))}
                   </tr>
@@ -222,6 +228,11 @@ const whyOf = (part: Part, kind: string) =>
         }
       </table>
     </div>
+    {base.length ? (
+      <p class="note">
+        Every package carries the same base: {base.map((artifact) => artifact.toLowerCase()).join(', ')}.
+      </p>
+    ) : null}
     <script
       type="application/json"
       id="sphere-cells"
