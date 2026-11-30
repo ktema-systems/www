@@ -139,13 +139,6 @@ const isBench = Astro.props.kind === 'bench';
           >
             Corpus Space
           </a>
-          {
-            /* One button for the build space. It opens the page that holds every file this hub publishes,
-               and it travels with the call because it answers the same question. */
-          }
-          <a class="bar__action" href="/build/" title="The build space, and every file this hub publishes">
-            Build Space
-          </a>
         </span>
         {
           /* A measurement has a second picture of itself: the app draws each run's figures, and a reader who has read the
@@ -162,6 +155,13 @@ const isBench = Astro.props.kind === 'bench';
             </a>
           )
         }
+        {
+          /* One button for the build space. It opens the page that holds every file this hub
+             publishes, and it sits beside the call because it answers the same question. */
+        }
+        <a class="bar__action" href="/build/" title="The build space, and every file this hub publishes">
+          Build Space
+        </a>
         <a class="bar__action bar__action--demo" href="mailto:demo@ktema.systems">Request a demo</a>
       </div>
     </header>
@@ -180,7 +180,7 @@ const isBench = Astro.props.kind === 'bench';
           if (bar && slot && button && hero) {
             const measure = () => {
               slot.style.maxWidth = 'none';
-              const width = Math.ceil(slot.scrollWidth);
+              const width = Math.ceil(button.getBoundingClientRect().width);
               slot.style.maxWidth = '';
               if (width > 0) bar.style.setProperty('--cta-w', `${width + 8}px`);
             };
