@@ -33,6 +33,8 @@ export interface Ktma {
   page?: unknown;
   /** The claim it belongs to, in the register. */
   line?: unknown;
+  /** The build-space cell this page is the run for: the coverage part id and the kind id. */
+  establishes?: unknown;
 }
 
 /** A document, with the header normalised and the body as Markdown. */

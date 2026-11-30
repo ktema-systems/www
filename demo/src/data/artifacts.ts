@@ -73,6 +73,8 @@ export interface Artifact {
   posterAlt?: string;
   /** The claim it belongs to, in the register. */
   line?: string;
+  /** The build-space cell this page evidences, by the ids the coverage export declares. */
+  establishes?: { part: string; cell: string };
   /** Where the page stands in the grid: the document's `ktma.order`. */
   order: number;
   /** For a `runs` artifact: the runs it lists. */
@@ -84,6 +86,22 @@ export interface Artifact {
 }
 
 const isKind = (value: unknown): value is ArtifactKind => KINDS.includes(value as ArtifactKind);
+
+/** The build-space cell a page is the run for, stated in the page rather than inferred from it. */
+function establishesOf(document: Document): { part: string; cell: string } | undefined {
+  const value = document.ktma.establishes;
+  if (value === undefined) return undefined;
+  if (typeof value !== 'object' || value === null) {
+    warn(`[artifacts] ${document.path}: ktma.establishes is not a mapping; left out`);
+    return undefined;
+  }
+  const { part, cell } = value as { part?: unknown; cell?: unknown };
+  if (!isText(part) || !isText(cell)) {
+    warn(`[artifacts] ${document.path}: ktma.establishes needs a part and a cell; left out`);
+    return undefined;
+  }
+  return { part: part.trim(), cell: cell.trim() };
+}
 
 /** Where the grid draws the artifact: `ktma.order`, lowest first, and the ones that state none after them. */
 function orderOf(document: Document): number {
@@ -180,6 +198,7 @@ function artifactOf(document: Document, runs: Map<string, Document>, liveSource?
     recordings: artifact.recordings ? recordings : undefined,
     body: document.body,
     line: text(artifact.line),
+    establishes: establishesOf(document),
     order: orderOf(document),
     facts,
   };

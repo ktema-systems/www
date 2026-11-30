@@ -8,6 +8,7 @@
 // declaration and cites its records; nothing here is typed in.
 import Shell from '../layouts/Shell.astro';
 import coverage from '../data/coverage.json';
+import { getArtifacts } from '../data/source';
 
 const contact = 'mailto:demo@ktema.systems';
 
@@ -67,15 +68,32 @@ const carried = (target: Target | null) =>
 const whyOf = (part: Part, kind: string) =>
   part.cells.find((cell: Part['cells'][number]) => cell.kind === kind)?.state ?? 'absent';
 
-// Where a reader can see the run a part's hardware cell cites. The export decides which cells are
-// established; the address a demonstration lives at is the hub's, so the map sits here. A hosted
-// part falls back to the host run, and a part with no page keeps a plain mark.
-const DEMO: Record<string, string> = {
-  'esp32-s3': '/device',
-  ice40: '/fpga',
-};
-const HOST_DEMO = '/bench';
-const demoOf = (part: Part) => DEMO[part.id] ?? (part.class === 'hosted' ? HOST_DEMO : null);
+// A page states the build-space cell it is the run for, and the link is that declaration read back.
+// An id the export does not declare, or two pages claiming one cell, stops the build: a link that
+// has to be guessed is the one thing this table cannot carry.
+const kindKeys = new Set(verifiedKinds.map((kind) => kind.key));
+const partIds = new Set(parts.map((part: Part) => part.id));
+const partById = new Map(parts.map((part: Part) => [part.id, part]));
+const demos = new Map<string, string>();
+for (const artifact of await getArtifacts()) {
+  const claim = artifact.establishes;
+  if (!claim) continue;
+  if (!partIds.has(claim.part)) {
+    throw new Error(`${artifact.id} states part "${claim.part}", which the coverage export does not declare`);
+  }
+  if (!kindKeys.has(claim.cell)) {
+    throw new Error(`${artifact.id} states cell "${claim.cell}", which the coverage export does not draw`);
+  }
+  const key = `${claim.part}:${claim.cell}`;
+  const state = partById.get(claim.part)?.cells.find((cell) => cell.kind === claim.cell)?.state;
+  if (state !== 'established') {
+    throw new Error(`${artifact.id} is the run for ${key}, and the coverage export states that cell ${state ?? 'not at all'}`);
+  }
+  const other = demos.get(key);
+  if (other) throw new Error(`${artifact.id} and ${other} both state ${key}`);
+  demos.set(key, artifact.page);
+}
+const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? null;
 ---
 
 <Shell
@@ -226,6 +244,8 @@ const demoOf = (part: Part) => DEMO[part.id] ?? (part.class === 'hosted' ? HOST_
                 ) : null}
                 {group.parts.map((part) => (
                   <tr
+                    id={`part-${part.id}`}
+                    data-part={part.id}
                     class:list={[
                       'row-part',
                       !target && 'row-part--lead',
@@ -239,7 +259,7 @@ const demoOf = (part: Part) => DEMO[part.id] ?? (part.class === 'hosted' ? HOST_
                     <td class="blank" />
                     {verifiedKinds.map((kind) => {
                       const state = whyOf(part, kind.key);
-                      const href = kind.key === 'hw' && state === 'established' ? demoOf(part) : null;
+                      const href = state === 'established' ? demoOf(part, kind.key) : null;
                       const mark = (
                         <span
                           class={`mark mark--${state === 'established' ? 'done' : state === 'impossible' ? 'none' : 'dim'}`}
@@ -247,7 +267,7 @@ const demoOf = (part: Part) => DEMO[part.id] ?? (part.class === 'hosted' ? HOST_
                         />
                       );
                       return (
-                        <td class="cell" title={`${part.name}: ${kind.why}, ${state}`}>
+                        <td class="cell" data-kind={kind.key} title={`${part.name}: ${kind.why}, ${state}`}>
                           {href ? (
                             <a class="cell__link" href={href} aria-label={`${part.name}: open the run`}>
                               {mark}
@@ -1248,6 +1268,15 @@ const demoOf = (part: Part) => DEMO[part.id] ?? (part.class === 'hosted' ? HOST_
     inline-size: 1.6rem;
     padding-inline-end: 0.5rem;
     text-align: left;
+  }
+
+  /* A page that states the cell it evidences links back here, so a row is an address of its own. */
+  .matrix .row-part {
+    scroll-margin-block-start: calc(var(--bar) + 1rem);
+  }
+
+  .matrix tbody tr:target {
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
   }
 
   /* A mark with a page behind it reads as a link: the ring is the affordance at rest, and the tint
