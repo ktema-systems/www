@@ -76,6 +76,12 @@ const whyOf = (part: Part, kind: string) =>
       <span class="marks__item"><span class="mark mark--dim" aria-hidden="true"></span> no evidence yet</span>
       <span class="marks__item"><span class="mark mark--none" aria-hidden="true"></span> not possible here</span>
       <span class="marks__item">no mark: no package</span>
+      <span class="marks__item marks__item--kinds">
+        <span class="marks__prefix">orbit</span>
+        {verifiedKinds.map((kind) => (
+          <span class="marks__kind" title={kind.why}>{kind.label}</span>
+        ))}
+      </span>
     </p>
     <div class="sphere" id="sphere">
       <canvas id="sphere-canvas" aria-hidden="true"></canvas>
@@ -201,6 +207,7 @@ const whyOf = (part: Part, kind: string) =>
         const degrees = Math.PI / 180;
         const shells = data.kinds.map((kind, index) => ({
           kind,
+          index,
           radius: 0.32 + (0.68 * index) / Math.max(data.kinds.length - 1, 1),
         }));
 
@@ -252,9 +259,8 @@ const whyOf = (part: Part, kind: string) =>
 
         const cells = [];
         for (const ray of rays) {
-          const direction = at(ray.latitude, ray.longitude);
           ray.part.states.forEach((state, index) => {
-            cells.push({ ray, name: ray.part.name, state, shell: shells[index], direction });
+            cells.push({ ray, name: ray.part.name, state, shell: shells[index] });
           });
         }
 
@@ -280,7 +286,37 @@ const whyOf = (part: Part, kind: string) =>
           return [centreX + radius * x, centreY - radius * y, depth];
         };
 
-        const pointOf = (cell) => project(cell.direction.map((value) => value * cell.shell.radius));
+        // A cell is the point where its orbit and its axis meet: the axis is the projected ray to the
+        // part, and the orbit is the ring's projected ellipse, so the cell is the ellipse's intersection
+        // with that ray. Placing it at a radius on the ray would leave it off the drawn ring.
+        const pointOf = (cell) => {
+          const surface = project(at(cell.ray.latitude, cell.ray.longitude));
+          const phi = Math.atan2(surface[1] - centreY, surface[0] - centreX);
+          const shell = cell.shell;
+          const tilt = shell.index * 32 * degrees;
+          const ux = Math.cos(tilt);
+          const uz = Math.sin(tilt);
+          const r = shell.radius;
+          const e1 = project([r * ux, 0, r * uz]);
+          const e2 = project([0, r, 0]);
+          const v1x = e1[0] - centreX;
+          const v1y = e1[1] - centreY;
+          const v2x = e2[0] - centreX;
+          const v2y = e2[1] - centreY;
+          // cos(a) v1 + sin(a) v2 is parallel to the ray: A cos(a) + B sin(a) = 0.
+          const A = v1x * Math.sin(phi) - v1y * Math.cos(phi);
+          const B = v2x * Math.sin(phi) - v2y * Math.cos(phi);
+          let a = Math.atan2(-A, B);
+          let px = Math.cos(a) * v1x + Math.sin(a) * v2x;
+          let py = Math.cos(a) * v1y + Math.sin(a) * v2y;
+          if (px * Math.cos(phi) + py * Math.sin(phi) < 0) {
+            a += Math.PI;
+            px = -px;
+            py = -py;
+          }
+          const depth = project([Math.cos(a) * r * ux, Math.sin(a) * r, Math.cos(a) * r * uz])[2];
+          return [centreX + px, centreY + py, depth];
+        };
 
         const draw = () => {
           context.setTransform(1, 0, 0, 1, 0, 0);
@@ -314,14 +350,20 @@ const whyOf = (part: Part, kind: string) =>
             context.stroke();
           });
 
-          // The rays, dimmer where they leave through the back of the ball.
+          // The axes run from the centre to the silhouette, so every cell on a ray stays on the drawn
+          // line. The part's own point on the sphere is inside the silhouette, and its name stands just
+          // outside the edge.
           for (const ray of rays) {
-            const tip = project(at(ray.latitude, ray.longitude));
+            const surface = project(at(ray.latitude, ray.longitude));
+            const dx = surface[0] - centreX;
+            const dy = surface[1] - centreY;
+            const length = Math.hypot(dx, dy) || 1;
+            const tip = [centreX + (dx / length) * radius, centreY + (dy / length) * radius];
             context.beginPath();
             context.moveTo(centreX, centreY);
             context.lineTo(tip[0], tip[1]);
             context.strokeStyle = ink;
-            context.globalAlpha = 0.05 + 0.15 * Math.max(0, (tip[2] + 1) / 2);
+            context.globalAlpha = 0.05 + 0.15 * Math.max(0, (surface[2] + 1) / 2);
             context.lineWidth = 0.8;
             context.stroke();
           }
@@ -386,19 +428,22 @@ const whyOf = (part: Part, kind: string) =>
           context.font = `500 10px ${mono}`;
           context.textBaseline = 'middle';
           const labels = rays.map((ray) => {
-            const tip = project(at(ray.latitude, ray.longitude));
-            const dx = tip[0] - centreX;
-            const dy = tip[1] - centreY;
+            const surface = project(at(ray.latitude, ray.longitude));
+            const dx = surface[0] - centreX;
+            const dy = surface[1] - centreY;
             const length = Math.hypot(dx, dy) || 1;
+            const ux = dx / length;
+            const uy = dy / length;
+            const tip = [centreX + ux * radius, centreY + uy * radius, surface[2]];
             const name = ray.part.name;
-            const x = tip[0] + (dx / length) * 13;
-            const y = tip[1] + (dy / length) * 13;
+            const x = tip[0] + ux * 13;
+            const y = tip[1] + uy * 13;
             const textWidth = context.measureText(name).width;
             // A name near an edge turns inward rather than running off the canvas.
             let left = dx >= 0;
             if (left && x + textWidth > width - 4) left = false;
             if (!left && x - textWidth < 4) left = true;
-            return { name, tip, x, y, textWidth, left, depth: tip[2] };
+            return { name, tip, x, y, textWidth, left, depth: surface[2] };
           });
 
           labels.sort((a, b) => a.y - b.y);
@@ -464,7 +509,7 @@ const whyOf = (part: Part, kind: string) =>
             context.lineWidth = 3;
             context.strokeStyle = ground;
             context.strokeText(label, x, y);
-            context.fillStyle = ink;
+            context.fillStyle = accent;
             context.fillText(label, x, y);
           });
 
@@ -764,6 +809,11 @@ const whyOf = (part: Part, kind: string) =>
     vertical-align: bottom;
   }
 
+  /* The kind names are the orbits' labels, so they carry the point colour everywhere. */
+  .matrix thead tr:nth-child(2) th {
+    color: var(--accent);
+  }
+
   .matrix .row-target th,
   .matrix .row-target td {
     padding-block-start: 1.5rem;
@@ -909,6 +959,18 @@ const whyOf = (part: Part, kind: string) =>
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
+  }
+
+  .marks__item--kinds {
+    gap: 0.55rem;
+  }
+
+  .marks__prefix {
+    color: var(--fg-3);
+  }
+
+  .marks__kind {
+    color: var(--accent);
   }
 
   .ready {
