@@ -79,12 +79,35 @@ const whyOf = (part: Part, kind: string) =>
     <p class="hero__product"><span class="product-tag">Ktema</span></p>
     <h1>Build Space</h1>
     <p class="lede">
-      Every target the build runs on, what each ships, and what is verified for each part it reaches.
+      Every record found at the address its own fields compute: no index, no operating system underneath.
     </p>
     <p class="phase">
       <span class="phase__label">PoC partner phase</span> The build is pre-commercial and covers Ktema alone, not the
       tiers above it. The covered cells are the scope of a proof of concept.
     </p>
+  </section>
+
+  <section class="section">
+    <h2>What you receive</h2>
+    <dl class="ready">
+      <dt>Package</dt>
+      <dd>
+        Every package carries the same base: {base.map((artifact) => artifact.toLowerCase()).join(', ')}. The table
+        names what else arrives for each target, and the manifest states the targets a build got and the ones it did
+        not. A target outside the table, or a board with its own storage, is built to order.
+      </dd>
+      <dt>Specification</dt>
+      <dd>
+        The specification travels with the build: the format the artifact writes and the medium contract under it, so a
+        volume can be read without the tree it was built from.
+      </dd>
+      <dt>Check</dt>
+      <dd>
+        A digest for every file in the archive, a signature over that list, and the fingerprint of the key that made
+        it.
+      </dd>
+    </dl>
+    <p class="note"> It runs where you put it, with no account and no network call. </p>
   </section>
 
   <section class="section">
@@ -100,7 +123,7 @@ const whyOf = (part: Part, kind: string) =>
       {drawn.length} cells. Click a dot, an orbit, or an axis to read it. Drag to turn, scroll to zoom.
     </p>
     <p class="marks__key">
-      <span class="marks__item"><span class="mark mark--done" aria-hidden="true"></span> evidence, or package available</span>
+      <span class="marks__item"><span class="mark mark--done" aria-hidden="true"></span> evidence, or a trial build</span>
       <span class="marks__item"><span class="mark mark--dim" aria-hidden="true"></span> no evidence yet</span>
       <span class="marks__item"><span class="mark mark--none" aria-hidden="true"></span> not possible here</span>
       <span class="marks__item">no mark: no package</span>
@@ -120,12 +143,12 @@ const whyOf = (part: Part, kind: string) =>
         <thead>
           <tr>
             <th scope="col" rowspan="2"><span class="visually-hidden">Target or part</span></th>
-            <th scope="colgroup">Provided</th>
+            <th scope="colgroup">Package</th>
             <th scope="colgroup" colspan={verifiedKinds.length}>Verified</th>
             <th scope="colgroup" colspan={differing.length} class="ship-cell">Ships</th>
           </tr>
           <tr>
-            <th scope="col" title={packageKind.why}>{packageKind.label}</th>
+            <th scope="col" title={packageKind.why}>Trial</th>
             {
               verifiedKinds.map((kind) => (
                 <th scope="col" title={kind.why}>
@@ -154,10 +177,10 @@ const whyOf = (part: Part, kind: string) =>
                         <code>{target.id}</code>
                         <span class="kind">{target.class}</span>
                       </th>
-                      <td class="pkg" title={hasPackage(target) ? 'Package available' : 'No package'}>
+                      <td class="pkg" title={hasPackage(target) ? 'Trial build' : 'No package'}>
                         {hasPackage(target) ? <span class="mark mark--done" aria-hidden="true" /> : null}
                         <span class="visually-hidden">
-                          {hasPackage(target) ? 'Package available' : 'No package'}
+                          {hasPackage(target) ? 'Trial build' : 'No package'}
                         </span>
                       </td>
                       {verifiedKinds.map(() => (
@@ -228,12 +251,6 @@ const whyOf = (part: Part, kind: string) =>
         }
       </table>
     </div>
-    {base.length ? (
-      <p class="note">
-        Every package carries the same base: {base.map((artifact) => artifact.toLowerCase()).join(', ')}. A target
-        outside the table, or a board with its own storage, is built to order.
-      </p>
-    ) : null}
     <script
       type="application/json"
       id="sphere-cells"
@@ -707,7 +724,7 @@ const whyOf = (part: Part, kind: string) =>
             ? (items[0] ?? '')
             : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
         const packageOf = (part) =>
-          part.package === 'available' ? `package available, ${part.ships} files` : 'no package';
+          part.package === 'available' ? `trial build, ${part.ships} files` : 'no package';
 
         const describeCell = (cell) => {
           const state =
@@ -1019,37 +1036,16 @@ const whyOf = (part: Part, kind: string) =>
   </section>
 
   <section class="section">
-    <h2>What you receive</h2>
-    <dl class="ready">
-      <dt>Package</dt>
-      <dd>
-        The table names what arrives for each target. The manifest states the targets a build got and the ones it did
-        not.
-      </dd>
-      <dt>Specification</dt>
-      <dd>
-        Four documents: the format, the medium, the index, and the coordinate read. They are enough to build a
-        conforming implementation and to check a record you did not write.
-      </dd>
-      <dt>Check</dt>
-      <dd>
-        A digest for every file in the archive, a signature over that list, and the fingerprint of the key that made
-        it.
-      </dd>
-    </dl>
-    <p class="note"> It runs where you put it, with no account and no network call. </p>
-  </section>
-
-  <section class="section">
     <h2>Terms</h2>
     <p class="section__lede">
-      The build is sent under an evaluation agreement for ninety days. It may be unpacked, read, and run on a machine
-      you control. Linking it into a product, redistributing it, or publishing a benchmark needs a written agreement.
-      An NDA can be signed before anything is shared, and the terms travel in the archive as <code>LICENSE</code>.
+      The build is sent under an evaluation agreement for the term its licence states. It may be unpacked, read, and run
+      on a machine you control. Linking it into a product, redistributing it, or publishing a benchmark needs a written
+      agreement. An NDA can be signed before anything is shared, and the terms travel in the archive as
+      <code>LICENSE</code>.
     </p>
     <p class="note">
-      A board with its own storage reaches the engine through four storage functions and two critical-section hooks that
-      the integrator supplies.
+      A board with its own storage supplies what the header asks a medium for, including the critical-section hooks, and
+      the header is the contract an integrator matches.
     </p>
   </section>
 
@@ -1131,6 +1127,11 @@ const whyOf = (part: Part, kind: string) =>
     /* Relative, so the visually hidden text of a cell is contained by the scroller rather than
        positioned against the page and widening it. */
     position: relative;
+    /* The ledger stands on the same frame as the space and the key above it, so the page reads as one
+       column rather than a narrow block over a wide one. A ledger that outgrows the frame scrolls
+       inside it, which is the same scroller a narrow screen uses. */
+    max-inline-size: 52rem;
+    margin-inline: auto;
     margin-block-start: 2.25rem;
     overflow-x: auto;
     /* A link to the table lands below the sticky bar rather than under it. */

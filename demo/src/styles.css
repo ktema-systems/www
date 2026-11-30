@@ -220,6 +220,7 @@ h1 {
    no hero call has no `data-hero-cta`, and the box is open from the first paint. */
 .bar__main {
   display: flex;
+  gap: 8px;
   flex: 0 0 auto;
   max-width: var(--cta-w, 16rem);
   overflow: hidden;
@@ -321,8 +322,12 @@ h1 {
   text-wrap: pretty;
 }
 
-/* The front page's own call, which the bar carries the same of once it has scrolled past. */
+/* The front page's own call, which the bar carries the same of once it has scrolled past. Two buttons
+   sit on the row, so the gap is the row's rather than one space of inline text. */
 .hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   margin: 32px 0 0;
 }
 
@@ -349,6 +354,13 @@ h1 {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   border-color: var(--accent);
   color: var(--fg);
+}
+
+/* The second call on a row is a way in rather than the reason to come: the same box, the neutral line, and the accent
+   left to the hover. */
+.btn--quiet {
+  border-color: var(--line-2);
+  color: var(--fg-2);
 }
 
 /* ── the deck: the grid the surfaces stand on ─────────────────────────── */
