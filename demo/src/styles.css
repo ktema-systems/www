@@ -1119,27 +1119,29 @@ h1 {
 @media (max-width: 620px) {
   :root {
     --gutter: 22px;
+    --bar: 96px;
   }
 
-  /* A home page repeats its own name under the bar, so the section name is the first thing to go. The
-     lockup itself keeps the whole name. */
+  /* The brand keeps the size it has at the widest layout. Below the width where
+     the brand, the trail, and the actions cannot share one row, the actions take
+     a second row: the row count is what changes, and the brand gives up nothing. */
+  .bar {
+    height: auto;
+  }
+
   .bar__inner {
-    gap: 6px;
-    font-size: 13px;
+    height: auto;
+    min-height: var(--bar);
+    flex-wrap: wrap;
+    gap: 10px 8px;
+    padding-block: 10px;
   }
 
-  .bar__brand {
-    gap: 7px;
-  }
-
-  .bar__mark {
-    width: 17px;
-    height: 17px;
-  }
-
-  /* The name keeps its whole form here; the row is what gives way. */
-  .bar__name {
-    font-size: 13px;
+  /* A full-width spacer is a line break: everything after it starts on the next
+     row, so the brand and the trail keep the first one. */
+  .bar__spacer {
+    flex: 1 0 100%;
+    height: 0;
   }
 
   .bar__sep,
@@ -1152,9 +1154,10 @@ h1 {
   }
 
   .bar__action {
-    padding: 5px 8px;
-    font-size: 9px;
-    letter-spacing: 0.06em;
+    padding: 6px 10px;
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    margin-left: 0;
   }
 
   .bar__crumb:not(.bar__crumb--root) {
@@ -1179,76 +1182,6 @@ h1 {
 
   .tile__screen:not(.tile__screen--empty) {
     aspect-ratio: 16 / 10;
-  }
-}
-
-/* Below the width where the whole name, the way back and the two calls cannot share one row, the trail
-   takes a second row. The name is the one thing the bar does not shorten, so the row count is what
-   changes. A measurement carries one more action than a demonstration, so its row stops fitting wider. */
-@media (max-width: 500px) {
-  .bar:has(.bar__action--figures) {
-    height: auto;
-  }
-
-  .bar__inner:has(.bar__action--figures) {
-    height: auto;
-    flex-wrap: wrap;
-    padding-block: 7px;
-    row-gap: 3px;
-  }
-
-  .bar__inner:has(.bar__action--figures) .bar__spacer {
-    display: none;
-  }
-
-  .bar__inner:has(.bar__action--figures) .bar__action--figures {
-    order: 3;
-  }
-}
-
-@media (max-width: 460px) {
-  .bar:has(.bar__crumb) {
-    height: auto;
-  }
-
-  .bar__inner:has(.bar__crumb) {
-    height: auto;
-    flex-wrap: wrap;
-    padding-block: 7px;
-    row-gap: 3px;
-  }
-
-  .bar__spacer {
-    display: none;
-  }
-
-  .bar__action {
-    margin-left: auto;
-  }
-
-  .bar__crumb {
-    order: 3;
-    flex: 1 0 100%;
-  }
-}
-
-/* The index's bar carries two view controls and the filter beside the actions. Below the width where those and the
-   actions share one row, the actions take a second one rather than the filter being clipped. */
-@media (max-width: 520px) {
-  .bar:has(.views__filter) {
-    height: auto;
-  }
-
-  .bar__inner:has(.views__filter) {
-    height: auto;
-    flex-wrap: wrap;
-    padding-block: 7px;
-    row-gap: 4px;
-  }
-
-  .bar__inner:has(.views__filter) .bar__spacer {
-    flex: 1 0 100%;
-    height: 0;
   }
 }
 
