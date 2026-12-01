@@ -73,7 +73,10 @@ const productNav: readonly NavItem[] = [
   >
     <dl class="spec">
       <dt>Address</dt>
-      <dd>A record's fields are its coordinates, so a writer and a reader meet without a lookup.</dd>
+      <dd>
+        A record's fields are its coordinates, so a writer and a reader meet without a lookup,
+        and a part, a host, and a fleet read the same address with no translator between them.
+      </dd>
       <dt>Record</dt>
       <dd>A fact, an intent, and a hint, each written once under its own coordinate.</dd>
       <dt>Question</dt>

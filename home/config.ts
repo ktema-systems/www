@@ -79,6 +79,9 @@ export const demoCta: NavItem = corpusHub;
 // decided here rather than in each page that offers it.
 export const buildHref = new URL('build/', corpusHub.href).href;
 
+// The measurements, as the hub's own page states them.
+export const measurementsHref = new URL('bench/', corpusHub.href).href;
+
 export const papers = [
   {
     title: 'Scheme–Segment Composition Computing System',

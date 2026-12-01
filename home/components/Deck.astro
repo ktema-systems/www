@@ -72,12 +72,15 @@ interface Props {
   labels?: readonly string[];
   // A line under the deck about the material itself, such as a development build.
   footnote?: string;
+  // A deck may cite material it does not state. The link has one place in the head,
+  // so it is on screen for the whole turn rather than after the last slide.
+  reference?: { label: string; href: string };
   // A deck whose figure is the content itself may take the room the frame has
   // instead of the shared box, because a diagram does not compress to a cap.
   size?: 'box' | 'stage';
 }
 
-const { id, eyebrow, title, lede, slides, labels, footnote, size = 'box' } = Astro.props;
+const { id, eyebrow, title, lede, slides, labels, footnote, size = 'box', reference } = Astro.props;
 
 // A figure the model cannot express arrives as a slot, so a page can pass its own
 // component without the deck learning what the figure says. Rendered here because
@@ -117,6 +120,16 @@ const splitMetric = (value: string) => {
         <p class="eyebrow">{eyebrow}</p>
         <h2>{title}</h2>
         <p class="lede">{lede}</p>
+        {
+          reference && (
+            <p class="deck__reference">
+              <a href={reference.href}>
+                {reference.label}
+                <span aria-hidden="true">&#8599;</span>
+              </a>
+            </p>
+          )
+        }
       </header>
 
       <ol class="deck__list">
@@ -310,6 +323,31 @@ const splitMetric = (value: string) => {
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+
+  .deck__reference {
+    margin: 0;
+  }
+
+  .deck__reference a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 7px 11px;
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+    border-radius: var(--radius);
+    font-family: var(--mono);
+    font-size: var(--deck-meta);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .deck__reference a:hover,
+  .deck__reference a:focus-visible {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
   }
 
   /* A figure passed as a slot fills its column, whichever component it is. Its own

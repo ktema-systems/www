@@ -77,6 +77,15 @@ import Section from './Section.astro';
     </figure>
   </div>
 
+  <dl class="spec">
+    <dt>The other end</dt>
+    <dd>
+      On the RISC-V reference part, with 256 KB of flash and 64 KB of SRAM, the engine and its
+      storage take 32,812 B of static SRAM and 123,782 B of flash, and the heap peaks at 2,163 B.
+      A database needs an operating system and a heap; this answers without either.
+    </dd>
+  </dl>
+
   <p class="close">
     It asks the hardware for three things: a region of flash, a write, and an erase. One partition
     line. The bootloader untouched. Everything above that line is Ktema.

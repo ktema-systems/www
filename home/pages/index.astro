@@ -5,19 +5,23 @@ import Layers from '../components/Layers.astro';
 import Reach from '../components/Reach.astro';
 import Section from '../components/Section.astro';
 import Deck from '../components/Deck.astro';
-import { buildHref, demoCta, papers, productMenu, site, type NavItem } from '../config';
+import { buildHref, demoCta, measurementsHref, papers, productMenu, site, type NavItem } from '../config';
 
 // The homepage owns its sections and its strip. The order, labels, and anchors below
 // drive both the page and the header, so they cannot drift.
+//
+// The order answers the visitor's first question first: where the engine is used, then
+// what it costs, then what is installed. The engine's own measurements and the incident
+// narratives live on the pages that own them, and this page keeps the claim and the
+// number that send a reader there.
 
 const homeSections = [
+  { key: 'uses', label: 'Use cases', id: 'uses' },
+  { key: 'engine', label: 'Proof', id: 'engine' },
   { key: 'stack', label: 'Products', id: 'products' },
   { key: 'cases', label: 'Incidents', id: 'cases' },
-  { key: 'accountability', label: 'What changes', id: 'accountability' },
-  { key: 'engine', label: 'Proof', id: 'engine' },
+  { key: 'fit', label: 'Compliance', id: 'partners' },
   { key: 'open', label: 'Open', id: 'open' },
-  { key: 'operations', label: 'Operations', id: 'delta' },
-  { key: 'fit', label: 'Fit', id: 'partners' },
   { key: 'contact', label: 'Contact', id: 'contact' },
 ] as const;
 
@@ -27,79 +31,111 @@ const companyNav: readonly NavItem[] = homeSections.map(({ key, label, id }) => 
   ...(key === 'stack' ? { items: productMenu } : {}),
 }));
 
-const operationsPanels = [
+// Where the engine runs, in the order a buyer meets the deadline. Each line names the
+// situation and what the record answers, so the section is a use case rather than a
+// feature list.
+const useCases = [
   {
-    kicker: 'The run',
-    title: 'A fire on an island, met by the fleet already there',
-    body: 'Survey and thermal drones map the perimeter, a relay holds the link, and crawlers and boats take the shore under one intent. A factory cell runs the same way on servos, conveyors, and cameras, and the operator changes the intent from where the record is read.',
-    image: {
-      src: '/delta_devscr.webp',
-      alt: 'Rescue Wing: Island Fire. The intents and records on the left, the cell view of survey, thermal, photo and relay drones with crawlers, boats and rovers in the middle, the island and its shoreline on the right, and the timeline below.',
-      width: 1842,
-      height: 1047,
-    },
+    label: 'Regulated site',
+    body: 'A machine enters carrying more than it was sent for. The record holds what it was asked, what it did, and where the bound refused it.',
   },
   {
-    kicker: 'The reach',
-    title: 'The same record at every scale',
-    body: 'The engine is one library, from a part with no operating system to a service beside the database to a data center, and at the far end a fleet in orbit. What changes along that range is where the work runs, not how a record is read.',
-  },
-];
-
-const accountabilityPanels = [
-  {
-    kicker: 'The limit',
-    title: 'The limit is written before the work starts',
-    body: 'A person states the work and its bounds once. A call outside them is refused by the system while it runs, instead of by a review afterwards.',
+    label: 'Medical device',
+    body: 'A dose is held. The readings, the earlier event they match, and the rule that held it stay in one record on the pump.',
   },
   {
-    kicker: 'The chain',
-    title: 'The ask and the act are one record',
-    body: 'What was asked, who claimed it, what was done, and what came back stay together. Nothing is joined from separate logs when the question arrives.',
+    label: 'Industrial cell',
+    body: 'A line stops. The ask, who took it, what the cell produced, and who approved it stay one chain.',
   },
   {
-    kicker: 'The replay',
-    title: 'The run can be re-entered years later',
-    body: 'Every act carries an address anyone can recompute, so the run replays on another target from the record alone.',
+    label: 'Vehicle',
+    body: 'The system intervenes. Both sensor readings, the model output, and the rule that allowed the action are kept together.',
+  },
+  {
+    label: 'Drone',
+    body: 'The link drops. The readings ordered by time, with the last command the aircraft acknowledged, stay on the aircraft.',
+  },
+  {
+    label: 'Software agent',
+    body: 'An agent answers and the answer costs money. The model, the price, and the authority behind it sit beside the result.',
   },
 ];
 
-const enginePanels = [
+// The figures the engine page expands on.
+const proofSlides = [
   {
-    kicker: 'The part',
-    metrics: [
-      { value: '8', unit: 'MB' },
-      { value: '512', unit: 'KB' },
-      { value: '1,648', unit: 'B' },
-    ],
-    title: 'The engine on an 8 MB microcontroller',
-    body: 'An ESP32-S3 module with 8 MB of flash and 512 KB of RAM. The engine answers multi-axis questions and keeps its record within 1,648 bytes, so a product that ships this part can answer for itself.',
-    note: 'The initial boot prepares the volume; all subsequent boots operate within this peak.',
-    image: {
-      src: '/esp32s3-board.jpg',
-      alt: 'An ESP32-S3-WROOM-1 module on the flight-controller board that carries it.',
-      width: 700,
-      height: 350,
-    },
+    meta: '01',
+    stamp: 'the part',
+    metrics: [{ value: '1,648', unit: 'B' }],
+    body: 'The working memory the engine peaks at on an ESP32-S3, with the records on its 8 MB of flash.',
+    rows: [{ text: 'No operating system under it, and no index to rebuild on a boot.', rule: true }],
   },
   {
-    kicker: 'The hard end',
-    title: '64 KB of SRAM, and no operating system',
-    body: 'On the RISC-V reference part, with 256 KB of flash and 64 KB of SRAM, the engine and its storage take 32,812 B of static SRAM and 123,782 B of flash, and its heap peaks at 2,163 B. A database needs an operating system and a heap; this answers without either.',
+    meta: '02',
+    stamp: 'the hard end',
+    metrics: [{ value: '32,812', unit: 'B' }],
+    body: 'The static SRAM the engine and its storage take on the reference part, which has 64 KB, with a 2,163 B heap peak.',
+    rows: [{ text: 'A database needs an operating system and a heap. This answers without either.', rule: true }],
   },
   {
-    kicker: 'The comparison',
-    title: 'What the same question costs elsewhere',
-    body: 'A general database needs an operating system and 100 KB or more of heap. An embedded key-value store keeps one axis and a RAM index. The engine answers across axes with no resident index, so the memory a product reserves does not grow with its history.',
-  },
-  {
-    kicker: 'Alongside the database',
-    title: 'Keep the database. Send it fewer questions.',
-    body: 'A multi-axis question costs an index per axis. The engine answers it from the record, and the database keeps transactions.',
+    meta: '03',
+    stamp: 'the alternative',
+    metrics: [{ value: '100', unit: 'KB' }],
+    body: 'What a minimum SQLite build needs in heap for one axis, over an operating system, against 1,648 B for the engine.',
+    rows: [{ text: 'The engine answers across axes with no resident index, so reserved memory does not grow with the history.', rule: true }],
   },
 ];
 
-const fitPanels = [
+const pumpCase = {
+  meta: 'Pump · 03:14',
+  title: 'The dose was held.',
+  rows: [
+    { label: 'What happened', text: 'A dose was held. Weeks later, someone has to say why.' },
+    { label: 'Today', text: 'Three logs in three places: the readings, the alarm, the model decision.' },
+    { label: 'The record', text: 'The readings, the earlier occlusion they match, and the entry that held the dose, in one record on the pump.', rule: true },
+  ],
+};
+
+const otherCases = [
+  {
+    meta: 'Robot',
+    what: 'A line stopped.',
+    today: 'The cell log, the robot trace, and the approval, joined by hand.',
+    record: 'The ask, who took it, what was produced, and who approved it.',
+  },
+  {
+    meta: 'Drone',
+    what: 'A link dropped.',
+    today: 'The flight log ends where the radio ended.',
+    record: 'The readings ordered by time, with the last acknowledged command.',
+  },
+  {
+    meta: 'Vehicle',
+    what: 'The system intervened.',
+    today: 'Two vendor logs and one model server, with no shared clock.',
+    record: 'Both readings, the model output, and the rule that allowed the action.',
+  },
+  {
+    meta: 'Workflow',
+    what: 'The hand-off failed.',
+    today: 'Each agent kept its own log, and nothing ties the hand-off.',
+    record: 'The intent, the claim, the tool call, and the record the next agent received.',
+  },
+  {
+    meta: 'Software agent',
+    what: 'The agent responded.',
+    today: 'The platform billing, the model log, and no record of who allowed it.',
+    record: 'The model, the price, and the authority, in one record beside the result.',
+  },
+];
+
+const fitSlides = [
+  {
+    kicker: 'Critical systems',
+    title: 'Where the record has to survive the audit',
+    point: 'Ten to thirty years in service, and the organization that shipped it is accountable for what it did.',
+    body: 'Defense programs answer to their own regime; medical and automotive to the AI Act, industrial and energy to the CRA. The machine outlives the deployment, and the record has to outlive the machine.',
+  },
   {
     kicker: 'Everyday',
     title: 'The same shape on things people already run',
@@ -107,80 +143,10 @@ const fitPanels = [
     body: 'Which deploy cost the latency, or what changed since Monday, settled in the process itself. No account and no round trip.',
   },
   {
-    kicker: 'Critical systems',
-    title: 'Where the record has to survive the audit',
-    point: 'Ten to thirty years in service, and the organization that shipped it is accountable for what it did.',
-    body: 'Defense programs, medical device makers, vehicle programs, and energy operators. The machine outlives the deployment, and the record has to outlive the machine.',
-    note: 'Medical and automotive: the EU AI Act requires logging over the life of a high-risk system. Industrial and energy: the CRA reporting duty has applied since 11 September 2026, with main obligations from 11 December 2027. Defense answers to its own regime.',
-  },
-  {
     kicker: 'The boundary',
     title: 'The line sits above the engine',
     point: 'The engine holds the record. Everything above the line is yours.',
     body: 'A record made where the work runs is proved from its own history. Your database, your cloud, and your services stay above it, and the format does not change.',
-  },
-];
-
-const caseSlides = [
-  {
-    meta: 'Pump',
-    stamp: '03:14',
-    title: 'The dose was held.',
-    rows: [
-      { label: 'What happened', text: 'A dose was held. Weeks later, someone has to say why.' },
-      { label: 'Today', text: 'Three logs in three places: the readings, the alarm, the model decision.' },
-      { label: 'The record', text: 'The readings, the earlier occlusion they match, and the entry that held the dose, in one record on the pump.', rule: true },
-    ],
-  },
-  {
-    meta: 'Robot',
-    stamp: '14:22',
-    title: 'The line stopped.',
-    rows: [
-      { label: 'What happened', text: 'A line stopped, and the shift wants to know which decision did it.' },
-      { label: 'Today', text: 'The cell log, the robot trace, and the approval, joined by hand.' },
-      { label: 'The record', text: 'The ask, who took it, what was produced, and who approved it, in one chain.', rule: true },
-    ],
-  },
-  {
-    meta: 'Drone',
-    stamp: '09:41',
-    title: 'The link dropped.',
-    rows: [
-      { label: 'What happened', text: 'A link dropped, and someone asks what the aircraft saw before it.' },
-      { label: 'Today', text: 'The flight log ends where the radio ended.' },
-      { label: 'The record', text: 'The readings ordered by time, with the last acknowledged command, kept on the aircraft.', rule: true },
-    ],
-  },
-  {
-    meta: 'Vehicle',
-    stamp: '21:07',
-    title: 'The system intervened.',
-    rows: [
-      { label: 'What happened', text: 'The system braked on its own, and the question is which sensors agreed.' },
-      { label: 'Today', text: 'Two vendor logs and one model server, with no shared clock.' },
-      { label: 'The record', text: 'Both readings, the model output, and the rule that allowed the action.', rule: true },
-    ],
-  },
-  {
-    meta: 'Workflow',
-    stamp: '08:12',
-    title: 'The hand-off failed.',
-    rows: [
-      { label: 'What happened', text: 'Work moved between agents, and stopped moving.' },
-      { label: 'Today', text: 'Each agent kept its own log, and nothing ties the hand-off.' },
-      { label: 'The record', text: 'The intent, the claim, the tool call, and the record the next agent received.', rule: true },
-    ],
-  },
-  {
-    meta: 'Software agent',
-    stamp: '11:48',
-    title: 'The agent responded.',
-    rows: [
-      { label: 'What happened', text: 'An agent answered a customer, and the answer cost money.' },
-      { label: 'Today', text: 'The platform billing, the model log, and no record of who allowed it.' },
-      { label: 'The record', text: 'The model, the price, and the authority, in one record beside the result.', rule: true },
-    ],
   },
 ];
 
@@ -196,15 +162,13 @@ const assertNever = (value: never): never => {
   nav={companyNav}
   cta={demoCta}
 >
-    <Hero
-      eyebrow=""
-      title="Replayable Agentic Computing"
-      subline="The machine writes its own record. Anyone can check it, and every layer above is built on that one record. Nothing leaves the site to be trusted."
-      lede="AI agent books shipment. Drone turns back. Insulin pump holds dose. Robot stops line. Later, someone asks why. System answers from record: what was asked, what it did, and what limited it."
-      body="The answer is usually assembled afterwards, from an agent log, a device trace, and rows in a database that were never written to agree. We keep the ask, the act, and the limit in one record at the machine that made it. It runs beside what you already deploy."
-      fieldReveal="scroll"
-      depth
-    >
+  <Hero
+    eyebrow="Verifiable Execution"
+    title="Every act, answerable."
+    subline="The ask, the act, and the limit sit at one address anyone can recompute. The execution is proved from the record itself, with no operating system, index, or server in between."
+    lede="An agent books a shipment. A drone returns early. A pump holds its dose. Weeks later the question arrives, and the answer is read from the record rather than rebuilt from logs."
+    fieldReveal="scroll"
+  >
     <a class="btn btn--accent" href={demoCta.href} slot="actions" data-hero-cta>
       {demoCta.label}
     </a>
@@ -223,6 +187,23 @@ const assertNever = (value: never): never => {
 
   {homeSections.map((section) => {
     switch (section.key) {
+      case 'uses':
+        return (
+          <Section
+            id={section.id}
+            label={section.label}
+            title="Where it runs."
+          >
+            <ul class="uses">
+              {useCases.map((useCase) => (
+                <li class="use">
+                  <span class="use__label">{useCase.label}</span>
+                  <p class="use__body">{useCase.body}</p>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        );
       case 'stack':
         return <Layers id={section.id} eyebrow={section.label} />;
       case 'open':
@@ -243,48 +224,61 @@ const assertNever = (value: never): never => {
             </ul>
           </Section>
         );
-      case 'operations':
+      case 'cases':
         return (
-          <Deck
+          <Section
             id={section.id}
-            eyebrow={section.label}
-            title="The run, seen from where it happens."
-            lede="Delta is the cockpit: the machines, their records, the bounds around them, and the timeline, in one space."
-            slides={operationsPanels}
-            labels={['Run', 'Reach']}
-            footnote="The campaign data in these views is simulated. Delta is planned to be open source."
-          />
-        );
-      case 'accountability':
-        return (
-          <Deck
-            id={section.id}
-            eyebrow={section.label}
-            title="The answer stops being reconstruction."
-            lede="Three things change: the limit is written first, the ask stays with the act, and the run can be re-entered."
-            slides={accountabilityPanels}
-            labels={['Limit', 'Chain', 'Replay']}
-          />
+            label={section.label}
+            title="Everything is asked afterwards."
+            lede="The pump case in full, then the rest in short: the answer is in the record rather than assembled from logs."
+          >
+            <article class="case">
+              <p class="case__meta">{pumpCase.meta}</p>
+              <h3 class="case__title">{pumpCase.title}</h3>
+              <dl class="case__rows">
+                {pumpCase.rows.map((row) => (
+                  <>
+                    <dt>{row.label}</dt>
+                    <dd class:list={[row.rule && 'is-record']}>{row.text}</dd>
+                  </>
+                ))}
+              </dl>
+            </article>
+
+            <div class="cases">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Incident</th>
+                    <th scope="col">What happened</th>
+                    <th scope="col">Today</th>
+                    <th scope="col">The record</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {otherCases.map((entry) => (
+                    <tr>
+                      <th scope="row">{entry.meta}</th>
+                      <td>{entry.what}</td>
+                      <td>{entry.today}</td>
+                      <td class="is-record">{entry.record}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Section>
         );
       case 'engine':
         return (
           <Deck
             id={section.id}
             eyebrow={section.label}
-            title="The same build answers in a data center and on a 256 KB part."
-            lede="The measurements that bound it, from a part with no operating system to the comparison with a database."
-            slides={enginePanels}
-            labels={['Part', 'Hard end', 'Compare', 'Alongside']}
-          />
-        );
-      case 'cases':
-        return (
-          <Deck
-            id={section.id}
-            eyebrow={section.label}
-            title="Everything is asked afterwards."
-            lede="An incident is settled by what was kept. Six of them, and what the answer takes."
-            slides={caseSlides}
+            title="What it costs, on the machine."
+            lede="What the engine costs where it runs, and the measurements behind it."
+            slides={proofSlides}
+            labels={['Part', 'Hard end', 'Alternative']}
+            reference={{ label: 'Benchmarks and measurements', href: measurementsHref }}
           />
         );
       case 'fit':
@@ -292,10 +286,10 @@ const assertNever = (value: never): never => {
           <Deck
             id={section.id}
             eyebrow={section.label}
-            title="Where this pays for itself."
-            lede="The question spans several axes, and the answer has to exist where the record was made."
-            slides={fitPanels}
-            labels={['Everyday', 'Critical', 'Boundary']}
+            title="The dates that make this urgent."
+            lede="The CRA reporting duty has applied since 11 September 2026, with main obligations from 11 December 2027. The AI Act asks for logging over the life of a high-risk system."
+            slides={fitSlides}
+            labels={['Critical', 'Everyday', 'Boundary']}
           />
         );
       case 'contact':
@@ -304,16 +298,14 @@ const assertNever = (value: never): never => {
             id={section.id}
             label={section.label}
             title="The engine is ready to evaluate."
-            lede="One engine, built for a part with no operating system and for Linux
-            machines: the same build a firmware team links and a host runs. It comes with the
-            specification it implements, and it answers no network and needs no account."
+            lede="One build that a firmware team links on bare metal and a Linux host runs directly. It comes with the specification it implements, and it answers no network and needs no account."
             band
           >
             <p class="contact-actions">
-              <a class="btn btn--accent" href={buildHref}>Learn more</a>
+              <a class="btn btn--accent" href={buildHref}>Request the evaluation build</a>
             </p>
             <p class="contact-note">
-              Ask for it and we send the archive that matches your hardware.
+              Ask for it and we send the archive that matches your hardware. Tell us what your system runs on and what it has to prove.
             </p>
           </Section>
         );
@@ -324,6 +316,31 @@ const assertNever = (value: never): never => {
 </Base>
 
 <style>
+  /* The globe starts behind the end of the promise: the copy is read against it,
+     and the two are one scene rather than two stacked blocks. */
+  .reach-band {
+    margin-top: clamp(-200px, -17vh, -110px);
+    position: relative;
+    z-index: 1;
+    padding-block: 4px clamp(40px, 6vh, 80px);
+    /* The scene bleeds vertically by design; only the horizontal spill is cut. */
+    overflow-x: clip;
+  }
+
+  /* The sphere is the scene, so it may use the window rather than the reading column,
+     and it holds the right edge while the copy holds the left. */
+  .reach-band .wrap {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  /* A phone has no column to give the globe, so the figure sits below the promise. */
+  @media (max-width: 720px) {
+    .reach-band {
+      margin-top: -120px;
+    }
+  }
+
   /* The call and the files sit on one line: asking for a build and taking one are the two
      ways a reader acts on this section. The gap above it is the section head's, so the row does
      not restate a margin of its own. */
@@ -349,39 +366,6 @@ const assertNever = (value: never): never => {
     line-height: 1.5;
     color: var(--fg-3);
     text-wrap: pretty;
-  }
-
-  .reach-band {
-    /* The globe starts behind the end of the promise: the copy is read against it,
-       and the two are one scene rather than two stacked blocks. */
-    margin-top: clamp(-200px, -17vh, -110px);
-    position: relative;
-    z-index: 1;
-    padding-block: 4px clamp(40px, 6vh, 80px);
-    /* The scene opens wider than the window and settles into it. The part that hangs
-       past the edge is never on screen, and clipping it sideways keeps a phone from
-       scrolling the whole page to reach it. The vertical bleed is the point, so only
-       the horizontal axis is clipped. */
-    overflow-x: clip;
-  }
-
-  /* The sphere is the scene, so it may use the window rather than the reading column,
-     and it holds the right edge while the copy holds the left. */
-  .reach-band .wrap {
-    max-width: none;
-    padding-inline: 0;
-  }
-
-  /* A phone has no column to give the globe, so the figure sits below the promise. */
-  @media (max-width: 720px) {
-    .reach-band {
-      margin-top: -120px;
-    }
-  }
-
-  /* The deck has no gap under it, and the link that closes the turn needs one. */
-  .hl-close {
-    padding-block: clamp(20px, 3vh, 32px) clamp(40px, 6vh, 80px);
   }
 
   /* The published work rests the claim on something a reader can check, so the links
@@ -422,4 +406,148 @@ const assertNever = (value: never): never => {
     color: var(--fg-3);
   }
 
+  /* The use cases sit on one axis: a label column and the sentence that answers it. */
+  .uses {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .use {
+    display: grid;
+    grid-template-columns: minmax(8em, 14em) minmax(0, 1fr);
+    gap: 8px 24px;
+    padding-block: 14px;
+  }
+
+  /* Rules separate rows; the list opens and closes without one. */
+  .use + .use {
+    border-top: 1px solid var(--line);
+  }
+
+  .use__label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+    padding-top: 0.25em;
+  }
+
+  .use__body {
+    margin: 0;
+    max-width: 62ch;
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 640px) {
+    .use {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* The full case, then the rest as rows. */
+  .case {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 20px 22px;
+  }
+
+  .case__meta {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+  }
+
+  .case__title {
+    margin: 6px 0 16px;
+    font-size: clamp(20px, 2.4vw, 26px);
+  }
+
+  .case__rows {
+    display: grid;
+    grid-template-columns: minmax(7em, 9em) minmax(0, 1fr);
+    gap: 8px 20px;
+    margin: 0;
+  }
+
+  .case__rows dt {
+    font-size: 12px;
+    color: var(--fg-3);
+    padding-top: 0.2em;
+  }
+
+  .case__rows dd {
+    margin: 0;
+    max-width: 60ch;
+  }
+
+  .case__rows .is-record {
+    border-left: 2px solid var(--accent);
+    padding-left: 14px;
+    color: var(--accent);
+  }
+
+  .cases {
+    margin-top: 22px;
+    overflow-x: auto;
+  }
+
+  .cases table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .cases th,
+  .cases td {
+    text-align: left;
+    vertical-align: top;
+    padding: 10px 14px 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .cases thead th {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+    font-weight: 400;
+  }
+
+  .cases tbody th {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .cases .is-record {
+    color: var(--accent);
+    border-left: 2px solid var(--accent);
+    padding-left: 14px;
+  }
+
+  .cases tbody tr:last-child th,
+  .cases tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  @media (max-width: 640px) {
+    .case__rows {
+      grid-template-columns: 1fr;
+    }
+
+    .cases table {
+      min-width: 640px;
+    }
+  }
 </style>
