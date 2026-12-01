@@ -185,7 +185,7 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     </p>
     <p class="marks__key">
       <span class="marks__item"><span class="mark mark--done" aria-hidden="true"></span> recorded</span>
-      <span class="marks__item"><span class="mark mark--done mark--ring" aria-hidden="true"></span> linked corpus</span>
+      <span class="marks__item"><span class="mark mark--done mark--ring" aria-hidden="true"></span> recorded with corpus</span>
       <span class="marks__item"><span class="mark mark--dim" aria-hidden="true"></span> no evidence yet</span>
       <span class="marks__item"><span class="mark mark--none" aria-hidden="true"></span> not possible here</span>
       <span class="marks__item">no mark: no package</span>
@@ -1360,14 +1360,16 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     display: none;
   }
 
+  /* A group heading is a label in the table's own register, the same face and colour as the column
+     heads, so it separates the block without reading as a second accent. */
   .matrix .row-group th {
     padding-block-start: 1.5rem;
     font-family: var(--mono);
-    font-size: 0.7em;
+    font-size: 0.72em;
     font-weight: 500;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--accent-2);
+    color: var(--fg-3);
   }
 
   /* The artifacts a package carries, one cell each, so the Ships column is the offer read artifact by artifact. */
