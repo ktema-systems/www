@@ -1,5 +1,6 @@
 ---
 import Deck from './Deck.astro';
+import { measurementsHref } from '../config';
 
 // The engine's measurements, walked by the page's own scroll. One number at a time,
 // each with the figure that makes it land, so the section reads as a deck once the
@@ -32,51 +33,52 @@ const slides = [
   {
     meta: '02',
     stamp: 'the growth',
-    metrics: [{ value: '1.67', unit: 'µs' }],
-    body: 'A record read from the middle of ten thousand: 1.67 µs, against 1.04 µs at a thousand.',
+    metrics: [{ value: '1.79', unit: 'µs' }],
+    body: 'A record read by its address at a million records: 1.79 µs, against 0.96 µs at a thousand.',
     rows: [
       {
-        text: 'Ten times the history adds two thirds of a microsecond, because a read does not walk the log from its start.',
+        text: 'A thousand times the records adds 0.83 µs. The address is computed from the record, so no index is walked.',
         rule: true,
       },
     ],
     bars: [
-      { label: '1,000 records', value: '1.04 µs', fill: 0.62 },
-      { label: '10,000 records', value: '1.67 µs', fill: 1 },
+      { label: '1,000 records', value: '0.96 µs', fill: 0.54 },
+      { label: '1,000,000 records', value: '1.79 µs', fill: 1 },
     ],
-    delta: '+0.63 µs, for ten times the records.',
-    legend: 'Bars scaled to 1.67 µs.',
+    delta: '+0.83 µs, for a thousand times the records.',
+    legend: 'Bars scaled to 1.79 µs.',
   },
   {
     meta: '03',
     stamp: 'the question',
-    metrics: [{ value: '2.96', unit: 'ms' }],
-    body: 'A question that returns 1,001 records from ten thousand stored takes 2.96 ms.',
-    rows: [{ text: 'At a thousand records the same question returns 101, in 148 µs.', rule: true }],
+    metrics: [{ value: '1.42', unit: 'ms' }],
+    body: 'A question that returns 1,001 records from ten thousand stored takes 1.42 ms.',
+    rows: [{ text: 'At a thousand records the same question returns 101, in 107 µs.', rule: true }],
     bars: [
-      { label: '1,000 stored · 101 returned', value: '148 µs', fill: 0.05 },
-      { label: '10,000 stored · 1,001 returned', value: '2.96 ms', fill: 1 },
+      { label: '1,000 stored · 101 returned', value: '107 µs', fill: 0.075 },
+      { label: '10,000 stored · 1,001 returned', value: '1.42 ms', fill: 1 },
     ],
-    delta: '+2.81 ms, and 900 more records returned.',
-    legend: 'Bars scaled to 2.96 ms.',
+    delta: '+1.31 ms, and 900 more records returned.',
+    legend: 'Bars scaled to 1.42 ms.',
   },
   {
     meta: '04',
-    stamp: 'the alternative',
-    metrics: [{ value: '100', unit: 'KB' }],
-    body: 'A minimum SQLite build needs an operating system and about 100 KB of heap for its B-tree.',
+    stamp: 'the index',
+    metrics: [{ value: '8.3', unit: 'MB' }],
+    body: 'The page cache SQLite holds at a million records. The bare append log holds a 64 MB address map; the engine holds no index in this run.',
     rows: [
       {
-        text: 'It also rebuilds on boot: it replays its write-ahead log, while LittleFS walks its directory and NVS reads its page index into RAM.',
+        text: 'The address is in the record. A structural index is a build option, 354 kB, for a consumer that queries it.',
         rule: true,
       },
     ],
     bars: [
-      { label: 'Ktema · 1,648 B', value: '1,648 B', fill: 0.016 },
-      { label: 'SQLite · 100 KB', value: '100 KB', fill: 1 },
+      { label: 'Ktema · no index', value: '0 B', fill: 0 },
+      { label: 'SQLite · page cache', value: '8.3 MB', fill: 0.13 },
+      { label: 'Append log · address map', value: '64 MB', fill: 1 },
     ],
-    legend:
-      'Bars scaled to 100 KB. The engine figure is measured on the board; the database figure is its published minimum.',
+    delta: 'The index each store holds at a million records.',
+    legend: 'Bars scaled to 64 MB.',
   },
 ];
 ---
@@ -85,7 +87,8 @@ const slides = [
   id="proof"
   eyebrow="Proof"
   title="What the engine costs, on the machine and over the log."
-  lede="What it takes to fit, what it costs to grow, what a question returns, and what a database needs for the same question."
+  lede="What it takes to fit, what a read costs as the volume grows, what a question returns, and the index each store holds at a million records."
   slides={slides}
-  footnote="The footprint is the ESP32-S3 run on the board. The read and the question are host figures: release build, median of 51 samples. The database figure is its published minimum."
+  reference={{ label: 'Measurements', href: measurementsHref }}
+  footnote="The footprint is the ESP32-S3 run on the board. The read and the question are host figures: release build, median of 51 samples. The index sizes are from the same run."
 />

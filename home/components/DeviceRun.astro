@@ -9,7 +9,7 @@ import Section from './Section.astro';
   id="device-run"
   label="Device"
   title={"Two megabytes of flash history, 1,648 bytes of working memory."}
-  lede="On an ESP32-S3, a chip with 8 MB of flash, a run wrote a record and read it back after four restarts. A boot does no storage work to find it: the address is computed from the fields, so there is no index to rebuild, and the memory it needs does not grow with the history."
+  lede="On an ESP32-S3, a chip with 8 MB of flash, a run wrote a record and read three back from earlier boots. A boot does no storage work to find it: the address is computed from the fields, so there is no index to rebuild, and the memory it needs does not grow with the history."
 >
   <figure class="device">
     <div class="device__frame">
@@ -81,7 +81,7 @@ import Section from './Section.astro';
     <dt>The other end</dt>
     <dd>
       On the RISC-V reference part, with 256 KB of flash and 64 KB of SRAM, the engine and its
-      storage take 32,812 B of static SRAM and 123,782 B of flash, and the heap peaks at 2,163 B.
+      storage take 32,812 B of static SRAM and 124,476 B of flash, and the heap peaks at 2,163 B.
       A database needs an operating system and a heap; this answers without either.
     </dd>
   </dl>

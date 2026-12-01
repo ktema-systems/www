@@ -86,10 +86,20 @@ const productNav: readonly NavItem[] = [
         A region, a write, and an erase. The log is append-only, and one segment bounds both recovery
         and memory.
       </dd>
+      <dt>Volume</dt>
+      <dd>
+        A volume stops at 4 GiB, about 8,676,701 records at 495 bytes each. The unit is the volume,
+        not the record.
+      </dd>
       <dt>Edge</dt>
       <dd>
         A Rust library with a C ABI that links into your build: no operating system, file system, or
         database under it.
+      </dd>
+      <dt>Host</dt>
+      <dd>
+        The same engine over a socket, so a service reaches it without linking it, with the same
+        format and the same read contract.
       </dd>
       <dt>Silicon</dt>
       <dd>The same coordinate as a 16-bit decoder in RTL, with its key space enumerated on an FPGA.</dd>
