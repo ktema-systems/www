@@ -189,7 +189,7 @@ h1 {
 }
 
 /* The second way into the app, which only a figure set carries: it is the same box as the main call so the row stays one
-   size, and it gives up its words rather than the row at the narrowest width. */
+   size, and it takes the second row with the other actions when the bar is narrow. */
 .bar__action--figures {
   border-color: color-mix(in srgb, var(--accent) 30%, transparent);
   color: var(--accent-2);
@@ -201,17 +201,35 @@ h1 {
   color: var(--fg);
 }
 
+/* A measurement carries one more action than a demonstration. Below the width where the whole row no longer fits,
+   every action stays in the bar and the actions take the second row under the brand and trail. */
 @media (max-width: 900px) {
-  .bar__action--figures {
-    display: none;
+  .bar:has(.bar__action--figures) {
+    height: auto;
+  }
+
+  .bar__inner:has(.bar__action--figures) {
+    height: auto;
+    flex-wrap: wrap;
+    padding-block: 10px;
+    row-gap: 10px;
+  }
+
+  .bar__inner:has(.bar__action--figures) .bar__spacer {
+    flex: 1 0 100%;
+    height: 0;
   }
 }
 
-/* The request is the one action a narrow row can lose: every page carries the same call in its own last
-   section. Below this width the brand, the trail, and the two calls are what the row holds. */
+/* The request is the one action a narrow row can lose. A measurement keeps it with the other actions below the
+   brand, where the bar has room for it. */
 @media (max-width: 700px) {
   .bar__action--demo {
     display: none;
+  }
+
+  .bar:has(.bar__action--figures) .bar__action--demo {
+    display: inline-block;
   }
 }
 
