@@ -8,11 +8,3 @@
 /artifacts /build/ 301
 /trial/ /build/ 301
 /trial /build/ 301
-
-# The recorded runs are published in the bucket, and a record that cites the path they were
-# committed under still lands on the same bytes.
-/proofs/device.mp4 https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-device/20261201-233400.mp4 301
-/proofs/c-abi.mp4 https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-c-abi/20261201-233400.mp4 301
-/proofs/smoke.mp4 https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-smoke/20261123-011024.mp4 301
-/proofs/region.mp4 https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-region/20261123-011024.mp4 301
-/proofs/faults.mp4 https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-faults/20261123-011024.mp4 301
