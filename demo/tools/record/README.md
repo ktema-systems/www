@@ -1,8 +1,9 @@
 # Recorded proofs
 
 The terminal proofs on `/runs` are recordings of real runs of the engine. A cast is
-not kept in this repository: the recording lives on asciinema.org and the still is what the
-demo center commits. This directory is what makes each one reproducible.
+not kept in this repository: the still is committed, and the video is published in the
+`ktema-demo-media` bucket, so a page carries an address rather than a file. This directory is
+what makes each one reproducible.
 
 ## What the proofs are
 
@@ -23,10 +24,10 @@ demo/tools/record/record.sh smoke c-abi     # a few
 ```
 
 Each run records a cast at `120x30`, renders the last frame to
-`demo/public/proofs/<name>.png`, and the recording to `demo/public/proofs/<name>.mp4`
-(through a GIF intermediate). The cast itself is left in a temporary directory. The
-terminal geometry is fixed because the still's shape is the card's shape, and the video
-is the run page's medium, with the browser's own play, pause and scrub controls.
+`demo/public/proofs/<name>.png`, and the recording to a temporary directory (through a GIF
+intermediate). The cast and the video are left there, so a run is published by `--upload` or
+not at all. The terminal geometry is fixed because the still's shape is the card's shape, and
+the video is the run page's medium, with the browser's own play, pause and scrub controls.
 
 The engine checkout is `../ktema` by default. `KTEMA_DIR` points at another one.
 
@@ -41,9 +42,10 @@ that is the frame the card shows.
 demo/tools/record/record.sh --upload device
 ```
 
-This records, renders the still, uploads the cast as an unlisted recording, and prints the
-new URL. Replace that proof's `href` in `demo/src/data/artifacts.ts` with it, then commit
-the still and the data change together. The proof's label and detail are in the same array.
+This records, renders the still, puts the video in the bucket, and prints its address.
+Replace that proof's `video` in `corpus/docs/runs/<name>.md` with it, then commit the still
+and the document together. The key carries the video's own instant, so a re-record is a new
+object and an address a document already states keeps answering its own bytes.
 
-The recordings are unlisted: reachable by the URL the center links to, absent from the
-account's listings.
+`R2_BUCKET` and `R2_HOST` name another bucket and the host it is served from. Wrangler has
+to be logged in, which `npx wrangler@4 login` does once.

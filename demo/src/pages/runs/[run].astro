@@ -18,6 +18,9 @@ const { run } = Astro.props as { run: Recording };
 
 const product = (await getArtifacts()).find((artifact) => artifact.kind === 'runs')?.products[0] ?? 'Ktema';
 
+// `href` is either a cast on asciinema or the video itself, so the label states the one it is.
+const replay = run.href.includes('asciinema.org') ? 'Open it on asciinema' : 'Open the recording';
+
 const crumbs = [
   { label: 'Corpus Hub', href: '/' },
   { label: 'Headless runs', href: '/runs' },
@@ -56,7 +59,7 @@ const crumbs = [
     </div>
     <div>
       <dt>Recording</dt>
-      <dd><a href={run.href}>Open it on asciinema</a></dd>
+      <dd><a href={run.href}>{replay}</a></dd>
     </div>
     {
       run.record && (
