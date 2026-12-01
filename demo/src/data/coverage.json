@@ -1,6 +1,6 @@
 {
   "format": "ktema-coverage/0.1",
-  "revision": "e75ef78",
+  "revision": "04bd30a",
   "kinds": [
     {
       "key": "pkg",
@@ -229,8 +229,10 @@
         {
           "kind": "hw",
           "state": "established",
-          "provisional": true,
-          "records": []
+          "provisional": false,
+          "records": [
+            "demo/978be27/bare-metal/esp32s3_fpga-litewing_icesugarpro-witness/2026-11-17T13:20:19Z"
+          ]
         },
         {
           "kind": "emu",
@@ -500,8 +502,10 @@
         {
           "kind": "hw",
           "state": "established",
-          "provisional": true,
-          "records": []
+          "provisional": false,
+          "records": [
+            "demo/d821994/fpga/fpga-icesugarpro-audit/2026-11-15T08:35:00Z"
+          ]
         },
         {
           "kind": "emu",
