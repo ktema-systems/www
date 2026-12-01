@@ -1,6 +1,6 @@
 {
   "format": "ktema-coverage/0.1",
-  "revision": "f799565+",
+  "revision": "de1b8c9+",
   "kinds": [
     {
       "key": "pkg",
@@ -450,7 +450,46 @@
     {
       "id": "ice40",
       "name": "iCE40 UP5K",
-      "note": "Upduino 3.1, the tagma decoder demo",
+      "note": "Upduino 3.1, the tagma decoder",
+      "class": "bare metal",
+      "target": null,
+      "cells": [
+        {
+          "kind": "pkg",
+          "state": "impossible"
+        },
+        {
+          "kind": "hw",
+          "state": "established",
+          "provisional": true,
+          "records": []
+        },
+        {
+          "kind": "emu",
+          "state": "impossible"
+        },
+        {
+          "kind": "rf",
+          "state": "impossible"
+        },
+        {
+          "kind": "bus",
+          "state": "absent"
+        },
+        {
+          "kind": "blk",
+          "state": "impossible"
+        },
+        {
+          "kind": "nor",
+          "state": "absent"
+        }
+      ]
+    },
+    {
+      "id": "ecp5",
+      "name": "ECP5-25F",
+      "note": "iCESugar-Pro, the second reader",
       "class": "bare metal",
       "target": null,
       "cells": [
@@ -646,8 +685,8 @@
     }
   ],
   "counts": {
-    "established": 12,
-    "absent": 57,
-    "impossible": 8
+    "established": 13,
+    "absent": 59,
+    "impossible": 12
   }
 }
