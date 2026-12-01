@@ -30,35 +30,41 @@ const hasPackage = (target: Target) => target.package.state === 'available';
 // One table for both projections: the target is the row a partner orders against, and its parts are the
 // rows a run is recorded on. Grouping the parts under their target is what makes the offer and the
 // evidence one reading instead of two tables a reader has to join.
-const offerGroups: { target: Target | null; parts: Part[] }[] = [];
+const targetGroups: { target: Target; parts: Part[] }[] = [];
 const placed = new Set<string>();
 for (const target of targets) {
   const own = parts
     .filter((part: Part) => part.target === target.id)
     .sort((a: Part, b: Part) => a.name.localeCompare(b.name));
   for (const part of own) placed.add(part.id);
-  offerGroups.push({ target, parts: own });
+  targetGroups.push({ target, parts: own });
 }
-const loose = parts.filter((part: Part) => !placed.has(part.id)).sort((a: Part, b: Part) => a.name.localeCompare(b.name));
-if (loose.length) offerGroups.push({ target: null, parts: loose });
+const loose = parts
+  .filter((part: Part) => !placed.has(part.id))
+  .sort((a: Part, b: Part) => a.name.localeCompare(b.name));
 
 // One class at a time: bare metal, then hosted, each offered before the targets that have no
 // package, and alphabetical inside. The part name states the machine in the vocabulary that class
 // has, a silicon part number or an instruction set, so the vocabulary changes at a visible
 // boundary instead of twice around the microcontrollers.
-const groupKey = (group: { target: Target | null; parts: Part[] }) => ({
-  class: group.target?.class ?? group.parts[0]?.class ?? '',
-  ready: group.target ? hasPackage(group.target) : false,
-  name: group.parts[0]?.name ?? group.target?.id ?? '',
-  id: group.target?.id ?? '',
+const groupKey = (group: { target: Target; parts: Part[] }) => ({
+  class: group.target.class,
+  ready: hasPackage(group.target),
+  name: group.parts[0]?.name ?? group.target.id,
+  id: group.target.id,
 });
-offerGroups.sort((a, b) => {
+targetGroups.sort((a, b) => {
   const left = groupKey(a);
   const right = groupKey(b);
   if (left.class !== right.class) return left.class.localeCompare(right.class);
   if (left.ready !== right.ready) return left.ready ? -1 : 1;
   return left.name.localeCompare(right.name) || left.id.localeCompare(right.id);
 });
+
+// A part with no target is synthesized rather than compiled, so it has no code to order against
+// and sits after every target under its own heading.
+const offerGroups: { target: Target | null; parts: Part[] }[] = [...targetGroups];
+if (loose.length) offerGroups.push({ target: null, parts: loose });
 
 // The artifacts the offer can carry, in the order the class declares them: the Ships column is one cell per
 // artifact, so the offer and the package are read in one row.
@@ -271,6 +277,13 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
                       </tr>
                     ) : null}
                   </>
+                ) : null}
+                {!target ? (
+                  <tr class="row-group">
+                    <th scope="rowgroup" colspan={verifiedKinds.length + 2 + differing.length}>
+                      Synthesized, with no Rust target
+                    </th>
+                  </tr>
                 ) : null}
                 {group.parts.map((part) => (
                   <tr
