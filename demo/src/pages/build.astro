@@ -33,12 +33,32 @@ const hasPackage = (target: Target) => target.package.state === 'available';
 const offerGroups: { target: Target | null; parts: Part[] }[] = [];
 const placed = new Set<string>();
 for (const target of targets) {
-  const own = parts.filter((part: Part) => part.target === target.id);
+  const own = parts
+    .filter((part: Part) => part.target === target.id)
+    .sort((a: Part, b: Part) => a.name.localeCompare(b.name));
   for (const part of own) placed.add(part.id);
   offerGroups.push({ target, parts: own });
 }
-const loose = parts.filter((part: Part) => !placed.has(part.id));
+const loose = parts.filter((part: Part) => !placed.has(part.id)).sort((a: Part, b: Part) => a.name.localeCompare(b.name));
 if (loose.length) offerGroups.push({ target: null, parts: loose });
+
+// One class at a time: bare metal, then hosted, each offered before the targets that have no
+// package, and alphabetical inside. The part name states the machine in the vocabulary that class
+// has, a silicon part number or an instruction set, so the vocabulary changes at a visible
+// boundary instead of twice around the microcontrollers.
+const groupKey = (group: { target: Target | null; parts: Part[] }) => ({
+  class: group.target?.class ?? group.parts[0]?.class ?? '',
+  ready: group.target ? hasPackage(group.target) : false,
+  name: group.parts[0]?.name ?? group.target?.id ?? '',
+  id: group.target?.id ?? '',
+});
+offerGroups.sort((a, b) => {
+  const left = groupKey(a);
+  const right = groupKey(b);
+  if (left.class !== right.class) return left.class.localeCompare(right.class);
+  if (left.ready !== right.ready) return left.ready ? -1 : 1;
+  return left.name.localeCompare(right.name) || left.id.localeCompare(right.id);
+});
 
 // The artifacts the offer can carry, in the order the class declares them: the Ships column is one cell per
 // artifact, so the offer and the package are read in one row.
