@@ -28,7 +28,7 @@ const { artifact } = Astro.props;
 
 {
   artifact.body && (
-    <section class="about">
+    <section class="about bench__fit">
       <Markdown source={artifact.body} />
     </section>
   )
@@ -86,22 +86,10 @@ const { artifact } = Astro.props;
     font-size: 14px;
   }
 
-  .about {
-    max-width: 78ch;
-    margin-top: 44px;
-    padding-top: 28px;
-    border-top: 1px solid var(--line);
-  }
-
-  .about :global(h2) {
-    margin: 0 0 16px;
-    font-size: 1.1rem;
-  }
-
   .about :global(ul) {
     display: grid;
     gap: 12px;
-    margin: 0;
+    margin-block-end: 0;
     padding-left: 1.15em;
   }
 

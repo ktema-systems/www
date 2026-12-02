@@ -40,12 +40,24 @@ h2 {
   font-stretch: 115%;
   font-weight: 600;
   letter-spacing: -0.026em;
-  line-height: 1;
+  line-height: 1.2;
   text-wrap: balance;
 }
 
 h1 {
+  max-width: 32ch;
+  font-size: clamp(1.7rem, 1.2rem + 2vw, 2.4rem);
+  line-height: 1.05;
+}
+
+h2 {
+  font-size: 1.1rem;
+}
+
+/* The front page's display line, one step above a page title. */
+.hero h1 {
   font-size: clamp(1.9rem, 1.1rem + 2.4vw, 3rem);
+  line-height: 1;
 }
 
 /* The ground is the site's own: one warm near-black, and the accent as the only colour on it. Nothing is drawn behind the
@@ -325,10 +337,6 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
   height: 6px;
   background: var(--accent);
   box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
-}
-
-h1 {
-  max-width: 32ch;
 }
 
 .lede {
@@ -698,11 +706,6 @@ h1 {
   color: var(--line-2);
 }
 
-.artifact__title {
-  margin: 0;
-  font-size: clamp(1.7rem, 1.2rem + 2vw, 2.4rem);
-}
-
 .video {
   margin: 0;
 }
@@ -781,11 +784,6 @@ h1 {
 }
 
 /* ── one run's page ──────────────────────────────────────────────────── */
-
-.run__title {
-  margin: 0;
-  font-size: clamp(1.7rem, 1.2rem + 2vw, 2.4rem);
-}
 
 .run__lede {
   max-width: 68ch;
@@ -1321,23 +1319,20 @@ h1 {
 }
 
 .page-section > * + *,
-.bench__fit > * + * {
+.bench__fit > * + *,
+.prose-labels > * + * {
   margin-block-start: 22px;
 }
 
 .page-section > h2 + *,
-.bench__fit > h2 + * {
+.bench__fit > h2 + *,
+.prose-labels > h2 + * {
   margin-block-start: 12px;
 }
 
-.page-section h2,
-.bench__fit h2 {
-  margin: 0;
-  font-size: 1.1rem;
-}
-
 .page-section > h2:not(:first-child),
-.bench__fit > h2:not(:first-child) {
+.bench__fit > h2:not(:first-child),
+.prose-labels > h2:not(:first-child) {
   margin-block-start: 40px;
   padding-block-start: 28px;
   border-top: 1px solid var(--line);
@@ -1348,7 +1343,8 @@ h1 {
 .page-section > table + h2:not(:first-child),
 .page-section > :has(> table) + h2:not(:first-child),
 .bench__fit > table + h2:not(:first-child),
-.bench__fit > :has(> table) + h2:not(:first-child) {
+.bench__fit > :has(> table) + h2:not(:first-child),
+.prose-labels > table + h2:not(:first-child) {
   padding-block-start: 0;
   border-top: 0;
 }
@@ -1357,6 +1353,17 @@ h1 {
   margin: 0;
   color: var(--fg-3);
   max-inline-size: 64ch;
+}
+
+/* A prose body whose headings label its parts rather than open a section. The label takes no size of
+   its own; the divider above it is the section's. */
+.prose-labels > h2 {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-3);
 }
 
 .page-note {
@@ -1456,16 +1463,6 @@ h1 {
 
 .map__line:last-child {
   border-bottom: 1px solid var(--line);
-}
-
-.map__title {
-  margin: 0;
-  font-family: var(--text);
-  font-stretch: 115%;
-  font-weight: 600;
-  font-size: 1.2rem;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
 }
 
 .map__states {

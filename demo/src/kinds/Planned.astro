@@ -14,7 +14,7 @@ interface Props {
 const { surface } = Astro.props;
 ---
 
-<article class="brief">
+<article class="brief prose-labels">
   <Markdown source={surface.body} />
 </article>
 
@@ -23,28 +23,8 @@ const { surface } = Astro.props;
     max-width: 74ch;
   }
 
-  /* The document's own headings are the brief's sections, so the rules that separate them are applied to what the
-     Markdown renderer hands back. */
-  .brief :global(h2) {
-    margin: 36px 0 14px;
-    padding-top: 24px;
-    border-top: 1px solid var(--line);
-    font-family: var(--mono);
-    font-size: 10.5px;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--fg-3);
-  }
-
-  .brief :global(h2:first-child) {
-    margin-top: 8px;
-    padding-top: 0;
-    border-top: none;
-  }
-
   .brief :global(p) {
-    margin: 0;
+    margin-block-end: 0;
     color: var(--fg-2);
     font-size: 16.5px;
     line-height: 1.65;
@@ -52,7 +32,7 @@ const { surface } = Astro.props;
 
   .brief :global(ol),
   .brief :global(ul) {
-    margin: 0;
+    margin-block-end: 0;
     padding-left: 22px;
     color: var(--fg-2);
     font-size: 16.5px;

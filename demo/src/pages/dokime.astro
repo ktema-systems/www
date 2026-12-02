@@ -43,7 +43,7 @@ const assertX = x(3500);
 >
   <div class="dokime">
     <header class="page__head">
-      <h1 class="artifact__title">A run is a proof only when its condition is complete.</h1>
+      <h1>A run is a proof only when its condition is complete.</h1>
       <p class="artifact__statement">
         The same run, with its condition intact and with a field removed. The record layer says which is a proof, and
         the address changes with every field.
@@ -405,11 +405,9 @@ const assertX = x(3500);
       color: var(--accent);
     }
 
+    /* The card's own gap between its title and its body; the heading type comes from the global h2. */
     .panel h2 {
-      margin: 0 0 8px;
-      font-size: 1.1rem;
-      line-height: 1.2;
-      letter-spacing: -0.012em;
+      margin-block-end: 8px;
     }
 
     .panel__lede,
