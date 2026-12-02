@@ -191,6 +191,10 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
       An orbit is a kind, an axis a platform, and their crossing a cell. The table reads the same space row by row:
       a target, what its package carries, and the parts it compiles for. A ringed mark opens its page in the corpus.
     </p>
+    <p class="note">
+      The table reads the space per target. <a href="/coverage/">The lattice reads it per part</a>, with the records
+      behind each established cell.
+    </p>
     <div class="sphere" id="sphere">
       <canvas id="sphere-canvas" aria-hidden="true"></canvas>
     </div>
@@ -1215,6 +1219,12 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     color: var(--fg-3);
     font-size: 0.88em;
     max-inline-size: 66ch;
+  }
+
+  .note a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .visually-hidden {

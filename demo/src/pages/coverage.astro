@@ -1,0 +1,552 @@
+---
+// The lattice the coverage export states: one row a part, one column a kind of evidence, one cell the
+// state of that pair. A cell that a record cites opens the record below it. Nothing here is scored.
+import corpus from '../data/corpus.json';
+import Shell from '../layouts/Shell.astro';
+
+interface Kind {
+  key: string;
+  label: string;
+  name: string;
+  why: string;
+}
+
+interface Cell {
+  kind: string;
+  state: 'established' | 'absent' | 'impossible';
+  provisional?: boolean;
+  records?: string[];
+}
+
+interface Part {
+  id: string;
+  name: string;
+  note: string | null;
+  class: string;
+  target: string | null;
+  cells: Cell[];
+}
+
+interface CorpusRecord {
+  key: string;
+  subject: string;
+  platform: string;
+  revision: string;
+  created: string;
+  class: string;
+  claim: string;
+  content_hash: string;
+  establishes?: { part: string; cell: string }[];
+}
+
+const coverage = corpus.coverage as unknown as {
+  kinds: Kind[];
+  counts: { established: number; absent: number; impossible: number };
+  parts: Part[];
+};
+
+const kinds = coverage.kinds;
+const parts = coverage.parts;
+const counts = coverage.counts;
+
+const records = new Map<string, CorpusRecord>(
+  (corpus.records as unknown as CorpusRecord[]).map((record) => [record.key, record]),
+);
+
+const anchorOf = (key: string) =>
+  `record-${key
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')}`;
+
+const cited = parts.flatMap((part) =>
+  part.cells.flatMap((cell) =>
+    (cell.records ?? []).flatMap((key) => {
+      const record = records.get(key);
+      return record ? [{ part, cell, record }] : [];
+    }),
+  ),
+);
+
+const citedRecords = [...new Map(cited.map((entry) => [entry.record.key, entry.record])).values()];
+
+const cellsWithRecord = parts.reduce(
+  (total, part) => total + part.cells.filter((cell) => (cell.records ?? []).length > 0).length,
+  0,
+);
+const provisional = parts.reduce(
+  (total, part) => total + part.cells.filter((cell) => cell.state === 'established' && cell.provisional).length,
+  0,
+);
+
+const stateText = (cell: Cell) => {
+  if (cell.state === 'established') {
+    return cell.provisional ? 'established, provisional: no record cites it yet' : 'established by a record';
+  }
+  if (cell.state === 'absent') return 'absent: reachable, and no record cites it';
+  return 'impossible for this part and this tree';
+};
+
+const slug = (key: string) => anchorOf(key);
+---
+
+<Shell
+  title="Coverage Space"
+  description="The coverage export read as a lattice: one row a part, one column a kind of evidence, and the records behind the established cells."
+  crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Coverage Space' }]}
+>
+  <header class="page__head">
+    <h1 class="artifact__title">Coverage Space</h1>
+    <p class="artifact__statement">
+      One row a part, one column a kind of evidence, one cell the state of that pair. A cell is a state. A record is
+      the evidence, and the cells it cites open the record below.
+    </p>
+  </header>
+
+  <section class="bench__fit">
+    <p>
+      The export is the source, and this page adds nothing to it. A cell is not scored: absence is not failure, and an
+      impossible cell is a decision about this part and this tree.
+    </p>
+
+    <h2>The space in numbers</h2>
+    <p>
+      The counts are the export's own. Of the established cells, {cellsWithRecord} cite a record and {provisional}
+      stand on a package state with no record yet.
+    </p>
+    <dl class="tally">
+      <div>
+        <dt>Established</dt>
+        <dd>{counts.established}</dd>
+      </div>
+      <div>
+        <dt>Absent</dt>
+        <dd>{counts.absent}</dd>
+      </div>
+      <div>
+        <dt>Impossible</dt>
+        <dd>{counts.impossible}</dd>
+      </div>
+      <div>
+        <dt>Parts</dt>
+        <dd>{parts.length}</dd>
+      </div>
+      <div>
+        <dt>Kinds</dt>
+        <dd>{kinds.length}</dd>
+      </div>
+    </dl>
+
+    <h2>The lattice</h2>
+    <p>
+      A part is named the way a customer names it, with the target it compiles for. A kind is stated once, above the
+      table, so a column header and a sentence about that column are one declaration.
+    </p>
+
+    <div class="lattice-wrap">
+      <table class="lattice">
+        <caption class="sr-only">The state of every part and kind of evidence</caption>
+        <thead>
+          <tr>
+            <th scope="col">Part</th>
+            {
+              kinds.map((kind) => (
+                <th scope="col" title={kind.why}>
+                  {kind.label}
+                  <span class="lattice__kind">{kind.name}</span>
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            parts.map((part) => (
+              <tr id={`part-${part.id}`}>
+                <th scope="row">
+                  <span class="lattice__part">{part.name}</span>
+                  <span class="lattice__class">{part.class}</span>
+                  {part.target ? <code class="lattice__target">{part.target}</code> : null}
+                </th>
+                {kinds.map((kind) => {
+                  const cell =
+                    part.cells.find((entry) => entry.kind === kind.key) ??
+                    ({ kind: kind.key, state: 'absent' } as Cell);
+                  const key = cell.records?.[0];
+                  const mark = (
+                    <span
+                      class:list={['mark', `mark--${cell.state}`, cell.provisional && 'mark--provisional']}
+                      aria-hidden="true"
+                    />
+                  );
+                  return (
+                    <td
+                      class="lattice__cell"
+                      title={`${part.name}, ${kind.name}: ${stateText(cell)}`}
+                      data-state={cell.state}
+                    >
+                      {key ? (
+                        <a class="lattice__link" href={`#${slug(key)}`} aria-label={`${part.name}: open the record`}>
+                          {mark}
+                        </a>
+                      ) : (
+                        mark
+                      )}
+                      <span class="sr-only">
+                        {kind.name}: {stateText(cell)}
+                      </span>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="marks">
+      <li><span class="mark mark--established" aria-hidden="true" /> established by a record</li>
+      <li><span class="mark mark--established mark--provisional" aria-hidden="true" /> provisional, no record yet</li>
+      <li><span class="mark mark--absent" aria-hidden="true" /> absent</li>
+      <li><span class="mark mark--impossible" aria-hidden="true" /> impossible</li>
+    </ul>
+
+    <h2>The records behind the cells</h2>
+    <p>
+      A record states what it is evidence for. The address is the digest of the record's own content, and the class
+      says how far the run reached.
+    </p>
+
+    {
+      citedRecords.length === 0 ? (
+        <p>No record cites a cell in this export.</p>
+      ) : (
+        <ol class="records">
+          {citedRecords.map((record) => {
+            const cells = cited.filter((entry) => entry.record.key === record.key);
+            return (
+              <li class="record" id={slug(record.key)}>
+                <header class="record__head">
+                  <h3 class="record__subject">{record.subject}</h3>
+                  <span class="record__class" data-class={record.class}>
+                    {record.class}
+                  </span>
+                </header>
+                <p class="record__claim">{record.claim}</p>
+                <dl class="record__facts">
+                  <div>
+                    <dt>Revision</dt>
+                    <dd><code>{record.revision}</code></dd>
+                  </div>
+                  <div>
+                    <dt>Platform</dt>
+                    <dd>{record.platform}</dd>
+                  </div>
+                  <div>
+                    <dt>Recorded</dt>
+                    <dd>{record.created}</dd>
+                  </div>
+                  <div>
+                    <dt>Address</dt>
+                    <dd><code>{record.content_hash}</code></dd>
+                  </div>
+                </dl>
+                <p class="record__cells">
+                  <span class="record__label">Establishes</span>
+                  {
+                    cells.map((entry) => (
+                      <a class="cell-tag" href={`#part-${entry.part.id}`}>
+                        {entry.part.name} / {entry.cell.kind}
+                      </a>
+                    ))
+                  }
+                </p>
+              </li>
+            );
+          })}
+        </ol>
+      )
+    }
+
+    <p>
+      The build space reads this same export per target. <a class="coverage__link" href="/build#table">The offer, in a
+      table</a>.
+    </p>
+  </section>
+</Shell>
+
+<style>
+  .tally {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tally div {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .tally dt {
+    color: var(--fg-3);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .tally dd {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 16px;
+    color: var(--fg);
+  }
+
+  .lattice-wrap {
+    margin: 0;
+    overflow-x: auto;
+    max-width: 100%;
+    contain: paint;
+  }
+
+  .lattice {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .lattice th,
+  .lattice td {
+    border-bottom: 1px solid var(--line);
+    padding: 10px 8px;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .lattice thead th {
+    border-bottom-color: var(--line-2);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+  }
+
+  .lattice__kind {
+    display: block;
+    margin-top: 3px;
+    font-size: 9px;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--fg-3);
+  }
+
+  .lattice tbody th {
+    font-weight: 400;
+  }
+
+  .lattice__part {
+    display: block;
+    color: var(--fg);
+  }
+
+  .lattice__class {
+    display: block;
+    font-size: 10px;
+    color: var(--fg-3);
+  }
+
+  .lattice__target {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--fg-3);
+  }
+
+  .lattice__cell {
+    width: 58px;
+  }
+
+  .lattice__link {
+    display: inline-flex;
+    padding: 4px;
+    margin: -4px;
+  }
+
+  .lattice__link:hover .mark,
+  .lattice__link:focus-visible .mark {
+    outline: 1px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .mark {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+  }
+
+  .mark--established {
+    background: var(--ok);
+  }
+
+  .mark--provisional {
+    background: transparent;
+    border: 1px solid var(--ok);
+  }
+
+  .mark--absent {
+    border: 1px solid var(--line-2);
+  }
+
+  .mark--impossible {
+    position: relative;
+    border: 1px solid var(--line);
+    background: linear-gradient(
+      45deg,
+      transparent 44%,
+      var(--line-2) 44%,
+      var(--line-2) 56%,
+      transparent 56%
+    );
+  }
+
+  .marks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 11px;
+    color: var(--fg-3);
+  }
+
+  .marks li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .records {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .record {
+    padding: 18px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .record:first-child {
+    border-top-color: var(--line-2);
+  }
+
+  .record__head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .record__subject {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .record__class {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+  }
+
+  .record__class[data-class='exhaustive'] {
+    color: var(--ok);
+  }
+
+  .record__claim {
+    max-width: 640px;
+    margin: 8px 0 0;
+    color: var(--fg-2);
+  }
+
+  .record__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px 24px;
+    margin: 14px 0 0;
+  }
+
+  .record__facts dt {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+  }
+
+  .record__facts dd {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--fg-2);
+    overflow-wrap: anywhere;
+  }
+
+  .record__facts code {
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .record__cells {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0 0;
+  }
+
+  .record__label {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+  }
+
+  .cell-tag {
+    padding: 3px 7px;
+    border: 1px solid var(--line-2);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--fg-2);
+  }
+
+  .cell-tag:hover,
+  .cell-tag:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .coverage__link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 720px) {
+    .lattice {
+      min-width: 560px;
+    }
+
+    .lattice th,
+    .lattice td {
+      padding: 8px 5px;
+    }
+  }
+</style>

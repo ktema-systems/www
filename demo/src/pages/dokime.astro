@@ -42,13 +42,13 @@ const assertX = x(3500);
   crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Dokime' }]}
 >
   <div class="dokime">
-    <section class="hero">
-      <h1>A run is a proof only when its condition is complete.</h1>
-      <p class="lede">
+    <header class="page__head">
+      <h1 class="artifact__title">A run is a proof only when its condition is complete.</h1>
+      <p class="artifact__statement">
         The same run, with its condition intact and with a field removed. The record layer says which is a proof, and
         the address changes with every field.
       </p>
-    </section>
+    </header>
 
     <section class="bench">
       <article class="panel">
@@ -211,9 +211,9 @@ const assertX = x(3500);
       </article>
     </section>
 
-    <section class="section ledger">
+    <section class="bench__fit ledger">
       <h2>The address</h2>
-      <p class="section__lede">
+      <p>
         The address is the SHA-256 of the fields shown. Change one, and it changes. That is the check a second machine
         runs.
       </p>
@@ -385,9 +385,8 @@ const assertX = x(3500);
       display: grid;
       grid-template-columns: 1fr;
       gap: 18px;
-      max-width: var(--page);
-      margin: 24px auto 0;
-      padding: 0 var(--gutter) 64px;
+      margin: 0;
+      padding-bottom: 64px;
     }
 
     .panel {
@@ -717,9 +716,7 @@ const assertX = x(3500);
     }
 
     .ledger {
-      max-width: var(--page);
-      margin: 0 auto;
-      padding: 0 var(--gutter) 40px;
+      padding-bottom: 40px;
     }
 
     .ledger__address {
@@ -754,9 +751,9 @@ const assertX = x(3500);
     }
 
     .dokime__note {
-      max-width: var(--page);
-      margin: 0 auto;
-      padding: 0 var(--gutter) 80px;
+      max-width: 78ch;
+      margin: 0;
+      padding-bottom: 80px;
       font-size: 12.5px;
       color: var(--fg-3);
     }
