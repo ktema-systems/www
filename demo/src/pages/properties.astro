@@ -5,7 +5,7 @@
 // cannot be left off the register. The platforms table below is the vocabulary the lines rest on: what each environment
 // can establish, and so what a run on it can show. A line whose entry is still a plan stands beside one whose entry is
 // a recorded run: this is where what is done and what is planned are read together.
-import { placeLines } from '../data/claims';
+import { placeLines } from '../data/properties';
 import { getArtifacts, getSurfaces } from '../data/source';
 import { PLATFORMS, platformOf, type Platform } from '../data/taxonomy';
 import Shell from '../layouts/Shell.astro';
@@ -20,16 +20,17 @@ const coverage = (Object.keys(PLATFORMS) as Platform[]).map((name) => ({
 ---
 
 <Shell
-  title="What it establishes"
-  description="What the stack sets out to establish, and the recorded runs or stated plans under each."
-  crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'What it establishes' }]}
+  title="Properties"
+  description="The properties the stack holds, and the recorded runs or stated plans under each."
+  crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Properties' }]}
 >
   <section class="hero">
-    <h1>What it establishes</h1>
+    <h1>Properties</h1>
     <p class="lede">
-      Each line is one thing the stack sets out to establish, with the entry under it that does so. An entry with a
-      still is a recorded run; one with the mark is a page that states the work before it is recorded, so both what is
-      done and what is planned stand here together.
+      The Corpus is the whole of the work: the properties, the runs, the benches, the figures, and the demos. Each
+      line here is one property the stack holds, with the entry under it that proves it. An entry with a still is a
+      recorded run; one with the mark is a page that states the work before it is recorded, so what is proved and what
+      is planned stand here together.
     </p>
   </section>
 
@@ -67,7 +68,7 @@ const coverage = (Object.keys(PLATFORMS) as Platform[]).map((name) => ({
     }
   </ol>
 
-  <section class="claims-section">
+  <section class="properties-section">
     <header class="section-head">
       <h2>The platforms</h2>
       <p class="section-head__note">

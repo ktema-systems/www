@@ -1223,10 +1223,10 @@ h1 {
   }
 }
 
-/* ── the claims ──────────────────────────────────────────────────────── */
+/* ── the properties ──────────────────────────────────────────────────────── */
 
 /* The platform tag answers a different question from the product tag: the product says whose the
-   surface is, the platform says where the claim is checked and therefore what it may claim. It is
+   surface is, the platform says where the property is checked and therefore what it may establish. It is
    set quieter than the product tag so the two rows do not read as one list. */
 .platform-tag {
   padding: 2px 7px;
@@ -1264,8 +1264,8 @@ h1 {
   color: var(--fg-3);
 }
 
-/* The claim under a page's title, where the page states what its platform establishes. */
-.artifact__claim {
+/* The statement under a page's title, where the page states what its platform establishes. */
+.artifact__statement {
   max-width: 62ch;
   margin: 16px 0 0;
   padding-left: 12px;
@@ -1328,9 +1328,9 @@ h1 {
 }
 
 /* The section that carries the demonstrations not yet recorded stands off the grid above it by the
-   same step the claims page uses between its own blocks. */
+   same step the properties page uses between its own blocks. */
 .further,
-.claims-section {
+.properties-section {
   margin-top: clamp(64px, 8vw, 96px);
 }
 
@@ -1367,7 +1367,7 @@ h1 {
 
 /* ── the map ──────────────────────────────────────────────────────────── */
 
-/* One line stands for one part of the work: the claim on the left, the demonstrations that hold it on
+/* One line stands for one part of the work: the property on the left, the demonstrations that hold it on
    the right. The rule between lines is what makes the page a map rather than six sections. */
 .map {
   margin: clamp(40px, 5vw, 56px) 0 0;

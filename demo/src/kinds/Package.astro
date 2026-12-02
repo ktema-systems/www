@@ -87,7 +87,7 @@ const values: Record<string, string> = {
   {
     bundle.absent.length > 0 && (
       <p>
-        Not built on the host that assembled this release, and not claimed here:{' '}
+        Not built on the host that assembled this release, and not stated here:{' '}
         {bundle.absent.map((target: string, index: number) => (
           <>
             {index > 0 && ', '}
@@ -153,7 +153,7 @@ echo $?        # 0 is four records written and walked</code></pre>
   <ul>
     <li>The engine's source. The package is a compiled artifact, a header, and the specification it implements.</li>
     <li>A driver. The medium is the caller's, because the driver a device already has is the one that should be used.</li>
-    <li>A claim about another store. The package carries no benchmark and no comparison.</li>
+    <li>A statement about another store. The package carries no benchmark and no comparison.</li>
   </ul>
   <p>
     This page is generated from the package: <code>./run.sh --release</code> in the engine's repository assembles it,

@@ -17,7 +17,7 @@ import type { Platform } from './taxonomy';
 export type { ArtifactKind } from './kinds';
 
 /** A build-space cell a page is the run for, by the ids the coverage export declares. */
-export interface CellClaim {
+export interface CellTarget {
   part: string;
   cell: string;
 }
@@ -41,7 +41,7 @@ export interface Recording {
   /** The recording as a video, so a reader can pause it, resume it, and scrub through the run. */
   video: string;
   /** The build-space cells this run is the evidence for. */
-  establishes?: CellClaim[];
+  establishes?: CellTarget[];
 }
 
 export interface ArtifactFact {
@@ -56,15 +56,15 @@ export interface Artifact {
   title: string;
   /** What the surface belongs to, drawn as small tags. A cockpit runs over every stack, so it can carry more than one. */
   products: string[];
-  /** Where the claim is checked, drawn as the second tag row. A demonstration that spans two environments carries two. */
+  /** Where the property is checked, drawn as the second tag row. A demonstration that spans two environments carries two. */
   platforms: Platform[];
   /** The one sentence the surface proves, in the words its page uses. */
-  claim: string;
+  statement: string;
   /** What the page is: a demonstration, a measurement, a visual, or a plan. */
   category: Category;
   /** The address the tile opens: the entry's own page by default, or the page it already has. */
   page: string;
-  /** What a reader runs or opens to check the claim. */
+  /** What a reader runs or opens to check the statement. */
   evidence?: string;
   kind: ArtifactKind;
   /** What a reader learns before opening it, in one or two sentences. */
@@ -79,10 +79,10 @@ export interface Artifact {
   poster?: string;
   /** What the still shows, for a reader who cannot see it. */
   posterAlt?: string;
-  /** The claim it belongs to, in the register. */
+  /** The property it belongs to, in the register. */
   line?: string;
   /** The build-space cells this page evidences, by the ids the coverage export declares. */
-  establishes?: CellClaim[];
+  establishes?: CellTarget[];
   /** Where the page stands in the grid: the document's `ktma.order`. */
   order: number;
   /** For a `runs` artifact: the runs it lists. */
@@ -97,11 +97,11 @@ const isKind = (value: unknown): value is ArtifactKind => KINDS.includes(value a
 
 /** The build-space cells a page is the run for, stated in the page rather than inferred from it. A page may
  *  carry one cell or a list, and a row without both ids is dropped with its path. */
-function claimsOf(document: Document): CellClaim[] {
+function targetsOf(document: Document): CellTarget[] {
   const value = document.ktma.establishes;
   if (value === undefined) return [];
   const rows = Array.isArray(value) ? value : [value];
-  const claims: CellClaim[] = [];
+  const targets: CellTarget[] = [];
   for (const row of rows) {
     if (typeof row !== 'object' || row === null) {
       warn(`[artifacts] ${document.path}: ktma.establishes holds a row that is not a mapping; left out`);
@@ -112,9 +112,9 @@ function claimsOf(document: Document): CellClaim[] {
       warn(`[artifacts] ${document.path}: ktma.establishes needs a part and a cell; row left out`);
       continue;
     }
-    claims.push({ part: part.trim(), cell: cell.trim() });
+    targets.push({ part: part.trim(), cell: cell.trim() });
   }
-  return claims;
+  return targets;
 }
 
 /** Where the grid draws the artifact: `ktma.order`, lowest first, and the ones that state none after them. */
@@ -138,7 +138,7 @@ function recordingOf(document: Document): Recording | undefined {
     }
   }
   const record = recordOf(runName(document.id));
-  const claims = claimsOf(document);
+  const targets = targetsOf(document);
   return {
     id: runName(document.id),
     label: document.title,
@@ -150,7 +150,7 @@ function recordingOf(document: Document): Recording | undefined {
     posterAlt: run.posterAlt as string,
     video: run.video as string,
     record,
-    establishes: claims.length ? claims : undefined,
+    establishes: targets.length ? targets : undefined,
   };
 }
 
@@ -162,7 +162,7 @@ function artifactOf(document: Document, runs: Map<string, Document>, liveSource?
       `ktma.kind "${String(artifact.kind)}" is not one the center draws (${KINDS.join(', ')})`,
     );
   }
-  const claim = text(artifact.claim) ?? document.description;
+  const statement = text(artifact.claim) ?? document.description;
   const source = text(artifact.source);
   if (!source) return skip(document, 'ktma.source is missing');
 
@@ -193,14 +193,14 @@ function artifactOf(document: Document, runs: Map<string, Document>, liveSource?
     );
   }
 
-  const claims = claimsOf(document);
+  const targets = targetsOf(document);
 
   return {
     id: document.id,
     title: document.title,
     products: strings(artifact.products),
     platforms: strings(artifact.platforms) as Platform[],
-    claim,
+    statement,
     evidence: text(artifact.evidence),
     kind: artifact.kind,
     category: categoryOf(artifact.kind, artifact.demonstration, artifact.category),
@@ -216,7 +216,7 @@ function artifactOf(document: Document, runs: Map<string, Document>, liveSource?
     recordings: artifact.recordings ? recordings : undefined,
     body: document.body,
     line: text(artifact.line),
-    establishes: claims.length ? claims : undefined,
+    establishes: targets.length ? targets : undefined,
     order: orderOf(document),
     facts,
   };

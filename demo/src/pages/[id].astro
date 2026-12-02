@@ -56,7 +56,7 @@ const brief = entry.kind === 'planned' ? entry.surface : undefined;
 const artifact = entry.kind === 'artifact' ? entry.artifact : undefined;
 
 const title = brief ? brief.title : artifact!.title;
-const claim = brief ? brief.claim : artifact!.claim;
+const statement = brief ? brief.statement : artifact!.statement;
 const products = brief ? brief.products : artifact!.products;
 const platforms = brief ? brief.platforms : artifact!.platforms;
 const summary = brief ? brief.summary : artifact!.summary;
@@ -93,7 +93,7 @@ if (artifact && !ArtifactBody) throw new Error(`the center draws no page for a $
         <span class="product-tag">{name}</span>
       ))}
     </span>
-    <p class="artifact__claim">{claim}</p>
+    <p class="artifact__statement">{statement}</p>
     {
       artifact?.establishes?.map((cell) => (
         <p class="build-cell">

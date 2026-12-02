@@ -95,7 +95,7 @@ const whyOf = (part: Part, kind: string) =>
   part.cells.find((cell: Part['cells'][number]) => cell.kind === kind)?.state ?? 'absent';
 
 // A page states the build-space cell it is the run for, and the link is that declaration read back.
-// An id the export does not declare, or two pages claiming one cell, stops the build: a link that
+// An id the export does not declare, or two pages naming one cell, stops the build: a link that
 // has to be guessed is the one thing this table cannot carry.
 const kindKeys = new Set(verifiedKinds.map((kind) => kind.key));
 const partIds = new Set(parts.map((part: Part) => part.id));
@@ -103,30 +103,30 @@ const partById = new Map(parts.map((part: Part) => [part.id, part]));
 
 // A page states the cells it is the run for, and the link is that declaration read back. A run under
 // /runs states its cells the same way, because the emulated evidence lives there. An id the export
-// does not declare, or two pages claiming one cell, stops the build: a link that has to be guessed
+// does not declare, or two pages naming one cell, stops the build: a link that has to be guessed
 // is the one thing this table cannot carry.
-const claims = (await getArtifacts()).flatMap((artifact) => [
-  ...(artifact.establishes ?? []).map((claim) => ({ ...claim, from: artifact.id, href: artifact.page })),
+const declarations = (await getArtifacts()).flatMap((artifact) => [
+  ...(artifact.establishes ?? []).map((target) => ({ ...target, from: artifact.id, href: artifact.page })),
   ...(artifact.recordings ?? []).flatMap((recording) =>
-    (recording.establishes ?? []).map((claim) => ({ ...claim, from: `runs/${recording.id}`, href: `/runs/${recording.id}` })),
+    (recording.establishes ?? []).map((target) => ({ ...target, from: `runs/${recording.id}`, href: `/runs/${recording.id}` })),
   ),
 ]);
 const demos = new Map<string, string>();
-for (const claim of claims) {
-  if (!partIds.has(claim.part)) {
-    throw new Error(`${claim.from} states part "${claim.part}", which the coverage export does not declare`);
+for (const target of declarations) {
+  if (!partIds.has(target.part)) {
+    throw new Error(`${target.from} states part "${target.part}", which the coverage export does not declare`);
   }
-  if (!kindKeys.has(claim.cell)) {
-    throw new Error(`${claim.from} states cell "${claim.cell}", which the coverage export does not draw`);
+  if (!kindKeys.has(target.cell)) {
+    throw new Error(`${target.from} states cell "${target.cell}", which the coverage export does not draw`);
   }
-  const key = `${claim.part}:${claim.cell}`;
-  const state = partById.get(claim.part)?.cells.find((cell) => cell.kind === claim.cell)?.state;
+  const key = `${target.part}:${target.cell}`;
+  const state = partById.get(target.part)?.cells.find((cell) => cell.kind === target.cell)?.state;
   if (state !== 'established') {
-    throw new Error(`${claim.from} is the run for ${key}, and the coverage export states that cell ${state ?? 'not at all'}`);
+    throw new Error(`${target.from} is the run for ${key}, and the coverage export states that cell ${state ?? 'not at all'}`);
   }
   const other = demos.get(key);
-  if (other) throw new Error(`${claim.from} and ${other} both state ${key}`);
-  demos.set(key, claim.href);
+  if (other) throw new Error(`${target.from} and ${other} both state ${key}`);
+  demos.set(key, target.href);
 }
 const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? null;
 ---

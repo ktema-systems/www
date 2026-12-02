@@ -18,7 +18,7 @@ export const site = {
 } as const;
 
 // The storage engine, which is the first product and the one with a page of its
-// own. Its description is the engine's own claim, and it is what the product page
+// own. Its description is the engine's own statement, and it is what the product page
 // publishes in its metadata.
 export const product = {
   name: 'Ktema',

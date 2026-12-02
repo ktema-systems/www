@@ -24,6 +24,7 @@ interface Entry<T> {
   subject: string;
   revision: string;
   created: string;
+  /** The corpus wire field; the register calls this a statement. */
   claim: string;
   class: string;
   parameters: { sizes?: number[]; samples?: number; sqlite?: string };

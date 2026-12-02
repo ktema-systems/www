@@ -1,6 +1,6 @@
 // A surface the center will carry and does not yet.
 //
-// A planned surface is a document with no `ktma.kind`: it states the claim the platform will prove, and its body
+// A planned surface is a document with no `ktma.kind`: it states the property the platform will prove, and its body
 // holds the purpose, the procedure, the preconditions, the deliverable and the check that produces the evidence.
 // Nothing here writes those sections; the document does.
 import { pageDocuments, text, type Document } from './documents';
@@ -15,11 +15,11 @@ export interface Surface {
   products: string[];
   platforms: Platform[];
   /** What the platform will prove once the demonstration exists. */
-  claim: string;
+  statement: string;
   /** A planned surface is a plan until it is built; the tag says so. */
   category: Category;
   summary: string;
-  /** The claim it belongs to, in the register. */
+  /** The property it belongs to, in the register. */
   line?: string;
   /** Where the page stands in the grid. */
   order: number;
@@ -37,7 +37,7 @@ function surfaceOf(document: Document, order: number): Surface {
     title: document.title,
     products: document.ktma.products as string[],
     platforms: document.ktma.platforms as Platform[],
-    claim: record?.claim ?? text(document.ktma.claim) ?? document.description,
+    statement: record?.claim ?? text(document.ktma.claim) ?? document.description,
     summary: document.description,
     line: text(document.ktma.line),
     order,

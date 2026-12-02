@@ -1,6 +1,6 @@
-// The claim register: the sentences the program is built to hold, and the evidence under each.
+// The property register: what the program holds, and the evidence under each.
 //
-// A line is a claim the program is built to hold, not a phase. The demonstrations under it are what makes the claim
+// A line is a property the program is built to hold, not a phase. The demonstrations under it are what makes the property
 // readable without the source. Which line an entry belongs to is in the entry's document (`ktma.line`), so a new
 // document attaches itself; a line that names an entry the center does not carry, an entry on no line, and an entry
 // named on two lines are each reported and the register carries on.
@@ -9,16 +9,16 @@ import type { Surface } from './surfaces';
 import type { Platform } from './taxonomy';
 import { warn } from './warn';
 
-export interface ClaimLine {
+export interface PropertyLine {
   /** The name a document writes in `ktma.line`. */
   id: string;
-  /** What the line claims, as the heading a reader scans. */
+  /** What the line holds, as the heading a reader scans. */
   title: string;
-  /** The claim in one sentence, in the words the demonstrations hold it to. */
+  /** The property in one sentence, in the words the demonstrations hold it to. */
   states: string;
 }
 
-export const claims: ClaimLine[] = [
+export const properties: PropertyLine[] = [
   {
     id: 'record-on-the-machine',
     title: 'The record lives on the machine',
@@ -47,7 +47,7 @@ export const claims: ClaimLine[] = [
     id: 'attaches-to-what-a-team-ships',
     title: 'The layer attaches to what a team ships',
     states:
-      'The record layer arrives as a header and one partition. The drivers, the scheduler and the certificate of the platform stay where they are, and the layer claims none of them.',
+      'The record layer arrives as a header and one partition. The drivers, the scheduler and the certificate of the platform stay where they are, and the layer takes none of them.',
   },
   {
     id: 'cockpit-over-the-record',
@@ -64,7 +64,7 @@ export const claims: ClaimLine[] = [
 ];
 
 /** A line's demonstrations, resolved to the entries the center draws. */
-export interface PlacedLine extends Omit<ClaimLine, 'evidence'> {
+export interface PlacedLine extends Omit<PropertyLine, 'evidence'> {
   evidence: { id: string; title: string; platforms: Platform[]; poster?: string; page: string }[];
 }
 
@@ -103,16 +103,16 @@ export function placeLines(artifacts: Artifact[], surfaces: Surface[]): PlacedLi
     })),
   ].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
 
-  const known = new Map(claims.map((line) => [line.id, line]));
+  const known = new Map(properties.map((line) => [line.id, line]));
   const placed = new Map<string, Entry[]>();
   for (const entry of entries) {
     if (entry.line === undefined) {
-      warn(`[claims] /${entry.id} names no line; it stands in the grid and not in the register`);
+      warn(`[properties] /${entry.id} names no line; it stands in the grid and not in the register`);
       continue;
     }
     const line = known.get(entry.line);
     if (!line) {
-      warn(`[claims] /${entry.id} names line "${entry.line}", which does not exist; it is not in the register`);
+      warn(`[properties] /${entry.id} names line "${entry.line}", which does not exist; it is not in the register`);
       continue;
     }
     const members = placed.get(entry.line) ?? [];
@@ -120,7 +120,7 @@ export function placeLines(artifacts: Artifact[], surfaces: Surface[]): PlacedLi
     placed.set(entry.line, members);
   }
 
-  return claims.map((line) => ({
+  return properties.map((line) => ({
     ...line,
     evidence: (placed.get(line.id) ?? []).map(({ id, title, platforms, poster, page }) => ({
       id,

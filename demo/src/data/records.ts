@@ -9,10 +9,11 @@ export interface RecordEntry {
   key: string;
   activity: string;
   subject: string;
+  /** The corpus wire field; the register calls this a statement. */
   claim: string;
   revision: string;
   created: string;
-  /** What the record states beside its claim: a plan, where `planned` is true. */
+  /** What the record states beside its statement: a plan, where `planned` is true. */
   ext?: { planned?: boolean };
 }
 

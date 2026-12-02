@@ -49,7 +49,7 @@ ktma:
   line: second-reader       # the roadmap line it belongs to
   products: [Ktema]
   platforms: [bare-metal, fpga]
-  claim: The sentence the page proves.
+  claim: The sentence the page proves.   # the register calls this a statement
   source: https://…         # where the recording, the application or the document lives
   poster: /proofs/x.jpg
   facts: [{ label: Records written, value: 72 }]

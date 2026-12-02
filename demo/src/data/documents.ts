@@ -31,7 +31,7 @@ export interface Ktma {
   category?: unknown;
   /** The address the entry opens, when it is a page that already exists rather than one the center draws. */
   page?: unknown;
-  /** The claim it belongs to, in the register. */
+  /** The property it belongs to, in the register. */
   line?: unknown;
   /** The build-space cell this page is the run for: the coverage part id and the kind id. */
   establishes?: unknown;
