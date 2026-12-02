@@ -21,11 +21,12 @@ const blocks = [
     id: 'station',
     label: 'The station',
     title: 'A verification oracle, not only a bench',
-    lede: 'Dokime runs as an integrated edge test station, and the station is the input to an oracle: the records it produces answer across parts, platforms, and media after the device has left the bench.',
+    lede: 'Dokime runs as an integrated edge test station, and the station is the input to an oracle: the records it produces answer across parts, platforms, media, and the scenario combinations its functional specification defines.',
     rows: [
       { k: 'The bench', v: 'A device is attached, exercised, and recorded in one place.' },
       { k: 'Platforms', v: 'From bare metal to a host, one run shape across the platform classes.' },
       { k: 'Media', v: 'The link, the bus, the block device, and the flash are exercised as their own evidence.' },
+      { k: 'Scenarios', v: 'The combinations its functional specification defines, not the features one at a time.' },
       { k: 'The oracle', v: 'The records answer across devices and time, not only for the unit on the bench.' },
     ],
     note: 'The bench produces the record; the oracle is the record read across every run the station has kept.',
@@ -47,8 +48,8 @@ const blocks = [
   href="/dokime"
   title="Evidence, at an address."
   subline="A run becomes a record another machine can check."
-  description="Dokime is the assurance engine for declared spaces: an integrated edge test station whose records form a verification oracle across parts, platforms, and media."
-  lede="Dokime turns a run into a record at an address a machine can check, and runs as an integrated edge test station whose records form a verification oracle across parts, platforms, and media."
+  description="Dokime is the evidence engine for declared spaces: an integrated edge test station whose records form a verification oracle across parts, platforms, media, and the scenario combinations a functional specification defines."
+  lede="Dokime turns a run into a record at an address a machine can check, and runs as an integrated edge test station whose records form a verification oracle across parts, platforms, media, and the scenario combinations its functional specification defines."
   body="The bench produces the record; the oracle is the record read across every run."
   blocks={blocks}
   note="In development."
