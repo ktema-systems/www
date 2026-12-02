@@ -15,6 +15,8 @@ export interface RecordEntry {
   created: string;
   /** What the record states beside its statement: a plan, where `planned` is true. */
   ext?: { planned?: boolean };
+  /** The build-space cells this record is evidence for, as the volume writes them. */
+  establishes?: { part: string; cell: string }[];
 }
 
 const records = (corpus.records ?? []) as RecordEntry[];

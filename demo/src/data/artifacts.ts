@@ -95,24 +95,26 @@ export interface Artifact {
 
 const isKind = (value: unknown): value is ArtifactKind => KINDS.includes(value as ArtifactKind);
 
-/** The build-space cells a page is the run for, stated in the page rather than inferred from it. A page may
- *  carry one cell or a list, and a row without both ids is dropped with its path. */
-function targetsOf(document: Document): CellTarget[] {
-  const value = document.ktma.establishes;
-  if (value === undefined) return [];
-  const rows = Array.isArray(value) ? value : [value];
+/** The subject a page is the record of: the id it states, or the file it is named by. */
+function subjectOf(document: Document): string {
+  const stated = document.ktma.id;
+  return isText(stated) ? stated.trim() : document.id;
+}
+
+/** The build-space cells a page is the run for, read from the record its subject names.
+ *
+ * The page states the subject and the record states the cells, so evidence that lands later marks
+ * the page without an edit, and a page with no record, or a record with no cell, links nowhere. */
+function targetsOf(subject: string): CellTarget[] {
+  const cells = recordOf(subject)?.establishes;
+  if (!Array.isArray(cells)) return [];
   const targets: CellTarget[] = [];
-  for (const row of rows) {
-    if (typeof row !== 'object' || row === null) {
-      warn(`[artifacts] ${document.path}: ktma.establishes holds a row that is not a mapping; left out`);
+  for (const row of cells) {
+    if (!isText(row?.part) || !isText(row?.cell)) {
+      warn(`[artifacts] ${subject}: a record's establishes needs a part and a cell; row left out`);
       continue;
     }
-    const { part, cell } = row as { part?: unknown; cell?: unknown };
-    if (!isText(part) || !isText(cell)) {
-      warn(`[artifacts] ${document.path}: ktma.establishes needs a part and a cell; row left out`);
-      continue;
-    }
-    targets.push({ part: part.trim(), cell: cell.trim() });
+    targets.push({ part: row.part.trim(), cell: row.cell.trim() });
   }
   return targets;
 }
@@ -138,7 +140,7 @@ function recordingOf(document: Document): Recording | undefined {
     }
   }
   const record = recordOf(runName(document.id));
-  const targets = targetsOf(document);
+  const targets = targetsOf(runName(document.id));
   return {
     id: runName(document.id),
     label: document.title,
@@ -193,7 +195,7 @@ function artifactOf(document: Document, runs: Map<string, Document>, liveSource?
     );
   }
 
-  const targets = targetsOf(document);
+  const targets = targetsOf(subjectOf(document));
 
   return {
     id: document.id,

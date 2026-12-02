@@ -1,6 +1,6 @@
 {
   "format": "ktema-coverage/0.1",
-  "revision": "04bd30a",
+  "revision": "a661b18",
   "kinds": [
     {
       "key": "pkg",
@@ -276,8 +276,10 @@
         {
           "kind": "emu",
           "state": "established",
-          "provisional": true,
-          "records": []
+          "provisional": false,
+          "records": [
+            "demo/91aff9d/bare-metal/c-abi/2026-11-12T18:40:23Z"
+          ]
         },
         {
           "kind": "rf",
@@ -315,8 +317,10 @@
         {
           "kind": "emu",
           "state": "established",
-          "provisional": true,
-          "records": []
+          "provisional": false,
+          "records": [
+            "demo/91aff9d/bare-metal/c-abi/2026-11-12T18:40:23Z"
+          ]
         },
         {
           "kind": "rf",
@@ -354,8 +358,10 @@
         {
           "kind": "emu",
           "state": "established",
-          "provisional": true,
-          "records": []
+          "provisional": false,
+          "records": [
+            "demo/91aff9d/bare-metal/c-abi/2026-11-12T18:40:23Z"
+          ]
         },
         {
           "kind": "rf",
