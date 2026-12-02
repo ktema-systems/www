@@ -147,6 +147,6 @@ jobs:
       # only records which export the site it names was built from, so a center a corpus behind says so on its list.
       - name: Report the published digest
         run: |
-          digest=$(cat demo/src/data/corpus-digest.txt)
+          digest=$(node -p "require('./demo/src/data/corpus.json').digest ?? ''")
           echo "the site now serves the corpus ${digest}"
           echo "### Corpus ${digest}" >> "$GITHUB_STEP_SUMMARY"
