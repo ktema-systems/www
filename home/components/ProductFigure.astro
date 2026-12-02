@@ -285,7 +285,7 @@ const SPACE = [
                 return (
                   <g>
                     <rect
-                      class={`pfig__cell${state === 'i' ? ' pfig__cell--out' : ''}`}
+                      class={`pfig__cell${state === 'a' ? ' pfig__cell--absent' : ''}`}
                       x={x}
                       y={y}
                       width="38"
@@ -321,10 +321,10 @@ const SPACE = [
             <circle class="pfig__request" cx="148" cy="192" r="3" />
             <text class="pfig__label" x="160" y="195">ESTABLISHED</text>
 
-            <rect class="pfig__cell" x="340" y="187" width="9" height="9" rx="1" />
+            <rect class="pfig__cell pfig__cell--absent" x="340" y="187" width="9" height="9" rx="1" />
             <text class="pfig__label" x="358" y="195">ABSENT</text>
 
-            <rect class="pfig__cell pfig__cell--out" x="500" y="187" width="9" height="9" rx="1" />
+            <rect class="pfig__cell" x="500" y="187" width="9" height="9" rx="1" />
             <line class="pfig__strike" x1="501" y1="195" x2="508" y2="188" />
             <text class="pfig__label" x="518" y="195">IMPOSSIBLE</text>
           </>
@@ -462,7 +462,7 @@ const SPACE = [
     opacity: 0.4;
   }
 
-  .pfig__cell--out {
+  .pfig__cell--absent {
     stroke-dasharray: 2 4;
     opacity: 0.22;
   }
@@ -470,7 +470,7 @@ const SPACE = [
   .pfig__strike {
     stroke: var(--fg);
     stroke-width: 1;
-    opacity: 0.22;
+    opacity: 0.32;
   }
 
   .pfig__caption {

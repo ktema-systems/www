@@ -33,7 +33,7 @@ interface Props {
   description: string;
   lede: string;
   blocks: Block[];
-  contact?: { title: string; lede: string; body: string };
+  contact?: { title: string; lede: string; body: string; note?: string };
   note?: string;
   // The one drawing that shows what the product does, drawn under the hero copy.
   figure?: 'kletos' | 'kleis' | 'krisis' | 'telos' | 'dokime';
@@ -99,6 +99,11 @@ const nav = [
   }
 
   {contact && (
-    <Contact title={contact.title} lede={contact.lede} body={contact.body} />
+    <Contact
+      title={contact.title}
+      lede={contact.lede}
+      body={contact.body}
+      note={contact.note}
+    />
   )}
 </Base>

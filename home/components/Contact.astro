@@ -8,9 +8,11 @@ interface Props {
   body: string;
   // A page that can point at the evaluation build offers it before the mail window.
   action?: { label: string; href: string };
+  // The line under the buttons: what the reader gets back.
+  note?: string;
 }
 
-const { title, lede, body, action } = Astro.props;
+const { title, lede, body, action, note } = Astro.props;
 ---
 
 <Section id="contact" label="Contact" title={title} lede={lede} band>
@@ -36,6 +38,8 @@ const { title, lede, body, action } = Astro.props;
       )
     }
   </div>
+
+  {note && <p class="contact__note">{note}</p>}
 </Section>
 
 <style>
@@ -43,5 +47,13 @@ const { title, lede, body, action } = Astro.props;
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+  }
+
+  .contact__note {
+    margin: 14px 0 0;
+    max-width: 38rem;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--fg-3);
   }
 </style>
