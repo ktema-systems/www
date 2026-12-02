@@ -161,11 +161,12 @@ export function readDocuments(entries: SourceEntry[]): Document[] {
   return documents;
 }
 
-/** The documents a page draws: everything but a run's. */
+/** The documents a page draws: everything but an item filed under a collection. */
 export function pageDocuments(documents: Document[]): Document[] {
-  return documents.filter((document) => !document.id.startsWith('runs/'));
+  return documents.filter((document) => !document.id.includes('/'));
 }
 
-export function runName(id: string): string {
-  return id.replace(/^runs\//, '');
+/** The item's name: the last path segment, which is the address under its collection. */
+export function itemName(id: string): string {
+  return id.split('/').pop() ?? id;
 }

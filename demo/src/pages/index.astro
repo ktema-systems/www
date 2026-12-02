@@ -1,7 +1,7 @@
 ---
-import { getArtifacts, getSurfaces } from '../data/source';
+import { getItems, getSurfaces } from '../data/source';
+import { collectionsOf } from '../data/collections';
 import { CATEGORIES, CATEGORY_TAGS } from '../data/kinds';
-import type { Platform } from '../data/taxonomy';
 import Shell from '../layouts/Shell.astro';
 import Tile from '../components/Tile.astro';
 import Row from '../components/Row.astro';
@@ -14,37 +14,41 @@ const viewUrl = (import.meta.env.PUBLIC_CENTER_URL ?? 'https://space.ktema.syste
 // specified and not yet recorded stand under them in their own section. Every entry is drawn as a tile and as a row,
 // and the switch in the bar picks which of the two is shown, so the views cannot disagree about what the center
 // carries. A tile with a still is a recorded run; a tile with the mark is a page that states the work.
-// A run is an item with its own page, and the grid keeps one entrance to the folder that lists them.
-const runsListing = {
-  id: 'runs',
-  title: 'Headless runs',
-  category: 'demonstration' as const,
-  products: ['Ktema'],
-  platforms: ['bare-metal', 'host'] as Platform[],
-  summary:
-    'Most of what we build is infrastructure, with no front end to open. The demonstration is the execution itself, recorded in a terminal.',
-  poster: '/proofs/device-tile.png',
-  posterAlt:
-    'A terminal still from the device check: the device converged on 0x299bd5d0e1821fab and the host tier wrote the same volume.',
-  page: '/runs',
-};
-
+// A collection is a folder over items: the grid keeps one entrance to its listing, and the listing
+// aggregates the items' axes. A plain item is its own tile.
+const items = await getItems();
+const collections = collectionsOf(items);
 const recorded = [
-  ...(await getArtifacts()).map((artifact) => ({
-    order: artifact.order,
+  ...items
+    .filter((item) => item.place === 'grid')
+    .map((artifact) => ({
+      order: artifact.order,
+      entry: {
+        id: artifact.id,
+        title: artifact.title,
+        category: artifact.category,
+        products: artifact.products,
+        platforms: artifact.platforms,
+        summary: artifact.summary,
+        poster: artifact.poster,
+        posterAlt: artifact.posterAlt,
+        page: artifact.page,
+      },
+    })),
+  ...collections.map((collection) => ({
+    order: collection.order ?? Number.POSITIVE_INFINITY,
     entry: {
-      id: artifact.id,
-      title: artifact.title,
-      category: artifact.category,
-      products: artifact.products,
-      platforms: artifact.platforms,
-      summary: artifact.summary,
-      poster: artifact.poster,
-      posterAlt: artifact.posterAlt,
-      page: artifact.page,
+      id: collection.id,
+      title: collection.title,
+      category: 'demonstration' as const,
+      products: collection.products,
+      platforms: collection.platforms,
+      summary: collection.summary,
+      poster: collection.poster,
+      posterAlt: collection.posterAlt,
+      page: collection.page,
     },
   })),
-  { order: 6, entry: runsListing },
 ]
   .sort((a, b) => a.order - b.order)
   .map((item) => item.entry);

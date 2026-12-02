@@ -8,7 +8,7 @@
 // address, because an entry with no address would still be a page.
 
 import { warn } from './warn';
-import { isText, runName, strings, text, type Document } from './documents';
+import { isText, itemName, strings, text, type Document } from './documents';
 import { KINDS, categoryOf, isCategory, type ArtifactKind, type Category } from './kinds';
 import { recordOf, type RecordEntry } from './records';
 import type { Platform } from './taxonomy';
@@ -63,8 +63,10 @@ export interface Artifact {
   establishes?: CellTarget[];
   /** Where the page stands in the grid: the document's `ktma.order`. */
   order: number;
-  /** How the site places it: a page in the grid, or a recorded run under `/runs`. */
-  place: 'grid' | 'run';
+  /** How the site places it: a page in the grid, or an item under a collection. */
+  place: 'grid' | 'collection';
+  /** The collection the item is filed under, where it is one. */
+  collection?: string;
   /** The corpus record this item is evidence of, where the volume holds one. */
   record?: RecordEntry;
   /** A run's command, and where its recording can be replayed. */
@@ -82,7 +84,7 @@ const isKind = (value: unknown): value is ArtifactKind => KINDS.includes(value a
 /** The subject a page is the record of: the id it states, or the file it is named by. */
 function subjectOf(document: Document): string {
   const stated = document.ktma.id;
-  return isText(stated) ? stated.trim() : runName(document.id);
+  return isText(stated) ? stated.trim() : itemName(document.id);
 }
 
 /** The build-space cells a page is the run for, read from the record its subject names.
@@ -130,6 +132,8 @@ function artifactOf(document: Document, liveSource?: string): Artifact | undefin
 
   const subject = subjectOf(document);
   const record = recordOf(subject);
+  const cut = document.id.indexOf('/');
+  const collection = cut > 0 ? document.id.slice(0, cut) : undefined;
 
   const facts = Array.isArray(artifact.facts)
     ? artifact.facts.filter(
@@ -167,7 +171,8 @@ function artifactOf(document: Document, liveSource?: string): Artifact | undefin
     data: text(artifact.data),
     poster: text(artifact.poster),
     posterAlt: text(artifact.posterAlt),
-    place: document.id.startsWith('runs/') ? 'run' : 'grid',
+    place: collection ? 'collection' : 'grid',
+    collection,
     command: text(artifact.command),
     href: text(artifact.href),
     video: text(artifact.video),
@@ -180,9 +185,11 @@ function artifactOf(document: Document, liveSource?: string): Artifact | undefin
   };
 }
 
-/** The recorded runs, which are items like any other and are drawn under `/runs`. */
-export function runsOf(artifacts: Artifact[]): Artifact[] {
-  return artifacts.filter((artifact) => artifact.place === 'run');
+/** The items filed under a collection, in the order the corpus keeps them. */
+export function itemsOf(artifacts: Artifact[], collection: string): Artifact[] {
+  return artifacts.filter(
+    (artifact) => artifact.place === 'collection' && artifact.collection === collection,
+  );
 }
 
 /** Where a build serves a deployed application from, when it is not the address in the document. */

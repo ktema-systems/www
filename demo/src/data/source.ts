@@ -33,7 +33,7 @@ export async function getItems(): Promise<Artifact[]> {
   return buildArtifacts(await read(), { liveSource: import.meta.env.PUBLIC_DELTA_URL });
 }
 
-/** The items the grid draws. A run is an item with its own page, not a grid entry. */
+/** The items the grid draws. An item filed under a collection has its own page, not a grid entry. */
 export async function getArtifacts(): Promise<Artifact[]> {
   return (await getItems()).filter((artifact) => artifact.place === 'grid');
 }

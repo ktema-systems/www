@@ -1,41 +1,34 @@
 ---
 // The runs as a directory: a flat list of recorded executions, each an item of its own.
 //
-// The folder is a path, not an item. This route is the view over the run items; the axes in its head
-// are the union its runs cover, and each entry opens the run page that states its own.
-import { runsOf } from '../../data/artifacts';
+// The folder is a path, not an item. The collection the corpus declares states the listing's name and
+// still; the items state the axes the head aggregates.
+import { collectionsOf } from '../../data/collections';
 import { getItems } from '../../data/source';
 import Shell from '../../layouts/Shell.astro';
 import Tile from '../../components/Tile.astro';
 import Relations from '../../components/Relations.astro';
 
-const runs = runsOf(await getItems());
-const lines = [...new Set(runs.map((run) => run.line).filter((line): line is string => Boolean(line)))];
-const cells = [
-  ...new Map(
-    runs.flatMap((run) => run.establishes ?? []).map((cell) => [`${cell.part}:${cell.cell}`, cell]),
-  ).values(),
-];
+const collection = collectionsOf(await getItems()).find((each) => each.id === 'runs');
+
+// The route is the `runs` collection; a build without it would publish an empty folder.
+if (!collection) throw new Error('the runs collection is not declared, or no item is filed under it');
 ---
 
 <Shell
-  title="Headless runs"
-  description="Recorded runs of the engine, each the execution itself in a terminal."
-  crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Headless runs' }]}
+  title={collection.title}
+  description={collection.summary}
+  crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: collection.title }]}
 >
   <header class="page__head">
-    <h1>Headless runs</h1>
-    <p class="lede">
-      Most of what we build is infrastructure, with no front end to open. The demonstration is the execution itself,
-      recorded in a terminal: a device and the host writing the same bytes, a power cut at every byte, and one C surface
-      on two architectures.
-    </p>
-    <Relations lines={lines} cells={cells} />
+    <h1>{collection.title}</h1>
+    <p class="lede">{collection.summary}</p>
+    <Relations lines={collection.lines} cells={collection.cells} />
   </header>
 
   <ul class="runs">
     {
-      runs.map((run) => (
+      collection.items.map((run) => (
         <li>
           <Tile
             href={run.page}

@@ -3,16 +3,16 @@
 //
 // A run is an item like any other. It states its property in `ktma.line`, and its build-space cell comes
 // from its record, so the page joins both without a hop through a set.
-import { type Artifact, runsOf } from '../../data/artifacts';
-import { runName } from '../../data/documents';
+import { type Artifact, itemsOf } from '../../data/artifacts';
+import { itemName } from '../../data/documents';
 import { getItems } from '../../data/source';
 import Shell from '../../layouts/Shell.astro';
 import Markdown from '../../components/Markdown.astro';
 import Relations from '../../components/Relations.astro';
 
 export async function getStaticPaths() {
-  const runs = runsOf(await getItems());
-  return runs.map((run) => ({ params: { run: runName(run.id) }, props: { run } }));
+  const runs = itemsOf(await getItems(), 'runs');
+  return runs.map((run) => ({ params: { run: itemName(run.id) }, props: { run } }));
 }
 
 const { run } = Astro.props as { run: Artifact };

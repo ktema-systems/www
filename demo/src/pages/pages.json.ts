@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getItems, getSurfaces } from '../data/source';
+import { collectionsOf } from '../data/collections';
 import corpus from '../data/corpus.json';
 
 /**
@@ -10,6 +11,7 @@ import corpus from '../data/corpus.json';
  */
 export const GET: APIRoute = async () => {
   const [items, surfaces] = await Promise.all([getItems(), getSurfaces()]);
+  const collections = collectionsOf(items);
   const pages = [
     ...items.map((artifact) => ({
       id: artifact.id,
@@ -18,8 +20,13 @@ export const GET: APIRoute = async () => {
       kind: artifact.kind,
       category: artifact.category,
     })),
-    // The runs are items; the folder that lists them is a view, and it is a page this site published.
-    { id: 'runs', title: 'Headless runs', url: '/runs', kind: 'listing', category: 'demonstration' as const },
+    ...collections.map((collection) => ({
+      id: collection.id,
+      title: collection.title,
+      url: collection.page,
+      kind: 'listing',
+      category: 'demonstration' as const,
+    })),
     ...surfaces.map((surface) => ({
       id: surface.id,
       title: surface.title,
