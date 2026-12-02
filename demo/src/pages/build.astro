@@ -186,12 +186,20 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     <p class="sphere__readout" id="sphere-readout" aria-live="polite">
       {drawn.length} cells. Click a dot, an orbit, or an axis to read it. Drag to turn, scroll to zoom.
     </p>
-    <p class="marks__key">
-      <span class="marks__item"><span class="mark mark--done" aria-hidden="true"></span> recorded</span>
-      <span class="marks__item"><span class="mark mark--done mark--ring" aria-hidden="true"></span> recorded with corpus</span>
-      <span class="marks__item"><span class="mark mark--dim" aria-hidden="true"></span> no evidence yet</span>
-      <span class="marks__item"><span class="mark mark--none" aria-hidden="true"></span> not possible here</span>
-      <span class="marks__item">no mark: no package</span>
+    <div class="marks__key">
+      <p class="marks__row">
+        <span class="marks__item"><span class="mark mark--done" aria-hidden="true"></span> recorded</span>
+        <span class="marks__item"><span class="mark mark--done mark--ring" aria-hidden="true"></span> recorded with corpus</span>
+        <span class="marks__item"><span class="mark mark--dim" aria-hidden="true"></span> no evidence yet</span>
+        <span class="marks__item"><span class="mark mark--none" aria-hidden="true"></span> not possible here</span>
+        <span class="marks__item">no mark: no package</span>
+      </p>
+      <p class="marks__row marks__row--ships">
+        {artifacts.map((artifact) => (
+          <span class="marks__item"><span class="marks__term">{labelOf(artifact)}</span> {artifact.toLowerCase()}</span>
+        ))}
+      </p>
+    </div>
     <dl class="kinds">
       {verifiedKinds.map((kind) => (
         <div class="kind-cell">
@@ -200,11 +208,6 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
         </div>
       ))}
     </dl>
-    </p>
-    
-    <p class="ships__key">
-      {artifacts.map((artifact) => `${labelOf(artifact)}: ${artifact.toLowerCase()}`).join(' · ')}
-    </p>
 
     <div class="matrix-wrap" id="table">
       <table class="matrix">
@@ -1244,7 +1247,6 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     font-size: 0.72em;
     font-weight: 500;
     letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--fg-3);
     vertical-align: bottom;
   }
@@ -1457,14 +1459,9 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     border-radius: 2px;
   }
 
+  /* The legend is two rows of the same register: the marks a cell can carry, then the artifact
+     headings the Ships columns use. A row wraps rather than widening the page. */
   .marks__key {
-    display: grid;
-    /* A shrinking maximum keeps the five items on the legend's frame down to the phone
-       breakpoint, where the labels would otherwise push the row past the section edge. */
-    grid-template-columns: repeat(5, minmax(0, max-content));
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.4rem 1.5rem;
     max-inline-size: 52rem;
     margin: 2rem auto 0;
     font-family: var(--mono);
@@ -1472,23 +1469,28 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     color: var(--fg-3);
   }
 
+  .marks__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 1.5rem;
+    margin: 0;
+  }
+
+  .marks__row + .marks__row {
+    margin-top: 0.5rem;
+  }
+
+  .marks__term {
+    color: var(--fg-2);
+  }
+
   .marks__item {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
     min-inline-size: 0;
-  }
-
-  /* The ship columns are abbreviated to four characters, so one line under the marks spells them
-     out in the same register and at the same width. */
-  .ships__key {
-    margin: 0.85rem auto 0;
-    max-inline-size: 52rem;
-    font-family: var(--mono);
-    font-size: 0.72em;
-    letter-spacing: 0.03em;
-    text-align: center;
-    color: var(--fg-3);
   }
 
   /* The six names are the orbits; their one-line meanings sit in a two-column, three-row
@@ -1577,11 +1579,6 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
       display: none;
     }
 
-    /* The ship columns are gone here, and the artifact line under each target states the full names. */
-    .ships__key {
-      display: none;
-    }
-
     .matrix .row-ships {
       display: table-row;
     }
@@ -1644,9 +1641,9 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
       grid-template-columns: 1fr;
     }
 
-    .marks__key {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      row-gap: 0.55rem;
+    .marks__row {
+      justify-content: flex-start;
+      gap: 0.5rem 1rem;
     }
 
     .ready {
