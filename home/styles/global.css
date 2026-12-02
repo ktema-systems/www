@@ -933,7 +933,6 @@ body:has([data-hero-cta]) .masthead:not(.is-cta-past) .masthead__cta {
 .product-menu a {
   display: flex;
   flex-direction: column;
-  gap: 3px;
   padding: 12px 14px;
   border-radius: 8px;
   color: var(--fg);
