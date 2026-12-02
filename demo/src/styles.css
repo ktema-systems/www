@@ -923,29 +923,10 @@ h1 {
 
 .bench__fit {
   max-width: 78ch;
-  margin-top: 40px;
-  padding-top: 28px;
-  border-top: 1px solid var(--line);
-}
-
-/* Every child owns the gap above it. The paragraphs used to carry the rhythm on their bottom margin, which
-   left a table or a chart flush against whatever followed it. */
-.bench__fit > * + * {
-  margin-block-start: 22px;
 }
 
 .bench__fit > :first-child {
   margin-block-start: 0;
-}
-
-/* A heading keeps the tighter gap it was set with. */
-.bench__fit > h2 + * {
-  margin-block-start: 12px;
-}
-
-.bench__fit h2 {
-  margin: 0;
-  font-size: 1.1rem;
 }
 
 /* The chart's numbers, for a reader who cannot see the drawing. */
@@ -965,14 +946,7 @@ h1 {
   border: 0;
 }
 
-/* The formal part is one document, so the rules between its sections belong to the headings rather than to a wrapper
-   per section. */
-.bench__fit > h2:not(:first-child) {
-  margin-top: 40px;
-  padding-top: 28px;
-  border-top: 1px solid var(--line);
-}
-
+/* The prose in the formal part keeps the page's paragraph measure. */
 .bench__fit p {
   margin-block-end: 22px;
   color: var(--fg-2);
@@ -1329,23 +1303,36 @@ h1 {
   color: var(--accent);
 }
 
-/* A page section at the page's measure: one heading rhythm and one gap rule for every page that
-   carries sections rather than one document. */
-.page-section {
-  margin-block-start: 3rem;
+/* A page section and a prose body share one primitive: the rule above, the heading rhythm, and the
+   gap each child owns. The measure is the only thing they do not share. */
+.page-section,
+.bench__fit {
+  margin-block-start: 40px;
+  padding-block-start: 28px;
+  border-top: 1px solid var(--line);
 }
 
-.page-section > * + * {
+.page-section > * + *,
+.bench__fit > * + * {
   margin-block-start: 22px;
 }
 
-.page-section > h2 + * {
+.page-section > h2 + *,
+.bench__fit > h2 + * {
   margin-block-start: 12px;
 }
 
-.page-section h2 {
-  margin-block-end: 1rem;
+.page-section h2,
+.bench__fit h2 {
+  margin: 0;
   font-size: 1.1rem;
+}
+
+.page-section > h2:not(:first-child),
+.bench__fit > h2:not(:first-child) {
+  margin-block-start: 40px;
+  padding-block-start: 28px;
+  border-top: 1px solid var(--line);
 }
 
 .page-section__lede {

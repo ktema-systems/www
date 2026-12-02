@@ -32,7 +32,7 @@ const { artifact } = Astro.props;
 
 {
   artifact.facts && (
-    <section class="facts">
+    <section class="bench__fit facts">
       <h2>The run, in numbers</h2>
       <dl>
         {artifact.facts.map((fact) => (
@@ -47,18 +47,6 @@ const { artifact } = Astro.props;
 }
 
 <style>
-  .facts {
-    max-width: 78ch;
-    margin-top: 40px;
-    padding-top: 28px;
-    border-top: 1px solid var(--line);
-  }
-
-  .facts h2 {
-    margin: 0 0 16px;
-    font-size: 1.1rem;
-  }
-
   .facts dl {
     display: grid;
     grid-template-columns: minmax(16ch, 40%) 1fr;

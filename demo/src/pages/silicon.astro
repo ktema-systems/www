@@ -71,9 +71,9 @@ const stills = [
     </figcaption>
   </figure>
 
-  <section class="section">
+  <section class="page-section">
     <h2>The block, in numbers</h2>
-    <p class="section__lede">
+    <p class="page-section__lede">
       One decoder, not the engine: the primitive a coordinate resolves through to become its axes. Storage, recovery,
       and scaling live elsewhere in the engine and are not part of this block.
     </p>
@@ -136,9 +136,9 @@ const stills = [
     }
   </ul>
 
-  <section class="section">
+  <section class="page-section">
     <h2>How it was made</h2>
-    <p class="section__lede">
+    <p class="page-section__lede">
       The RTL is synthesized to SkyWater 130 nm standard cells, then placed and routed by the OpenROAD flow. These images
       are drawn from that flow's final GDS, keeping the metal layers and cropping to the placed cells. The decoder is
       published as open hardware; the engine built on it is the product.
@@ -204,19 +204,6 @@ const stills = [
     margin-block-start: 0.9rem;
     color: var(--fg-3);
     font-size: 0.85em;
-  }
-
-  .section {
-    margin-block: 3rem;
-  }
-
-  .section h2 {
-    margin-block-end: 1rem;
-  }
-
-  .section__lede {
-    color: var(--fg-3);
-    max-inline-size: 68ch;
   }
 
   /* A block owns the space between its parts, so no margin of a neighbouring rule can take it away. */

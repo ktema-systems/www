@@ -455,7 +455,7 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
     display: grid;
     grid-template-columns: minmax(10rem, max-content) 1fr;
     gap: 0.6rem 1.5rem;
-    margin: 1.5rem 0 0;
+    margin-block-end: 0;
     max-inline-size: 74ch;
   }
 
@@ -473,7 +473,6 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
   .close {
     display: grid;
     gap: 0.9rem;
-    margin-block-start: 1.75rem;
   }
 
   .call {
