@@ -51,6 +51,10 @@ const parts = coverage.parts;
 const counts = coverage.counts;
 const declarations = await getDeclarations();
 
+// A part with no target is synthesized rather than compiled, so it stands after every part a target
+// declares, under its own heading.
+const ordered = [...parts.filter((part) => part.target), ...parts.filter((part) => !part.target)];
+
 const records = new Map<string, CorpusRecord>(
   (corpus.records as unknown as CorpusRecord[]).map((record) => [record.key, record]),
 );
@@ -163,8 +167,16 @@ const slug = (key: string) => anchorOf(key);
         </thead>
         <tbody>
           {
-            parts.map((part) => (
-              <tr id={`part-${part.id}`}>
+            ordered.map((part, index) => (
+              <>
+                {part.target === null && (index === 0 || ordered[index - 1].target !== null) ? (
+                  <tr class="lattice__group">
+                    <th scope="rowgroup" colspan={kinds.length + 1}>
+                      Synthesized, with no Rust target
+                    </th>
+                  </tr>
+                ) : null}
+                <tr id={`part-${part.id}`}>
                 <th scope="row">
                   <span class="lattice__part">{part.name}</span>
                   <span class="lattice__class">{part.class}</span>
@@ -208,6 +220,7 @@ const slug = (key: string) => anchorOf(key);
                   );
                 })}
               </tr>
+              </>
             ))
           }
         </tbody>
@@ -357,6 +370,17 @@ const slug = (key: string) => anchorOf(key);
 
   .lattice tbody th {
     font-weight: 400;
+  }
+
+  .lattice__group th {
+    padding: 22px 8px 10px;
+    border-bottom-color: var(--line-2);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg-3);
   }
 
   .lattice__part {

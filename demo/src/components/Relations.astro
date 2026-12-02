@@ -1,5 +1,5 @@
 ---
-// The two axes a page states, in one row under its tags: the property it holds and the build-space
+// The two axes a page states, in one row under its tags: the property it holds and the coverage
 // cells it evidences. Both come from ids the page states or its record carries.
 import { lineOf } from '../data/properties';
 import type { CellTarget } from '../data/artifacts';
@@ -29,7 +29,7 @@ const resolved = ids
         <span class="relations__sep" aria-hidden="true">|</span>
       )}
       {cells.map((cell) => (
-        <a href={`/build/#part-${cell.part}`}>
+        <a href={`/coverage/#part-${cell.part}`} title="The coverage space, per part and kind">
           <code>{cell.part}/{cell.cell}</code>
         </a>
       ))}

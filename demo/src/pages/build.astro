@@ -26,21 +26,16 @@ const packageKind = kinds[0];
 
 const hasPackage = (target: Target) => target.package.state === 'available';
 
-// One table for both projections: the target is the row a partner orders against, and its parts are the
-// rows a run is recorded on. Grouping the parts under their target is what makes the offer and the
-// evidence one reading instead of two tables a reader has to join.
+// One table for the offer: the target is the row a partner orders against, and its parts are the
+// rows it compiles for. A part with no target is not a distribution target, so it stands in the
+// coverage space rather than here.
 const targetGroups: { target: Target; parts: Part[] }[] = [];
-const placed = new Set<string>();
 for (const target of targets) {
   const own = parts
     .filter((part: Part) => part.target === target.id)
     .sort((a: Part, b: Part) => a.name.localeCompare(b.name));
-  for (const part of own) placed.add(part.id);
   targetGroups.push({ target, parts: own });
 }
-const loose = parts
-  .filter((part: Part) => !placed.has(part.id))
-  .sort((a: Part, b: Part) => a.name.localeCompare(b.name));
 
 // One class at a time: bare metal, then hosted, each offered before the targets that have no
 // package, and alphabetical inside. The part name states the machine in the vocabulary that class
@@ -60,16 +55,10 @@ targetGroups.sort((a, b) => {
   return left.name.localeCompare(right.name) || left.id.localeCompare(right.id);
 });
 
-// A part with no target is synthesized rather than compiled, so it has no code to order against
-// and sits after every target under its own heading.
-const offerGroups: { target: Target | null; parts: Part[] }[] = [...targetGroups];
-if (loose.length) offerGroups.push({ target: null, parts: loose });
-
 // The artifacts the offer can carry, in the order the class declares them: the Ships column is one cell per
 // artifact, so the offer and the package are read in one row.
 const artifacts = [...new Set(targets.flatMap((target: Target) => target.ships))];
-const carries = (target: Target | null, artifact: string) => {
-  if (!target) return 'none';
+const carries = (target: Target, artifact: string) => {
   if (!target.ships.includes(artifact)) return 'impossible';
   return hasPackage(target) ? 'done' : 'none';
 };
@@ -99,7 +88,7 @@ const ARTIFACT_NOTES: Record<string, string> = {
 
 // The table carries every artifact a class ships, so a class that lacks one shows it as not built
 // rather than hiding the common ones in a line under the table.
-const carried = (target: Target | null) => (target && hasPackage(target) ? target.ships : []);
+const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
 
 ---
 
@@ -181,69 +170,54 @@ const carried = (target: Target | null) => (target && hasPackage(target) ? targe
           </tr>
         </thead>
         {
-          offerGroups.map((group) => {
+          targetGroups.map((group) => {
             const target = group.target;
             return (
               <tbody>
-                {target ? (
-                  <>
-                    <tr class:list={['row-target', hasPackage(target) ? 'row-target--on' : 'row-target--off']}>
-                      <th scope="rowgroup">
-                        <code>{target.id}</code>
-                        <span class="kind">{target.class}</span>
-                      </th>
-                      <td class="pkg" title={hasPackage(target) ? 'Trial build' : 'No package'}>
-                        {hasPackage(target) ? <span class="mark mark--done" aria-hidden="true" /> : null}
+                <tr class:list={['row-target', hasPackage(target) ? 'row-target--on' : 'row-target--off']}>
+                  <th scope="rowgroup">
+                    <code>{target.id}</code>
+                    <span class="kind">{target.class}</span>
+                  </th>
+                  <td class="pkg" title={hasPackage(target) ? 'Trial build' : 'No package'}>
+                    {hasPackage(target) ? <span class="mark mark--done" aria-hidden="true" /> : null}
+                    <span class="visually-hidden">
+                      {hasPackage(target) ? 'Trial build' : 'No package'}
+                    </span>
+                  </td>
+                  {artifacts.map((artifact) => {
+                    const state = carries(target, artifact);
+                    const text =
+                      state === 'done'
+                        ? 'in the package'
+                        : state === 'impossible'
+                          ? 'not built for this class'
+                          : 'no package';
+                    return (
+                      <td class="ship-cell" title={`${target.id}: ${artifact}, ${text}`}>
+                        {state === 'none' ? null : (
+                          <span
+                            class:list={['mark', state === 'done' ? 'mark--done' : 'mark--none']}
+                            aria-hidden="true"
+                          />
+                        )}
                         <span class="visually-hidden">
-                          {hasPackage(target) ? 'Trial build' : 'No package'}
+                          {artifact}: {text}
                         </span>
                       </td>
-                      {artifacts.map((artifact) => {
-                        const state = carries(target, artifact);
-                        const text =
-                          state === 'done'
-                            ? 'in the package'
-                            : state === 'impossible'
-                              ? 'not built for this class'
-                              : 'no package';
-                        return (
-                          <td class="ship-cell" title={`${target.id}: ${artifact}, ${text}`}>
-                            {state === 'none' ? null : (
-                              <span
-                                class:list={['mark', state === 'done' ? 'mark--done' : 'mark--none']}
-                                aria-hidden="true"
-                              />
-                            )}
-                            <span class="visually-hidden">
-                              {artifact}: {text}
-                            </span>
-                          </td>
-                        );
-                      })}
-                    </tr>
-                    {carried(target).length ? (
-                      <tr class="row-ships">
-                        <td colspan={artifacts.length + 2}>{carried(target).join(', ')}</td>
-                      </tr>
-                    ) : null}
-                  </>
-                ) : null}
-                {!target ? (
-                  <tr class="row-group">
-                    <th scope="rowgroup" colspan={artifacts.length + 2}>
-                      Synthesized, with no Rust target
-                    </th>
+                    );
+                  })}
+                </tr>
+                {carried(target).length ? (
+                  <tr class="row-ships">
+                    <td colspan={artifacts.length + 2}>{carried(target).join(', ')}</td>
                   </tr>
                 ) : null}
                 {group.parts.map((part) => (
                   <tr
                     id={`part-${part.id}`}
                     data-part={part.id}
-                    class:list={[
-                      'row-part',
-                      !target && 'row-part--lead',
-                      target && hasPackage(target) ? 'row-part--on' : 'row-part--off',
-                    ]}
+                    class:list={['row-part', hasPackage(target) ? 'row-part--on' : 'row-part--off']}
                   >
                     <th scope="row">
                       {part.name}
@@ -432,11 +406,6 @@ const carried = (target: Target | null) => (target && hasPackage(target) ? targe
     color: var(--fg-2);
   }
 
-  /* A part with no target opens its own group, so it takes the gap a target row would have given it. */
-  .matrix .row-part--lead th {
-    padding-block-start: 1.5rem;
-  }
-
   /* A platform the build reaches carries a white name; one it does not carries a dim one. The
      package square on the target row is the same fact, repeated where the row begins. */
   .matrix .row-target--off code {
@@ -477,18 +446,6 @@ const carried = (target: Target | null) => (target && hasPackage(target) ? targe
   /* The artifact list is a column on a wide screen and a line under the target on a narrow one. */
   .matrix .row-ships {
     display: none;
-  }
-
-  /* A group heading is a label in the table's own register, the same face and colour as the column
-     heads, so it separates the block without reading as a second accent. */
-  .matrix .row-group th {
-    padding-block-start: 1.5rem;
-    font-family: var(--mono);
-    font-size: 0.72em;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--fg-3);
   }
 
   /* The artifacts a package carries, one cell each, so the Ships column is the offer read artifact by artifact. */
@@ -648,8 +605,7 @@ const carried = (target: Target | null) => (target && hasPackage(target) ? targe
     }
 
     .matrix th[scope='rowgroup'],
-    .matrix th[scope='row'],
-    .matrix .row-group th {
+    .matrix th[scope='row'] {
       position: sticky;
       left: 0;
       z-index: 1;
