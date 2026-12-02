@@ -234,13 +234,24 @@ const assertX = x(3500);
   <script type="application/json" id="run-data" set:html={JSON.stringify(run)}></script>
 
   <script>
-    const data = JSON.parse(document.getElementById('run-data').textContent);
-    const expected = 34;
-    const state = { vector: true, origin: true, reset: true, observation: true, temperature: expected };
-    const fields = ['vector', 'origin', 'reset', 'observation'];
+    type State = {
+      vector: boolean;
+      origin: boolean;
+      reset: boolean;
+      observation: boolean;
+      temperature: number;
+    };
 
-    const $ = (selector) => document.querySelector(selector);
-    const $$ = (selector) => [...document.querySelectorAll(selector)];
+    const fields = ['vector', 'origin', 'reset', 'observation'] as const;
+    type Field = (typeof fields)[number];
+
+    const data = JSON.parse(document.getElementById('run-data')!.textContent ?? '{}');
+    const expected = 34;
+    const state: State = { vector: true, origin: true, reset: true, observation: true, temperature: expected };
+
+    // The markup this reads is drawn by the page, so a missing element is a template bug rather than a case to handle.
+    const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+    const $$ = <T extends HTMLElement = HTMLElement>(selector: string) => [...document.querySelectorAll<T>(selector)];
 
     const payloadEl = $('[data-payload]');
     const addressEls = $$('[data-address]');
@@ -253,14 +264,14 @@ const assertX = x(3500);
     const obsDot = $('[data-obs-dot]');
     const assertRect = $('[data-assert]');
     const assertLine = $('[data-assert-line]');
-    const tamper = $('[data-tamper]');
+    const tamper = $<HTMLInputElement>('[data-tamper]');
     const tamperValue = $('[data-tamper-value]');
 
     const params = new URLSearchParams(location.search);
     for (const field of fields) {
       if (params.get(field) === 'off') {
         state[field] = false;
-        const input = document.querySelector(`[data-field="${field}"]`);
+        const input = document.querySelector<HTMLInputElement>(`[data-field="${field}"]`);
         if (input) input.checked = false;
       }
     }
@@ -272,7 +283,7 @@ const assertX = x(3500);
 
     let generation = 0;
 
-    function missingOf(state) {
+    function missingOf(state: State) {
       const missing = [];
       if (!state.vector) missing.push('condition.vector');
       if (!state.origin) missing.push('condition.origin');
@@ -281,7 +292,7 @@ const assertX = x(3500);
       return missing;
     }
 
-    function payloadOf(state) {
+    function payloadOf(state: State) {
       const pass = state.temperature === expected;
       return {
         claim: data.claim,
@@ -305,7 +316,7 @@ const assertX = x(3500);
       };
     }
 
-    async function digestOf(text) {
+    async function digestOf(text: string) {
       if (!globalThis.crypto?.subtle) return null;
       const bytes = new TextEncoder().encode(text);
       const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
@@ -361,9 +372,10 @@ const assertX = x(3500);
       }
     }
 
-    for (const input of $$('[data-field]')) {
+    for (const input of document.querySelectorAll<HTMLInputElement>('[data-field]')) {
       input.addEventListener('change', () => {
-        state[input.dataset.field] = input.checked;
+        const field = input.dataset.field as Field | undefined;
+        if (field) state[field] = input.checked;
         render();
       });
     }
