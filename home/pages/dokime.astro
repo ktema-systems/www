@@ -2,7 +2,7 @@
 import ProductPage from '../layouts/ProductPage.astro';
 
 // The project's page, on the same shell as the other product pages. The copy uses the
-// contract's vocabulary: witness, proof, record, cell, citation.
+// contract's vocabulary in words a visitor can read: witness, proof, record, claim.
 const blocks = [
   {
     id: 'record',
@@ -10,10 +10,10 @@ const blocks = [
     title: 'What a run establishes',
     lede: 'A run states what it set out to establish. Dokime records the verdict at an address, and a reader re-derives that address to check the record.',
     rows: [
-      { k: 'The run', v: 'A recording, the command that reproduces it, and the cells it is for.' },
+      { k: 'The run', v: 'A recording, the command that reproduces it, and the claims it covers.' },
       { k: 'The address', v: 'Derived from the run, so the same run lands at the same address on any machine.' },
-      { k: 'The verdict', v: 'What the run established, carried beside the address rather than folded into it.' },
-      { k: 'The citation', v: 'The cell names the record that establishes it, and the export points at that record.' },
+      { k: 'The verdict', v: 'What the run established, kept apart from the address.' },
+      { k: 'The citation', v: 'A claim points at the record that establishes it.' },
     ],
     note: 'A record is a proof when a machine can check it. A recording that only a person can watch remains a witness.',
   },
@@ -29,15 +29,15 @@ const blocks = [
       { k: 'Scenarios', v: "The combinations a device's functional specification defines, not the features one at a time." },
       { k: 'The corpus', v: 'The records answer across runs. The corpus is the verification oracle.' },
     ],
-    note: 'The station produces the runs; the corpus records them; a cell cites the record that establishes it.',
+    note: 'The station produces the runs; the corpus keeps them; each claim points at the record that establishes it.',
   },
   {
     id: 'status',
     label: 'Status',
-    title: 'Documentation first',
+    title: 'In development',
     prose: [
-      'The contract, the lattice, and the generalization gate are written.',
-      'The implementation is not in the repository yet.',
+      'Dokime is in development. The first station is being built.',
+      'It is not available yet.',
     ],
   },
 ];
@@ -50,12 +50,8 @@ const blocks = [
   subline="A run becomes a record another machine can check."
   description="Dokime is the assurance layer for declared spaces: an edge test station whose records form a verification oracle."
   lede="Dokime records what a run establishes, at an address another machine can check. It also runs as an edge test station across parts and media, and exercises the scenario combinations a device's functional specification defines."
-  body="The station produces the runs. The corpus records them. A cell cites the record that establishes it."
+  body="The station produces the runs. The corpus keeps them. Each claim points at the record that establishes it."
   blocks={blocks}
+  noContact
   note="In development."
-  contact={{
-    title: 'Dokime is in development',
-    lede: 'The contract and the lattice are written. The implementation is not in the repository yet.',
-    body: 'The project is not open.',
-  }}
 />
