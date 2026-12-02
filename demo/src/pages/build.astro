@@ -344,10 +344,6 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
     scroll-margin-block-start: calc(var(--bar) + 1rem);
   }
 
-  .matrix tbody tr:target {
-    background: color-mix(in srgb, var(--accent) 8%, transparent);
-  }
-
   .matrix .ships {
     max-inline-size: 18rem;
     font-size: 0.86em;

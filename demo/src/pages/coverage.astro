@@ -1323,6 +1323,11 @@ const slug = (key: string) => anchorOf(key);
     border-top-color: var(--line-2);
   }
 
+  /* A cell in the lattice names the record it cites, and the record answers the way a row does. */
+  .record:target {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+
   .record__head {
     display: flex;
     align-items: baseline;

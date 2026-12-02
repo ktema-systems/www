@@ -1416,6 +1416,16 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
   text-underline-offset: 3px;
 }
 
+/* A table row is an address: another page names one when it links here, and the row answers in the accent so
+   the anchor lands visibly rather than at a place the reader has to find. */
+tbody tr:target {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+tbody tr:target > :first-child {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
 /* A kind list states what each column means: one label in the point colour, one line of prose. */
 .kinds {
   display: grid;
