@@ -77,21 +77,21 @@ const carries = (target: Target | null, artifact: string) => {
   return hasPackage(target) ? 'done' : 'none';
 };
 
-// A column holds one mark, so its heading is one word. The artifact's own name stays on the cell and in the
-// accessible text, where there is room for it.
+// A column holds one mark, so its heading is at most four characters; the line under the marks
+// spells each one out, and the artifact's own name stays on the cell and in the accessible text.
 const ARTIFACT_LABELS: Record<string, string> = {
-  'shared object': 'Shared',
-  Binding: 'Binding',
-  daemon: 'Daemon',
+  Header: 'Hdr',
+  'static library': 'Lib',
+  example: 'Exm',
+  'shared object': 'Shr',
+  Binding: 'Bind',
+  daemon: 'Dmn',
 };
 const labelOf = (artifact: string) => ARTIFACT_LABELS[artifact] ?? artifact;
 
-// Every class ships the base, so the table states only the artifacts a class decides; the base is one line under
-// it. A package that is not there carries neither.
-const base = artifacts.filter((artifact) => targets.every((target: Target) => target.ships.includes(artifact)));
-const differing = artifacts.filter((artifact) => !base.includes(artifact));
-const carried = (target: Target | null) =>
-  target && hasPackage(target) ? target.ships.filter((artifact) => differing.includes(artifact)) : [];
+// The table carries every artifact a class ships, so a class that lacks one shows it as not built
+// rather than hiding the common ones in a line under the table.
+const carried = (target: Target | null) => (target && hasPackage(target) ? target.ships : []);
 
 const whyOf = (part: Part, kind: string) =>
   part.cells.find((cell: Part['cells'][number]) => cell.kind === kind)?.state ?? 'absent';
@@ -154,8 +154,7 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     <dl class="ready">
       <dt>Package</dt>
       <dd>
-        Every package carries the same base: {base.map((artifact) => artifact.toLowerCase()).join(', ')}. The table
-        names what else arrives for each target, and the manifest states the targets a build got and the ones it did
+        The table names what arrives for each target, and the manifest states the targets a build got and the ones it did
         not. A target outside the table, or a board with its own storage, is built to order.
       </dd>
       <dt>Specification</dt>
@@ -203,6 +202,10 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     </dl>
     </p>
     
+    <p class="ships__key">
+      {artifacts.map((artifact) => `${labelOf(artifact)}: ${artifact.toLowerCase()}`).join(' · ')}
+    </p>
+
     <div class="matrix-wrap" id="table">
       <table class="matrix">
         <caption class="visually-hidden"> The offer per target, and the evidence recorded per part </caption>
@@ -211,7 +214,7 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
             <th scope="col" rowspan="2"><span class="visually-hidden">Target or part</span></th>
             <th scope="colgroup">Package</th>
             <th scope="colgroup" colspan={verifiedKinds.length}>Verified</th>
-            <th scope="colgroup" colspan={differing.length} class="ship-cell">Ships</th>
+            <th scope="colgroup" colspan={artifacts.length} class="ship-cell">Ships</th>
           </tr>
           <tr>
             <th scope="col" title={packageKind.why}>Trial</th>
@@ -223,7 +226,7 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
               ))
             }
             {
-              differing.map((artifact) => (
+              artifacts.map((artifact) => (
                 <th scope="col" class="ship-cell" title={artifact}>
                   {labelOf(artifact)}
                 </th>
@@ -252,7 +255,7 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
                       {verifiedKinds.map(() => (
                         <td class="blank" />
                       ))}
-                      {differing.map((artifact) => {
+                      {artifacts.map((artifact) => {
                         const state = carries(target, artifact);
                         const text =
                           state === 'done'
@@ -277,14 +280,14 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
                     </tr>
                     {carried(target).length ? (
                       <tr class="row-ships">
-                        <td colspan={verifiedKinds.length + 2 + differing.length}>{carried(target).join(', ')}</td>
+                        <td colspan={verifiedKinds.length + 2 + artifacts.length}>{carried(target).join(', ')}</td>
                       </tr>
                     ) : null}
                   </>
                 ) : null}
                 {!target ? (
                   <tr class="row-group">
-                    <th scope="rowgroup" colspan={verifiedKinds.length + 2 + differing.length}>
+                    <th scope="rowgroup" colspan={verifiedKinds.length + 2 + artifacts.length}>
                       Synthesized, with no Rust target
                     </th>
                   </tr>
@@ -328,7 +331,7 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
                         </td>
                       );
                     })}
-                    {differing.map(() => (
+                    {artifacts.map(() => (
                       <td class="blank ship-cell" />
                     ))}
                   </tr>
@@ -1476,6 +1479,18 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     min-inline-size: 0;
   }
 
+  /* The ship columns are abbreviated to four characters, so one line under the marks spells them
+     out in the same register and at the same width. */
+  .ships__key {
+    margin: 0.85rem auto 0;
+    max-inline-size: 52rem;
+    font-family: var(--mono);
+    font-size: 0.72em;
+    letter-spacing: 0.03em;
+    text-align: center;
+    color: var(--fg-3);
+  }
+
   /* The six names are the orbits; their one-line meanings sit in a two-column, three-row
      block under the legend, at the same width as the legend and the space. */
   .kinds {
@@ -1559,6 +1574,11 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     /* A phone reads the ledger as a name and the six marks; the artifact columns are the same facts as the ships
        line that stands under each target here. */
     .matrix .ship-cell {
+      display: none;
+    }
+
+    /* The ship columns are gone here, and the artifact line under each target states the full names. */
+    .ships__key {
       display: none;
     }
 
