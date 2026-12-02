@@ -219,7 +219,9 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
                     class:list={['row-part', hasPackage(target) ? 'row-part--on' : 'row-part--off']}
                   >
                     <th scope="row">
-                      {part.name}
+                      <a class="part-link" href={`/coverage/#part-${part.id}`} title="The evidence recorded on this part">
+                        {part.name}
+                      </a>
                       {part.note ? <span class="kind">{part.note}</span> : null}
                     </th>
                     <td class="blank" />
@@ -392,6 +394,15 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
   /* A page that states the cell it evidences links back here, so a row is an address of its own. */
   .matrix .row-part {
     scroll-margin-block-start: calc(var(--bar) + 1rem);
+  }
+
+  .matrix .row-part a {
+    color: inherit;
+  }
+
+  .matrix .row-part a:hover,
+  .matrix .row-part a:focus-visible {
+    color: var(--accent);
   }
 
   .matrix tbody tr:target {

@@ -108,6 +108,16 @@ const cited = parts.flatMap((part) =>
 
 const citedRecords = [...new Map(cited.map((entry) => [entry.record.key, entry.record])).values()];
 
+// A record is evidence for [part, kind] pairs, and the page that states those pairs is the run's page.
+// The first declared pair is enough: one page states all of a record's cells.
+const pageOf = (record: CorpusRecord) => {
+  for (const cell of record.establishes ?? []) {
+    const declared = declarations.get(`${cell.part}:${cell.cell}`);
+    if (declared) return declared.href;
+  }
+  return null;
+};
+
 const stateText = (cell: Cell) => {
   if (cell.state === 'established') {
     return cell.provisional ? 'established, provisional' : 'established by a record';
@@ -206,7 +216,13 @@ const slug = (key: string) => anchorOf(key);
                 ) : null}
                 <tr id={`part-${part.id}`}>
                 <th scope="row">
-                  <span class="lattice__part">{part.name}</span>
+                  {part.target ? (
+                    <a class="lattice__part" href={`/build/#part-${part.id}`} title="The build offer for this part">
+                      {part.name}
+                    </a>
+                  ) : (
+                    <span class="lattice__part">{part.name}</span>
+                  )}
                   <span class="lattice__class">{part.class}</span>
                   {part.note ? <span class="lattice__note">{part.note}</span> : null}
                   {part.target ? <code class="lattice__target">{part.target}</code> : null}
@@ -265,6 +281,7 @@ const slug = (key: string) => anchorOf(key);
         <ol class="records">
           {citedRecords.map((record) => {
             const cells = cited.filter((entry) => entry.record.key === record.key);
+            const page = pageOf(record);
             return (
               <li class="record" id={slug(record.key)}>
                 <header class="record__head">
@@ -272,6 +289,7 @@ const slug = (key: string) => anchorOf(key);
                   <span class="record__class" data-class={record.class}>
                     {record.class}
                   </span>
+                  {page ? <a class="record__run" href={page}>The run</a> : null}
                 </header>
                 <p class="record__claim">{record.claim}</p>
                 <dl class="record__facts">
@@ -1143,6 +1161,11 @@ const slug = (key: string) => anchorOf(key);
     font-weight: 400;
   }
 
+  .lattice tbody tr,
+  .record {
+    scroll-margin-block-start: calc(var(--bar) + 1rem);
+  }
+
   .lattice__group th {
     padding: 22px 8px 10px;
     border-bottom-color: var(--line-2);
@@ -1157,6 +1180,11 @@ const slug = (key: string) => anchorOf(key);
   .lattice__part {
     display: block;
     color: var(--fg);
+  }
+
+  a.lattice__part:hover,
+  a.lattice__part:focus-visible {
+    color: var(--accent);
   }
 
   .lattice__class {
@@ -1316,6 +1344,16 @@ const slug = (key: string) => anchorOf(key);
 
   .record__class[data-class='exhaustive'] {
     color: var(--accent);
+  }
+
+  .record__run {
+    margin-inline-start: auto;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
   }
 
   .record__claim {
