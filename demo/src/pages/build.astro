@@ -5,12 +5,11 @@
 // stops, what arrives, and what is owed on both sides before it travels. The build is not offered as a
 // download: it is sent under an evaluation agreement, so the page states the terms and asks for the
 // call. Every number and every mark is read from the coverage export, which is generated from the
-// declaration and cites its records; nothing here is typed in.
+// declaration. The evidence itself is the coverage space, and the table links to it.
 import Shell from '../layouts/Shell.astro';
 import corpus from '../data/corpus.json';
 
 const coverage = corpus.coverage;
-import { getItems } from '../data/source';
 
 const contact = 'mailto:demo@ktema.systems';
 
@@ -24,8 +23,6 @@ type Target = (typeof targets)[number];
 
 // A package belongs to the target and stands on the target's axis; the space draws verification alone.
 const packageKind = kinds[0];
-const verifiedKinds = kinds.filter((kind) => kind.key !== 'pkg');
-const drawn = parts.flatMap((part: Part) => part.cells.filter((cell) => cell.kind !== 'pkg'));
 
 const hasPackage = (target: Target) => target.package.state === 'available';
 
@@ -104,48 +101,11 @@ const ARTIFACT_NOTES: Record<string, string> = {
 // rather than hiding the common ones in a line under the table.
 const carried = (target: Target | null) => (target && hasPackage(target) ? target.ships : []);
 
-const whyOf = (part: Part, kind: string) =>
-  part.cells.find((cell: Part['cells'][number]) => cell.kind === kind)?.state ?? 'absent';
-
-// A page states the build-space cell it is the run for, and the link is that declaration read back.
-// An id the export does not declare, or two pages naming one cell, stops the build: a link that
-// has to be guessed is the one thing this table cannot carry.
-const kindKeys = new Set(verifiedKinds.map((kind) => kind.key));
-const partIds = new Set(parts.map((part: Part) => part.id));
-const partById = new Map(parts.map((part: Part) => [part.id, part]));
-
-// A page states the cells it is the run for, and the link is that declaration read back. A run under
-// /runs states its cells the same way, because the emulated evidence lives there. An id the export
-// does not declare, or two pages naming one cell, stops the build: a link that has to be guessed
-// is the one thing this table cannot carry.
-const items = await getItems();
-
-const declarations = items.flatMap((artifact) =>
-  (artifact.establishes ?? []).map((target) => ({ ...target, from: artifact.id, href: artifact.page })),
-);
-const demos = new Map<string, string>();
-for (const target of declarations) {
-  if (!partIds.has(target.part)) {
-    throw new Error(`${target.from} states part "${target.part}", which the coverage export does not declare`);
-  }
-  if (!kindKeys.has(target.cell)) {
-    throw new Error(`${target.from} states cell "${target.cell}", which the coverage export does not draw`);
-  }
-  const key = `${target.part}:${target.cell}`;
-  const state = partById.get(target.part)?.cells.find((cell) => cell.kind === target.cell)?.state;
-  if (state !== 'established') {
-    throw new Error(`${target.from} is the run for ${key}, and the coverage export states that cell ${state ?? 'not at all'}`);
-  }
-  const other = demos.get(key);
-  if (other) throw new Error(`${target.from} and ${other} both state ${key}`);
-  demos.set(key, target.href);
-}
-const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? null;
 ---
 
 <Shell
   title="Build Space"
-  description="The Ktema record engine as a pre-commercial evaluation build: the parts it runs on, the evidence recorded for each, what arrives, and the terms it is sent under."
+  description="The Ktema record engine as a pre-commercial evaluation build: the parts it runs on, what arrives, and the terms it is sent under."
   crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Build Space' }]}
 >
   <section class="hero">
@@ -186,37 +146,12 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
   </section>
 
   <section class="section">
-    <h2>Coverage Space</h2>
+    <h2>The offer, in a table</h2>
     <p class="section__lede">
-      An orbit is a kind, an axis a platform, and their crossing a cell. The table reads the same space row by row:
-      a target, what its package carries, and the parts it compiles for. A ringed mark opens its page in the corpus.
+      A target is the row a partner orders against. The table states its package, the parts it compiles for, and the
+      artifacts the package carries.
     </p>
-    <p class="note">
-      The table reads the space per target. <a href="/coverage/">The lattice reads it per part</a>, with the records
-      behind each established cell.
-    </p>
-    <div class="sphere" id="sphere">
-      <canvas id="sphere-canvas" aria-hidden="true"></canvas>
-    </div>
-    <p class="sphere__readout" id="sphere-readout" aria-live="polite">
-      {drawn.length} cells. Click a dot, an orbit, or an axis to read it. Drag to turn, scroll to zoom.
-    </p>
-    <div class="marks__key">
-      <p class="marks__row">
-        <span class="marks__item"><span class="mark mark--done" aria-hidden="true"></span> available</span>
-        <span class="marks__item"><span class="mark mark--done mark--ring" aria-hidden="true"></span> available with corpus</span>
-        <span class="marks__item"><span class="mark mark--dim" aria-hidden="true"></span> no evidence yet</span>
-        <span class="marks__item"><span class="mark mark--none" aria-hidden="true"></span> not possible here</span>
-        <span class="marks__item">no mark: no package</span>
-      </p>
-    </div>
     <dl class="kinds">
-      {verifiedKinds.map((kind) => (
-        <div class="kind-cell">
-          <dt>{kind.label}</dt>
-          <dd>{kind.why}.</dd>
-        </div>
-      ))}
       {artifacts.map((artifact) => (
         <div class="kind-cell">
           <dt>{labelOf(artifact)}</dt>
@@ -227,23 +162,15 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
 
     <div class="matrix-wrap" id="table">
       <table class="matrix">
-        <caption class="visually-hidden"> The offer per target, and the evidence recorded per part </caption>
+        <caption class="visually-hidden"> The offer per target, and the parts it compiles for </caption>
         <thead>
           <tr>
             <th scope="col" rowspan="2"><span class="visually-hidden">Target or part</span></th>
             <th scope="colgroup">Package</th>
-            <th scope="colgroup" colspan={verifiedKinds.length}>Verified</th>
             <th scope="colgroup" colspan={artifacts.length} class="ship-cell">Ships</th>
           </tr>
           <tr>
             <th scope="col" title={packageKind.why}>Trial</th>
-            {
-              verifiedKinds.map((kind) => (
-                <th scope="col" title={kind.why}>
-                  {kind.label}
-                </th>
-              ))
-            }
             {
               artifacts.map((artifact) => (
                 <th scope="col" class="ship-cell" title={artifact}>
@@ -271,9 +198,6 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
                           {hasPackage(target) ? 'Trial build' : 'No package'}
                         </span>
                       </td>
-                      {verifiedKinds.map(() => (
-                        <td class="blank" />
-                      ))}
                       {artifacts.map((artifact) => {
                         const state = carries(target, artifact);
                         const text =
@@ -299,14 +223,14 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
                     </tr>
                     {carried(target).length ? (
                       <tr class="row-ships">
-                        <td colspan={verifiedKinds.length + 2 + artifacts.length}>{carried(target).join(', ')}</td>
+                        <td colspan={artifacts.length + 2}>{carried(target).join(', ')}</td>
                       </tr>
                     ) : null}
                   </>
                 ) : null}
                 {!target ? (
                   <tr class="row-group">
-                    <th scope="rowgroup" colspan={verifiedKinds.length + 2 + artifacts.length}>
+                    <th scope="rowgroup" colspan={artifacts.length + 2}>
                       Synthesized, with no Rust target
                     </th>
                   </tr>
@@ -326,30 +250,6 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
                       {part.note ? <span class="kind">{part.note}</span> : null}
                     </th>
                     <td class="blank" />
-                    {verifiedKinds.map((kind) => {
-                      const state = whyOf(part, kind.key);
-                      const href = state === 'established' ? demoOf(part, kind.key) : null;
-                      const mark = (
-                        <span
-                          class={`mark mark--${state === 'established' ? 'done' : state === 'impossible' ? 'none' : 'dim'}`}
-                          aria-hidden="true"
-                        />
-                      );
-                      return (
-                        <td class="cell" data-kind={kind.key} title={`${part.name}: ${kind.why}, ${state}`}>
-                          {href ? (
-                            <a class="cell__link" href={href} aria-label={`${part.name}: open the run`}>
-                              {mark}
-                            </a>
-                          ) : (
-                            mark
-                          )}
-                          <span class="visually-hidden">
-                            {kind.name}: {state}
-                          </span>
-                        </td>
-                      );
-                    })}
                     {artifacts.map(() => (
                       <td class="blank ship-cell" />
                     ))}
@@ -361,788 +261,9 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
         }
       </table>
     </div>
-    <script
-      type="application/json"
-      id="sphere-cells"
-      set:html={JSON.stringify({
-        kinds: verifiedKinds.map((kind) => ({ label: kind.label, name: kind.name })),
-        rays: offerGroups.flatMap((group) =>
-          group.parts.map((part: Part) => ({
-            name: part.name,
-            target: group.target?.id ?? null,
-            note: part.note,
-            supported: group.target ? hasPackage(group.target) : false,
-            package: group.target?.package.state ?? 'unavailable',
-            ships: group.target?.ships.length ?? 0,
-            // The package is the target's and is drawn on its axis; the orbits are verification only.
-            states: part.cells.filter((cell) => cell.kind !== 'pkg').map((cell) => cell.state),
-          })),
-        ),
-      })}
-    />
-    <script is:inline>
-      // The lattice as one ball: a shell a kind of evidence, a ray a part, and a point wherever the two
-      // cross. The kinds are ordered from the most fundamental outward, so the nesting is a reading and
-      // not a decoration. The shells project to circles that hold their size under any rotation, which
-      // is why the labels can stand outside them while the rays turn inside.
-      (() => {
-        const host = document.getElementById('sphere');
-        const canvas = document.getElementById('sphere-canvas');
-        const readout = document.getElementById('sphere-readout');
-        const source = document.getElementById('sphere-cells');
-        if (!host || !canvas || !readout || !source) return;
-
-        const data = JSON.parse(source.textContent);
-        const context = canvas.getContext('2d');
-        if (!context) return;
-
-        const style = getComputedStyle(host);
-        const accent = style.getPropertyValue('--accent').trim() || '#8fb0ff';
-        const ink = style.getPropertyValue('--fg-3').trim() || 'rgb(163,162,160)';
-        const paper = style.getPropertyValue('--fg').trim() || 'rgb(250,249,247)';
-        const mono = style.getPropertyValue('--mono').trim() || 'ui-monospace, Menlo, monospace';
-        const ground = style.getPropertyValue('--bg').trim() || 'rgb(19,18,16)';
-
-        const degrees = Math.PI / 180;
-        const shells = data.kinds.map((kind, index) => ({
-          kind,
-          index,
-          radius: 0.32 + (0.68 * index) / Math.max(data.kinds.length - 1, 1),
-        }));
-
-        // A target takes a slot on the sphere and its parts fan inside that slot, so the space is read
-        // the way the table is: a target first, the parts it compiles for second. The slots are spread
-        // in latitude as well as azimuth; spreading them on one circle would flatten the ball into a
-        // ring of dots.
-        const slots = [...new Set(data.rays.map((ray) => ray.target))];
-        const rays = data.rays.map((ray) => {
-          const slot = slots.indexOf(ray.target);
-          const own = data.rays.filter((entry) => entry.target === ray.target);
-          const at = own.indexOf(ray);
-          const spread = own.length === 1 ? 0 : at - (own.length - 1) / 2;
-          return {
-            part: ray,
-            // The fan is mostly sideways: a slot owns 45 degrees of azimuth, and its parts take 8
-            // degrees each side of the slot's own line, which keeps one target off the next.
-            latitude: -46 + (slot * 92) / Math.max(slots.length - 1, 1) + spread * 3,
-            longitude: slot * (360 / slots.length) + spread * 8,
-          };
-        });
-
-        const at = (latitude, longitude) => [
-          Math.cos(latitude * degrees) * Math.cos(longitude * degrees),
-          Math.sin(latitude * degrees),
-          Math.cos(latitude * degrees) * Math.sin(longitude * degrees),
-        ];
-
-        // A target is one axis. Its parts fan around it, and the package belongs to the target, so
-        // the axis carries one square rather than every part's name carrying the same one. The
-        // direction is the mean of the fan, which is the slot's own line.
-        const axes = slots.map((target) => {
-          const own = rays.filter((ray) => ray.part.target === target);
-          const sum = own.reduce(
-            (total, ray) => {
-              const direction = at(ray.latitude, ray.longitude);
-              return [total[0] + direction[0], total[1] + direction[1], total[2] + direction[2]];
-            },
-            [0, 0, 0],
-          );
-          const length = Math.hypot(sum[0], sum[1], sum[2]) || 1;
-          return {
-            target,
-            own,
-            direction: sum.map((value) => value / length),
-            package: own[0]?.part.package ?? 'unavailable',
-          };
-        });
-
-        const cells = [];
-        for (const ray of rays) {
-          ray.part.states.forEach((state, index) => {
-            cells.push({ ray, name: ray.part.name, state, shell: shells[index] });
-          });
-        }
-
-        let azimuth = -28 * degrees;
-        let elevation = 18 * degrees;
-        let width = 0;
-        let height = 0;
-        let radius = 0;
-        let centreX = 0;
-        let centreY = 0;
-        let picked = null;
-        let selected = null;
-        let hitBoxes = [];
-        let pulseStart = 0;
-        let pulseFrame = null;
-        let zoom = 1;
-
-        /** The radius the ball is drawn at, which the wheel moves between the bounds below. */
-        const fit = () => Math.min(width, height) * 0.44 * zoom;
-
-        /** One rotation, then the orthographic drop of the third axis. */
-        const project = (point) => {
-          const x = point[0] * Math.cos(azimuth) + point[2] * Math.sin(azimuth);
-          const z = -point[0] * Math.sin(azimuth) + point[2] * Math.cos(azimuth);
-          const y = point[1] * Math.cos(elevation) - z * Math.sin(elevation);
-          const depth = point[1] * Math.sin(elevation) + z * Math.cos(elevation);
-          return [centreX + radius * x, centreY - radius * y, depth];
-        };
-
-        // A cell is the point where its orbit and its axis meet: the axis is the projected ray to the
-        // part, and the orbit is the ring's projected ellipse, so the cell is the ellipse's intersection
-        // with that ray. The point is returned in the ring's own 3D frame, which also aims the click.
-        const ringOf = (cell) => {
-          const surface = project(at(cell.ray.latitude, cell.ray.longitude));
-          const phi = Math.atan2(surface[1] - centreY, surface[0] - centreX);
-          const shell = cell.shell;
-          const tilt = shell.index * 32 * degrees;
-          const ux = Math.cos(tilt);
-          const uz = Math.sin(tilt);
-          const r = shell.radius;
-          const e1 = project([r * ux, 0, r * uz]);
-          const e2 = project([0, r, 0]);
-          const v1x = e1[0] - centreX;
-          const v1y = e1[1] - centreY;
-          const v2x = e2[0] - centreX;
-          const v2y = e2[1] - centreY;
-          // cos(a) v1 + sin(a) v2 is parallel to the ray: A cos(a) + B sin(a) = 0.
-          const A = v1x * Math.sin(phi) - v1y * Math.cos(phi);
-          const B = v2x * Math.sin(phi) - v2y * Math.cos(phi);
-          let a = Math.atan2(-A, B);
-          const px = Math.cos(a) * v1x + Math.sin(a) * v2x;
-          const py = Math.cos(a) * v1y + Math.sin(a) * v2y;
-          if (px * Math.cos(phi) + py * Math.sin(phi) < 0) a += Math.PI;
-          return [Math.cos(a) * r * ux, Math.sin(a) * r, Math.cos(a) * r * uz];
-        };
-        const pointOf = (cell) => project(ringOf(cell));
-
-        // An axis runs from the centre to the canvas edge, and a ring is its own projected ellipse.
-        // Drawing and hit-testing read both from here, so a click lands on what the reader sees.
-        const rayEdge = (ray) => {
-          const surface = project(at(ray.latitude, ray.longitude));
-          const dx = surface[0] - centreX;
-          const dy = surface[1] - centreY;
-          const length = Math.hypot(dx, dy) || 1;
-          const ux = dx / length;
-          const uy = dy / length;
-          const reachX = Math.abs(ux) > 1e-6 ? width / 2 / Math.abs(ux) : Infinity;
-          const reachY = Math.abs(uy) > 1e-6 ? height / 2 / Math.abs(uy) : Infinity;
-          return { ux, uy, reach: Math.min(reachX, reachY) };
-        };
-
-        const ringPoints = (shell) => {
-          const tilt = shell.index * 32 * degrees;
-          const ux = Math.cos(tilt);
-          const uz = Math.sin(tilt);
-          const points = [];
-          for (let step = 0; step <= 96; step += 1) {
-            const angle = (step / 96) * Math.PI * 2;
-            points.push(
-              project([
-                Math.cos(angle) * shell.radius * ux,
-                Math.sin(angle) * shell.radius,
-                Math.cos(angle) * shell.radius * uz,
-              ]),
-            );
-          }
-          return points;
-        };
-
-        const strokePoints = (points) => {
-          context.beginPath();
-          points.forEach((point, index) => {
-            if (index === 0) context.moveTo(point[0], point[1]);
-            else context.lineTo(point[0], point[1]);
-          });
-        };
-
-        const strokeRay = (ray) => {
-          const { ux, uy, reach } = rayEdge(ray);
-          context.beginPath();
-          context.moveTo(centreX, centreY);
-          context.lineTo(centreX + ux * reach, centreY + uy * reach);
-        };
-
-        const outlinePoint = (point, size) => {
-          context.beginPath();
-          context.strokeRect(point[0] - size, point[1] - size, size * 2, size * 2);
-        };
-
-        const draw = () => {
-          context.setTransform(1, 0, 0, 1, 0, 0);
-          context.clearRect(0, 0, canvas.width, canvas.height);
-          const ratio = canvas.width / Math.max(width, 1);
-          context.setTransform(ratio, 0, 0, ratio, 0, 0);
-          hitBoxes = [];
-
-          // The shells. A sphere projects to a circle of its own radius whatever the camera does, so
-          // these hold their size and their label positions while everything inside turns.
-          // Each shell is one great circle, tilted a little further than the one inside it. Coplanar
-          // rings read as a disc; rings that cross read as nested spheres, which is what the nesting
-          // is. The silhouette is left out because it would hide the crossings.
-          shells.forEach((shell) => {
-            strokePoints(ringPoints(shell));
-            context.globalAlpha = 0.14 + 0.2 * shell.radius;
-            context.strokeStyle = ink;
-            context.lineWidth = 0.9;
-            context.stroke();
-          });
-
-          // The axes run from the centre to the canvas edge, so the space continues past the orbits
-          // instead of ending at a ball. The part's own point on the sphere is inside the silhouette,
-          // and its name stands at the edge, inside the canvas.
-          for (const ray of rays) {
-            const depth = project(at(ray.latitude, ray.longitude))[2];
-            strokeRay(ray);
-            context.strokeStyle = ink;
-            context.globalAlpha = 0.05 + 0.15 * Math.max(0, (depth + 1) / 2);
-            context.lineWidth = 0.8;
-            context.stroke();
-          }
-
-          // The cells, far ones first so a near mark always reads over a far one. The marks are the
-          // table's own: a filled square, a hollow square, and a crossed square, so one legend defines
-          // both readings of the space.
-          const dots = cells.map((cell) => ({ cell, point: pointOf(cell) })).sort((a, b) => a.point[2] - b.point[2]);
-          for (const { cell, point } of dots) {
-            const near = (point[2] + 1) / 2;
-            if (cell.state === 'established') {
-              const size = 4.2;
-              context.globalAlpha = 0.66 + 0.34 * near;
-              context.fillStyle = accent;
-              context.fillRect(point[0] - size, point[1] - size, size * 2, size * 2);
-            } else if (cell.state === 'impossible') {
-              const size = 3.8;
-              context.globalAlpha = 0.36 + 0.5 * near;
-              context.strokeStyle = ink;
-              context.lineWidth = 1.1;
-              context.strokeRect(point[0] - size, point[1] - size, size * 2, size * 2);
-              context.beginPath();
-              context.moveTo(point[0] - size, point[1] + size);
-              context.lineTo(point[0] + size, point[1] - size);
-              context.stroke();
-            } else {
-              const size = 3.4;
-              context.globalAlpha = 0.07 + 0.16 * near;
-              context.strokeStyle = ink;
-              context.lineWidth = 0.9;
-              context.strokeRect(point[0] - size, point[1] - size, size * 2, size * 2);
-            }
-          }
-
-          // A target is one axis. The bracket draws the fan of its parts at the surface, and the
-          // square on the axis is the package, which is the target's and not each part's. A reader
-          // who asks what a slot is gets the target on the readout.
-          for (const axis of axes) {
-            const tips = axis.own.map((ray) => project(at(ray.latitude, ray.longitude)));
-            if (tips.length > 1) {
-              context.beginPath();
-              context.moveTo(tips[0][0], tips[0][1]);
-              for (const tip of tips.slice(1)) context.lineTo(tip[0], tip[1]);
-              context.globalAlpha = 0.24;
-              context.strokeStyle = ink;
-              context.lineWidth = 0.9;
-              context.stroke();
-            }
-            // The package sits on the axis just inside the outer ring, between the last two shells,
-            // so it is read as the platform's own mark rather than as the outer kind's cell.
-            const point = project(axis.direction.map((value) => value * 0.93));
-            context.globalAlpha = 0.92;
-            if (axis.package === 'available') {
-              context.fillStyle = accent;
-              context.fillRect(point[0] - 3, point[1] - 3, 6, 6);
-            }
-          }
-
-          // What a click selected is drawn in the point colour. A cell names the orbit and the axis
-          // it sits on; an axis names its platform and lights that platform's cells; an orbit names
-          // its kind and lights the cells on it. The highlight blinks three times and then clears,
-          // and the camera stays where the click put it.
-          if (selected) {
-            const elapsed = performance.now() - pulseStart;
-            const settled = 600;
-            const beat = 600;
-            const blinking = elapsed >= settled && ((elapsed - settled) / beat) % 1 < 0.5;
-            const glow = blinking || elapsed < settled ? 1 : 0.08;
-
-            context.strokeStyle = accent;
-            context.globalAlpha = glow;
-            context.lineWidth = 1.6;
-
-            if (selected.type === 'cell') {
-              strokePoints(ringPoints(selected.cell.shell));
-              context.stroke();
-              context.lineWidth = 1.3;
-              strokeRay(selected.cell.ray);
-              context.stroke();
-              context.lineWidth = 1.2;
-              outlinePoint(pointOf(selected.cell), 9);
-              context.stroke();
-            } else if (selected.type === 'axis') {
-              strokeRay(selected.ray);
-              context.stroke();
-              context.lineWidth = 1.1;
-              for (const cell of cells) {
-                if (cell.ray !== selected.ray) continue;
-                outlinePoint(pointOf(cell), 9);
-                context.stroke();
-              }
-            } else {
-              strokePoints(ringPoints(selected.shell));
-              context.stroke();
-              context.lineWidth = 1.1;
-              for (const cell of cells) {
-                if (cell.shell !== selected.shell) continue;
-                outlinePoint(pointOf(cell), 9);
-                context.stroke();
-              }
-            }
-          }
-
-          // A part is named at the canvas edge, inside the frame. The name is white where the target
-          // has a package and dim where it has none, so the platforms the build reaches read at once
-          // against the ones it does not. A soft shadow keeps a name legible without an opaque box.
-          context.font = `500 10px ${mono}`;
-          context.textBaseline = 'middle';
-          const labels = rays.map((ray) => {
-            const surface = project(at(ray.latitude, ray.longitude));
-            const dx = surface[0] - centreX;
-            const dy = surface[1] - centreY;
-            const length = Math.hypot(dx, dy) || 1;
-            const ux = dx / length;
-            const uy = dy / length;
-            const reachX = Math.abs(ux) > 1e-6 ? width / 2 / Math.abs(ux) : Infinity;
-            const reachY = Math.abs(uy) > 1e-6 ? height / 2 / Math.abs(uy) : Infinity;
-            const reach = Math.min(reachX, reachY);
-            const tip = [centreX + ux * reach, centreY + uy * reach, surface[2]];
-            const name = ray.part.name;
-            const x = tip[0] - ux * 26;
-            const y = tip[1] - uy * 26;
-            const textWidth = context.measureText(name).width;
-            // The name sits inside its edge; a name that would still leave the canvas turns inward.
-            let left = ux < 0;
-            if (left && x + textWidth > width - 4) left = false;
-            if (!left && x - textWidth < 4) left = true;
-            return { name, x, y, textWidth, left, depth: surface[2], supported: ray.part.supported, ray };
-          });
-
-          labels.sort((a, b) => a.y - b.y);
-          const gap = 14;
-          const spanOf = (label) => [
-            label.left ? label.x : label.x - label.textWidth,
-            label.left ? label.x + label.textWidth : label.x,
-          ];
-          // Two names collide when their lines cross, whichever side each one turned to at the edge.
-          for (let pass = 0; pass < 2; pass += 1) {
-            for (let later = 1; later < labels.length; later += 1) {
-              const current = labels[later];
-              const [currentLeft, currentRight] = spanOf(current);
-              for (let earlier = 0; earlier < later; earlier += 1) {
-                const previous = labels[earlier];
-                const [previousLeft, previousRight] = spanOf(previous);
-                if (currentRight < previousLeft - 12 || currentLeft > previousRight + 12) continue;
-                if (current.y < previous.y + gap) current.y = previous.y + gap;
-              }
-            }
-          }
-          for (const label of labels) {
-            const y = Math.max(12, Math.min(height - 12, label.y));
-            const near = (label.depth + 1) / 2;
-            const alpha = label.supported ? 0.65 + 0.35 * near : 0.38 + 0.4 * near;
-            context.textAlign = label.left ? 'left' : 'right';
-            context.globalAlpha = alpha;
-            context.fillStyle = label.supported ? paper : ink;
-            // A soft ground shadow, not an opaque box, so the space stays visible behind the name.
-            context.shadowColor = ground;
-            context.shadowBlur = 4;
-            context.fillText(label.name, label.x, y);
-            hitBoxes.push({
-              subject: { type: 'axis', ray: label.ray },
-              x: label.left ? label.x : label.x - label.textWidth,
-              y: y - 9,
-              width: label.textWidth,
-              height: 18,
-            });
-            context.shadowBlur = 0;
-          }
-
-          // A ring names itself: the kind sits at the top of the ring, one label for each nested orbit,
-          // so the concentric rings are the legend and no line has to point at one. The label is held
-          // just right of the ring's top point, and the ground behind it lets the ring pass.
-          context.font = `500 10px ${mono}`;
-          context.textBaseline = 'middle';
-          shells.forEach((shell) => {
-            const top = project([0, shell.radius, 0]);
-            const label = shell.kind.label;
-            const x = centreX + 8;
-            const y = Math.max(10, Math.min(height - 10, top[1]));
-            context.textAlign = 'left';
-            context.globalAlpha = 0.9;
-            context.fillStyle = accent;
-            context.shadowColor = ground;
-            context.shadowBlur = 4;
-            context.fillText(label, x, y);
-            context.shadowBlur = 0;
-            hitBoxes.push({
-              subject: { type: 'orbit', shell },
-              x,
-              y: y - 9,
-              width: context.measureText(label).width,
-              height: 18,
-            });
-          });
-
-          // Hover marks the subject the readout already names, faintly, so what a click will do is
-          // visible before it is done.
-          if (picked) {
-            context.strokeStyle = accent;
-            context.globalAlpha = 0.45;
-            context.lineWidth = 1.1;
-            if (picked.type === 'cell') {
-              outlinePoint(pointOf(picked.cell), 8);
-              context.stroke();
-            } else if (picked.type === 'axis') {
-              strokeRay(picked.ray);
-              context.stroke();
-            } else {
-              strokePoints(ringPoints(picked.shell));
-              context.stroke();
-            }
-          }
-
-          context.globalAlpha = 1;
-        };
-
-        const resize = () => {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          width = host.clientWidth;
-          height = host.clientHeight;
-          canvas.width = Math.round(width * dpr);
-          canvas.height = Math.round(height * dpr);
-          centreX = width / 2;
-          centreY = height / 2;
-          radius = fit();
-          draw();
-        };
-
-        const stateOf = (ray, shell) => ray.part.states[shell.index];
-        const whereOf = (part) => part.target ?? part.note ?? '';
-        const nameOf = (shell) => shell.kind.name.toLowerCase();
-        const listOf = (items) =>
-          items.length <= 1
-            ? (items[0] ?? '')
-            : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
-        const packageOf = (part) =>
-          part.package === 'available' ? `trial build, ${part.ships} files` : 'no package';
-
-        const describeCell = (cell) => {
-          const state =
-            cell.state === 'established'
-              ? 'established'
-              : cell.state === 'impossible'
-                ? 'not possible here'
-                : 'not established yet';
-          return `${cell.name} \u00b7 ${whereOf(cell.ray.part)} \u00b7 ${cell.shell.kind.name} \u00b7 ${state} \u00b7 ${packageOf(cell.ray.part)}`;
-        };
-
-        // A platform is read across its orbits: what it verified, and on how many orbits nothing was
-        // recorded or nothing can be.
-        const describeAxis = (ray) => {
-          const part = ray.part;
-          const verified = shells.filter((shell) => stateOf(ray, shell) === 'established').map(nameOf);
-          const absent = shells.filter((shell) => stateOf(ray, shell) === 'absent').length;
-          const impossible = shells.filter((shell) => stateOf(ray, shell) === 'impossible').length;
-          const clauses = [
-            part.name,
-            whereOf(part),
-            verified.length ? `${listOf(verified)} verified` : 'no verification recorded',
-          ];
-          if (absent) clauses.push(`no evidence on ${absent}`);
-          if (impossible) clauses.push(`not possible on ${impossible}`);
-          clauses.push(packageOf(part));
-          return clauses.join(' \u00b7 ');
-        };
-
-        // An orbit is read across the platforms: how many verified it, and how many could not.
-        const describeOrbit = (shell) => {
-          const count = (state) => rays.filter((ray) => stateOf(ray, shell) === state).length;
-          const verified = count('established');
-          const absent = count('absent');
-          const impossible = count('impossible');
-          const clauses = [
-            shell.kind.name,
-            verified ? `${verified} of ${rays.length} parts verified` : 'no part verified yet',
-          ];
-          if (absent) clauses.push(`no evidence on ${absent}`);
-          if (impossible) clauses.push(`not possible on ${impossible}`);
-          return clauses.join(' \u00b7 ');
-        };
-
-        const describeSubject = (subject) =>
-          subject.type === 'cell'
-            ? describeCell(subject.cell)
-            : subject.type === 'axis'
-              ? describeAxis(subject.ray)
-              : describeOrbit(subject.shell);
-
-        const rest = () =>
-          `${cells.length} cells. Click a dot, an orbit, or an axis to read it. Drag to turn, scroll to zoom.`;
-
-        const segmentGap = (x, y, ux, uy, reach) => {
-          const along = Math.max(0, Math.min(reach, (x - centreX) * ux + (y - centreY) * uy));
-          // Inside the innermost ring every axis is within a few pixels of the centre, so an axis is
-          // only picked once the click is out on the field.
-          if (along < radius * 0.3) return Infinity;
-          return Math.hypot(x - (centreX + ux * along), y - (centreY + uy * along));
-        };
-
-        const pathGap = (x, y, points) => {
-          let best = Infinity;
-          for (let index = 1; index < points.length; index += 1) {
-            const [ax, ay] = points[index - 1];
-            const [bx, by] = points[index];
-            const dx = bx - ax;
-            const dy = by - ay;
-            const span = dx * dx + dy * dy || 1;
-            const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / span));
-            best = Math.min(best, Math.hypot(x - (ax + dx * t), y - (ay + dy * t)));
-          }
-          return best;
-        };
-
-        const subjectOf = (subject) => (subject ? (subject.cell ?? subject.ray ?? subject.shell) : null);
-
-        // A click names one of the three readings the space offers: a crossing, an axis, or an orbit.
-        // A name, a crossing, then a line, because that is the order they are read in.
-        const pickAt = (x, y) => {
-          let cell = null;
-          let cellDepth = -Infinity;
-          for (const candidate of cells) {
-            const point = pointOf(candidate);
-            if (Math.hypot(point[0] - x, point[1] - y) > 13) continue;
-            if (point[2] > cellDepth) {
-              cellDepth = point[2];
-              cell = candidate;
-            }
-          }
-          if (cell) return { type: 'cell', cell };
-
-          for (const box of hitBoxes) {
-            if (x < box.x - 2 || x > box.x + box.width + 2) continue;
-            if (y < box.y || y > box.y + box.height) continue;
-            return box.subject;
-          }
-
-          let axis = null;
-          let axisGap = 8;
-          for (const candidate of rays) {
-            const { ux, uy, reach } = rayEdge(candidate);
-            const gap = segmentGap(x, y, ux, uy, reach);
-            if (gap < axisGap) {
-              axisGap = gap;
-              axis = candidate;
-            }
-          }
-          let orbit = null;
-          let orbitGap = 8;
-          for (const candidate of shells) {
-            const gap = pathGap(x, y, ringPoints(candidate));
-            if (gap < orbitGap) {
-              orbitGap = gap;
-              orbit = candidate;
-            }
-          }
-          if (axis && (!orbit || axisGap <= orbitGap)) return { type: 'axis', ray: axis };
-          if (orbit) return { type: 'orbit', shell: orbit };
-          return null;
-        };
-
-        // A drag that lets go keeps turning and settles, so the ball answers a hand the way a physical
-        // object would. The motion is measured per move and decays; a reduced-motion reader gets none.
-        let dragging = null;
-        let spinning = null;
-        let turning = null;
-        const still = () => {
-          if (spinning !== null) cancelAnimationFrame(spinning);
-          if (turning !== null) cancelAnimationFrame(turning);
-          spinning = null;
-          turning = null;
-        };
-
-        const dropFocus = () => {
-          if (pulseFrame !== null) cancelAnimationFrame(pulseFrame);
-          pulseFrame = null;
-          selected = null;
-        };
-        const spin = (azimuthSpeed, elevationSpeed) => {
-          if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-          if (Math.hypot(azimuthSpeed, elevationSpeed) < 0.00025) return;
-          let previous = performance.now();
-          const step = (now) => {
-            const elapsed = Math.min(now - previous, 32);
-            previous = now;
-            azimuth += azimuthSpeed * elapsed;
-            elevation = Math.max(-85 * degrees, Math.min(85 * degrees, elevation + elevationSpeed * elapsed));
-            const decay = Math.exp(-elapsed / 220);
-            azimuthSpeed *= decay;
-            elevationSpeed *= decay;
-            draw();
-            spinning = Math.hypot(azimuthSpeed, elevationSpeed) > 0.00008 ? requestAnimationFrame(step) : null;
-          };
-          spinning = requestAnimationFrame(step);
-        };
-
-        // A rotation to a stated azimuth and elevation, eased over 420ms, so a click on a cell
-        // brings it to the centre. The view stays there; only the highlight is cleared afterwards.
-        const turnTo = (targetAzimuth, targetElevation) => {
-          if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-            azimuth = targetAzimuth;
-            elevation = targetElevation;
-            draw();
-            return;
-          }
-          const startAzimuth = azimuth;
-          const startElevation = elevation;
-          const started = performance.now();
-          if (turning !== null) cancelAnimationFrame(turning);
-          const step = (now) => {
-            const t = Math.min((now - started) / 420, 1);
-            const ease = 1 - Math.pow(1 - t, 3);
-            azimuth = startAzimuth + (targetAzimuth - startAzimuth) * ease;
-            elevation = startElevation + (targetElevation - startElevation) * ease;
-            draw();
-            turning = t < 1 ? requestAnimationFrame(step) : null;
-          };
-          turning = requestAnimationFrame(step);
-        };
-
-        const focusOn = (cell) => {
-          still();
-          const [px, py, pz] = ringOf(cell);
-          const horizontal = Math.hypot(px, pz) || 1;
-          let targetAzimuth = Math.atan2(-px, pz);
-          targetAzimuth += Math.round((azimuth - targetAzimuth) / (Math.PI * 2)) * Math.PI * 2;
-          const targetElevation = Math.max(-85 * degrees, Math.min(85 * degrees, Math.atan2(py, horizontal)));
-          turnTo(targetAzimuth, targetElevation);
-        };
-
-        canvas.addEventListener('pointerdown', (event) => {
-          still();
-          dropFocus();
-          dragging = {
-            x: event.clientX,
-            y: event.clientY,
-            azimuth,
-            elevation,
-            lastX: event.clientX,
-            lastY: event.clientY,
-            lastAt: event.timeStamp || performance.now(),
-            azimuthSpeed: 0,
-            elevationSpeed: 0,
-          };
-          canvas.style.cursor = 'grabbing';
-          canvas.setPointerCapture(event.pointerId);
-        });
-
-        canvas.addEventListener('pointermove', (event) => {
-          if (dragging) {
-            const now = event.timeStamp || performance.now();
-            const elapsed = Math.max(now - dragging.lastAt, 1);
-            dragging.azimuthSpeed = (-(event.clientX - dragging.lastX) * 0.008) / elapsed;
-            dragging.elevationSpeed = ((event.clientY - dragging.lastY) * 0.006) / elapsed;
-            dragging.lastX = event.clientX;
-            dragging.lastY = event.clientY;
-            dragging.lastAt = now;
-            azimuth = dragging.azimuth - (event.clientX - dragging.x) * 0.008;
-            const next = dragging.elevation + (event.clientY - dragging.y) * 0.006;
-            elevation = Math.max(-85 * degrees, Math.min(85 * degrees, next));
-            picked = null;
-            readout.textContent = rest();
-            draw();
-            return;
-          }
-          const under = pickAt(event.offsetX, event.offsetY);
-          canvas.style.cursor = under ? 'pointer' : 'grab';
-          const changed = subjectOf(under) !== subjectOf(picked);
-          picked = under;
-          if (changed) {
-            readout.textContent = under ? describeSubject(under) : rest();
-            draw();
-          }
-        });
-
-        // A wheel over the ball scales it rather than scrolling the page: the page scroll stays on the
-        // block above and below, which is where a reader expects it.
-        canvas.addEventListener(
-          'wheel',
-          (event) => {
-            event.preventDefault();
-            still();
-            dropFocus();
-            zoom = Math.max(0.6, Math.min(2, zoom * (event.deltaY < 0 ? 1.08 : 1 / 1.08)));
-            radius = fit();
-            picked = null;
-            draw();
-          },
-          { passive: false },
-        );
-
-        const release = (event) => {
-          const motion = dragging ? [dragging.azimuthSpeed, dragging.elevationSpeed] : null;
-          dragging = null;
-          canvas.style.cursor = 'grab';
-          if (canvas.hasPointerCapture?.(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
-          if (motion) spin(motion[0], motion[1]);
-        };
-        canvas.addEventListener('pointerup', (event) => {
-          const start = dragging;
-          const moved = start ? Math.hypot(event.clientX - start.x, event.clientY - start.y) : 0;
-          release(event);
-          if (!start || moved >= 4) return;
-          const hit = pickAt(event.offsetX, event.offsetY);
-          if (!hit) {
-            dropFocus();
-            picked = null;
-            readout.textContent = rest();
-            draw();
-            return;
-          }
-          picked = hit;
-          selected = hit;
-          pulseStart = performance.now();
-          if (pulseFrame !== null) cancelAnimationFrame(pulseFrame);
-          const blink = () => {
-            const elapsed = performance.now() - pulseStart;
-            draw();
-            if (elapsed < 2400) {
-              pulseFrame = requestAnimationFrame(blink);
-              return;
-            }
-            pulseFrame = null;
-            selected = null;
-            draw();
-          };
-          pulseFrame = requestAnimationFrame(blink);
-          readout.textContent = describeSubject(hit);
-          if (hit.type === 'cell') focusOn(hit.cell);
-        });
-        canvas.addEventListener('pointercancel', release);
-        canvas.addEventListener('pointerleave', () => {
-          if (!dragging && !turning) {
-            canvas.style.cursor = '';
-            if (picked) {
-              picked = null;
-              readout.textContent = rest();
-              draw();
-            }
-          }
-        });
-
-        if ('ResizeObserver' in window) new ResizeObserver(resize).observe(host);
-        resize();
-      })();
-    </script>
+    <p class="note">
+      The evidence recorded per part and kind is the coverage space. <a href="/coverage/">Read the coverage space</a>.
+    </p>
   </section>
 
   <section class="section">
@@ -1338,12 +459,6 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     min-inline-size: 3rem;
   }
 
-  .matrix .cell {
-    inline-size: 1.6rem;
-    padding-inline-end: 0.5rem;
-    text-align: left;
-  }
-
   /* A page that states the cell it evidences links back here, so a row is an address of its own. */
   .matrix .row-part {
     scroll-margin-block-start: calc(var(--bar) + 1rem);
@@ -1353,40 +468,13 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     background: color-mix(in srgb, var(--accent) 8%, transparent);
   }
 
-  /* A mark with a page behind it reads as a link: the ring is the affordance at rest, and the tint
-     on hover confirms the target. The box is wider than the mark, so the negative margin keeps
-     every square on one line down the column. */
-  .matrix .cell__link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: 1.35rem;
-    block-size: 1.35rem;
-    margin: -0.315rem 0 -0.315rem -0.315rem;
-    border-radius: 3px;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
-    text-decoration: none;
-  }
-
-  .matrix .cell__link:hover,
-  .matrix .cell__link:focus-visible {
-    box-shadow: inset 0 0 0 1px var(--accent);
-    background: color-mix(in srgb, var(--accent) 14%, transparent);
-  }
-
-  .matrix .cell__link:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
   .matrix .ships {
     max-inline-size: 18rem;
     font-size: 0.86em;
     color: var(--fg-3);
   }
 
-  /* The artifact list is a column on a wide screen and a line under the target on a narrow one,
-     where the six verification columns are what the table is for. */
+  /* The artifact list is a column on a wide screen and a line under the target on a narrow one. */
   .matrix .row-ships {
     display: none;
   }
@@ -1408,40 +496,6 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     padding-inline-end: 0.6rem;
   }
 
-  .sphere {
-    position: relative;
-    inline-size: min(100%, 52rem);
-    /* A square, so the ball is bounded by the measure rather than by the viewport height, which is
-       what makes it fit the width at every size. */
-    block-size: auto;
-    aspect-ratio: 1;
-    margin-inline: auto;
-    margin-block: 1.5rem 1rem;
-    /* A vertical swipe still scrolls the page; a sideways drag is what turns the space. */
-    touch-action: pan-y;
-  }
-
-  .sphere canvas {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    cursor: grab;
-  }
-
-  .sphere canvas:active {
-    cursor: grabbing;
-  }
-
-  .sphere__readout {
-    margin: 0 auto 1.75rem;
-    min-block-size: 2.6em;
-    font-family: var(--mono);
-    font-size: 0.78em;
-    color: var(--fg-3);
-    text-align: center;
-    max-inline-size: 60ch;
-  }
-
   .mark {
     display: inline-block;
     inline-size: 0.72rem;
@@ -1452,11 +506,6 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
 
   .mark--done {
     background: var(--accent);
-  }
-
-  .mark--dim {
-    background: var(--bg-2);
-    box-shadow: inset 0 0 0 1px var(--line-2);
   }
 
   /* A cell the part cannot carry is struck through rather than left hollow, so it is not read as a
@@ -1471,40 +520,6 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
       var(--fg-3) calc(50% + 0.5px),
       transparent calc(50% + 0.5px)
     );
-  }
-
-  /* The ring is the difference between a mark a reader can open and one they can only read, so the
-     legend draws it on a filled mark and the cell draws it around the link. */
-  .mark--ring {
-    outline: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-    outline-offset: 1.5px;
-    border-radius: 2px;
-  }
-
-  /* The legend is two rows of the same register: the marks a cell can carry, then the artifact
-     headings the Ships columns use. A row wraps rather than widening the page. */
-  .marks__key {
-    max-inline-size: 52rem;
-    margin: 2rem auto 0;
-    font-family: var(--mono);
-    font-size: 0.72em;
-    color: var(--fg-3);
-  }
-
-  .marks__row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.4rem 1.5rem;
-    margin: 0;
-  }
-
-  .marks__item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-inline-size: 0;
   }
 
   /* The six names are the orbits; their one-line meanings sit in a two-column, three-row
@@ -1632,11 +647,6 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
       overflow-wrap: break-word;
     }
 
-    .matrix .cell {
-      inline-size: 1.1rem;
-      padding-inline-end: 0.3rem;
-    }
-
     .matrix th[scope='rowgroup'],
     .matrix th[scope='row'],
     .matrix .row-group th {
@@ -1655,10 +665,6 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
       grid-template-columns: 1fr;
     }
 
-    .marks__row {
-      justify-content: flex-start;
-      gap: 0.5rem 1rem;
-    }
 
     .ready {
       grid-template-columns: 1fr;

@@ -2,6 +2,7 @@
 // The lattice the coverage export states: one row a part, one column a kind of evidence, one cell the
 // state of that pair. A cell that a record cites opens the record below it. Nothing here is scored.
 import corpus from '../data/corpus.json';
+import { getDeclarations } from '../data/declarations';
 import Shell from '../layouts/Shell.astro';
 
 interface Kind {
@@ -48,6 +49,7 @@ const coverage = corpus.coverage as unknown as {
 const kinds = coverage.kinds;
 const parts = coverage.parts;
 const counts = coverage.counts;
+const declarations = await getDeclarations();
 
 const records = new Map<string, CorpusRecord>(
   (corpus.records as unknown as CorpusRecord[]).map((record) => [record.key, record]),
@@ -173,9 +175,16 @@ const slug = (key: string) => anchorOf(key);
                     part.cells.find((entry) => entry.kind === kind.key) ??
                     ({ kind: kind.key, state: 'absent' } as Cell);
                   const key = cell.records?.[0];
+                  const declared = declarations.get(`${part.id}:${kind.key}`);
+                  const href = declared?.href ?? (key ? `#${slug(key)}` : null);
                   const mark = (
                     <span
-                      class:list={['mark', `mark--${cell.state}`, cell.provisional && 'mark--provisional']}
+                      class:list={[
+                        'mark',
+                        `mark--${cell.state}`,
+                        cell.provisional && 'mark--provisional',
+                        declared && 'mark--linked',
+                      ]}
                       aria-hidden="true"
                     />
                   );
@@ -185,8 +194,8 @@ const slug = (key: string) => anchorOf(key);
                       title={`${part.name}, ${kind.name}: ${stateText(cell)}`}
                       data-state={cell.state}
                     >
-                      {key ? (
-                        <a class="lattice__link" href={`#${slug(key)}`} aria-label={`${part.name}: open the record`}>
+                      {href ? (
+                        <a class="lattice__link" href={href} aria-label={`${part.name}: open the run`}>
                           {mark}
                         </a>
                       ) : (
@@ -206,7 +215,8 @@ const slug = (key: string) => anchorOf(key);
     </div>
 
     <ul class="marks">
-      <li><span class="mark mark--established" aria-hidden="true" /> established by a record</li>
+      <li><span class="mark mark--established mark--linked" aria-hidden="true" /> established, opens its run</li>
+      <li><span class="mark mark--established" aria-hidden="true" /> established, record below</li>
       <li><span class="mark mark--established mark--provisional" aria-hidden="true" /> provisional, no record yet</li>
       <li><span class="mark mark--absent" aria-hidden="true" /> absent</li>
       <li><span class="mark mark--impossible" aria-hidden="true" /> impossible</li>
@@ -397,6 +407,11 @@ const slug = (key: string) => anchorOf(key);
   .mark--provisional {
     background: transparent;
     border: 1px solid var(--ok);
+  }
+
+  .mark--linked {
+    outline: 1px solid var(--ok);
+    outline-offset: 2px;
   }
 
   .mark--absent {
