@@ -8,6 +8,7 @@ import type { Artifact } from './artifacts';
 import type { Surface } from './surfaces';
 import type { Platform } from './taxonomy';
 import { warn } from './warn';
+import corpus from './corpus.json';
 
 export interface PropertyLine {
   /** The name a document writes in `ktma.line`. */
@@ -18,50 +19,13 @@ export interface PropertyLine {
   states: string;
 }
 
-export const properties: PropertyLine[] = [
-  {
-    id: 'record-on-the-machine',
-    title: 'The record lives on the machine',
-    states:
-      'A part with no operating system over it writes its record into its own flash, and the boot after it reads every record back by the address it was written at, with no host in the loop.',
-  },
-  {
-    id: 'medium-survives-the-cut',
-    title: 'The medium survives the cut',
-    states:
-      'The rail is cut in the middle of a write and the volume opens; nothing appears at an address the writer did not put there, and a reader who never held the device answers from the bytes it left.',
-  },
-  {
-    id: 'second-reader',
-    title: 'The set is proved by a second reader',
-    states:
-      'A party holding only what the machine printed recomputes every value by another arithmetic, and refuses a set whose total cannot tell one file from another.',
-  },
-  {
-    id: 'cost-stays-flat',
-    title: 'Cost stays flat as the volume grows',
-    states:
-      'The read follows the depth of the coordinate rather than the size of the volume, measured from a thousand records to a million.',
-  },
-  {
-    id: 'attaches-to-what-a-team-ships',
-    title: 'The layer attaches to what a team ships',
-    states:
-      'The record layer arrives as a header and one partition. The drivers, the scheduler and the certificate of the platform stay where they are, and the layer takes none of them.',
-  },
-  {
-    id: 'cockpit-over-the-record',
-    title: 'The cockpit over the record',
-    states:
-      'A fleet, a cell and the people running them are read in one space, and every step, reading and reach resolves at one address.',
-  },
-  {
-    id: 'the-assembly-is-the-check',
-    title: 'The assembly is the check',
-    states:
-      'Every artifact in a build passes the check its own tool runs, and the assembled device can still make no sense. What holds is one invariant every layer answers, read back from the part.',
-  },
-];
+
+/** The lines the corpus declares, in the order the register draws them. */
+export const properties: PropertyLine[] = (corpus.properties ?? []).map((line) => ({
+  id: line.id,
+  title: line.title,
+  states: line.states,
+}));
 
 /** A line's demonstrations, resolved to the entries the center draws. */
 export interface PlacedLine extends Omit<PropertyLine, 'evidence'> {

@@ -12,8 +12,7 @@
 // record that is about 8.7M records, so 10M is not a volume this engine can hold: the ladder
 // ends at a million and the ceiling is stated rather than drawn.
 
-import corpus from './corpus-bench.json';
-import corpusValues from './corpus-values.json';
+import corpus from './corpus.json';
 
 /**
  * One entry per subject: the record's own fields, and the payload as the run wrote it. The export declares no shape,
@@ -87,7 +86,7 @@ const entries = corpus.bench as unknown as Entry<unknown>[];
  * A page and the board take the same file, so two renderings of one document cannot state two numbers. A name the
  * document asks for and the export does not compute is caught where the values are written, not in a page.
  */
-export const values: Record<string, string> = corpusValues.documents.bench;
+export const values: Record<string, string> = corpus.values.bench;
 
 /** The record this page draws. */
 const measured = entries.find((entry) => entry.subject === 'volume-sweep')! as Entry<{ volumes: VolumeRow[] }>;

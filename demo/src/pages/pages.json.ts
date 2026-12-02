@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getArtifacts, getSurfaces } from '../data/source';
-import digest from '../data/corpus-digest.txt?raw';
+import corpus from '../data/corpus.json';
 
 /**
  * The pages this site published, as the list another surface navigates by.
@@ -35,7 +35,7 @@ export const GET: APIRoute = async () => {
     })),
   ];
 
-  return new Response(JSON.stringify({ digest: digest.trim(), pages }), {
+  return new Response(JSON.stringify({ digest: corpus.digest, pages }), {
     headers: {
       'content-type': 'application/json; charset=utf-8',
       // A public index, read by the center on another origin.

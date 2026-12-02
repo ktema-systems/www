@@ -7,7 +7,9 @@
 // call. Every number and every mark is read from the coverage export, which is generated from the
 // declaration and cites its records; nothing here is typed in.
 import Shell from '../layouts/Shell.astro';
-import coverage from '../data/coverage.json';
+import corpus from '../data/corpus.json';
+
+const coverage = corpus.coverage;
 import { getArtifacts } from '../data/source';
 
 const contact = 'mailto:demo@ktema.systems';

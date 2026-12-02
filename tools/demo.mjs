@@ -193,7 +193,7 @@ function sourceOf() {
   rmSync(into, { recursive: true, force: true });
   mkdirSync(into, { recursive: true });
   say(`corpus: fetching ${url}`);
-  for (const name of ['bench.json', 'corpus.json', 'runs.json', 'values.json', 'coverage.json', 'digest']) {
+  for (const name of ['records.json', 'bench.json', 'runs.json', 'values.json', 'coverage.json', 'corpus.json', 'digest']) {
     if (!fetchFile(`${url}/${name}`, join(into, name))) fail(`${url}/${name} did not answer`);
   }
   // The index sits at the repository root rather than under export/, and it is
@@ -254,7 +254,7 @@ function indexOf(url) {
  * state a run nobody made.
  */
 function digestOf(directory) {
-  const names = ['bench.json', 'corpus.json', 'runs.json', 'values.json', 'coverage.json'];
+  const names = ['records.json', 'bench.json', 'runs.json', 'values.json', 'coverage.json'];
   const lines = names.map((name) => {
     const file = join(directory, name);
     if (!existsSync(file)) fail(`${file} is missing: the export states its files and its digest`);
@@ -415,11 +415,9 @@ function show() {
  */
 function pairs() {
   return [
-    ['bench.json', 'demo/src/data/corpus-bench.json'],
+    // The corpus is one document: the records, the measurements, the values a document asks for, the coverage
+    // lattice and the documents themselves. A renderer that reads it reads the same rows another renderer does.
     ['corpus.json', 'demo/src/data/corpus.json'],
-    ['values.json', 'demo/src/data/corpus-values.json'],
-    ['coverage.json', 'demo/src/data/coverage.json'],
-    ['digest', 'demo/src/data/corpus-digest.txt'],
     // The hub's own index, which is where the artifacts it states by reference are
     // named. A page that lists them reads this rather than walking the repository.
     ['index.json', 'demo/src/data/hub-index.json'],
