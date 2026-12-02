@@ -1,43 +1,43 @@
 ---
 import ProductPage from '../layouts/ProductPage.astro';
 
-// The project's page, on the same shell as the other product pages. The project is in
-// development, so the page states what it is and no commercial claim.
+// The project's page, on the same shell as the other product pages. The copy uses the
+// contract's vocabulary: witness, proof, record, cell, citation.
 const blocks = [
   {
     id: 'record',
     label: 'The record',
-    title: 'What a run establishes, at its own address',
-    lede: 'A run states what it set out to establish, and Dokime records the verdict where that run can be found again.',
+    title: 'What a run establishes',
+    lede: 'A run states what it set out to establish. Dokime records the verdict at an address, and a reader re-derives that address to check the record.',
     rows: [
-      { k: 'The run', v: 'A check, a measurement, or a board session, with the artifact it ran and the environment it ran in.' },
-      { k: 'The address', v: 'Derived from the run itself, so the same run lands at the same address on any machine.' },
+      { k: 'The run', v: 'A recording, the command that reproduces it, and the cells it is for.' },
+      { k: 'The address', v: 'Derived from the run, so the same run lands at the same address on any machine.' },
       { k: 'The verdict', v: 'What the run established, carried beside the address rather than folded into it.' },
-      { k: 'The reader', v: 'Recomputes the address and checks the verdict without the tool that wrote the record.' },
+      { k: 'The citation', v: 'The cell names the record that establishes it, and the export points at that record.' },
     ],
-    note: 'The record is portable, and it stands on its own.',
+    note: 'A record is a proof when a machine can check it. A recording that only a person can watch remains a witness.',
   },
   {
     id: 'station',
     label: 'The station',
-    title: 'A verification oracle, not only a bench',
-    lede: 'Dokime runs as an integrated edge test station, and the station is the input to an oracle: the records it produces answer across parts, platforms, media, and the scenario combinations its functional specification defines.',
+    title: 'An edge test station',
+    lede: 'Dokime runs as an integrated edge test station. It exercises a device across the parts and media it meets, and across the scenario combinations its functional specification defines. The corpus it produces is a verification oracle, read across runs.',
     rows: [
       { k: 'The bench', v: 'A device is attached, exercised, and recorded in one place.' },
-      { k: 'Platforms', v: 'From bare metal to a host, one run shape across the platform classes.' },
-      { k: 'Media', v: 'The link, the bus, the block device, and the flash are exercised as their own evidence.' },
-      { k: 'Scenarios', v: 'The combinations its functional specification defines, not the features one at a time.' },
-      { k: 'The oracle', v: 'The records answer across devices and time, not only for the unit on the bench.' },
+      { k: 'Parts', v: 'A SoC, an MCU, an FPGA, or a hosted target.' },
+      { k: 'Media', v: 'A radio link, a bus, a block device, or a NOR flash.' },
+      { k: 'Scenarios', v: "The combinations a device's functional specification defines, not the features one at a time." },
+      { k: 'The corpus', v: 'The records answer across runs. The corpus is the verification oracle.' },
     ],
-    note: 'The bench produces the record; the oracle is the record read across every run the station has kept.',
+    note: 'The station produces the runs; the corpus records them; a cell cites the record that establishes it.',
   },
   {
     id: 'status',
     label: 'Status',
-    title: 'In development',
+    title: 'Documentation first',
     prose: [
-      'Dokime is a project of its own. The record and the station are being built together.',
-      'The page states what the project is, and will state more when the first station is ready.',
+      'The contract, the lattice, and the generalization gate are written.',
+      'The implementation is not in the repository yet.',
     ],
   },
 ];
@@ -46,16 +46,16 @@ const blocks = [
 <ProductPage
   name="Dokime"
   href="/dokime"
-  title="Evidence, at an address."
+  title="Evidence a machine can check."
   subline="A run becomes a record another machine can check."
-  description="Dokime is the evidence engine for declared spaces: an integrated edge test station whose records form a verification oracle across parts, platforms, media, and the scenario combinations a functional specification defines."
-  lede="Dokime turns a run into a record at an address a machine can check, and runs as an integrated edge test station whose records form a verification oracle across parts, platforms, media, and the scenario combinations its functional specification defines."
-  body="The bench produces the record; the oracle is the record read across every run."
+  description="Dokime is the assurance layer for declared spaces: an edge test station whose records form a verification oracle."
+  lede="Dokime records what a run establishes, at an address another machine can check. It also runs as an edge test station across parts and media, and exercises the scenario combinations a device's functional specification defines."
+  body="The station produces the runs. The corpus records them. A cell cites the record that establishes it."
   blocks={blocks}
   note="In development."
   contact={{
-    title: 'A project of its own',
-    lede: 'Dokime is in development, and the record and the station are being built together.',
-    body: 'The project is not open yet.',
+    title: 'Dokime is in development',
+    lede: 'The contract and the lattice are written. The implementation is not in the repository yet.',
+    body: 'The project is not open.',
   }}
 />
