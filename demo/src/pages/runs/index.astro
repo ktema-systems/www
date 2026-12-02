@@ -22,8 +22,8 @@ if (!collection) throw new Error('the runs collection is not declared, or no ite
 >
   <header class="page__head">
     <h1>{collection.title}</h1>
-    <p class="lede">{collection.summary}</p>
     <Relations lines={collection.lines} cells={collection.cells} />
+    <p class="lede">{collection.summary}</p>
   </header>
 
   <ul class="runs">

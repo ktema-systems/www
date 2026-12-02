@@ -671,62 +671,38 @@ h1 {
 
 .page__head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 12px 32px;
-  align-items: start;
   justify-items: start;
+  gap: 12px;
   margin-bottom: 24px;
 }
 
-.page__head > * {
-  grid-column: 1;
-}
-
-/* The axes a page belongs to sit in the head's right column, small and out of the reading path. */
-.page__head > .relations {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: end;
-  align-self: start;
-  display: grid;
-  gap: 4px;
+/* The two axes a page states, in one row under its tags. */
+.relations {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
   margin: 0;
-  max-inline-size: 34ch;
   font-family: var(--mono);
   font-size: 11px;
   line-height: 1.45;
   color: var(--fg-3);
-  text-align: right;
 }
 
-.page__head > .relations p {
-  margin: 0;
-}
-
-.page__head > .relations a {
+.relations a {
   color: var(--fg-3);
   text-decoration: none;
   border-bottom: 1px solid var(--line-2);
 }
 
-.page__head > .relations a:hover,
-.page__head > .relations a:focus-visible {
+.relations a:hover,
+.relations a:focus-visible {
   color: var(--accent);
   border-bottom-color: var(--accent);
 }
 
-@media (max-width: 700px) {
-  .page__head {
-    grid-template-columns: 1fr;
-  }
-
-  .page__head > .relations {
-    grid-column: 1;
-    grid-row: auto;
-    justify-self: start;
-    max-inline-size: none;
-    text-align: left;
-  }
+.relations__sep {
+  color: var(--line-2);
 }
 
 .artifact__title {

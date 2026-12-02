@@ -1,6 +1,6 @@
 ---
-// The two axes a page belongs to, in one place: the properties it holds and the build-space cells it
-// evidences. Both come from ids the page states or its record carries, so no page writes the text.
+// The two axes a page states, in one row under its tags: the property it holds and the build-space
+// cells it evidences. Both come from ids the page states or its record carries.
 import { lineOf } from '../data/properties';
 import type { CellTarget } from '../data/artifacts';
 
@@ -19,33 +19,20 @@ const resolved = ids
 
 {
   (resolved.length > 0 || cells.length > 0) && (
-    <div class="relations">
-      {resolved.length > 0 && (
-        <p>
-          Properties:{' '}
-          {resolved.map((line, index) => (
-            <>
-              {index > 0 && ', '}
-              <a href={`/properties/#${line.id}`} title={line.title}>
-                <code>{line.id}</code>
-              </a>
-            </>
-          ))}
-        </p>
+    <p class="relations">
+      {resolved.map((line) => (
+        <a href={`/properties/#${line.id}`} title={line.title}>
+          <code>{line.id}</code>
+        </a>
+      ))}
+      {resolved.length > 0 && cells.length > 0 && (
+        <span class="relations__sep" aria-hidden="true">|</span>
       )}
-      {cells.length > 0 && (
-        <p>
-          Build Space:{' '}
-          {cells.map((cell, index) => (
-            <>
-              {index > 0 && ', '}
-              <a href={`/build/#part-${cell.part}`}>
-                <code>{cell.part}</code>/<code>{cell.cell}</code>
-              </a>
-            </>
-          ))}
-        </p>
-      )}
-    </div>
+      {cells.map((cell) => (
+        <a href={`/build/#part-${cell.part}`}>
+          <code>{cell.part}/{cell.cell}</code>
+        </a>
+      ))}
+    </p>
   )
 }

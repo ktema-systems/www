@@ -38,6 +38,7 @@ const demonstration = note.demonstration
         <span class="product-tag">{name}</span>
       ))}
     </span>
+    <Relations line={demonstration?.line} cells={demonstration?.establishes} />
     {
       note.date && (
         <time class="note__date" datetime={note.date}>
@@ -45,7 +46,6 @@ const demonstration = note.demonstration
         </time>
       )
     }
-    <Relations line={demonstration?.line} cells={demonstration?.establishes} />
   </header>
 
   <article class="note">
