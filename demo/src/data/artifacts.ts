@@ -8,7 +8,7 @@
 // address, because an entry with no address would still be a page.
 
 import { warn } from './warn';
-import { isText, pageDocuments, runDocuments, runName, strings, text, type Document } from './documents';
+import { isText, runName, strings, text, type Document } from './documents';
 import { KINDS, categoryOf, isCategory, type ArtifactKind, type Category } from './kinds';
 import { recordOf, type RecordEntry } from './records';
 import type { Platform } from './taxonomy';
@@ -20,28 +20,6 @@ export type { ArtifactKind } from './kinds';
 export interface CellTarget {
   part: string;
   cell: string;
-}
-
-/** A recorded run of the engine: a page of its own, a still, and the video its page plays with native controls. */
-export interface Recording {
-  /** The run's address: `/runs/<id>`. */
-  id: string;
-  label: string;
-  detail: string;
-  /** The prose its page carries. Paragraphs are separated by a blank line. */
-  body: string;
-  /** The command that produced the recording. */
-  command: string;
-  /** Where the recording can be replayed. */
-  href: string;
-  poster: string;
-  posterAlt: string;
-  /** The corpus record this recording is evidence of, where the volume holds one. */
-  record?: RecordEntry;
-  /** The recording as a video, so a reader can pause it, resume it, and scrub through the run. */
-  video: string;
-  /** The build-space cells this run is the evidence for. */
-  establishes?: CellTarget[];
 }
 
 export interface ArtifactFact {
@@ -85,8 +63,14 @@ export interface Artifact {
   establishes?: CellTarget[];
   /** Where the page stands in the grid: the document's `ktma.order`. */
   order: number;
-  /** For a `runs` artifact: the runs it lists. */
-  recordings?: Recording[];
+  /** How the site places it: a page in the grid, or a recorded run under `/runs`. */
+  place: 'grid' | 'run';
+  /** The corpus record this item is evidence of, where the volume holds one. */
+  record?: RecordEntry;
+  /** A run's command, and where its recording can be replayed. */
+  command?: string;
+  href?: string;
+  video?: string;
   /** The long form of a page, as Markdown, where a summary is not enough. */
   body?: string;
   /** The numbers the page states, in the order it states them. */
@@ -98,7 +82,7 @@ const isKind = (value: unknown): value is ArtifactKind => KINDS.includes(value a
 /** The subject a page is the record of: the id it states, or the file it is named by. */
 function subjectOf(document: Document): string {
   const stated = document.ktma.id;
-  return isText(stated) ? stated.trim() : document.id;
+  return isText(stated) ? stated.trim() : runName(document.id);
 }
 
 /** The build-space cells a page is the run for, read from the record its subject names.
@@ -131,32 +115,7 @@ function skip(document: Document, reason: string): undefined {
   return undefined;
 }
 
-function recordingOf(document: Document): Recording | undefined {
-  const run = document.ktma;
-  for (const key of ['command', 'href', 'poster', 'posterAlt', 'video'] as const) {
-    if (!isText(run[key])) {
-      warn(`[runs] ${document.path}: ktma.${key} is missing; the run is not drawn`);
-      return undefined;
-    }
-  }
-  const record = recordOf(runName(document.id));
-  const targets = targetsOf(runName(document.id));
-  return {
-    id: runName(document.id),
-    label: document.title,
-    detail: record?.claim ?? document.description,
-    body: document.body,
-    command: run.command as string,
-    href: run.href as string,
-    poster: run.poster as string,
-    posterAlt: run.posterAlt as string,
-    video: run.video as string,
-    record,
-    establishes: targets.length ? targets : undefined,
-  };
-}
-
-function artifactOf(document: Document, runs: Map<string, Document>, liveSource?: string): Artifact | undefined {
+function artifactOf(document: Document, liveSource?: string): Artifact | undefined {
   const artifact = document.ktma;
   if (!isKind(artifact.kind)) {
     return skip(
@@ -165,19 +124,12 @@ function artifactOf(document: Document, runs: Map<string, Document>, liveSource?
     );
   }
   const statement = text(artifact.claim) ?? document.description;
-  const source = text(artifact.source);
+  // A run states where it replays in `video` or `href`; a page states `source`.
+  const source = text(artifact.source) ?? text(artifact.video) ?? text(artifact.href);
   if (!source) return skip(document, 'ktma.source is missing');
 
-  const recordings: Recording[] = [];
-  for (const id of strings(artifact.recordings)) {
-    const run = runs.get(id);
-    if (!run) {
-      warn(`[artifacts] ${document.path}: lists /runs/${id}, which has no document; the run is left out`);
-      continue;
-    }
-    const recording = recordingOf(run);
-    if (recording) recordings.push(recording);
-  }
+  const subject = subjectOf(document);
+  const record = recordOf(subject);
 
   const facts = Array.isArray(artifact.facts)
     ? artifact.facts.filter(
@@ -195,7 +147,7 @@ function artifactOf(document: Document, runs: Map<string, Document>, liveSource?
     );
   }
 
-  const targets = targetsOf(subjectOf(document));
+  const targets = targetsOf(subject);
 
   return {
     id: document.id,
@@ -215,7 +167,11 @@ function artifactOf(document: Document, runs: Map<string, Document>, liveSource?
     data: text(artifact.data),
     poster: text(artifact.poster),
     posterAlt: text(artifact.posterAlt),
-    recordings: artifact.recordings ? recordings : undefined,
+    place: document.id.startsWith('runs/') ? 'run' : 'grid',
+    command: text(artifact.command),
+    href: text(artifact.href),
+    video: text(artifact.video),
+    record,
     body: document.body,
     line: text(artifact.line),
     establishes: targets.length ? targets : undefined,
@@ -224,9 +180,9 @@ function artifactOf(document: Document, runs: Map<string, Document>, liveSource?
   };
 }
 
-/** The recorded runs, flattened: a run is an item wherever the corpus keeps it. */
-export function runsOf(artifacts: Artifact[]): Recording[] {
-  return artifacts.flatMap((artifact) => artifact.recordings ?? []);
+/** The recorded runs, which are items like any other and are drawn under `/runs`. */
+export function runsOf(artifacts: Artifact[]): Artifact[] {
+  return artifacts.filter((artifact) => artifact.place === 'run');
 }
 
 /** Where a build serves a deployed application from, when it is not the address in the document. */
@@ -236,13 +192,12 @@ export interface BuildOptions {
 
 /** The artifacts, in the order the grid draws them. */
 export function buildArtifacts(documents: Document[], options: BuildOptions = {}): Artifact[] {
-  const runs = new Map(runDocuments(documents).map((document) => [runName(document.id), document]));
-  const pages = pageDocuments(documents)
+  const pages = documents
     .filter((document) => document.ktma.kind !== undefined)
     .sort((a, b) => orderOf(a) - orderOf(b) || a.id.localeCompare(b.id));
   const artifacts: Artifact[] = [];
   for (const page of pages) {
-    const artifact = artifactOf(page, runs, options.liveSource);
+    const artifact = artifactOf(page, options.liveSource);
     if (artifact) artifacts.push(artifact);
   }
   return artifacts;

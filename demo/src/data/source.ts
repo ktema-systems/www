@@ -28,9 +28,14 @@ async function read(): Promise<ReturnType<typeof readDocuments>> {
   );
 }
 
-/** The artifacts, in the order the grid draws them. */
-export async function getArtifacts(): Promise<Artifact[]> {
+/** Every item the corpus carries: a page in the grid, or a recorded run under `/runs`. */
+export async function getItems(): Promise<Artifact[]> {
   return buildArtifacts(await read(), { liveSource: import.meta.env.PUBLIC_DELTA_URL });
+}
+
+/** The items the grid draws. A run is an item with its own page, not a grid entry. */
+export async function getArtifacts(): Promise<Artifact[]> {
+  return (await getItems()).filter((artifact) => artifact.place === 'grid');
 }
 
 /** The notes, newest first. */

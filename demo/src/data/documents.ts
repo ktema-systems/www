@@ -22,7 +22,6 @@ export interface Ktma {
   status?: unknown;
   data?: unknown;
   facts?: unknown;
-  recordings?: unknown;
   demonstration?: unknown;
   command?: unknown;
   href?: unknown;
@@ -165,11 +164,6 @@ export function readDocuments(entries: SourceEntry[]): Document[] {
 /** The documents a page draws: everything but a run's. */
 export function pageDocuments(documents: Document[]): Document[] {
   return documents.filter((document) => !document.id.startsWith('runs/'));
-}
-
-/** The run documents, whose name is the address `/runs/<name>`. */
-export function runDocuments(documents: Document[]): Document[] {
-  return documents.filter((document) => document.id.startsWith('runs/'));
 }
 
 export function runName(id: string): string {

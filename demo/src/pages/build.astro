@@ -11,7 +11,7 @@ import corpus from '../data/corpus.json';
 
 const coverage = corpus.coverage;
 import { runsOf } from '../data/artifacts';
-import { getArtifacts } from '../data/source';
+import { getItems } from '../data/source';
 
 const contact = 'mailto:demo@ktema.systems';
 
@@ -108,15 +108,12 @@ const partById = new Map(parts.map((part: Part) => [part.id, part]));
 // /runs states its cells the same way, because the emulated evidence lives there. An id the export
 // does not declare, or two pages naming one cell, stops the build: a link that has to be guessed
 // is the one thing this table cannot carry.
-const items = await getArtifacts();
+const items = await getItems();
 const runs = runsOf(items);
 
-const declarations = items.flatMap((artifact) => [
-  ...(artifact.establishes ?? []).map((target) => ({ ...target, from: artifact.id, href: artifact.page })),
-  ...(artifact.recordings ?? []).flatMap((recording) =>
-    (recording.establishes ?? []).map((target) => ({ ...target, from: `runs/${recording.id}`, href: `/runs/${recording.id}` })),
-  ),
-]);
+const declarations = items.flatMap((artifact) =>
+  (artifact.establishes ?? []).map((target) => ({ ...target, from: artifact.id, href: artifact.page })),
+);
 const demos = new Map<string, string>();
 for (const target of declarations) {
   if (!partIds.has(target.part)) {
@@ -183,8 +180,8 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
         <ul class="runs-index">
           {runs.map((run) => (
             <li>
-              <a href={`/runs/${run.id}`}>{run.label}</a>
-              <span class="runs-index__detail">{run.detail}</span>
+              <a href={run.page}>{run.title}</a>
+              <span class="runs-index__detail">{run.record?.claim ?? run.statement}</span>
             </li>
           ))}
         </ul>

@@ -6,11 +6,11 @@
 // can establish, and so what a run on it can show. A line whose entry is still a plan stands beside one whose entry is
 // a recorded run: this is where what is done and what is planned are read together.
 import { placeLines } from '../data/properties';
-import { getArtifacts, getSurfaces } from '../data/source';
+import { getItems, getSurfaces } from '../data/source';
 import { PLATFORMS, platformOf, type Platform } from '../data/taxonomy';
 import Shell from '../layouts/Shell.astro';
 
-const lines = placeLines(await getArtifacts(), await getSurfaces());
+const lines = placeLines(await getItems(), await getSurfaces());
 
 const coverage = (Object.keys(PLATFORMS) as Platform[]).map((name) => ({
   name,

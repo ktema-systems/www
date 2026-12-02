@@ -1,77 +1,97 @@
 ---
 // One run's page: what it does, the recording itself, and how it is reproduced.
 //
-// The page is the run's own, so the gallery can grow a list without the index growing a card for every one. Its fields
-// are the ones a written entry needs, which is what makes a later blog able to use the same data.
-import { type Recording } from '../../data/artifacts';
-import { getArtifacts } from '../../data/source';
+// A run is an item like any other. It states its property in `ktma.line`, and its build-space cell comes
+// from its record, so the page joins both without a hop through a set.
+import { type Artifact, runsOf } from '../../data/artifacts';
+import { runName } from '../../data/documents';
+import { getItems } from '../../data/source';
+import { lineOf } from '../../data/properties';
 import Shell from '../../layouts/Shell.astro';
 import Markdown from '../../components/Markdown.astro';
 
 export async function getStaticPaths() {
-  const artifacts = await getArtifacts();
-  const runs = artifacts.find((artifact) => artifact.kind === 'runs')?.recordings ?? [];
-  return runs.map((run) => ({ params: { run: run.id }, props: { run } }));
+  const runs = runsOf(await getItems());
+  return runs.map((run) => ({ params: { run: runName(run.id) }, props: { run } }));
 }
 
-const { run } = Astro.props as { run: Recording };
+const { run } = Astro.props as { run: Artifact };
 
-const product = (await getArtifacts()).find((artifact) => artifact.kind === 'runs')?.products[0] ?? 'Ktema';
-
-// `href` is either a cast on asciinema or the video itself, so the label states the one it is.
-const replay = run.href.includes('asciinema.org') ? 'Open it on asciinema' : 'Open the recording';
+const product = run.products[0] ?? 'Ktema';
+const detail = run.record?.claim ?? run.statement;
+const line = run.line ? lineOf(run.line) : undefined;
+const replayHref = run.href ?? run.video;
+const replay = replayHref?.includes('asciinema.org') ? 'Open it on asciinema' : 'Open the recording';
 
 const crumbs = [
   { label: 'Corpus Hub', href: '/' },
   { label: 'Headless runs', href: '/runs' },
-  { label: run.label },
+  { label: run.title },
 ];
 ---
 
-<Shell title={run.label} description={run.detail} crumbs={crumbs}>
+<Shell title={run.title} description={detail} crumbs={crumbs}>
   <header class="page__head">
-    <h1 class="run__title">{run.label}</h1>
+    <h1 class="run__title">{run.title}</h1>
     <span class="product-tag">{product}</span>
   </header>
-  <p class="run__lede">{run.detail}</p>
+  <p class="run__lede">{detail}</p>
 
-  <figure class="run__figure">
-    <video
-      src={run.video}
-      poster={run.poster}
-      controls
-      autoplay
-      muted
-      playsinline
-      preload="metadata"
-    ></video>
-    <figcaption>{run.posterAlt}</figcaption>
-  </figure>
+  {
+    run.video && (
+      <figure class="run__figure">
+        <video
+          src={run.video}
+          poster={run.poster}
+          controls
+          autoplay
+          muted
+          playsinline
+          preload="metadata"
+        ></video>
+        <figcaption>{run.posterAlt}</figcaption>
+      </figure>
+    )
+  }
 
   <div class="run__body">
-    <Markdown source={run.body} />
+    <Markdown source={run.body ?? ''} />
   </div>
 
   <dl class="run__meta">
-    <div>
-      <dt>Run</dt>
-      <dd><code>{run.command}</code></dd>
-    </div>
-    <div>
-      <dt>Recording</dt>
-      <dd><a href={run.href}>{replay}</a></dd>
-    </div>
+    {
+      run.command && (
+        <div>
+          <dt>Run</dt>
+          <dd><code>{run.command}</code></dd>
+        </div>
+      )
+    }
+    {
+      replayHref && (
+        <div>
+          <dt>Recording</dt>
+          <dd><a href={replayHref}>{replay}</a></dd>
+        </div>
+      )
+    }
     {
       run.record && (
         <div>
           <dt>Record</dt>
-          <dd>
-            <code>{run.record.key}</code>
-          </dd>
+          <dd><code>{run.record.key}</code></dd>
         </div>
       )
     }
   </dl>
+
+  {
+    line && (
+      <p class="artifact__line">
+        <a href={`/properties/#${line.id}`}>Property: {line.title}</a>
+      </p>
+    )
+  }
 
   {
     run.establishes?.length ? (

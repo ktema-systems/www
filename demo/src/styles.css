@@ -709,13 +709,6 @@ h1 {
 
 /* ── recorded runs ───────────────────────────────────────────────────── */
 
-.runs__lede {
-  max-width: 68ch;
-  margin: 0;
-  color: var(--fg-2);
-  font-size: 16px;
-}
-
 /* The runs are the center's own tile, so a recording stands beside an application without a second visual language.
    Each still is the run itself, and the same still, blurred, lights the card behind it. */
 .runs {

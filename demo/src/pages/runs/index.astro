@@ -1,0 +1,44 @@
+---
+// The runs as a directory: a flat list of recorded executions, each an item of its own.
+//
+// The folder is a path, not an item. This route is the view over the run items and owns no claim and
+// no property; each entry opens the run page, which states both.
+import { runsOf } from '../../data/artifacts';
+import { getItems } from '../../data/source';
+import Shell from '../../layouts/Shell.astro';
+import Tile from '../../components/Tile.astro';
+
+const runs = runsOf(await getItems());
+---
+
+<Shell
+  title="Headless runs"
+  description="Recorded runs of the engine, each the execution itself in a terminal."
+  crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Headless runs' }]}
+>
+  <section class="hero">
+    <h1>Headless runs</h1>
+    <p class="lede">
+      Most of what we build is infrastructure, with no front end to open. The demonstration is the execution itself,
+      recorded in a terminal: a device and the host writing the same bytes, a power cut at every byte, and one C surface
+      on two architectures.
+    </p>
+  </section>
+
+  <ul class="runs">
+    {
+      runs.map((run) => (
+        <li>
+          <Tile
+            href={run.page}
+            title={run.title}
+            summary={run.record?.claim ?? run.statement}
+            poster={run.poster}
+            posterAlt={run.posterAlt}
+            variant="proof"
+          />
+        </li>
+      ))
+    }
+  </ul>
+</Shell>

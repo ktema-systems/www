@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getArtifacts, getSurfaces } from '../data/source';
+import { getItems, getSurfaces } from '../data/source';
 import corpus from '../data/corpus.json';
 
 /**
@@ -9,29 +9,23 @@ import corpus from '../data/corpus.json';
  * from the same data the pages are. A page added to the corpus is in this list and in the sitemap on the next build.
  */
 export const GET: APIRoute = async () => {
-  const [artifacts, surfaces] = await Promise.all([getArtifacts(), getSurfaces()]);
-  const runs = artifacts.find((artifact) => artifact.kind === 'runs')?.recordings ?? [];
+  const [items, surfaces] = await Promise.all([getItems(), getSurfaces()]);
   const pages = [
-    ...artifacts.map((artifact) => ({
+    ...items.map((artifact) => ({
       id: artifact.id,
       title: artifact.title,
       url: artifact.page,
       kind: artifact.kind,
       category: artifact.category,
     })),
+    // The runs are items; the folder that lists them is a view, and it is a page this site published.
+    { id: 'runs', title: 'Headless runs', url: '/runs', kind: 'listing', category: 'demonstration' as const },
     ...surfaces.map((surface) => ({
       id: surface.id,
       title: surface.title,
       url: `/${surface.id}`,
       kind: 'planned',
       category: surface.category,
-    })),
-    ...runs.map((run) => ({
-      id: `runs/${run.id}`,
-      title: run.label,
-      url: `/runs/${run.id}`,
-      kind: 'run',
-      category: 'demonstration' as const,
     })),
   ];
 
