@@ -193,8 +193,6 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
         <span class="marks__item"><span class="mark mark--dim" aria-hidden="true"></span> no evidence yet</span>
         <span class="marks__item"><span class="mark mark--none" aria-hidden="true"></span> not possible here</span>
         <span class="marks__item">no mark: no package</span>
-      </p>
-      <p class="marks__row marks__row--ships">
         {artifacts.map((artifact) => (
           <span class="marks__item"><span class="marks__term">{labelOf(artifact)}</span> {artifact.toLowerCase()}</span>
         ))}
@@ -1476,10 +1474,6 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     justify-content: space-between;
     gap: 0.4rem 1.5rem;
     margin: 0;
-  }
-
-  .marks__row + .marks__row {
-    margin-top: 0.5rem;
   }
 
   .marks__term {
