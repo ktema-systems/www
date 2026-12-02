@@ -34,11 +34,9 @@ interface Props {
   lede: string;
   blocks: Block[];
   contact?: { title: string; lede: string; body: string };
-  // A page for a project that is not open yet carries the same shell and no contact section.
-  noContact?: boolean;
   note?: string;
   // The one drawing that shows what the product does, drawn under the hero copy.
-  figure?: 'kletos' | 'kleis' | 'krisis' | 'telos';
+  figure?: 'kletos' | 'kleis' | 'krisis' | 'telos' | 'dokime';
 }
 
 const {
@@ -51,7 +49,6 @@ const {
   lede,
   blocks,
   contact,
-  noContact = false,
   note = '',
   figure,
 } = Astro.props;
@@ -60,7 +57,7 @@ const {
 // reader can jump to the part they came for instead of scrolling the whole page.
 const nav = [
   ...blocks.map((block) => ({ label: block.label, href: `#${block.id}` })),
-  ...(contact && !noContact ? [{ label: 'Contact', href: '#contact' }] : []),
+  ...(contact ? [{ label: 'Contact', href: '#contact' }] : []),
 ];
 ---
 
@@ -101,7 +98,7 @@ const nav = [
     ))
   }
 
-  {contact && !noContact && (
+  {contact && (
     <Contact title={contact.title} lede={contact.lede} body={contact.body} />
   )}
 </Base>

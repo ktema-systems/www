@@ -44,13 +44,13 @@ export type NavLink = { label: string; href: string; note?: string };
 
 export type NavItem = { label: string; href: string; items?: readonly NavLink[] };
 
-// Dokime is the evidence engine, a project of its own. The entry is a line-up listing
-// while the project is in development: no contact, and no commercial claim.
+// Dokime is the assurance product, a product of its own. It names no project: the station
+// and the corpus it keeps are the product, and Ktema Systems is their first customer.
 export const dokime = {
   name: 'Dokime',
   href: '/dokime',
   description:
-    'Dokime is the evidence engine: a run becomes a record another machine can check.',
+    'Dokime is a physical-critical verification station: real parts across media and faults, every run recomputed on independent hardware and written into a record a machine checks at an address.',
 } as const;
 
 // The products the strip's Products item opens. Every product has a page of its

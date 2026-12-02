@@ -9,7 +9,7 @@
 */
 
 interface Props {
-  kind: 'kletos' | 'kleis' | 'krisis' | 'telos';
+  kind: 'kletos' | 'kleis' | 'krisis' | 'telos' | 'dokime';
   caption?: string;
 }
 
@@ -21,6 +21,8 @@ const captions: Record<Props['kind'], string> = {
     'Two different holders present inside one window, the gate opens on both, and the record names both.',
   krisis: 'The request is judged, the terms are read, and the act either runs or is held.',
   telos: 'The operator stands in one runner node, and the goal lands in the other, where the workspace is built.',
+  dokime:
+    'Each rectangle is a part crossed with what the evidence is. A combination with a record is established, a dashed one is possible and not yet proved, and a struck one does not hold.',
 };
 
 const text = caption ?? captions[kind];
@@ -77,6 +79,14 @@ for (let row = 0; row < ROWS.length - 1; row += 1) {
 const PLACES = ROWS.flatMap((row) => row.xs.map((x) => ({ x, y: row.y }))).filter(
   (place) => !(place.x === 240 && place.y === 130) && !(place.x === 420 && place.y === 64),
 );
+
+// The space Dokime fills: a part down, what the evidence is across, and one of three
+// states in every cell. `c` is the one cell the drawn record cites.
+const SPACE = [
+  { label: 'SOC', states: 'aaeaic' },
+  { label: 'MCU', states: 'eaaaai' },
+  { label: 'FPGA', states: 'aaeaia' },
+];
 ---
 
 <figure class="pfig" data-kind={kind}>
@@ -264,6 +274,62 @@ const PLACES = ROWS.flatMap((row) => row.xs.map((x) => ({ x, y: row.y }))).filte
           </>
         )
       }
+
+      {
+        kind === 'dokime' && (
+          <>
+            {SPACE.map((part, row) =>
+              [...part.states].map((state, column) => {
+                const x = 142 + column * 48;
+                const y = 64 + row * 34;
+                return (
+                  <g>
+                    <rect
+                      class={`pfig__cell${state === 'i' ? ' pfig__cell--out' : ''}`}
+                      x={x}
+                      y={y}
+                      width="38"
+                      height="24"
+                      rx="1.5"
+                    />
+                    {state === 'i' && (
+                      <line class="pfig__strike" x1={x + 7} y1={y + 18} x2={x + 31} y2={y + 6} />
+                    )}
+                    {state === 'e' && <circle class="pfig__dot" cx={x + 19} cy={y + 12} r="3" />}
+                    {state === 'c' && <circle class="pfig__request" cx={x + 19} cy={y + 12} r="3.4" />}
+                  </g>
+                );
+              }),
+            )}
+
+            {SPACE.map((part, row) => (
+              <text class="pfig__label" x="132" y={79 + row * 34} text-anchor="end">
+                {part.label}
+              </text>
+            ))}
+
+            {/* The one cell a record cites, and the record standing at its own address. */}
+            <line class="pfig__commit" x1="420" y1="76" x2="512" y2="76" />
+            <rect class="pfig__commit" x="512" y="58" width="120" height="36" rx="2" />
+            <text class="pfig__label pfig__label--accent" x="572" y="81" text-anchor="middle">
+              THE RECORD
+            </text>
+            <text class="pfig__label" x="572" y="112" text-anchor="middle">
+              at its address
+            </text>
+
+            <circle class="pfig__request" cx="148" cy="192" r="3" />
+            <text class="pfig__label" x="160" y="195">ESTABLISHED</text>
+
+            <rect class="pfig__cell" x="340" y="187" width="9" height="9" rx="1" />
+            <text class="pfig__label" x="358" y="195">ABSENT</text>
+
+            <rect class="pfig__cell pfig__cell--out" x="500" y="187" width="9" height="9" rx="1" />
+            <line class="pfig__strike" x1="501" y1="195" x2="508" y2="188" />
+            <text class="pfig__label" x="518" y="195">IMPOSSIBLE</text>
+          </>
+        )
+      }
     </svg>
   </div>
   <figcaption class="pfig__caption">{text}</figcaption>
@@ -386,6 +452,25 @@ const PLACES = ROWS.flatMap((row) => row.xs.map((x) => ({ x, y: row.y }))).filte
   .pfig__jump {
     stroke-dasharray: 2 7;
     opacity: 0.7;
+  }
+
+  /* The space's cells: established by a record, declared and absent, out of reach. */
+  .pfig__cell {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1;
+    opacity: 0.4;
+  }
+
+  .pfig__cell--out {
+    stroke-dasharray: 2 4;
+    opacity: 0.22;
+  }
+
+  .pfig__strike {
+    stroke: var(--fg);
+    stroke-width: 1;
+    opacity: 0.22;
   }
 
   .pfig__caption {
