@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import { productMenu, type NavItem } from '../config';
+
+// A line-up entry while the project is in development. The page states what the project
+// is, and nothing about how it is built, who it is for, or how to reach us.
+const nav: readonly NavItem[] = [
+  { label: 'Products', href: '/#products', items: productMenu },
+];
+---
+<Base
+  title="Dokime"
+  description="Dokime is the evidence engine: a run becomes a record another machine can check."
+  nav={nav}
+  products={productMenu}
+  cta={{ label: 'Products', href: '/#products' }}
+>
+  <Hero
+    eyebrow="Dokime"
+    title="Evidence, at an address."
+    subline="A run becomes a record another machine can check."
+    lede="Dokime is the evidence engine. It is in development."
+  />
+</Base>

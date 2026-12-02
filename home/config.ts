@@ -44,6 +44,15 @@ export type NavLink = { label: string; href: string; note?: string };
 
 export type NavItem = { label: string; href: string; items?: readonly NavLink[] };
 
+// Dokime is the evidence engine, a project of its own. The entry is a line-up listing
+// while the project is in development: no contact, and no commercial claim.
+export const dokime = {
+  name: 'Dokime',
+  href: '/dokime',
+  description:
+    'Dokime is the evidence engine: a run becomes a record another machine can check.',
+} as const;
+
 // The products the strip's Products item opens. Every product has a page of its
 // own, so the menu is the way between them.
 export const productMenu: readonly NavLink[] = [
@@ -53,6 +62,7 @@ export const productMenu: readonly NavLink[] = [
   { label: 'Delta', note: 'Operation', href: delta.href },
   { label: 'Telos', note: 'Transport', href: '/telos' },
   { label: 'Kleis', note: 'Authorization', href: '/kleis' },
+  { label: 'Dokime', note: 'Evidence', href: dokime.href },
 ];
 
 // The fallback strip for a page that carries no nav of its own. The homepage passes
