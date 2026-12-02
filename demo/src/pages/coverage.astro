@@ -188,7 +188,6 @@ const slug = (key: string) => anchorOf(key);
               kinds.map((kind) => (
                 <th scope="col" title={kind.why}>
                   {kind.label}
-                  <span class="lattice__kind">{kind.name}</span>
                 </th>
               ))
             }
@@ -1137,15 +1136,6 @@ const slug = (key: string) => anchorOf(key);
     font-weight: 500;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--fg-3);
-  }
-
-  .lattice__kind {
-    display: block;
-    margin-top: 3px;
-    font-size: 9px;
-    letter-spacing: 0.02em;
-    text-transform: none;
     color: var(--fg-3);
   }
 
