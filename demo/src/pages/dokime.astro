@@ -1,0 +1,782 @@
+---
+import Shell from '../layouts/Shell.astro';
+
+// One run, shown as a record. The page computes the address from the fields in the browser, so a
+// reader watches a proof become a witness when a condition field is removed.
+const run = {
+  claim: {
+    property: 'the sensor reports the temperature it was given',
+    cells: [{ part: 'example-soc', kind: 'bus' }],
+  },
+  condition: {
+    fixture: { roles: { sensor: { pin: 'A2' } } },
+    vector: { path: 'vector.jsonl' },
+    origin: 'application-entry',
+    reset: {
+      image: 'sha256:1111…',
+      fuse: 'default',
+      medium: 'nor-erased',
+    },
+  },
+  command: 'make run',
+  level: 'recomputed',
+  verdict: { outcome: 'pass', assertions: 1, failed: 0 },
+  engine: { id: 'example-reader' },
+  artifacts: { observation: { path: 'observation.jsonl' } },
+};
+
+const events = [
+  { at: 500, kind: 'set', label: 'set sensor.temperature = 34' },
+  { at: 3500, kind: 'assert', label: 'assert sensor.temperature == 34' },
+];
+const levels = ['booted', 'observed', 'stimulated', 'faulted', 'recomputed'];
+const span = 4000;
+const x = (at: number) => 40 + (at / span) * 640;
+const setX = x(500);
+const assertX = x(3500);
+---
+
+<Shell
+  title="Dokime: the condition"
+  description="A run bundle with its condition intact and with a field removed: the record layer says which is a proof, and the address changes with every field."
+  crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Dokime' }]}
+>
+  <div class="dokime">
+    <section class="hero">
+      <h1>A run is a proof only when its condition is complete.</h1>
+      <p class="lede">
+        The same run, with its condition intact and with a field removed. The record layer says which is a proof, and
+        the address changes with every field.
+      </p>
+    </section>
+
+    <section class="bench">
+      <article class="panel">
+        <p class="panel__label">The condition</p>
+        <h2>What the run states</h2>
+        <p class="panel__lede">Every field is part of the address. Remove one and the run becomes a witness.</p>
+
+        <div class="fields">
+          <div class="field" data-row="claim">
+            <span class="field__name">Claim</span>
+            <span class="field__value" title={run.claim.property}>{run.claim.property}</span>
+            <span class="field__mark">present</span>
+          </div>
+
+          <div class="field" data-row="fixture">
+            <span class="field__name">Fixture</span>
+            <span class="field__value">sensor → A2</span>
+            <span class="field__mark">present</span>
+          </div>
+
+          <div class="field" data-row="vector">
+            <label class="field__toggle">
+              <input type="checkbox" data-field="vector" checked />
+              <span>Vector</span>
+            </label>
+            <span class="field__value">2 events</span>
+            <span class="field__mark" data-mark>present</span>
+          </div>
+
+          <div class="field" data-row="origin">
+            <label class="field__toggle">
+              <input type="checkbox" data-field="origin" checked />
+              <span>Origin</span>
+            </label>
+            <span class="field__value">application-entry</span>
+            <span class="field__mark" data-mark>present</span>
+          </div>
+
+          <div class="field" data-row="reset">
+            <label class="field__toggle">
+              <input type="checkbox" data-field="reset" checked />
+              <span>Reset</span>
+            </label>
+            <span class="field__value">image, fuse, medium</span>
+            <span class="field__mark" data-mark>present</span>
+          </div>
+
+          <div class="field" data-row="command">
+            <span class="field__name">Command</span>
+            <span class="field__value">make run</span>
+            <span class="field__mark">present</span>
+          </div>
+
+          <div class="field" data-row="level">
+            <span class="field__name">Level</span>
+            <span class="field__value">recomputed</span>
+            <span class="field__mark">present</span>
+          </div>
+
+          <div class="field" data-row="verdict">
+            <span class="field__name">Verdict</span>
+            <span class="field__value" data-verdict data-outcome="pass">pass</span>
+            <span class="field__mark" data-verdict-mark>pass</span>
+          </div>
+
+          <div class="field" data-row="engine">
+            <span class="field__name">Engine</span>
+            <span class="field__value">example-reader</span>
+            <span class="field__mark">present</span>
+          </div>
+
+          <div class="field" data-row="observation">
+            <label class="field__toggle">
+              <input type="checkbox" data-field="observation" checked />
+              <span>Observation</span>
+            </label>
+            <span class="field__value">2 samples</span>
+            <span class="field__mark" data-mark>present</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <p class="panel__label">The run</p>
+        <h2>The vector and the observation, on one clock</h2>
+        <p class="panel__lede">
+          The vector is a timeline: a stimulus at 500 ms and an assertion at 3,500 ms. The observation is what the part
+          reported at those times.
+        </p>
+
+        <svg class="timeline" viewBox="0 0 720 200" role="img" aria-label="A stimulus at 500 milliseconds, an assertion at 3,500 milliseconds, and the observation at both times.">
+          <line class="timeline__axis" x1="40" y1="90" x2="680" y2="90" />
+          {
+            [0, 1000, 2000, 3000, 4000].map((tick) => (
+              <>
+                <line class="timeline__tick" x1={x(tick)} y1="84" x2={x(tick)} y2="96" />
+                <text x={x(tick)} y="190" text-anchor="middle">
+                  {tick} ms
+                </text>
+              </>
+            ))
+          }
+
+          <line class="timeline__compare" x1={setX} y1="90" x2={setX} y2="130" />
+          <circle class="timeline__event" cx={setX} cy="90" r="4" />
+          <text x={setX} y="64" text-anchor="middle">{events[0].label}</text>
+
+          <line class="timeline__compare" data-assert-line x1={assertX} y1="90" x2={assertX} y2="130" />
+          <rect class="timeline__assert" data-assert x={assertX - 5} y="85" width="10" height="10" />
+          <text x={assertX} y="64" text-anchor="middle">{events[1].label}</text>
+
+          <circle class="timeline__obs" cx={setX} cy="130" r="4" />
+          <text class="timeline__value" x={setX} y="152" text-anchor="middle">34</text>
+
+          <circle class="timeline__obs" data-obs-dot cx={assertX} cy="130" r="4" />
+          <text class="timeline__value" data-obs-text x={assertX} y="152" text-anchor="middle">34</text>
+        </svg>
+
+        <label class="tamper">
+          <span class="tamper__label">Observation at 3,500 ms</span>
+          <output class="tamper__value" data-tamper-value>34</output>
+          <input type="range" min="20" max="50" step="1" value="34" data-tamper />
+        </label>
+        <p class="panel__note">Move the observation. The assertion fails, and the cell is not established.</p>
+      </article>
+
+      <article class="panel">
+        <p class="panel__label">The record</p>
+        <h2>What the check says</h2>
+        <p class="panel__lede">A proof is a record at recomputed level with every condition field present.</p>
+
+        <div class="badge" data-badge data-kind="proof">proof</div>
+        <p class="record__missing" data-missing>all fields present</p>
+
+        <ol class="levels">
+          {levels.map((level) => <li class:list={[level === 'recomputed' && 'is-current']}>{level}</li>)}
+        </ol>
+
+        <dl class="record__facts">
+          <div>
+            <dt>Verdict</dt>
+            <dd><span data-verdict data-outcome="pass">pass</span></dd>
+          </div>
+          <div>
+            <dt>Citation</dt>
+            <dd><span data-cell-state>established</span></dd>
+          </div>
+        </dl>
+
+        <div class="cell" data-cell data-state="established">
+          <span class="cell__name">example-soc <span class="cell__kind">/ bus</span></span>
+          <span class="cell__dot" aria-hidden="true"></span>
+          <span class="cell__state" data-cell-state>established</span>
+        </div>
+
+        <div class="address">
+          <span class="address__label">Address</span>
+          <code data-address>sha256:…</code>
+        </div>
+      </article>
+    </section>
+
+    <section class="section ledger">
+      <h2>The address</h2>
+      <p class="section__lede">
+        The address is the SHA-256 of the fields shown. Change one, and it changes. That is the check a second machine
+        runs.
+      </p>
+      <code class="ledger__address" data-address>sha256:…</code>
+      <details class="ledger__fields">
+        <summary>The canonical fields</summary>
+        <pre data-payload></pre>
+      </details>
+    </section>
+
+    <p class="dokime__note">
+      The fields are the contract's. The address is computed from them in the browser, and <code>doki check</code>
+      validates the same fields. See it <a href="?origin=off">as a witness</a> or <a href="?temp=35">with a failed
+      assertion</a>.
+    </p>
+  </div>
+
+  <script type="application/json" id="run-data" set:html={JSON.stringify(run)}></script>
+
+  <script>
+    const data = JSON.parse(document.getElementById('run-data').textContent);
+    const expected = 34;
+    const state = { vector: true, origin: true, reset: true, observation: true, temperature: expected };
+    const fields = ['vector', 'origin', 'reset', 'observation'];
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+    const payloadEl = $('[data-payload]');
+    const addressEls = $$('[data-address]');
+    const badge = $('[data-badge]');
+    const missingEl = $('[data-missing]');
+    const verdictEls = $$('[data-verdict]');
+    const verdictMark = $('[data-verdict-mark]');
+    const cell = $('[data-cell]');
+    const obsText = $('[data-obs-text]');
+    const obsDot = $('[data-obs-dot]');
+    const assertRect = $('[data-assert]');
+    const assertLine = $('[data-assert-line]');
+    const tamper = $('[data-tamper]');
+    const tamperValue = $('[data-tamper-value]');
+
+    const params = new URLSearchParams(location.search);
+    for (const field of fields) {
+      if (params.get(field) === 'off') {
+        state[field] = false;
+        const input = document.querySelector(`[data-field="${field}"]`);
+        if (input) input.checked = false;
+      }
+    }
+    const temperature = Number(params.get('temp'));
+    if (temperature >= 20 && temperature <= 50) {
+      state.temperature = temperature;
+      tamper.value = String(temperature);
+    }
+
+    let generation = 0;
+
+    function missingOf(state) {
+      const missing = [];
+      if (!state.vector) missing.push('condition.vector');
+      if (!state.origin) missing.push('condition.origin');
+      if (!state.reset) missing.push('condition.reset');
+      if (!state.observation) missing.push('artifacts.observation');
+      return missing;
+    }
+
+    function payloadOf(state) {
+      const pass = state.temperature === expected;
+      return {
+        claim: data.claim,
+        condition: {
+          fixture: data.condition.fixture,
+          vector: state.vector ? data.condition.vector : null,
+          origin: state.origin ? data.condition.origin : null,
+          reset: state.reset ? data.condition.reset : null,
+        },
+        command: data.command,
+        level: data.level,
+        verdict: {
+          outcome: pass ? 'pass' : 'fail',
+          assertions: 1,
+          failed: pass ? 0 : 1,
+        },
+        engine: data.engine,
+        artifacts: {
+          observation: state.observation ? data.artifacts.observation : null,
+        },
+      };
+    }
+
+    async function digestOf(text) {
+      if (!globalThis.crypto?.subtle) return null;
+      const bytes = new TextEncoder().encode(text);
+      const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+      return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function render() {
+      const token = ++generation;
+      const missing = missingOf(state);
+      const proof = missing.length === 0;
+      const pass = state.temperature === expected;
+      const established = proof && pass;
+      const body = payloadOf(state);
+
+      badge.textContent = proof ? 'proof' : 'witness';
+      badge.dataset.kind = proof ? 'proof' : 'witness';
+      missingEl.textContent = missing.length ? `missing ${missing.join(', ')}` : 'all fields present';
+
+      for (const field of fields) {
+        const row = document.querySelector(`[data-row="${field}"]`);
+        if (!row) continue;
+        row.classList.toggle('is-missing', !state[field]);
+        const mark = row.querySelector('[data-mark]');
+        if (mark) mark.textContent = state[field] ? 'present' : 'missing';
+      }
+
+      for (const element of verdictEls) {
+        element.textContent = pass ? 'pass' : 'fail';
+        element.dataset.outcome = pass ? 'pass' : 'fail';
+      }
+      verdictMark.textContent = pass ? 'pass' : 'fail';
+      verdictMark.dataset.outcome = pass ? 'pass' : 'fail';
+
+      cell.dataset.state = established ? 'established' : 'absent';
+      for (const element of $$('[data-cell-state]')) {
+        element.textContent = established ? 'established' : proof ? 'not established' : 'not cited';
+      }
+
+      obsText.textContent = String(state.temperature);
+      obsText.classList.toggle('is-fail', !pass);
+      obsDot.classList.toggle('is-fail', !pass);
+      assertRect.classList.toggle('is-fail', !pass);
+      assertLine.classList.toggle('is-fail', !pass);
+      tamperValue.textContent = String(state.temperature);
+
+      const text = JSON.stringify(body);
+      payloadEl.textContent = JSON.stringify(body, null, 2);
+      const digest = await digestOf(text);
+      if (token !== generation) return;
+      for (const element of addressEls) {
+        element.textContent = digest ? `sha256:${digest.slice(0, 16)}…` : 'unavailable in this context';
+        if (digest) element.title = `sha256:${digest}`;
+      }
+    }
+
+    for (const input of $$('[data-field]')) {
+      input.addEventListener('change', () => {
+        state[input.dataset.field] = input.checked;
+        render();
+      });
+    }
+
+    tamper.addEventListener('input', () => {
+      state.temperature = Number(tamper.value);
+      render();
+    });
+
+    render();
+  </script>
+
+  <style>
+    .dokime {
+      --bad: oklch(0.68 0.18 25);
+    }
+
+    .bench {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      max-width: var(--page);
+      margin: 24px auto 0;
+      padding: 0 var(--gutter) 64px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      background: var(--bg-2);
+      padding: 20px;
+      min-width: 0;
+    }
+
+    .panel__label {
+      margin: 0 0 10px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      line-height: 1.2;
+      letter-spacing: -0.012em;
+    }
+
+    .panel__lede,
+    .panel__note {
+      margin: 0 0 16px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--fg-2);
+    }
+
+    .panel__note {
+      margin: 14px 0 0;
+      color: var(--fg-3);
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 32px;
+    }
+
+    .field {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .field__name,
+    .field__toggle {
+      color: var(--fg);
+    }
+
+    .field__toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .field__toggle input {
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    .field__value {
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: right;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--fg-3);
+    }
+
+    .field__mark {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--fg-3);
+    }
+
+    .field.is-missing .field__mark,
+    .field.is-missing .field__value {
+      color: var(--bad);
+    }
+
+    .timeline {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: 0 0 10px;
+    }
+
+    .timeline text {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      fill: var(--fg-3);
+    }
+
+    .timeline__axis,
+    .timeline__tick {
+      stroke: var(--line-2);
+      stroke-width: 1;
+    }
+
+    .timeline__compare {
+      stroke: var(--line-2);
+      stroke-width: 1;
+      stroke-dasharray: 2 4;
+    }
+
+    .timeline__event {
+      fill: var(--accent);
+    }
+
+    .timeline__assert {
+      fill: var(--ok);
+    }
+
+    .timeline__obs {
+      fill: var(--fg);
+      opacity: 0.7;
+    }
+
+    .timeline__value {
+      fill: var(--fg-2);
+    }
+
+    .timeline__assert.is-fail {
+      fill: var(--bad);
+    }
+
+    .timeline__compare.is-fail {
+      stroke: var(--bad);
+    }
+
+    .timeline__obs.is-fail,
+    .timeline__value.is-fail {
+      fill: var(--bad);
+    }
+
+    .tamper {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 12px;
+      align-items: baseline;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    .tamper__label {
+      font-size: 12px;
+      color: var(--fg-2);
+    }
+
+    .tamper__value {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .tamper input {
+      grid-column: 1 / -1;
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .badge {
+      display: inline-block;
+      border: 1px solid var(--accent);
+      padding: 3px 9px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .badge[data-kind='witness'] {
+      border-color: var(--line-2);
+      color: var(--fg-3);
+    }
+
+    .record__missing {
+      margin: 10px 0 18px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      line-height: 1.5;
+      color: var(--fg-3);
+    }
+
+    .levels {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      list-style: none;
+      margin: 0 0 18px;
+      padding: 0;
+    }
+
+    .levels li {
+      border-top: 1px solid var(--line);
+      padding-top: 6px;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--fg-3);
+    }
+
+    .levels li.is-current {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .record__facts {
+      display: grid;
+      gap: 0;
+      margin: 0 0 4px;
+    }
+
+    .record__facts div {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid var(--line);
+      padding: 9px 0;
+    }
+
+    .record__facts dt {
+      font-size: 12px;
+      color: var(--fg-3);
+    }
+
+    .record__facts dd {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--fg-2);
+    }
+
+    [data-outcome='fail'] {
+      color: var(--bad);
+    }
+
+    .cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      margin: 14px 0 16px;
+    }
+
+    .cell__name {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--fg-2);
+    }
+
+    .cell__kind {
+      color: var(--fg-3);
+    }
+
+    .cell__dot {
+      width: 9px;
+      height: 9px;
+      border: 1px solid var(--fg-3);
+      margin-left: auto;
+    }
+
+    .cell[data-state='established'] .cell__dot {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .cell[data-state='absent'] .cell__dot {
+      border-style: dashed;
+    }
+
+    .cell__state {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--fg-3);
+      min-width: 88px;
+      text-align: right;
+    }
+
+    .cell[data-state='established'] .cell__state {
+      color: var(--accent);
+    }
+
+    .address {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    .address__label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--fg-3);
+    }
+
+    .address code {
+      display: block;
+      margin-top: 5px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      line-height: 1.5;
+      color: var(--accent);
+      word-break: break-all;
+    }
+
+    .ledger {
+      max-width: var(--page);
+      margin: 0 auto;
+      padding: 0 var(--gutter) 40px;
+    }
+
+    .ledger__address {
+      display: block;
+      margin: 14px 0 18px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      word-break: break-all;
+    }
+
+    .ledger__fields summary {
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--fg-3);
+    }
+
+    .ledger__fields pre {
+      margin: 12px 0 0;
+      padding: 14px;
+      border: 1px solid var(--line);
+      background: var(--bg-2);
+      overflow: auto;
+      max-height: 320px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      line-height: 1.55;
+      color: var(--fg-2);
+    }
+
+    .dokime__note {
+      max-width: var(--page);
+      margin: 0 auto;
+      padding: 0 var(--gutter) 80px;
+      font-size: 12.5px;
+      color: var(--fg-3);
+    }
+
+    .dokime__note code {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--fg-2);
+    }
+
+    .dokime__note a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    @media (max-width: 720px) {
+      .fields {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</Shell>
