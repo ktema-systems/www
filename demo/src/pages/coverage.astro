@@ -49,42 +49,38 @@ interface Target {
 
 const coverage = corpus.coverage as unknown as {
   kinds: Kind[];
-  counts: { established: number; absent: number; impossible: number };
   parts: Part[];
   targets: Target[];
 };
 
-const kinds = coverage.kinds;
+// The package is the build space's fact: it is the target's axis, not a kind of verification evidence. This
+// page draws the verified kinds alone, so its table, its ball and its counts are the same six.
+const kinds = coverage.kinds.filter((kind) => kind.key !== 'pkg');
+const shown = new Set(kinds.map((kind) => kind.key));
 const parts = coverage.parts;
-const counts = coverage.counts;
 const declarations = await getDeclarations();
 
 // A part with no target is synthesized rather than compiled, so it stands after every part a target
 // declares, under its own heading.
 const ordered = [...parts.filter((part) => part.target), ...parts.filter((part) => !part.target)];
 
-// The ball draws verification alone; the package is the target's and sits on its axis. A part with no
-// target has no package, so its label is dimmed the way the build table dims a failed target.
-const verifiedKinds = kinds.filter((kind) => kind.key !== 'pkg');
-const targetById = new Map(coverage.targets.map((target) => [target.id, target]));
-const drawn = parts.reduce(
-  (total, part) => total + part.cells.filter((cell) => cell.kind !== 'pkg').length,
-  0,
-);
+const cellsOf = (part: Part) => part.cells.filter((cell) => shown.has(cell.kind));
+
+const counts: Record<Cell['state'], number> = { established: 0, absent: 0, impossible: 0 };
+for (const part of parts) {
+  for (const cell of cellsOf(part)) counts[cell.state] += 1;
+}
+
+// The ball draws the same cells the table does: one orbit a kind, one ray a part.
+const drawn = parts.reduce((total, part) => total + cellsOf(part).length, 0);
 const sphereData = {
-  kinds: verifiedKinds.map((kind) => ({ label: kind.label, name: kind.name })),
-  rays: ordered.map((part) => {
-    const target = part.target ? targetById.get(part.target) : undefined;
-    return {
-      name: part.name,
-      target: part.target ?? 'synthesized',
-      note: part.note,
-      supported: target ? target.package.state === 'available' : false,
-      package: target?.package.state ?? 'unavailable',
-      ships: target?.ships.length ?? 0,
-      states: part.cells.filter((cell) => cell.kind !== 'pkg').map((cell) => cell.state),
-    };
-  }),
+  kinds: kinds.map((kind) => ({ label: kind.label, name: kind.name })),
+  rays: ordered.map((part) => ({
+    name: part.name,
+    target: part.target ?? 'synthesized',
+    note: part.note,
+    states: cellsOf(part).map((cell) => cell.state),
+  })),
 };
 
 const records = new Map<string, CorpusRecord>(
@@ -175,10 +171,9 @@ const slug = (key: string) => anchorOf(key);
       <li><span class="mark mark--established mark--provisional" aria-hidden="true" /> provisional, no record yet</li>
       <li><span class="mark mark--absent" aria-hidden="true" /> absent</li>
       <li><span class="mark mark--impossible" aria-hidden="true" /> impossible</li>
-      <li>axis square: package available</li>
     </ul>
     <dl class="kinds">
-      {verifiedKinds.map((kind) => (
+      {kinds.map((kind) => (
         <div class="kind-cell">
           <dt>{kind.label}</dt>
           <dd>{kind.why}.</dd>
@@ -386,9 +381,8 @@ const slug = (key: string) => anchorOf(key);
           Math.cos(latitude * degrees) * Math.sin(longitude * degrees),
         ];
 
-        // A target is one axis. Its parts fan around it, and the package belongs to the target, so
-        // the axis carries one square rather than every part's name carrying the same one. The
-        // direction is the mean of the fan, which is the slot's own line.
+        // A target is one axis. Its parts fan around it, so the axis carries one line rather than every
+        // part's name carrying the same one. The direction is the mean of the fan, which is the slot's own line.
         const axes = slots.map((target) => {
           const own = rays.filter((ray) => ray.part.target === target);
           const sum = own.reduce(
@@ -403,7 +397,6 @@ const slug = (key: string) => anchorOf(key);
             target,
             own,
             direction: sum.map((value) => value / length),
-            package: own[0]?.part.package ?? 'unavailable',
           };
         });
 
@@ -596,14 +589,6 @@ const slug = (key: string) => anchorOf(key);
               context.lineWidth = 0.9;
               context.stroke();
             }
-            // The package sits on the axis just inside the outer ring, between the last two shells,
-            // so it is read as the platform's own mark rather than as the outer kind's cell.
-            const point = project(axis.direction.map((value) => value * 0.93));
-            context.globalAlpha = 0.92;
-            if (axis.package === 'available') {
-              context.fillStyle = accent;
-              context.fillRect(point[0] - 3, point[1] - 3, 6, 6);
-            }
           }
 
           // What a click selected is drawn in the point colour. A cell names the orbit and the axis
@@ -675,7 +660,7 @@ const slug = (key: string) => anchorOf(key);
             let left = ux < 0;
             if (left && x + textWidth > width - 4) left = false;
             if (!left && x - textWidth < 4) left = true;
-            return { name, x, y, textWidth, left, depth: surface[2], supported: ray.part.supported, ray };
+            return { name, x, y, textWidth, left, depth: surface[2], ray };
           });
 
           labels.sort((a, b) => a.y - b.y);
@@ -700,10 +685,9 @@ const slug = (key: string) => anchorOf(key);
           for (const label of labels) {
             const y = Math.max(12, Math.min(height - 12, label.y));
             const near = (label.depth + 1) / 2;
-            const alpha = label.supported ? 0.65 + 0.35 * near : 0.38 + 0.4 * near;
             context.textAlign = label.left ? 'left' : 'right';
-            context.globalAlpha = alpha;
-            context.fillStyle = label.supported ? paper : ink;
+            context.globalAlpha = 0.65 + 0.35 * near;
+            context.fillStyle = paper;
             // A soft ground shadow, not an opaque box, so the space stays visible behind the name.
             context.shadowColor = ground;
             context.shadowBlur = 4;
@@ -784,8 +768,6 @@ const slug = (key: string) => anchorOf(key);
           items.length <= 1
             ? (items[0] ?? '')
             : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
-        const packageOf = (part) =>
-          part.package === 'available' ? `trial build, ${part.ships} files` : 'no package';
 
         const describeCell = (cell) => {
           const state =
@@ -794,7 +776,7 @@ const slug = (key: string) => anchorOf(key);
               : cell.state === 'impossible'
                 ? 'not possible here'
                 : 'not established yet';
-          return `${cell.name} \u00b7 ${whereOf(cell.ray.part)} \u00b7 ${cell.shell.kind.name} \u00b7 ${state} \u00b7 ${packageOf(cell.ray.part)}`;
+          return `${cell.name} \u00b7 ${whereOf(cell.ray.part)} \u00b7 ${cell.shell.kind.name} \u00b7 ${state}`;
         };
 
         // A platform is read across its orbits: what it verified, and on how many orbits nothing was
@@ -811,7 +793,6 @@ const slug = (key: string) => anchorOf(key);
           ];
           if (absent) clauses.push(`no evidence on ${absent}`);
           if (impossible) clauses.push(`not possible on ${impossible}`);
-          clauses.push(packageOf(part));
           return clauses.join(' \u00b7 ');
         };
 
