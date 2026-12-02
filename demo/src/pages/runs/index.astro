@@ -1,14 +1,21 @@
 ---
 // The runs as a directory: a flat list of recorded executions, each an item of its own.
 //
-// The folder is a path, not an item. This route is the view over the run items and owns no claim and
-// no property; each entry opens the run page, which states both.
+// The folder is a path, not an item. This route is the view over the run items; the axes in its head
+// are the union its runs cover, and each entry opens the run page that states its own.
 import { runsOf } from '../../data/artifacts';
 import { getItems } from '../../data/source';
 import Shell from '../../layouts/Shell.astro';
 import Tile from '../../components/Tile.astro';
+import Relations from '../../components/Relations.astro';
 
 const runs = runsOf(await getItems());
+const lines = [...new Set(runs.map((run) => run.line).filter((line): line is string => Boolean(line)))];
+const cells = [
+  ...new Map(
+    runs.flatMap((run) => run.establishes ?? []).map((cell) => [`${cell.part}:${cell.cell}`, cell]),
+  ).values(),
+];
 ---
 
 <Shell
@@ -16,14 +23,15 @@ const runs = runsOf(await getItems());
   description="Recorded runs of the engine, each the execution itself in a terminal."
   crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Headless runs' }]}
 >
-  <section class="hero">
+  <header class="page__head">
     <h1>Headless runs</h1>
     <p class="lede">
       Most of what we build is infrastructure, with no front end to open. The demonstration is the execution itself,
       recorded in a terminal: a device and the host writing the same bytes, a power cut at every byte, and one C surface
       on two architectures.
     </p>
-  </section>
+    <Relations lines={lines} cells={cells} />
+  </header>
 
   <ul class="runs">
     {

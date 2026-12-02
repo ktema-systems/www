@@ -1,24 +1,34 @@
 ---
-// The two axes a page belongs to, in one place: the property it holds and the build-space cells it
+// The two axes a page belongs to, in one place: the properties it holds and the build-space cells it
 // evidences. Both come from ids the page states or its record carries, so no page writes the text.
 import { lineOf } from '../data/properties';
 import type { CellTarget } from '../data/artifacts';
 
 interface Props {
   line?: string;
+  lines?: string[];
   cells?: CellTarget[];
 }
 
-const { line: lineId, cells = [] } = Astro.props;
-const line = lineId ? lineOf(lineId) : undefined;
+const { line: lineId, lines, cells = [] } = Astro.props;
+const ids = lines ?? (lineId ? [lineId] : []);
+const resolved = ids
+  .map((id) => lineOf(id))
+  .filter((line): line is NonNullable<typeof line> => Boolean(line));
 ---
 
 {
-  (line || cells.length > 0) && (
+  (resolved.length > 0 || cells.length > 0) && (
     <div class="relations">
-      {line && (
+      {resolved.length > 0 && (
         <p>
-          Properties: <a href={`/properties/#${line.id}`}>{line.title}</a>
+          Properties:{' '}
+          {resolved.map((line, index) => (
+            <>
+              {index > 0 && ', '}
+              <a href={`/properties/#${line.id}`}>{line.title}</a>
+            </>
+          ))}
         </p>
       )}
       {cells.length > 0 && (
