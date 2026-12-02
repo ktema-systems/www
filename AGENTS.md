@@ -99,6 +99,7 @@ digraph DOTGraph {
 
 - When exploring the folder structure or searching files, exclude paths ignored by `.gitignore` from the search scope to save tokens.
 - Implement → Review → Apply feedback & fix → Build/Test (clean) → Commit → Propose next direction → Await user signal → Repeat
+- Do not block on a sleep loop to watch a job. Ask for its status once, report the run's address or the failing line, and move to the next step.
 - Focus on the accuracy of the goal.
 - Code as pessimistically and critically as possible.
 - Do not generate unnecessary code. Produce only what is **essential** for the goal.
