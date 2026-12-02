@@ -7,20 +7,20 @@ import ProductPage from '../layouts/ProductPage.astro';
 const blocks = [
   {
     id: 'gap',
-    label: 'The gap',
+    label: 'Gap',
     title: 'A model cannot fail the way hardware fails',
-    lede: 'A digital twin answers inside the conditions the model holds. Fielded hardware fails outside them.',
+    lede: 'A digital twin answers inside its model. Fielded hardware fails outside it.',
     rows: [
       {
         k: 'What a twin answers',
-        v: 'What the model predicts, under the conditions the model was given.',
+        v: 'What the model predicts, inside the conditions it was given.',
       },
       {
         k: 'What a rig leaves',
-        v: 'A pass mark and a log a person reads. The power state, the fixture, and the command that produced the run sit somewhere else.',
+        v: 'A pass mark and a log a person reads. Power state, fixture, and reproducing command sit somewhere else.',
       },
       {
-        k: 'What the question costs',
+        k: 'What an audit costs',
         v: 'It arrives after an incident, and the answer is rebuilt from separate logs by someone who was not there.',
       },
     ],
@@ -28,21 +28,21 @@ const blocks = [
   },
   {
     id: 'record',
-    label: 'The record',
-    title: 'One address carries the claim, the run, and the verdict',
+    label: 'Record',
+    title: 'One address carries claim, run, and verdict',
     lede: 'The record is the proof. Its address is computed from the fields it holds, so a machine reads it with no index and no trust in the bench that wrote it.',
     rows: [
-      { k: 'The claim', v: 'The part and the property the run is for.' },
+      { k: 'Claim', v: 'Part and property the run is for.' },
       {
-        k: 'The run',
+        k: 'Run',
         v: 'The stimuli applied, what the part answered, and the command that produces the run again.',
       },
       {
-        k: 'The verdict',
+        k: 'Verdict',
         v: 'What the run established. The engine decides it, and the record carries it.',
       },
       {
-        k: 'The address',
+        k: 'Address',
         v: 'Computed from the fields above. One field changed gives another address, so a recomputation that disagrees says so.',
       },
     ],
@@ -50,9 +50,9 @@ const blocks = [
   },
   {
     id: 'station',
-    label: 'The station',
+    label: 'Station',
     title: 'Real parts, real media, real faults',
-    lede: 'The station holds the target, the medium, a fault injector, and a second reader on hardware of its own. It runs where the hardware is, with no cloud in the loop.',
+    lede: 'A target, a medium, a fault injector, and a second reader on hardware of its own: the station runs where the hardware is, with no cloud in the loop.',
     rows: [
       { k: 'Targets', v: 'A bare-metal MCU, a flight or motor controller, a SoC, or an FPGA.' },
       { k: 'Media', v: 'A fieldbus, a radio link, a block device, or a NOR flash.' },
@@ -61,7 +61,7 @@ const blocks = [
         v: 'A hard rail cut, a write interrupted at the page boundary, a bus arbitration fault, a link drop, a device that answers late.',
       },
       {
-        k: 'The second reader',
+        k: 'Second reader',
         v: 'A coreless decoder recomputes the run on its own FPGA. It shares the record with the target and nothing else.',
       },
     ],
@@ -71,7 +71,7 @@ const blocks = [
     id: 'used',
     label: 'Where it is used',
     title: 'Physical AI, industrial robotics, and aerospace',
-    lede: 'The station is built for systems where a wrong transition moves mass, damages hardware, or ends a mission.',
+    lede: 'Built for systems where a wrong transition moves mass, damages hardware, or ends a mission.',
     rows: [
       {
         k: 'Physical AI and embodied control',
@@ -79,7 +79,7 @@ const blocks = [
       },
       {
         k: 'Industrial robotics',
-        v: 'A work cell with two arms under one safety controller: the emergency stop, the boundary check, and the firmware revision proved together, after assembly and before release.',
+        v: 'A work cell with two arms under one safety controller: emergency stop, boundary check, and firmware revision proved together, after assembly and before release.',
       },
       {
         k: 'Aerospace and orbital systems',
@@ -90,28 +90,28 @@ const blocks = [
   },
   {
     id: 'oracle',
-    label: 'The oracle',
+    label: 'Oracle',
     title: 'The corpus is the oracle, and it says what it does not cover',
     lede: 'Every part is crossed with every kind of evidence the station can produce, and each combination holds one of three states.',
     rows: [
       {
         k: 'Established',
-        v: 'A record cites the combination, and that record is the proof.',
+        v: 'A record cites it, and that record is the proof.',
       },
       {
         k: 'Absent',
-        v: 'The combination is possible and no record cites it yet. The space names it instead of hiding it.',
+        v: 'Possible, and no record cites it yet. The space names it instead of hiding it.',
       },
       {
         k: 'Impossible',
-        v: 'The combination does not hold for that part, and the space says so.',
+        v: 'It does not hold for that part, and the space says so.',
       },
       {
         k: 'Growth',
         v: 'A new part adds a row, a new medium adds a line across the parts, and a new run moves one combination.',
       },
     ],
-    note: 'An absent combination is not a failure. It is the part of the space the next campaign is for.',
+    note: 'An absent combination is not a failure. It is where the next campaign goes.',
   },
 ];
 ---
@@ -122,14 +122,14 @@ const blocks = [
   title="A digital twin is not a proof."
   subline="Physical-critical verification, answered from the record."
   description="Dokime is a physical-critical verification station: real parts are driven across media and faults, every run is recomputed on independent hardware, and the run becomes a record a machine checks at an address."
-  lede="Dokime drives real parts across physical media and fault boundaries, recomputes the run on hardware of its own, and writes the result into a record a machine checks at an address."
+  lede="Dokime drives real parts across physical media and fault boundaries, recomputes each run on hardware of its own, and writes it into a record a machine checks at an address."
   blocks={blocks}
   figure="dokime"
   note="The bench runs the test. The record proves it happened."
   contact={{
     title: 'Run a campaign on your hardware',
-    lede: 'A campaign starts with a board, the functional specification it has to meet, and the fault conditions that matter.',
+    lede: 'A campaign starts with a board, its specification, and the fault conditions that matter.',
     body: 'A station can be deployed on-premise, and a campaign can run on ours. Either way the result is a corpus of records at addresses another machine checks.',
-    note: 'Send the board and the specification. The reply is a campaign scope: the parts, the fault matrix, and the dates.',
+    note: 'Send a board and its specification. The reply is a campaign scope: parts, fault matrix, and dates.',
   }}
 />
