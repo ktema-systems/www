@@ -421,6 +421,32 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
   color: var(--accent-2);
 }
 
+/* The product rides on the still, because whose surface it is is what a reader sorts by before opening the
+   page. The category sits opposite it, since what the entry is and what it belongs to are one glance. */
+.tile__products {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-inline-size: calc(100% - 7rem);
+}
+
+.tile__product {
+  padding: 3px 9px;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 46%, transparent);
+  backdrop-filter: blur(14px) saturate(150%);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
 /* The grid sizes itself from the container, so a catalogue grows by adding items rather than by editing columns. An
    item that carries a thumbnail takes a wider bay, which is the emphasis the cockpit had when the grid was fixed. */
 .bento {
@@ -743,6 +769,18 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
   margin: clamp(28px, 4vw, 44px) 0 0;
   padding: 0;
   list-style: none;
+}
+
+/* The folder's filters stand above its items, since the listing is what they narrow. */
+.runs__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block-start: 20px;
+}
+
+.runs__filters + .runs {
+  margin-block-start: 16px;
 }
 
 /* The terminal's own ground behind the still, so the bars a contained screenshot leaves are not a second colour. */

@@ -2,8 +2,10 @@
 // A collection's listing: a flat list of its items, each an item of its own.
 //
 // The folder is a path, not an item. The collection the corpus declares states the listing's name and
-// still; the items state the axes the head aggregates.
+// still; the items state the axes the head aggregates, and the two filters narrow them by product and by
+// category without leaving the listing.
 import { type Collection } from '../data/collections';
+import { CATEGORY_TAGS } from '../data/kinds';
 import Shell from '../layouts/Shell.astro';
 import Tile from './Tile.astro';
 import Relations from './Relations.astro';
@@ -13,6 +15,10 @@ interface Props {
 }
 
 const { collection } = Astro.props;
+
+// The filters offer what the listing holds, so a choice never empties it.
+const categories = [...new Set(collection.items.map((item) => item.category))];
+const products = [...new Set(collection.items.flatMap((item) => item.products))].sort();
 ---
 
 <Shell
@@ -26,13 +32,39 @@ const { collection } = Astro.props;
     <p class="lede">{collection.summary}</p>
   </header>
 
+  <div class="runs__filters">
+    <span class="views__filter">
+      <select data-category-filter aria-label="Filter by category">
+        <option value="all">All categories</option>
+        {
+          categories.map((name) => (
+            <option value={name}>{CATEGORY_TAGS[name].label}</option>
+          ))
+        }
+      </select>
+    </span>
+    <span class="views__filter">
+      <select data-product-filter aria-label="Filter by product">
+        <option value="all">Every product</option>
+        {
+          products.map((name) => (
+            <option value={name}>{name}</option>
+          ))
+        }
+      </select>
+    </span>
+  </div>
+
   <ul class="runs">
     {
       collection.items.map((run) => (
-        <li>
+        <li data-category={run.category} data-products={run.products.join(' ')}>
           <Tile
             href={run.page}
             title={run.title}
+            category={run.category}
+            products={run.products}
+            platforms={run.platforms}
             summary={run.record?.claim ?? run.statement}
             poster={run.poster}
             posterAlt={run.posterAlt}
@@ -43,3 +75,25 @@ const { collection } = Astro.props;
     }
   </ul>
 </Shell>
+
+<script>
+  // The two filters narrow the listing together, and each is read from the items the page drew.
+  const list = document.querySelector<HTMLElement>('.runs');
+  const categoryFilter = document.querySelector<HTMLSelectElement>('[data-category-filter]');
+  const productFilter = document.querySelector<HTMLSelectElement>('[data-product-filter]');
+  if (list && categoryFilter && productFilter) {
+    const items = list.querySelectorAll<HTMLElement>('[data-category]');
+    const apply = () => {
+      const category = categoryFilter.value;
+      const product = productFilter.value;
+      for (const item of items) {
+        const byCategory = category === 'all' || item.dataset.category === category;
+        const byProduct = product === 'all' || (item.dataset.products ?? '').split(' ').includes(product);
+        item.hidden = !(byCategory && byProduct);
+      }
+    };
+    categoryFilter.addEventListener('change', apply);
+    productFilter.addEventListener('change', apply);
+    apply();
+  }
+</script>

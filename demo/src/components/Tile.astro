@@ -96,15 +96,21 @@ const link = href ? { href } : {};
       </>
     )
   }
+  {
+    products.length ? (
+      <span class="tile__products">
+        {products.map((name) => (
+          <span class="tile__product">{name}</span>
+        ))}
+      </span>
+    ) : null
+  }
   <span class="tile__body">
     <span class="tile__head">
       <span class="tile__title">{title}</span>
       <span class="tags">
         {platforms.map((name) => (
           <span class="platform-tag">{platformOf(name).label}</span>
-        ))}
-        {products.map((name) => (
-          <span class="product-tag">{name}</span>
         ))}
       </span>
     </span>

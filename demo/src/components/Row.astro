@@ -22,7 +22,7 @@ interface Props {
 const { href, title, category, products = [], platforms = [], summary, poster, posterAlt } = Astro.props;
 ---
 
-<li class="row" data-category={category}>
+<li class="row" data-category={category} data-products={products.join(' ')}>
   <a class="row__link" href={href}>
     <span class="row__thumb">
       {
@@ -31,6 +31,15 @@ const { href, title, category, products = [], platforms = [], summary, poster, p
         ) : (
           <span class="row__bay" aria-hidden="true" />
         )
+      }
+      {
+        products.length ? (
+          <span class="tile__products">
+            {products.map((name) => (
+              <span class="tile__product">{name}</span>
+            ))}
+          </span>
+        ) : null
       }
       {
         category && (
@@ -45,7 +54,6 @@ const { href, title, category, products = [], platforms = [], summary, poster, p
         <span class="row__title">{title}</span>
         <span class="tags">
           {platforms.map((name) => <span class="platform-tag">{platformOf(name).label}</span>)}
-          {products.map((name) => <span class="product-tag">{name}</span>)}
         </span>
       </span>
       <span class="row__summary">{summary}</span>
