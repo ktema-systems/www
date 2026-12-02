@@ -45,9 +45,8 @@ const demonstration = note.demonstration
         </time>
       )
     }
+    <Relations line={demonstration?.line} cells={demonstration?.establishes} />
   </header>
-
-  <Relations line={demonstration?.line} cells={demonstration?.establishes} />
 
   <article class="note">
     <Markdown source={note.body} />

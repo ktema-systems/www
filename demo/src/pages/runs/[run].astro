@@ -33,9 +33,9 @@ const crumbs = [
   <header class="page__head">
     <h1 class="run__title">{run.title}</h1>
     <span class="product-tag">{product}</span>
+    <p class="artifact__statement">{detail}</p>
+    <Relations line={run.line} cells={run.establishes} />
   </header>
-  <p class="run__lede">{detail}</p>
-  <Relations line={run.line} cells={run.establishes} />
 
   {
     run.video && (

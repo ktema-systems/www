@@ -26,7 +26,9 @@ const resolved = ids
           {resolved.map((line, index) => (
             <>
               {index > 0 && ', '}
-              <a href={`/properties/#${line.id}`}>{line.title}</a>
+              <a href={`/properties/#${line.id}`} title={line.title}>
+                <code>{line.id}</code>
+              </a>
             </>
           ))}
         </p>
