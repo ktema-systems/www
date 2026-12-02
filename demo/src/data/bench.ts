@@ -26,7 +26,7 @@ interface Entry<T> {
   /** The corpus wire field; the register calls this a statement. */
   claim: string;
   class: string;
-  parameters: { sizes?: number[]; samples?: number; sqlite?: string };
+  parameters: { sizes?: number[]; samples?: number; sqlite?: string; host?: string; [key: string]: unknown };
   payload: T;
 }
 
@@ -80,6 +80,18 @@ interface ContractRow {
 
 const entries = corpus.bench as unknown as Entry<unknown>[];
 
+/** The model the measurements are read through: which subject is which role, and the constants the run does not measure. */
+interface BenchModel {
+  roles: { engine: string; peers: string; reads: string };
+  labels: { engine: string; peers: string; reads: string };
+  rung: number;
+  engine_index_bytes: number;
+  offset_bits: number;
+  sqlite_pragmas: string;
+}
+
+const model = (corpus as unknown as { benchModel: BenchModel }).benchModel;
+
 /**
  * The strings a document's placeholders ask for, computed by the corpus's own assembly.
  *
@@ -89,21 +101,21 @@ const entries = corpus.bench as unknown as Entry<unknown>[];
 export const values: Record<string, string> = corpus.values.bench;
 
 /** The record this page draws. */
-const measured = entries.find((entry) => entry.subject === 'volume-sweep')! as Entry<{ volumes: VolumeRow[] }>;
+const measured = entries.find((entry) => entry.subject === model.roles.engine)! as Entry<{ volumes: VolumeRow[] }>;
 
-/** The two baselines the same host measured, from `ktema`'s `peer-baselines` record. */
-const peers = entries.find((entry) => entry.subject === 'peer-baselines')! as Entry<{
+/** The two baselines the same host measured, from the peers record. */
+const peers = entries.find((entry) => entry.subject === model.roles.peers)! as Entry<{
   append_log: LogRow[];
   sqlite_rows: SqliteRow[];
 }>;
 
-/** The read contract's counts, from `verify/reads` through `ktema`'s `read-contract` record. */
-const contract = entries.find((entry) => entry.subject === 'read-contract')! as Entry<{
+/** The read contract's counts, from the reads record. */
+const contract = entries.find((entry) => entry.subject === model.roles.reads)! as Entry<{
   rows: ContractRow[];
 }>;
 
-/** The rung a comparison is stated at. The box and the memory note both read one million. */
-const AT = 1_000_000;
+/** The rung a comparison is stated at, declared by the bench model. */
+const AT = model.rung;
 const rung = <T extends { records: number }>(rows: T[]): T => rows.find((row) => row.records === AT)!;
 
 export interface Row {
@@ -180,7 +192,7 @@ const sqliteRows: Row[] = peers.payload.sqlite_rows.map((row) => ({
 const rungs = new Set(volumeRows.map((row) => row.records));
 const atLadder = (rows: Row[]): Row[] => rows.filter((row) => rungs.has(row.records));
 const atLadderRaw = <T extends { records: number }>(rows: T[]): T[] => rows.filter((row) => rungs.has(row.records));
-const fiveMillion = peers.payload.append_log.find((row) => row.records === 5_000_000)!;
+const fiveMillion = peers.payload.append_log.reduce((a, b) => (a.records > b.records ? a : b));
 
 export const engines: Engine[] = [
   {
@@ -215,7 +227,7 @@ export const engines: Engine[] = [
  * range query; it grows to about the size the cache was configured with and stops there.
  */
 export const indexMemory = {
-  engine_bytes: 354 * 1024,
+  engine_bytes: model.engine_index_bytes,
   log: atLadderRaw(peers.payload.append_log).map((row) => ({ records: row.records, bytes: row.map_bytes })),
   sqlite: atLadderRaw(peers.payload.sqlite_rows).map((row) => ({ records: row.records, bytes: row.cache_bytes })),
   /** Measured at five million, beyond the drawn ladder, for the projection the text states. */
@@ -224,8 +236,8 @@ export const indexMemory = {
 
 /** The volume ceiling the format imposes, and what it costs at this record size. */
 export const ceiling = {
-  bytes: 4_294_967_295,
-  records: Math.floor(4_294_967_295 / 495),
+  bytes: 2 ** model.offset_bits - 1,
+  records: Math.floor((2 ** model.offset_bits - 1) / rung(volumeRows).bytes_per_record),
 } as const;
 
 /**
@@ -289,14 +301,14 @@ export const boxes = {
 
 /** What produced the numbers, so a reader can reproduce them rather than trust them. */
 export const source = {
-  host: 'Apple arm64, 8 Performance cores, macOS 15.7.1',
+  host: String(peers.parameters.host ?? ''),
   recorded: measured.created.slice(0, 10),
   samples: measured.parameters.samples ?? 0,
   /** The key the engine's rows came from, and the command those rows name. */
   engine: `ktema ${measured.revision}, ktema-bench ${volumeRows.map((row) => row.records).join(' ')}`,
   key: measured.key,
   peers: peers.key,
-  sqlite: `${peers.parameters.sqlite ?? 'unknown'}, WAL, synchronous=NORMAL, cache_size=8 MB`,
+  sqlite: `${peers.parameters.sqlite ?? 'unknown'}, ${model.sqlite_pragmas}`,
 } as const;
 
 /** The record a run is, for the link that opens it in Corpus Space: the day it was made and the revision it was. */
@@ -317,16 +329,17 @@ export interface RunEntry {
  * Every number on the page is one of these records: a reader who has read the page is one press from the run's own
  * figures in Corpus Space, where the same rungs are drawn from the same fields.
  */
-export const runs: RunEntry[] = [measured, peers, contract].map((entry) => ({
+const roleEntries = [
+  { role: 'engine' as const, entry: measured },
+  { role: 'peers' as const, entry: peers },
+  { role: 'reads' as const, entry: contract },
+];
+
+export const runs: RunEntry[] = roleEntries.map(({ role, entry }) => ({
   subject: entry.subject,
   label: `${entry.revision} on ${entry.created.slice(0, 10)}`,
   key: entry.key,
   created: entry.created,
   revision: entry.revision,
-  heading:
-    entry.subject === 'volume-sweep'
-      ? "The engine's own sweep"
-      : entry.subject === 'peer-baselines'
-        ? 'The two baselines'
-        : "The read contract's probe",
+  heading: model.labels[role] ?? entry.subject,
 }));
