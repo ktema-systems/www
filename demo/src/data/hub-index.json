@@ -1,6 +1,6 @@
 {
   "format": "corpus-hub/0.3",
-  "digest": "sha256:37713f81981bdbc801c7e5c840d9380d42be0a453cafc656057c9b6395bcc839",
+  "digest": "sha256:d2a818e31b2d134f0bfae205c0a1720e18e3bcbf7ae3b6d96af53bd09908fbb1",
   "export": "https://raw.githubusercontent.com/ktema-systems/corpus-board/main/export",
   "holds": [
     "vol",

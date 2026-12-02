@@ -193,7 +193,7 @@ function sourceOf() {
   rmSync(into, { recursive: true, force: true });
   mkdirSync(into, { recursive: true });
   say(`corpus: fetching ${url}`);
-  for (const name of ['records.json', 'bench.json', 'runs.json', 'values.json', 'coverage.json', 'corpus.json', 'digest']) {
+  for (const name of ['corpus.json']) {
     if (!fetchFile(`${url}/${name}`, join(into, name))) fail(`${url}/${name} did not answer`);
   }
   // The index sits at the repository root rather than under export/, and it is
@@ -246,28 +246,12 @@ function indexOf(url) {
     .filter(Boolean);
 }
 
-/**
- * An export checked against its own digest.
- *
- * The digest is computed over the exported files and the documents, by the same rule the producer's assembly uses. A
- * source that does not match its digest is an export somebody edited after publishing, and a site built from it would
- * state a run nobody made.
- */
-function digestOf(directory) {
-  const names = ['records.json', 'bench.json', 'runs.json', 'values.json', 'coverage.json'];
-  const lines = names.map((name) => {
-    const file = join(directory, name);
-    if (!existsSync(file)) fail(`${file} is missing: the export states its files and its digest`);
-    return `${sha256(readFileSync(file))}  ${name}`;
-  });
-  const docs = join(directory, 'docs');
-  if (!existsSync(docs)) fail(`${docs} is missing: the export carries its documents`);
-  for (const file of treeOf(docs)) {
-    lines.push(`${sha256(readFileSync(join(docs, file)))}  ${join('docs', file)}`);
-  }
-  // The listing the producer digests names its files relative to the export, and the newline at its end belongs to it:
-  // the digest is over the bytes of the file, not over the lines read out of it.
-  return sha256(Buffer.from(`${lines.join('\n')}\n`));
+/** The digest the document states, and the one its bytes give with that field blank. */
+function documentDigest(file) {
+  const text = readFileSync(file, 'utf8');
+  const declared = JSON.parse(text).digest ?? '';
+  const blank = text.replace(`"digest": "${declared}"`, '"digest": ""');
+  return { declared, now: `sha256:${sha256(Buffer.from(blank))}` };
 }
 
 /** The sha256 of bytes, in the form `shasum -a 256` writes. */
@@ -286,13 +270,14 @@ function source() {
   if (!existsSync(from)) {
     fail(`${from} is not there: set CORPUS_SOURCE to a published export, or run the producer's export`);
   }
-  const held = existsSync(join(from, 'digest')) ? readFileSync(join(from, 'digest'), 'utf8').trim() : '';
-  if (!held) fail(`${join(from, 'digest')} is missing: an export states the digest of its own contents`);
-  const now = digestOf(from);
-  if (now !== held) {
-    fail(`${from} does not match its digest: ${held.slice(0, 12)}, and its contents digest to ${now.slice(0, 12)}`);
+  const file = join(from, 'corpus.json');
+  if (!existsSync(file)) fail(`${file} is not there: an export is one document`);
+  const { declared, now } = documentDigest(file);
+  if (!declared) fail(`${file} states no digest`);
+  if (now !== declared) {
+    fail(`${from} does not match its digest: ${declared.slice(0, 12)}, and its contents digest to ${now.slice(0, 12)}`);
   }
-  say(`corpus: the source matches its digest (${held.slice(0, 12)})`);
+  say(`corpus: the source matches its digest (${declared.slice(0, 12)})`);
   return from;
 }
 
@@ -316,13 +301,17 @@ function corpus() {
     say(`corpus: ${from} -> ${to}`);
   }
 
-  // The documents are the fact in the form a person reads, so the hub renders the corpus's own text rather than a
-  // copy kept here. The directory is replaced whole, so a document the corpus dropped stops being a page.
-  const docs = join(exported, 'docs');
-  if (!existsSync(docs)) fail(`${docs} is not there: run corpus/assembly/export.sh in the ktema checkout`);
-  rmSync(join(ROOT, 'demo/src/posts'), { recursive: true, force: true });
-  cpSync(docs, join(ROOT, 'demo/src/posts'), { recursive: true });
-  say('corpus: corpus/export/docs -> demo/src/posts');
+  // The documents are the fact in the form a person reads, and they travel inside the document. The directory is
+  // replaced whole, so a document the corpus dropped stops being a page.
+  const document = JSON.parse(readFileSync(join(exported, 'corpus.json'), 'utf8'));
+  const posts = join(ROOT, 'demo/src/posts');
+  rmSync(posts, { recursive: true, force: true });
+  for (const entry of document.documents ?? []) {
+    const to = join(posts, entry.path);
+    mkdirSync(dirname(to), { recursive: true });
+    writeFileSync(to, entry.text);
+  }
+  say(`corpus: corpus.json -> demo/src/posts (${document.documents?.length ?? 0} document(s))`);
 }
 
 /**
@@ -454,20 +443,18 @@ function check() {
     if (!existsSync(join(ROOT, to))) drift.push(`${to} is missing`);
     else if (!readFileSync(join(exported, from)).equals(readFileSync(join(ROOT, to)))) drift.push(`${to} is not ${from}`);
   }
-  const docs = join(exported, 'docs');
+  const document = JSON.parse(readFileSync(join(exported, 'corpus.json'), 'utf8'));
   const posts = join(ROOT, 'demo/src/posts');
-  if (existsSync(docs)) {
-    const left = treeOf(docs);
-    const right = existsSync(posts) ? treeOf(posts) : [];
-    for (const file of left) {
-      if (!existsSync(join(posts, file))) drift.push(`demo/src/posts/${file} is missing`);
-      else if (!readFileSync(join(docs, file)).equals(readFileSync(join(posts, file)))) {
-        drift.push(`demo/src/posts/${file} is not ${join('docs', file)}`);
-      }
+  const expected = new Map((document.documents ?? []).map((entry) => [entry.path, entry.text]));
+  const right = existsSync(posts) ? treeOf(posts) : [];
+  for (const [file, text] of expected) {
+    if (!existsSync(join(posts, file))) drift.push(`demo/src/posts/${file} is missing`);
+    else if (readFileSync(join(posts, file), 'utf8') !== text) {
+      drift.push(`demo/src/posts/${file} is not the corpus document`);
     }
-    for (const file of right) {
-      if (!left.includes(file)) drift.push(`demo/src/posts/${file} is not in the export`);
-    }
+  }
+  for (const file of right) {
+    if (!expected.has(file)) drift.push(`demo/src/posts/${file} is not in the corpus`);
   }
   if (drift.length) {
     for (const line of drift) process.stderr.write(`demo: ${line}\n`);
