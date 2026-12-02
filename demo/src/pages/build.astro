@@ -172,25 +172,13 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
       </dd>
     </dl>
     <p class="note">
-      It runs where you put it, with no account and no network call. These are the recorded runs, each the engine itself in
-      a terminal.
+      It runs where you put it, with no account and no network call. 
     </p>
-    {
-      runs.length ? (
-        <ul class="runs-index">
-          {runs.map((run) => (
-            <li>
-              <a href={run.page}>{run.title}</a>
-              <span class="runs-index__detail">{run.record?.claim ?? run.statement}</span>
-            </li>
-          ))}
-        </ul>
-      ) : null
-    }
+    
   </section>
 
   <section class="section">
-    <h2>Coverage</h2>
+    <h2>Coverage Space</h2>
     <p class="section__lede">
       An orbit is a kind, an axis a platform, and their crossing a cell. The table reads the same space row by row:
       a target, what its package carries, and the parts it compiles for. A ringed mark opens its page in the corpus.
