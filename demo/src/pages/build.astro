@@ -10,6 +10,7 @@ import Shell from '../layouts/Shell.astro';
 import corpus from '../data/corpus.json';
 
 const coverage = corpus.coverage;
+import { runsOf } from '../data/artifacts';
 import { getArtifacts } from '../data/source';
 
 const contact = 'mailto:demo@ktema.systems';
@@ -107,7 +108,10 @@ const partById = new Map(parts.map((part: Part) => [part.id, part]));
 // /runs states its cells the same way, because the emulated evidence lives there. An id the export
 // does not declare, or two pages naming one cell, stops the build: a link that has to be guessed
 // is the one thing this table cannot carry.
-const declarations = (await getArtifacts()).flatMap((artifact) => [
+const items = await getArtifacts();
+const runs = runsOf(items);
+
+const declarations = items.flatMap((artifact) => [
   ...(artifact.establishes ?? []).map((target) => ({ ...target, from: artifact.id, href: artifact.page })),
   ...(artifact.recordings ?? []).flatMap((recording) =>
     (recording.establishes ?? []).map((target) => ({ ...target, from: `runs/${recording.id}`, href: `/runs/${recording.id}` })),
@@ -170,7 +174,22 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
         it.
       </dd>
     </dl>
-    <p class="note"> It runs where you put it, with no account and no network call. </p>
+    <p class="note">
+      It runs where you put it, with no account and no network call. These are the recorded runs, each the engine itself in
+      a terminal.
+    </p>
+    {
+      runs.length ? (
+        <ul class="runs-index">
+          {runs.map((run) => (
+            <li>
+              <a href={`/runs/${run.id}`}>{run.label}</a>
+              <span class="runs-index__detail">{run.detail}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null
+    }
   </section>
 
   <section class="section">
@@ -1195,6 +1214,38 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     color: var(--fg-3);
     font-size: 0.88em;
     max-inline-size: 66ch;
+  }
+
+  /* The package arrives, and the runs are what a reader can watch before asking for it. */
+  .runs-index {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    max-inline-size: 66ch;
+  }
+
+  .runs-index li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: baseline;
+    font-size: 0.92em;
+  }
+
+  .runs-index a {
+    color: var(--accent);
+    border-bottom: 1px solid var(--line-2);
+  }
+
+  .runs-index a:hover,
+  .runs-index a:focus-visible {
+    border-bottom-color: var(--accent);
+  }
+
+  .runs-index__detail {
+    color: var(--fg-3);
   }
 
   .visually-hidden {

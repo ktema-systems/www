@@ -224,6 +224,11 @@ function artifactOf(document: Document, runs: Map<string, Document>, liveSource?
   };
 }
 
+/** The recorded runs, flattened: a run is an item wherever the corpus keeps it. */
+export function runsOf(artifacts: Artifact[]): Recording[] {
+  return artifacts.flatMap((artifact) => artifact.recordings ?? []);
+}
+
 /** Where a build serves a deployed application from, when it is not the address in the document. */
 export interface BuildOptions {
   liveSource?: string;
