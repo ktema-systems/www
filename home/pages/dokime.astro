@@ -1,54 +1,60 @@
 ---
-import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
-import Section from '../components/Section.astro';
-import { productMenu, type NavItem } from '../config';
+import ProductPage from '../layouts/ProductPage.astro';
 
-// A line-up entry with enough to explain what the project is. The page carries no
-// contact and no commercial claim while the project is in development.
-const nav: readonly NavItem[] = [
-  { label: 'Products', href: '/#products', items: productMenu },
-  { label: 'Record', href: '#record' },
-  { label: 'Station', href: '#station' },
-];
-
-const sections = [
+// The project's page, on the same shell as the other product pages. The project is in
+// development, so the page states what it is and no commercial claim.
+const blocks = [
   {
     id: 'record',
     label: 'The record',
-    title: 'What a run establishes, at its own address.',
-    lede: 'A run states what it set out to establish. Dokime records the verdict at an address derived from the run, so a reader recomputes the address and checks the result without the tool that wrote it. The record is portable, and it stands on its own.',
+    title: 'What a run establishes, at its own address',
+    lede: 'A run states what it set out to establish, and Dokime records the verdict where that run can be found again.',
+    rows: [
+      { k: 'The run', v: 'A check, a measurement, or a board session, with the artifact it ran and the environment it ran in.' },
+      { k: 'The address', v: 'Derived from the run itself, so the same run lands at the same address on any machine.' },
+      { k: 'The verdict', v: 'What the run established, carried beside the address rather than folded into it.' },
+      { k: 'The reader', v: 'Recomputes the address and checks the verdict without the tool that wrote the record.' },
+    ],
+    note: 'The record is portable, and it stands on its own.',
   },
   {
     id: 'station',
     label: 'The station',
-    title: 'One bench for many devices.',
-    lede: 'Dokime also runs as an integrated edge test station. It exercises devices across platforms and media, from bare metal to a host, and keeps one record of where each combination holds and where it does not. The station and the record are the same system: what the bench finds is what the record states.',
+    title: 'One bench for many devices',
+    lede: 'Dokime also runs as an integrated edge test station, across the parts, platforms, and media a device meets.',
+    rows: [
+      { k: 'The bench', v: 'A device is attached, exercised, and recorded in one place.' },
+      { k: 'Platforms', v: 'From bare metal to a host, one run shape across the platform classes.' },
+      { k: 'Media', v: 'The link, the bus, the block device, and the flash are exercised as their own evidence.' },
+      { k: 'The record', v: 'Where a combination holds and where it does not stands in the same record as the rest.' },
+    ],
+    note: 'The station and the record are one system: what the bench finds is what the record states.',
   },
   {
     id: 'status',
     label: 'Status',
-    title: 'In development.',
-    lede: 'Dokime is a project of its own. The record and the station are being built together.',
+    title: 'In development',
+    prose: [
+      'Dokime is a project of its own. The record and the station are being built together.',
+      'The page states what the project is, and will state more when the first station is ready.',
+    ],
   },
 ];
 ---
-<Base
-  title="Dokime"
-  description="Dokime is the evidence engine for declared spaces, and an integrated edge test station."
-  nav={nav}
-  products={productMenu}
-  cta={{ label: 'Products', href: '/#products' }}
->
-  <Hero
-    eyebrow="Dokime"
-    title="Evidence, at an address."
-    subline="A run becomes a record another machine can check."
-    lede="Dokime turns a run into a record at an address a machine can check, and runs as an integrated edge test station across parts, platforms, and media."
-  />
-  {
-    sections.map((section) => (
-      <Section id={section.id} label={section.label} title={section.title} lede={section.lede} />
-    ))
-  }
-</Base>
+
+<ProductPage
+  name="Dokime"
+  href="/dokime"
+  title="Evidence, at an address."
+  subline="A run becomes a record another machine can check."
+  description="Dokime is the evidence engine for declared spaces, and an integrated edge test station across parts, platforms, and media."
+  lede="Dokime turns a run into a record at an address a machine can check, and exercises many devices from one bench."
+  body="The record and the station are one system."
+  blocks={blocks}
+  note="In development."
+  contact={{
+    title: 'A project of its own',
+    lede: 'Dokime is in development, and the record and the station are being built together.',
+    body: 'The project is not open yet.',
+  }}
+/>
