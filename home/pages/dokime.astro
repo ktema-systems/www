@@ -1,44 +1,39 @@
 ---
 import ProductPage from '../layouts/ProductPage.astro';
 
-// The project's page, on the same shell as the other product pages. The copy uses the
-// contract's vocabulary in words a visitor can read: witness, proof, record, claim.
+// The project's page. The copy states what Dokime is, not how it works.
 const blocks = [
   {
     id: 'record',
     label: 'The record',
-    title: 'What a run establishes',
-    lede: 'A run states what it set out to establish. Dokime records the verdict at an address, and a reader re-derives that address to check the record.',
+    title: 'A record a machine can check',
+    lede: 'A record is a proof when a machine can check it.',
     rows: [
-      { k: 'The run', v: 'A recording, the command that reproduces it, and the claims it covers.' },
-      { k: 'The address', v: 'Derived from the run, so the same run lands at the same address on any machine.' },
-      { k: 'The verdict', v: 'What the run established, kept apart from the address.' },
-      { k: 'The citation', v: 'A claim points at the record that establishes it.' },
+      { k: 'The run', v: 'A recording, a reproducing command, and the claims it covers.' },
+      { k: 'The address', v: "The run's identity, derived from the run." },
+      { k: 'The verdict', v: 'What the run established, apart from the address.' },
+      { k: 'The claim', v: 'The statement the record establishes.' },
     ],
-    note: 'A record is a proof when a machine can check it. A recording that only a person can watch remains a witness.',
+    note: 'A recording a person watches is a witness. A record a machine checks is a proof.',
   },
   {
     id: 'station',
     label: 'The station',
     title: 'An edge test station',
-    lede: 'Dokime runs as an integrated edge test station. It exercises a device across the parts and media it meets, and across the scenario combinations its functional specification defines. The corpus it produces is a verification oracle, read across runs.',
+    lede: 'Dokime is an integrated edge test station.',
     rows: [
-      { k: 'The bench', v: 'A device is attached, exercised, and recorded in one place.' },
       { k: 'Parts', v: 'A SoC, an MCU, an FPGA, or a hosted target.' },
       { k: 'Media', v: 'A radio link, a bus, a block device, or a NOR flash.' },
-      { k: 'Scenarios', v: "The combinations a device's functional specification defines, not the features one at a time." },
-      { k: 'The corpus', v: 'The records answer across runs. The corpus is the verification oracle.' },
+      { k: 'Scenarios', v: "The combinations a device's functional specification defines." },
+      { k: 'The corpus', v: 'Every run the station has kept, read as one record.' },
     ],
-    note: 'The station produces the runs; the corpus keeps them; each claim points at the record that establishes it.',
+    note: 'The corpus is the verification oracle.',
   },
   {
     id: 'status',
     label: 'Status',
     title: 'In development',
-    prose: [
-      'Dokime is in development. The first station is being built.',
-      'It is not available yet.',
-    ],
+    prose: ['The first station is being built.'],
   },
 ];
 ---
@@ -46,11 +41,11 @@ const blocks = [
 <ProductPage
   name="Dokime"
   href="/dokime"
-  title="Evidence a machine can check."
-  subline="A run becomes a record another machine can check."
-  description="Dokime is the assurance layer for declared spaces: an edge test station whose records form a verification oracle."
-  lede="Dokime records what a run establishes, at an address another machine can check. It also runs as an edge test station across parts and media, and exercises the scenario combinations a device's functional specification defines."
-  body="The station produces the runs. The corpus keeps them. Each claim points at the record that establishes it."
+  title="A verification oracle."
+  subline="An edge test station and the record it keeps."
+  description="Dokime is a verification oracle: an edge test station whose runs become records a machine can check."
+  lede="An integrated edge test station across parts, media, and the scenario combinations a device's functional specification defines. The corpus it keeps is the verification oracle."
+  body="The station produces the record. The corpus is the oracle."
   blocks={blocks}
   noContact
   note="In development."
