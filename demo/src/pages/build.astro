@@ -188,14 +188,11 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     </p>
     <div class="marks__key">
       <p class="marks__row">
-        <span class="marks__item"><span class="mark mark--done" aria-hidden="true"></span> recorded</span>
-        <span class="marks__item"><span class="mark mark--done mark--ring" aria-hidden="true"></span> recorded with corpus</span>
+        <span class="marks__item"><span class="mark mark--done" aria-hidden="true"></span> available</span>
+        <span class="marks__item"><span class="mark mark--done mark--ring" aria-hidden="true"></span> available with corpus</span>
         <span class="marks__item"><span class="mark mark--dim" aria-hidden="true"></span> no evidence yet</span>
         <span class="marks__item"><span class="mark mark--none" aria-hidden="true"></span> not possible here</span>
         <span class="marks__item">no mark: no package</span>
-        {artifacts.map((artifact) => (
-          <span class="marks__item"><span class="marks__term">{labelOf(artifact)}</span> {artifact.toLowerCase()}</span>
-        ))}
       </p>
     </div>
     <dl class="kinds">
@@ -203,6 +200,12 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
         <div class="kind-cell">
           <dt>{kind.label}</dt>
           <dd>{kind.why}.</dd>
+        </div>
+      ))}
+      {artifacts.map((artifact) => (
+        <div class="kind-cell">
+          <dt>{labelOf(artifact)}</dt>
+          <dd>{artifact.toLowerCase()}</dd>
         </div>
       ))}
     </dl>
@@ -1474,10 +1477,6 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
     justify-content: space-between;
     gap: 0.4rem 1.5rem;
     margin: 0;
-  }
-
-  .marks__term {
-    color: var(--fg-2);
   }
 
   .marks__item {
