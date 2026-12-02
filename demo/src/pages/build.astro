@@ -89,6 +89,17 @@ const ARTIFACT_LABELS: Record<string, string> = {
 };
 const labelOf = (artifact: string) => ARTIFACT_LABELS[artifact] ?? artifact;
 
+// The legend states what each column means, in the same register as the verified kinds: one line,
+// and the artifact it names rather than the word alone.
+const ARTIFACT_NOTES: Record<string, string> = {
+  Header: 'the C surface an integrator includes',
+  'static library': 'the engine a build links',
+  example: 'a worked use of the surface, built and run',
+  'shared object': 'the same engine as a loadable object',
+  Binding: 'the Python binding over the C surface',
+  daemon: 'a process that answers queries on a socket',
+};
+
 // The table carries every artifact a class ships, so a class that lacks one shows it as not built
 // rather than hiding the common ones in a line under the table.
 const carried = (target: Target | null) => (target && hasPackage(target) ? target.ships : []);
@@ -205,7 +216,7 @@ const demoOf = (part: Part, kind: string) => demos.get(`${part.id}:${kind}`) ?? 
       {artifacts.map((artifact) => (
         <div class="kind-cell">
           <dt>{labelOf(artifact)}</dt>
-          <dd>{artifact.toLowerCase()}</dd>
+          <dd>{ARTIFACT_NOTES[artifact] ?? artifact.toLowerCase()}.</dd>
         </div>
       ))}
     </dl>
