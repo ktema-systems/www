@@ -37,7 +37,7 @@ const coverage = (Object.keys(PLATFORMS) as Platform[]).map((name) => ({
   <ol class="map">
     {
       lines.map((line) => (
-        <li class="map__line">
+        <li class="map__line" id={line.id}>
           <div class="map__part">
             <h2 class="map__title">{line.title}</h2>
             <p class="map__states">{line.states}</p>

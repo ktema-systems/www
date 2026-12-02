@@ -27,6 +27,11 @@ export const properties: PropertyLine[] = (corpus.properties ?? []).map((line) =
   states: line.states,
 }));
 
+/** The line a document names, where the register holds it. */
+export function lineOf(id: string): PropertyLine | undefined {
+  return properties.find((line) => line.id === id);
+}
+
 /** A line's demonstrations, resolved to the entries the center draws. */
 export interface PlacedLine extends Omit<PropertyLine, 'evidence'> {
   evidence: { id: string; title: string; platforms: Platform[]; poster?: string; page: string }[];

@@ -9,6 +9,8 @@ import { PLATFORMS } from './taxonomy';
 
 /** What this project adds to a document. */
 export interface Ktma {
+  /** The subject the page is the record of, where it is not the file name. */
+  id?: unknown;
   kind?: string;
   products?: unknown;
   platforms?: unknown;
@@ -33,8 +35,6 @@ export interface Ktma {
   page?: unknown;
   /** The property it belongs to, in the register. */
   line?: unknown;
-  /** The build-space cell this page is the run for: the coverage part id and the kind id. */
-  establishes?: unknown;
 }
 
 /** A document, with the header normalised and the body as Markdown. */

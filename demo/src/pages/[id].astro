@@ -10,6 +10,7 @@ import { type Artifact } from '../data/artifacts';
 import { getArtifacts, getNotes, getSurfaces } from '../data/source';
 import { type Surface } from '../data/surfaces';
 import { noteFor } from '../data/posts';
+import { lineOf } from '../data/properties';
 import { PLATFORMS } from '../data/taxonomy';
 import Shell from '../layouts/Shell.astro';
 import Live from '../kinds/Live.astro';
@@ -62,6 +63,10 @@ const platforms = brief ? brief.platforms : artifact!.platforms;
 const summary = brief ? brief.summary : artifact!.summary;
 const note = artifact ? noteFor(await getNotes(), `/${artifact!.id}`) : undefined;
 
+// The document states the line; the register states its title, so the link is the join and not a second declaration.
+const lineId = brief?.line ?? artifact?.line;
+const line = lineId ? lineOf(lineId) : undefined;
+
 const BODIES = { live: Live, video: Video, document: Document, runs: Runs, bench: Bench, device: Device, package: Package };
 const ArtifactBody = artifact ? BODIES[artifact.kind as keyof typeof BODIES] : null;
 
@@ -94,6 +99,13 @@ if (artifact && !ArtifactBody) throw new Error(`the center draws no page for a $
       ))}
     </span>
     <p class="artifact__statement">{statement}</p>
+    {
+      line && (
+        <p class="artifact__line">
+          <a href={`/properties/#${line.id}`}>Property: {line.title}</a>
+        </p>
+      )
+    }
     {
       artifact?.establishes?.map((cell) => (
         <p class="build-cell">
