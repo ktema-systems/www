@@ -1306,8 +1306,10 @@ const slug = (key: string) => anchorOf(key);
     max-inline-size: 60ch;
   }
 
+  /* The step above the list belongs to the container: a margin reset here cancels it. The rule on
+     the first record needs more air than prose does, or it reads as an underline of the heading. */
   .records {
-    margin: 0;
+    margin-block: 22px 0;
     padding: 0;
     list-style: none;
   }
@@ -1347,13 +1349,21 @@ const slug = (key: string) => anchorOf(key);
   }
 
   .record__run {
+    flex: none;
     margin-inline-start: auto;
+    padding: 3px 7px;
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
     font-family: var(--mono);
     font-size: 10px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
+    white-space: nowrap;
     color: var(--accent);
-    border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+
+  .record__run:hover,
+  .record__run:focus-visible {
+    border-color: var(--accent);
   }
 
   .record__claim {

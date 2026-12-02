@@ -954,7 +954,7 @@ h1 {
   line-height: 1.7;
 }
 
-.bench__fit a {
+.bench__fit > p a {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1312,6 +1312,14 @@ h1 {
   border-top: 1px solid var(--line);
 }
 
+/* A body that opens with the number row takes no rule above it, or the row sits under an empty band
+   between the head's own rule and this one. */
+.bench__fit:has(> .tally:first-child) {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-top: 0;
+}
+
 .page-section > * + *,
 .bench__fit > * + * {
   margin-block-start: 22px;
@@ -1333,6 +1341,16 @@ h1 {
   margin-block-start: 40px;
   padding-block-start: 28px;
   border-top: 1px solid var(--line);
+}
+
+/* A table closes itself with its last row's rule, so a heading below one takes the gap and no
+   second rule. */
+.page-section > table + h2:not(:first-child),
+.page-section > :has(> table) + h2:not(:first-child),
+.bench__fit > table + h2:not(:first-child),
+.bench__fit > :has(> table) + h2:not(:first-child) {
+  padding-block-start: 0;
+  border-top: 0;
 }
 
 .page-section__lede {
