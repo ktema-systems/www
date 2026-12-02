@@ -18,12 +18,12 @@ const line = lineId ? lineOf(lineId) : undefined;
     <div class="relations">
       {line && (
         <p>
-          <a href={`/properties/#${line.id}`}>Property: {line.title}</a>
+          Properties: <a href={`/properties/#${line.id}`}>{line.title}</a>
         </p>
       )}
       {cells.length > 0 && (
         <p>
-          Build space:{' '}
+          Build Space:{' '}
           {cells.map((cell, index) => (
             <>
               {index > 0 && ', '}
@@ -37,30 +37,3 @@ const line = lineId ? lineOf(lineId) : undefined;
     </div>
   )
 }
-
-<style>
-  .relations {
-    display: grid;
-    gap: 4px;
-    margin: 12px 0 0;
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--fg-3);
-  }
-
-  .relations p {
-    margin: 0;
-  }
-
-  .relations a {
-    color: var(--fg-3);
-    text-decoration: none;
-    border-bottom: 1px solid var(--line-2);
-  }
-
-  .relations a:hover,
-  .relations a:focus-visible {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-  }
-</style>
