@@ -58,11 +58,11 @@ const blocks = [
       { k: 'Media', v: 'A fieldbus, a radio link, a block device, or a NOR flash.' },
       {
         k: 'Faults',
-        v: 'A hard rail cut, a write interrupted at the page boundary, a bus arbitration fault, a link drop, a device that answers late.',
+        v: 'A hard rail cut, a bus arbitration fault, and a write interrupted at the page boundary.',
       },
       {
         k: 'Second reader',
-        v: 'A coreless decoder recomputes the run on its own FPGA. It shares the record with the target and nothing else.',
+        v: 'A separate implementation computes the answer again, outside the part under test. It shares the record with the target and nothing else.',
       },
     ],
     note: 'The verdict comes from outside the part under test, so a target that misbehaves cannot write its own pass.',
@@ -75,15 +75,15 @@ const blocks = [
     rows: [
       {
         k: 'Physical AI and embodied control',
-        v: 'A learned policy on a legged platform, driven through a latency spike, a sensor dropout, and a hard power cut, with every transition recomputed outside the controller.',
+        v: 'A legged platform under a learned policy, driven through a latency spike, a sensor dropout, and a hard power cut. The run names the first transition that diverged, and the record carries that point into the next weight revision.',
       },
       {
         k: 'Industrial robotics',
-        v: 'A work cell with two arms under one safety controller: emergency stop, boundary check, and firmware revision proved together, after assembly and before release.',
+        v: 'A two-arm work cell under one safety controller. Emergency stop, boundary check, and a firmware update cut at the page boundary are proved together after assembly, so release rests on one record instead of separate logs.',
       },
       {
         k: 'Aerospace and orbital systems',
-        v: 'A flight controller and its buses across a fault matrix, on a bench with no ground network: a link drop, a power transient, and a bus fault driven as conditions rather than described as risks.',
+        v: 'A flight controller and its buses across a fault matrix, on a bench with no ground network. A link drop, a power transient, and a bus fault are driven as conditions, and each verdict sits at its own address.',
       },
     ],
     note: 'A campaign is a set of runs. The corpus answers across revisions, weights, and steppings.',
@@ -105,10 +105,6 @@ const blocks = [
       {
         k: 'Impossible',
         v: 'It does not hold for that part, and the space says so.',
-      },
-      {
-        k: 'Growth',
-        v: 'A new part adds a row, a new medium adds a line across the parts, and a new run moves one combination.',
       },
     ],
     note: 'An absent combination is not a failure. It is where the next campaign goes.',
