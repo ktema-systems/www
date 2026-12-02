@@ -217,7 +217,7 @@ const slug = (key: string) => anchorOf(key);
                 <tr id={`part-${part.id}`}>
                 <th scope="row">
                   {part.target ? (
-                    <a class="lattice__part" href={`/build/#part-${part.id}`} title="The build offer for this part">
+                    <a class="lattice__part" href={`/build/#target-${part.target}`} title="The build offer for this part">
                       {part.name}
                     </a>
                   ) : (

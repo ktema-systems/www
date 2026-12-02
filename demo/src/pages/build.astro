@@ -13,12 +13,10 @@ const coverage = corpus.coverage;
 
 const contact = 'mailto:demo@ktema.systems';
 
-// One lattice of every part the engine could reach, and the offer resolved per target. The two are the
-// same facts read at two granularities, so a page never decides either for itself.
+// The offer resolved per target. The parts are the coverage space's reading of the same corpus, so this
+// page takes the target axis alone.
 const kinds = coverage.kinds;
-const parts = coverage.parts;
 const targets = coverage.targets;
-type Part = (typeof parts)[number];
 type Target = (typeof targets)[number];
 
 // A package belongs to the target and stands on the target's axis; the space draws verification alone.
@@ -26,33 +24,13 @@ const packageKind = kinds[0];
 
 const hasPackage = (target: Target) => target.package.state === 'available';
 
-// One table for the offer: the target is the row a partner orders against, and its parts are the
-// rows it compiles for. A part with no target is not a distribution target, so it stands in the
-// coverage space rather than here.
-const targetGroups: { target: Target; parts: Part[] }[] = [];
-for (const target of targets) {
-  const own = parts
-    .filter((part: Part) => part.target === target.id)
-    .sort((a: Part, b: Part) => a.name.localeCompare(b.name));
-  targetGroups.push({ target, parts: own });
-}
-
-// One class at a time: bare metal, then hosted, each offered before the targets that have no
-// package, and alphabetical inside. The part name states the machine in the vocabulary that class
-// has, a silicon part number or an instruction set, so the vocabulary changes at a visible
-// boundary instead of twice around the microcontrollers.
-const groupKey = (group: { target: Target; parts: Part[] }) => ({
-  class: group.target.class,
-  ready: hasPackage(group.target),
-  name: group.parts[0]?.name ?? group.target.id,
-  id: group.target.id,
-});
-targetGroups.sort((a, b) => {
-  const left = groupKey(a);
-  const right = groupKey(b);
-  if (left.class !== right.class) return left.class.localeCompare(right.class);
-  if (left.ready !== right.ready) return left.ready ? -1 : 1;
-  return left.name.localeCompare(right.name) || left.id.localeCompare(right.id);
+// The target is the row a partner orders against, so the table carries one row per target and names no
+// machine: which parts a class compiles for is the coverage space's reading of the corpus. One class at a
+// time, each offered before the targets that have no package, and alphabetical inside.
+const rows = [...targets].sort((a, b) => {
+  if (a.class !== b.class) return a.class.localeCompare(b.class);
+  if (hasPackage(a) !== hasPackage(b)) return hasPackage(a) ? -1 : 1;
+  return a.id.localeCompare(b.id);
 });
 
 // The artifacts the offer can carry, in the order the class declares them: the Ships column is one cell per
@@ -94,7 +72,7 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
 
 <Shell
   title="Build Space"
-  description="The Ktema record engine as a pre-commercial evaluation build: the parts it runs on, what arrives, and the terms it is sent under."
+  description="The Ktema record engine as a pre-commercial evaluation build: the targets it runs on, what arrives, and the terms it is sent under."
   crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Build Space' }]}
 >
   <header class="page__head">
@@ -150,10 +128,10 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
 
     <div class="matrix-wrap" id="table">
       <table class="matrix">
-        <caption class="sr-only"> The offer per target, and the parts it compiles for </caption>
+        <caption class="sr-only"> The offer per target </caption>
         <thead>
           <tr>
-            <th scope="col" rowspan="2"><span class="sr-only">Target or part</span></th>
+            <th scope="col" rowspan="2"><span class="sr-only">Target</span></th>
             <th scope="colgroup">Package</th>
             <th scope="colgroup" colspan={artifacts.length} class="ship-cell">Ships</th>
           </tr>
@@ -169,11 +147,13 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
           </tr>
         </thead>
         {
-          targetGroups.map((group) => {
-            const target = group.target;
+          rows.map((target) => {
             return (
               <tbody>
-                <tr class:list={['row-target', hasPackage(target) ? 'row-target--on' : 'row-target--off']}>
+                <tr
+                  id={`target-${target.id}`}
+                  class:list={['row-target', hasPackage(target) ? 'row-target--on' : 'row-target--off']}
+                >
                   <th scope="rowgroup">
                     <code>{target.id}</code>
                     <span class="kind">{target.class}</span>
@@ -212,24 +192,6 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
                     <td colspan={artifacts.length + 2}>{carried(target).join(', ')}</td>
                   </tr>
                 ) : null}
-                {group.parts.map((part) => (
-                  <tr
-                    id={`part-${part.id}`}
-                    data-part={part.id}
-                    class:list={['row-part', hasPackage(target) ? 'row-part--on' : 'row-part--off']}
-                  >
-                    <th scope="row">
-                      <a class="part-link" href={`/coverage/#part-${part.id}`} title="The evidence recorded on this part">
-                        {part.name}
-                      </a>
-                      {part.note ? <span class="kind">{part.note}</span> : null}
-                    </th>
-                    <td class="blank" />
-                    {artifacts.map(() => (
-                      <td class="blank ship-cell" />
-                    ))}
-                  </tr>
-                ))}
               </tbody>
             );
           })
@@ -237,7 +199,7 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
       </table>
     </div>
     <p class="page-note">
-      The evidence recorded per part and kind is the coverage space. <a href="/coverage/">Read the coverage space</a>.
+      The evidence recorded per part and kind is the <a href="/coverage/">coverage space</a>.
     </p>
   </section>
 
@@ -295,8 +257,8 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
     color: var(--accent);
   }
 
-  /* One table for the offer: a target opens a group, its parts follow, and the Ships columns read
-     the artifact the package carries. */
+  /* One table for the offer: one row a target, and the Ships columns read the artifact the
+     package carries. */
   .matrix-wrap {
     /* Relative, so the visually hidden text of a cell is contained by the scroller rather than
        positioned against the page and widening it. */
@@ -362,13 +324,6 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
     color: var(--fg-3);
   }
 
-  .matrix .row-part th {
-    padding-inline-start: 1.2rem;
-    font-weight: 400;
-    font-size: 0.9em;
-    color: var(--fg-2);
-  }
-
   /* A platform the build reaches carries a white name; one it does not carries a dim one. The
      package square on the target row is the same fact, repeated where the row begins. */
   .matrix .row-target--off code {
@@ -379,30 +334,14 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
     color: var(--fg-3);
   }
 
-  .matrix .row-part--on th {
-    color: var(--fg);
-  }
-
-  .matrix .row-part--off th {
-    color: var(--fg-2);
-  }
-
   .matrix .pkg {
     min-inline-size: 3rem;
   }
 
-  /* A page that states the cell it evidences links back here, so a row is an address of its own. */
-  .matrix .row-part {
+  /* A part in the coverage space links to the target row that carries it, so the row is an address of its
+     own and clears the sticky bar when it is opened. */
+  .matrix tbody tr[id] {
     scroll-margin-block-start: calc(var(--bar) + 1rem);
-  }
-
-  .matrix .row-part a {
-    color: inherit;
-  }
-
-  .matrix .row-part a:hover,
-  .matrix .row-part a:focus-visible {
-    color: var(--accent);
   }
 
   .matrix tbody tr:target {
@@ -437,7 +376,7 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
     background: var(--accent);
   }
 
-  /* A cell the part cannot carry is struck through rather than left hollow, so it is not read as a
+  /* A cell the target cannot carry is struck through rather than left hollow, so it is not read as a
      run that has not happened. */
   .mark--none {
     background-color: var(--bg-2);
@@ -541,10 +480,6 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
       min-inline-size: 2.4rem;
     }
 
-    .matrix .row-part th {
-      overflow-wrap: break-word;
-    }
-
     .matrix th[scope='rowgroup'],
     .matrix th[scope='row'] {
       position: sticky;
@@ -552,10 +487,6 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
       z-index: 1;
       background: var(--bg);
       padding-inline-end: 0.7rem;
-    }
-
-    .matrix .row-part th {
-      padding-inline-start: 0.8rem;
     }
 
     .kinds {
