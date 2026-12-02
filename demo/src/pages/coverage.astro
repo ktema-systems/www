@@ -175,11 +175,6 @@ const slug = (key: string) => anchorOf(key);
       </div>
     </dl>
 
-    <h2>The space as one ball</h2>
-    <p>
-      An orbit is a kind, an axis a part, and their crossing a cell. The table below reads the same space row by row.
-      Drag to turn, scroll to zoom, and click a dot, an orbit, or an axis to read it.
-    </p>
     <div class="sphere" id="sphere">
       <canvas id="sphere-canvas" aria-hidden="true"></canvas>
     </div>
@@ -346,8 +341,7 @@ const slug = (key: string) => anchorOf(key);
     }
 
     <p>
-      The build space reads this same export per target. <a class="coverage__link" href="/build#table">The offer, in a
-      table</a>.
+      The build space reads this same export per target. <a href="/build#table">The offer, in a table</a>.
     </p>
     <script type="application/json" id="sphere-cells" set:html={JSON.stringify(sphereData)} />
     <script is:inline>
@@ -1324,33 +1318,6 @@ const slug = (key: string) => anchorOf(key);
     max-inline-size: 60ch;
   }
 
-  .kinds {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.55rem 2rem;
-    margin-block-end: 0;
-    font-size: 0.8em;
-    line-height: 1.5;
-    color: var(--fg-3);
-  }
-
-  .kind-cell {
-    display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
-    gap: 1rem;
-    align-items: baseline;
-  }
-
-  .kinds dt {
-    font-family: var(--mono);
-    font-size: 0.92em;
-    color: var(--accent);
-  }
-
-  .kinds dd {
-    margin: 0;
-  }
-
   .records {
     margin: 0;
     padding: 0;
@@ -1450,12 +1417,6 @@ const slug = (key: string) => anchorOf(key);
   .cell-tag:focus-visible {
     border-color: var(--accent);
     color: var(--accent);
-  }
-
-  .coverage__link {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
 
   @media (max-width: 720px) {

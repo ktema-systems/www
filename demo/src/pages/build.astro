@@ -97,19 +97,19 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
   description="The Ktema record engine as a pre-commercial evaluation build: the parts it runs on, what arrives, and the terms it is sent under."
   crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Build Space' }]}
 >
-  <section class="hero">
+  <header class="page__head">
     <p class="hero__product"><span class="product-tag">Ktema</span></p>
-    <h1>Build Space</h1>
-    <p class="lede">
+    <h1 class="artifact__title">Build Space</h1>
+    <p class="artifact__statement">
       Every record found at the address its own fields compute: no index, no operating system underneath.
     </p>
     <p class="phase">
       <span class="phase__label">PoC partner phase</span> The build is pre-commercial and covers Ktema alone, not the
       tiers above it. The covered cells are the scope of a proof of concept.
     </p>
-  </section>
+  </header>
 
-  <section class="section">
+  <section class="page-section">
     <h2>What you receive</h2>
     <dl class="ready">
       <dt>Package</dt>
@@ -128,15 +128,15 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
         it.
       </dd>
     </dl>
-    <p class="note">
+    <p class="page-note">
       It runs where you put it, with no account and no network call. 
     </p>
     
   </section>
 
-  <section class="section">
+  <section class="page-section">
     <h2>The offer, in a table</h2>
-    <p class="section__lede">
+    <p class="page-section__lede">
       A target is the row a partner orders against. The table states its package, the parts it compiles for, and the
       artifacts the package carries.
     </p>
@@ -151,10 +151,10 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
 
     <div class="matrix-wrap" id="table">
       <table class="matrix">
-        <caption class="visually-hidden"> The offer per target, and the parts it compiles for </caption>
+        <caption class="sr-only"> The offer per target, and the parts it compiles for </caption>
         <thead>
           <tr>
-            <th scope="col" rowspan="2"><span class="visually-hidden">Target or part</span></th>
+            <th scope="col" rowspan="2"><span class="sr-only">Target or part</span></th>
             <th scope="colgroup">Package</th>
             <th scope="colgroup" colspan={artifacts.length} class="ship-cell">Ships</th>
           </tr>
@@ -181,7 +181,7 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
                   </th>
                   <td class="pkg" title={hasPackage(target) ? 'Trial build' : 'No package'}>
                     {hasPackage(target) ? <span class="mark mark--done" aria-hidden="true" /> : null}
-                    <span class="visually-hidden">
+                    <span class="sr-only">
                       {hasPackage(target) ? 'Trial build' : 'No package'}
                     </span>
                   </td>
@@ -201,7 +201,7 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
                             aria-hidden="true"
                           />
                         )}
-                        <span class="visually-hidden">
+                        <span class="sr-only">
                           {artifact}: {text}
                         </span>
                       </td>
@@ -235,28 +235,28 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
         }
       </table>
     </div>
-    <p class="note">
+    <p class="page-note">
       The evidence recorded per part and kind is the coverage space. <a href="/coverage/">Read the coverage space</a>.
     </p>
   </section>
 
-  <section class="section">
+  <section class="page-section">
     <h2>Terms</h2>
-    <p class="section__lede">
+    <p class="page-section__lede">
       The build is sent under an evaluation agreement for the term its licence states. It may be unpacked, read, and run
       on a machine you control. Linking it into a product, redistributing it, or publishing a benchmark needs a written
       agreement. An NDA can be signed before anything is shared, and the terms travel in the archive as
       <code>LICENSE</code>.
     </p>
-    <p class="note">
+    <p class="page-note">
       A board with its own storage supplies what the header asks a medium for, including the critical-section hooks, and
       the header is the contract an integrator matches.
     </p>
   </section>
 
-  <section class="section">
+  <section class="page-section">
     <h2>Requesting it</h2>
-    <p class="section__lede">
+    <p class="page-section__lede">
       The build that matches your target is sent on request. This is a pre-commercial proof of concept of Ktema alone:
       payment, invoicing, and customer management are outside it, and the reply is a technical one.
     </p>
@@ -274,12 +274,12 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
 
 <style>
   .hero__product {
-    margin: 0 0 0.75rem;
+    margin: 0;
   }
 
   /* The phase is a status, not a sentence: a label in the mono face, then what the label means. */
   .phase {
-    margin: 1rem 0 0;
+    margin: 0;
     color: var(--fg-3);
     font-size: 0.9em;
     max-inline-size: 64ch;
@@ -294,46 +294,8 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
     color: var(--accent);
   }
 
-  .section {
-    margin-block-start: 3rem;
-  }
-
-  .section h2 {
-    margin-block-end: 1rem;
-    font-size: 1.1rem;
-  }
-
-  .section__lede {
-    margin: 0;
-    color: var(--fg-3);
-    max-inline-size: 64ch;
-  }
-
-  .note {
-    margin: 1.5rem 0 0;
-    color: var(--fg-3);
-    font-size: 0.88em;
-    max-inline-size: 66ch;
-  }
-
-  .note a {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .visually-hidden {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  /* One table for the offer and the evidence. A target opens a group, its parts follow indented, and
-     the kind columns read the same way at both levels: the target decides the package, the parts carry
-     the runs. */
+  /* One table for the offer: a target opens a group, its parts follow, and the Ships columns read
+     the artifact the package carries. */
   .matrix-wrap {
     /* Relative, so the visually hidden text of a cell is contained by the scroller rather than
        positioned against the page and widening it. */
@@ -477,36 +439,6 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
       var(--fg-3) calc(50% + 0.5px),
       transparent calc(50% + 0.5px)
     );
-  }
-
-  /* The six names are the orbits; their one-line meanings sit in a two-column, three-row
-     block under the legend, at the same width as the legend and the space. */
-  .kinds {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.55rem 2rem;
-    margin: 1.5rem auto 0;
-    max-inline-size: 52rem;
-    font-size: 0.8em;
-    line-height: 1.5;
-    color: var(--fg-3);
-  }
-
-  .kind-cell {
-    display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
-    gap: 1rem;
-    align-items: baseline;
-  }
-
-  .kinds dt {
-    font-family: var(--mono);
-    font-size: 0.92em;
-    color: var(--accent);
-  }
-
-  .kinds dd {
-    margin: 0;
   }
 
   .ready {
