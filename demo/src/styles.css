@@ -1269,30 +1269,7 @@ h1 {
   text-wrap: pretty;
 }
 
-/* The page states the property and the build-space cell it fills, so one link joins each by id. */
-.build-cell,
-.artifact__line {
-  margin: 12px 0 0;
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--fg-3);
-}
-
-.build-cell a,
-.artifact__line a {
-  color: var(--fg-3);
-  text-decoration: none;
-  border-bottom: 1px solid var(--line-2);
-}
-
-.build-cell a:hover,
-.build-cell a:focus-visible,
-.artifact__line a:hover,
-.artifact__line a:focus-visible {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
-}
-
+/* The record a page rests on, where it states one: the key, not a second copy of the claim. */
 .artifact__record {
   margin: 10px 0 0;
   color: var(--fg-3);

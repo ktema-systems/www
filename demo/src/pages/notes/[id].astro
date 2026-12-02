@@ -1,9 +1,10 @@
 ---
 // One note, rendered from its Markdown body.
-import { getNotes } from '../../data/source';
+import { getItems, getNotes } from '../../data/source';
 import { PLATFORMS } from '../../data/taxonomy';
 import Shell from '../../layouts/Shell.astro';
 import Markdown from '../../components/Markdown.astro';
+import Relations from '../../components/Relations.astro';
 
 export async function getStaticPaths() {
   const notes = await getNotes();
@@ -15,6 +16,11 @@ export async function getStaticPaths() {
 }
 
 const { note } = Astro.props as { note: Awaited<ReturnType<typeof getNotes>>[number] };
+
+// The note is about a demonstration; the axis markers are the demonstration's, joined by its address.
+const demonstration = note.demonstration
+  ? (await getItems()).find((item) => item.page === note.demonstration)
+  : undefined;
 ---
 
 <Shell
@@ -40,6 +46,8 @@ const { note } = Astro.props as { note: Awaited<ReturnType<typeof getNotes>>[num
       )
     }
   </header>
+
+  <Relations line={demonstration?.line} cells={demonstration?.establishes} />
 
   <article class="note">
     <Markdown source={note.body} />

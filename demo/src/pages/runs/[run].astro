@@ -6,9 +6,9 @@
 import { type Artifact, runsOf } from '../../data/artifacts';
 import { runName } from '../../data/documents';
 import { getItems } from '../../data/source';
-import { lineOf } from '../../data/properties';
 import Shell from '../../layouts/Shell.astro';
 import Markdown from '../../components/Markdown.astro';
+import Relations from '../../components/Relations.astro';
 
 export async function getStaticPaths() {
   const runs = runsOf(await getItems());
@@ -19,7 +19,6 @@ const { run } = Astro.props as { run: Artifact };
 
 const product = run.products[0] ?? 'Ktema';
 const detail = run.record?.claim ?? run.statement;
-const line = run.line ? lineOf(run.line) : undefined;
 const replayHref = run.href ?? run.video;
 const replay = replayHref?.includes('asciinema.org') ? 'Open it on asciinema' : 'Open the recording';
 
@@ -36,6 +35,7 @@ const crumbs = [
     <span class="product-tag">{product}</span>
   </header>
   <p class="run__lede">{detail}</p>
+  <Relations line={run.line} cells={run.establishes} />
 
   {
     run.video && (
@@ -84,28 +84,4 @@ const crumbs = [
       )
     }
   </dl>
-
-  {
-    line && (
-      <p class="artifact__line">
-        <a href={`/properties/#${line.id}`}>Property: {line.title}</a>
-      </p>
-    )
-  }
-
-  {
-    run.establishes?.length ? (
-      <p class="build-cell">
-        Build space:{' '}
-        {run.establishes.map((cell, index) => (
-          <>
-            {index > 0 && ', '}
-            <a href={`/build/#part-${cell.part}`}>
-              <code>{cell.part}</code> / <code>{cell.cell}</code>
-            </a>
-          </>
-        ))}
-      </p>
-    ) : null
-  }
 </Shell>
