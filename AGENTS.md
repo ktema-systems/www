@@ -73,6 +73,7 @@ digraph DOTGraph {
 ## Layout
 
 - A block owns the space above it: the step belongs in the container's `gap` or in the block's own `margin-block-start`. A block's gap must never depend on the previous sibling's bottom margin.
+- A table's wrapper takes the container's `h2 + *` step. A `margin: 0` on the wrapper pulls the table flush under its heading; omit the reset.
 - A class that sets `margin: 0` cancels the rhythm its container gives it, silently, and a later rule of equal specificity cancels a margin set earlier. Check the computed gap, not the sheet.
 
 ## Tables
