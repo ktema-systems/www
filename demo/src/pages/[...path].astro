@@ -1,0 +1,65 @@
+---
+// Every page the corpus states, at the address it states: a grid item, a planned surface, a declared
+// collection, or an item filed under one. One route, because a folder and a page share the address
+// space and the collection is a view over items rather than an item itself.
+import { type Artifact } from '../data/artifacts';
+import { collectionsOf, type Collection } from '../data/collections';
+import { itemName } from '../data/documents';
+import { getItems, getSurfaces } from '../data/source';
+import { type Surface } from '../data/surfaces';
+import ArtifactPage from '../components/ArtifactPage.astro';
+import CollectionPage from '../components/CollectionPage.astro';
+import RunPage from '../components/RunPage.astro';
+
+type Entry =
+  | { kind: 'artifact'; artifact: Artifact }
+  | { kind: 'planned'; surface: Surface };
+
+type View = Entry | { kind: 'collection'; collection: Collection } | { kind: 'run'; run: Artifact };
+
+export async function getStaticPaths() {
+  const [items, surfaces] = await Promise.all([getItems(), getSurfaces()]);
+  const collections = collectionsOf(items);
+  const views: { path: string; view: View }[] = [
+    // An entry may open a page the site serves at another address, as the layout does. That page is
+    // drawn where it lives, so this route does not draw it a second time.
+    ...items
+      .filter((item) => item.place === 'grid' && item.page === `/${item.id}`)
+      .map((artifact) => ({ path: artifact.id, view: { kind: 'artifact', artifact } as View })),
+    ...surfaces.map((surface) => ({ path: surface.id, view: { kind: 'planned', surface } as View })),
+    ...collections.map((collection) => ({
+      path: collection.id,
+      view: { kind: 'collection', collection } as View,
+    })),
+    ...collections.flatMap((collection) =>
+      collection.items.map((item) => ({
+        path: `${collection.id}/${itemName(item.id)}`,
+        view:
+          item.kind === 'run'
+            ? ({ kind: 'run', run: item } as View)
+            : ({ kind: 'artifact', artifact: item } as View),
+      })),
+    ),
+  ];
+  // One address is one thing. A collection that keeps an item's address would replace a page that
+  // already exists, so the build stops instead of one of them winning silently.
+  const seen = new Set<string>();
+  for (const { path } of views) {
+    if (seen.has(path)) throw new Error(`two entries share the address /${path}`);
+    seen.add(path);
+  }
+  return views.map(({ path, view }) => ({ params: { path }, props: { view } }));
+}
+
+const { view } = Astro.props as { view: View };
+---
+
+{
+  view.kind === 'collection' ? (
+    <CollectionPage collection={view.collection} />
+  ) : view.kind === 'run' ? (
+    <RunPage run={view.run} />
+  ) : (
+    <ArtifactPage entry={view} />
+  )
+}

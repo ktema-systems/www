@@ -1,30 +1,31 @@
 ---
-// One run's page: what it does, the recording itself, and how it is reproduced.
+// One collection item's page: what it does, the recording itself, and how it is reproduced.
 //
-// A run is an item like any other. It states its property in `ktma.line`, and its build-space cell comes
-// from its record, so the page joins both without a hop through a set.
-import { type Artifact, itemsOf } from '../../data/artifacts';
-import { itemName } from '../../data/documents';
-import { getItems } from '../../data/source';
-import Shell from '../../layouts/Shell.astro';
-import Markdown from '../../components/Markdown.astro';
-import Relations from '../../components/Relations.astro';
+// An item states its property in `ktma.line`, and its build-space cell comes from its record, so the
+// page joins both without a hop through the collection.
+import { type Artifact } from '../data/artifacts';
+import { collectionsOf } from '../data/collections';
+import Shell from '../layouts/Shell.astro';
+import Markdown from './Markdown.astro';
+import Relations from './Relations.astro';
 
-export async function getStaticPaths() {
-  const runs = itemsOf(await getItems(), 'runs');
-  return runs.map((run) => ({ params: { run: itemName(run.id) }, props: { run } }));
+interface Props {
+  run: Artifact;
 }
 
-const { run } = Astro.props as { run: Artifact };
+const { run } = Astro.props;
 
 const product = run.products[0] ?? 'Ktema';
 const detail = run.record?.claim ?? run.statement;
 const replayHref = run.href ?? run.video;
 const replay = replayHref?.includes('asciinema.org') ? 'Open it on asciinema' : 'Open the recording';
 
+// The breadcrumb names the collection the item is filed under, from its declaration.
+const collection = collectionsOf([run]).find((each) => each.id === run.collection);
+
 const crumbs = [
   { label: 'Corpus Hub', href: '/' },
-  { label: 'Headless runs', href: '/runs' },
+  { label: collection?.title ?? run.collection ?? 'Corpus', href: `/${run.collection}` },
   { label: run.title },
 ];
 ---
