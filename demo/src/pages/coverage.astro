@@ -108,21 +108,12 @@ const cited = parts.flatMap((part) =>
 
 const citedRecords = [...new Map(cited.map((entry) => [entry.record.key, entry.record])).values()];
 
-const cellsWithRecord = parts.reduce(
-  (total, part) => total + part.cells.filter((cell) => (cell.records ?? []).length > 0).length,
-  0,
-);
-const provisional = parts.reduce(
-  (total, part) => total + part.cells.filter((cell) => cell.state === 'established' && cell.provisional).length,
-  0,
-);
-
 const stateText = (cell: Cell) => {
   if (cell.state === 'established') {
-    return cell.provisional ? 'established, provisional: no record cites it yet' : 'established by a record';
+    return cell.provisional ? 'established, provisional' : 'established by a record';
   }
-  if (cell.state === 'absent') return 'absent: reachable, and no record cites it';
-  return 'impossible for this part and this tree';
+  if (cell.state === 'absent') return 'no record yet';
+  return 'not possible for this part';
 };
 
 const slug = (key: string) => anchorOf(key);
@@ -130,28 +121,15 @@ const slug = (key: string) => anchorOf(key);
 
 <Shell
   title="Coverage Space"
-  description="The coverage export read as a lattice: one row a part, one column a kind of evidence, and the records behind the established cells."
+  description="The evidence recorded on each part, and the record that cites it."
   crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Coverage Space' }]}
 >
   <header class="page__head">
     <h1 class="artifact__title">Coverage Space</h1>
-    <p class="artifact__statement">
-      One row a part, one column a kind of evidence, one cell the state of that pair. A cell is a state. A record is
-      the evidence, and the cells it cites open the record below.
-    </p>
+    <p class="artifact__statement">The evidence recorded on each part, and the record that cites it.</p>
   </header>
 
   <section class="bench__fit">
-    <p>
-      The export is the source, and this page adds nothing to it. A cell is not scored: absence is not failure, and an
-      impossible cell is a decision about this part and this tree.
-    </p>
-
-    <h2>The space in numbers</h2>
-    <p>
-      The counts are the export's own. Of the established cells, {cellsWithRecord} cite a record and {provisional}
-      stand on a package state with no record yet.
-    </p>
     <dl class="tally">
       <div>
         <dt>Established</dt>
@@ -199,10 +177,6 @@ const slug = (key: string) => anchorOf(key);
     </dl>
 
     <h2>The lattice</h2>
-    <p>
-      A part is named the way a customer names it, with the target it compiles for. A kind is stated once, above the
-      table, so a column header and a sentence about that column are one declaration.
-    </p>
 
     <div class="lattice-wrap">
       <table class="lattice">
@@ -284,14 +258,10 @@ const slug = (key: string) => anchorOf(key);
     </div>
 
     <h2>The records behind the cells</h2>
-    <p>
-      A record states what it is evidence for. The address is the digest of the record's own content, and the class
-      says how far the run reached.
-    </p>
 
     {
       citedRecords.length === 0 ? (
-        <p>No record cites a cell in this export.</p>
+        <p>No record cites a cell.</p>
       ) : (
         <ol class="records">
           {citedRecords.map((record) => {
@@ -341,7 +311,7 @@ const slug = (key: string) => anchorOf(key);
     }
 
     <p>
-      The build space reads this same export per target. <a href="/build#table">The offer, in a table</a>.
+      <a href="/build#table">The offer, in a table</a>
     </p>
     <script type="application/json" id="sphere-cells" set:html={JSON.stringify(sphereData)} />
     <script is:inline>
