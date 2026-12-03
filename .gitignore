@@ -44,3 +44,7 @@ demo/src/data/corpus-bench.json
 demo/src/data/corpus-values.json
 demo/src/data/corpus.json
 demo/src/data/corpus-digest.txt
+
+# The hub's artifact index, taken from the export by `corpus:take`. It is the hub's publication manifest, so the take
+# writes it and this repository does not carry a copy.
+demo/src/data/hub-index.json
