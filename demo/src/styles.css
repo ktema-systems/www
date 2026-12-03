@@ -395,7 +395,7 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
   padding: 3px 9px;
   border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--bg) 46%, transparent);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
   backdrop-filter: blur(14px) saturate(150%);
   font-family: var(--mono);
   font-size: 9.5px;
@@ -438,7 +438,7 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
   padding: 3px 9px;
   border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--bg) 46%, transparent);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
   backdrop-filter: blur(14px) saturate(150%);
   font-family: var(--mono);
   font-size: 9.5px;
@@ -783,20 +783,22 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
   margin-block-start: 16px;
 }
 
-/* The terminal's own ground behind the still, so the bars a contained screenshot leaves are not a second colour. */
+/* The terminal's own ground behind the still, so a frame that does not fill shows no page colour. */
 .tile--proof .tile__screen {
   background: #1e2030;
 }
 
-/* A terminal still is mostly dark, so the same still lights the card only when the wash is lifted past the tile's
-   default. This is the light Delta's card gets from its cockpit. */
+/* A terminal still is mostly dark, so a little of it lights the card. A photograph is not, so the wash stays
+   low enough that the text below it keeps its contrast. */
 .tile--proof .tile__wash {
-  opacity: 0.4;
+  opacity: 0.2;
   filter: blur(30px) saturate(150%);
 }
 
+/* A screenshot is 16:9 and a photograph is cropped to it, so the still fills the frame either way. */
 .tile--proof .tile__screen img {
-  object-fit: contain;
+  object-fit: cover;
+  object-position: 50% 50%;
 }
 
 .tile--proof .tile__title {
