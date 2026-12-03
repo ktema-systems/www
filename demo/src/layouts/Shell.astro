@@ -130,6 +130,12 @@ const isBench = Astro.props.kind === 'bench';
              until the hero's has passed under it, so the two are one button that moves. */
         }
         <span class="bar__main">
+          <a class="bar__action bar__action--main" href="/build/" title="The build space, and every file this hub publishes">
+            Releases
+          </a>
+          <a class="bar__action bar__action--main" href="/coverage/" title="The coverage space, per part and kind">
+            Coverage
+          </a>
           <a
             class="bar__action bar__action--main"
             href={viewUrl}
@@ -143,12 +149,6 @@ const isBench = Astro.props.kind === 'bench';
             /* The coverage space and the build space sit beside the hub's call: the one page of evidence,
                and the one page of offer. */
           }
-          <a class="bar__action bar__action--main" href="/coverage/" title="The coverage space, per part and kind">
-            Coverage
-          </a>
-          <a class="bar__action bar__action--main" href="/build/" title="The build space, and every file this hub publishes">
-            Build
-          </a>
         </span>
         {
           /* A measurement has a second picture of itself: the app draws each run's figures, and a reader who has read the
