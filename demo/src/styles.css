@@ -1032,6 +1032,8 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
 .bench__fit td {
   color: var(--fg-2);
   line-height: 1.55;
+  /* An address is one unbroken string; a table cell has to break it rather than widen the page. */
+  overflow-wrap: anywhere;
 }
 
 .bench__fit td:first-child {
