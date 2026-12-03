@@ -1060,13 +1060,20 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
 .run__body td {
   color: var(--fg-2);
   line-height: 1.55;
-  /* An address is one unbroken string; a table cell has to break it rather than widen the page. */
-  overflow-wrap: anywhere;
 }
 
 .bench__fit td:first-child,
 .run__body td:first-child {
   color: var(--fg-3);
+}
+
+/* An address in a cell is a code string, one step below the prose and in the page's mono, so it does not
+   outgrow the sentence beside it. It breaks anywhere rather than widen the page. */
+.bench__fit td code,
+.run__body td code {
+  font-family: var(--mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }
 
 /* The way from a run's row into the app's own figures of it. */
