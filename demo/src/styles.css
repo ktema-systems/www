@@ -1072,7 +1072,7 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
 .bench__fit td code,
 .run__body td code {
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 11px;
   overflow-wrap: anywhere;
 }
 
