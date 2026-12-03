@@ -85,7 +85,7 @@ export const corpusHub: NavItem = {
 /** The call to action the homepage and the product pages share. */
 export const demoCta: NavItem = corpusHub;
 
-// The build space's page, named relative to the hub, so the address a page links to is
+// The release space's page, named relative to the hub, so the address a page links to is
 // decided here rather than in each page that offers it.
 export const buildHref = new URL('build/', corpusHub.href).href;
 

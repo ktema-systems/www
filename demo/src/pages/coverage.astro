@@ -53,7 +53,7 @@ const coverage = corpus.coverage as unknown as {
   targets: Target[];
 };
 
-// The package is the build space's fact: it is the target's axis, not a kind of verification evidence. This
+// The package is the release space's fact: it is the target's axis, not a kind of verification evidence. This
 // page draws the verified kinds alone, so its table, its ball and its counts are the same six.
 const kinds = coverage.kinds.filter((kind) => kind.key !== 'pkg');
 const shown = new Set(kinds.map((kind) => kind.key));

@@ -1,4 +1,4 @@
-# The files page is the build space a partner asks for, and the names it was published
+# The files page is the release space a partner asks for, and the names it was published
 # under still land.
 /artifacts/ /build/ 301
 /artifacts /build/ 301
