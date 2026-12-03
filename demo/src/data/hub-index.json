@@ -1,12 +1,10 @@
 {
   "format": "corpus-hub/0.3",
-  "digest": "sha256:d2b21e84925f704e18483240c3204ee401e2201b6bc81bf4a7add7af1e0d662e",
+  "digest": "a7a4672a3c657280deea15a396253bdee4cda8311d27243f456ac175ab16387b",
   "export": "https://raw.githubusercontent.com/ktema-systems/corpus-board/main/export",
   "holds": [
     "vol",
     "docs",
-    "master",
-    "declarations",
     "export"
   ],
   "artifacts": [
