@@ -862,11 +862,30 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
   max-width: 68ch;
 }
 
+/* The step between the body's children belongs to the container, the same as a page section. A
+   paragraph owns no gap of its own, or the two steps stack. */
 .run__body p {
-  margin: 0 0 16px;
   color: var(--fg-2);
   font-size: 16px;
   line-height: 1.7;
+}
+
+/* A transcript is one block on the page's raised surface, and it scrolls rather than widening the
+   column. The container owns the step above it, so the block sets only its end gap. */
+.run__body pre {
+  margin-block-end: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.run__body pre code {
+  font-family: inherit;
 }
 
 .run__meta {
@@ -961,7 +980,8 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
   max-width: 78ch;
 }
 
-.bench__fit > :first-child {
+.bench__fit > :first-child,
+.run__body > :first-child {
   margin-block-start: 0;
 }
 
@@ -996,7 +1016,8 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
   text-underline-offset: 3px;
 }
 
-.bench__fit table {
+.bench__fit table,
+.run__body table {
   width: 100%;
   border-collapse: collapse;
   font-size: 16px;
@@ -1005,7 +1026,8 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
 /* Four columns of prose have a minimum width of about 393px, so below the width where that
    stops fitting the table becomes its own scroll frame rather than losing a column. */
 @media (max-width: 460px) {
-  .bench__fit table {
+  .bench__fit table,
+  .run__body table {
     display: block;
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -1013,14 +1035,17 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
 }
 
 .bench__fit th,
-.bench__fit td {
+.bench__fit td,
+.run__body th,
+.run__body td {
   padding: 10px 12px;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
 }
 
-.bench__fit th {
+.bench__fit th,
+.run__body th {
   font-family: var(--mono);
   font-size: 10.5px;
   font-weight: 500;
@@ -1029,14 +1054,16 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
   color: var(--fg-3);
 }
 
-.bench__fit td {
+.bench__fit td,
+.run__body td {
   color: var(--fg-2);
   line-height: 1.55;
   /* An address is one unbroken string; a table cell has to break it rather than widen the page. */
   overflow-wrap: anywhere;
 }
 
-.bench__fit td:first-child {
+.bench__fit td:first-child,
+.run__body td:first-child {
   color: var(--fg-3);
 }
 
@@ -1341,8 +1368,8 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
   color: var(--accent);
 }
 
-/* A page section and a prose body share one primitive: the rule above, the heading rhythm, and the
-   gap each child owns. The measure is the only thing they do not share. */
+/* A page section, a prose body, and a run's body share one primitive: the rule above, the heading
+   rhythm, and the gap each child owns. The measure is the only thing they do not share. */
 .page-section,
 .bench__fit {
   margin-block-start: 40px;
@@ -1360,19 +1387,31 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
 
 .page-section > * + *,
 .bench__fit > * + *,
-.prose-labels > * + * {
+.prose-labels > * + *,
+.run__body > * + * {
   margin-block-start: 22px;
 }
 
 .page-section > h2 + *,
 .bench__fit > h2 + *,
-.prose-labels > h2 + * {
+.prose-labels > h2 + *,
+.run__body > h2 + * {
   margin-block-start: 12px;
 }
 
 .page-section > h2:not(:first-child),
 .bench__fit > h2:not(:first-child),
-.prose-labels > h2:not(:first-child) {
+.prose-labels > h2:not(:first-child),
+.run__body > h2:not(:first-child) {
+  margin-block-start: 40px;
+  padding-block-start: 28px;
+  border-top: 1px solid var(--line);
+}
+
+/* A section nested in a run body owns the space above it, so its own step wins over the body's
+   child step rather than collapsing to it. */
+.run__body > .page-section,
+.run__body > .bench__fit {
   margin-block-start: 40px;
   padding-block-start: 28px;
   border-top: 1px solid var(--line);
@@ -1384,7 +1423,9 @@ body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
 .page-section > :has(> table) + h2:not(:first-child),
 .bench__fit > table + h2:not(:first-child),
 .bench__fit > :has(> table) + h2:not(:first-child),
-.prose-labels > table + h2:not(:first-child) {
+.prose-labels > table + h2:not(:first-child),
+.run__body > table + h2:not(:first-child),
+.run__body > :has(> table) + h2:not(:first-child) {
   padding-block-start: 0;
   border-top: 0;
 }
