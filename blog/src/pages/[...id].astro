@@ -1,0 +1,34 @@
+---
+// One post, rendered from its Markdown body.
+import { getPosts } from '../data/source';
+import Shell from '../layouts/Shell.astro';
+import Markdown from '../../../lib/site/Markdown.astro';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+---
+
+<Shell
+  title={post.title}
+  description={post.description}
+  crumbs={[{ label: 'Blog', href: '/' }, { label: post.title }]}
+>
+  <header class="page__head">
+    <h1>{post.title}</h1>
+    {
+      post.date && (
+        <time class="note__date" datetime={post.date}>
+          {post.date}
+        </time>
+      )
+    }
+  </header>
+
+  <article class="note">
+    <Markdown source={post.body} />
+  </article>
+</Shell>

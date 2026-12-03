@@ -1,7 +1,7 @@
 # www
 
-The Ktema Systems site. Two Astro roots in one repository: `home/` is the company
-site, `demo/` is the demonstration center. Static output.
+The Ktema Systems site. Three Astro roots in one repository: `home/` is the company
+site, `demo/` is the demonstration center, `blog/` is the writing. Static output.
 
 ## Run
 
@@ -9,12 +9,14 @@ site, `demo/` is the demonstration center. Static output.
 npm install
 npm run dev          # home
 npm run dev:demo     # corpus hub
+npm run dev:blog     # blog
 npm run build        # home into dist/
 npm run build:demo   # corpus hub into demo-dist/
+npm run build:blog   # blog into blog-dist/
 npm run test:packages
 ```
 
-`./run.sh` serves both sites locally, with the cockpit from a sibling `kletos`
+`./run.sh` serves all three sites locally, with the cockpit from a sibling `kletos`
 checkout. `npm run demo` starts the center beside a local cockpit and stops the
 preview with it. `DELTA_URL` points the center at a cockpit this host does not
 serve.
@@ -25,12 +27,14 @@ serve.
 |---|---|
 | `home/` | the company site: pages, one component per section, `config.ts` |
 | `demo/` | the demonstration center: pages, `kinds/`, `posts/`, `data/` |
-| `lib/` | the palette, the type stacks and the fonts both sites import |
+| `blog/` | the blog: Markdown posts under `src/posts/`, one list and one page |
+| `lib/` | the palette, the type stacks, and the bar and reader the hub and the blog share |
 | `packages/astro-llms/` | the text of every page, at `/llms.txt` and `<path>/index.md` |
 | `tools/demo.mjs` | the command that runs the center beside a cockpit |
 
-Each site has its own `astro.config` and `public/`. Styles two sites share live
-in `lib/`; anything one site's components share lives in its `global.css`.
+Each site has its own `astro.config` and `public/`. Styles the sites share live in
+`lib/styles/`; the bar and the Markdown reader the hub and the blog share live in
+`lib/site/`. Anything one site's components share lives in its own sheet.
 
 ## The center's documents
 
@@ -63,15 +67,39 @@ Markdown, with HTML wherever a page needs a figure or a table.
 A run is its own document under `demo/src/posts/runs/`, drawn at `/runs/<id>`.
 A note is drawn at `/notes/<id>` and linked from the page it names.
 
-A document that does not fit never stops the build. `demo/src/data/documents.ts`
-repairs what it can (a missing title is the file name, a missing description the
-first line of the body), leaves out what it cannot draw, and prints the file path
-once. In `demo/src/data/`, only `source.ts` imports Astro; the rest takes plain
-entries, so another build can draw the center from the same files.
+A document that does not fit never stops the build. `lib/site/documents.ts` repairs
+what it can (a missing title is the file name, a missing description the first line
+of the body), leaves out what it cannot draw, and prints the file path once.
+`demo/src/data/documents.ts` adds the `ktma` header and the platform vocabulary on
+top of that reader. In `demo/src/data/`, only `source.ts` imports Astro; the rest
+takes plain entries, so another build can draw the center from the same files.
+
+## The blog's documents
+
+A post is a Markdown file under `blog/src/posts` with a title, a description and a
+day:
+
+```
+---
+title: A page is a file
+description: One line for the list.
+date: 2026-12-03
+---
+
+## A heading
+
+Markdown.
+```
+
+The blog reads its posts through the same `lib/site/documents.ts` the hub uses, and
+it draws them with the same bar and the same reading styles from `lib/`. A post
+that does not fit is repaired or left out the same way a hub document is. The list
+is ordered by day, newest first.
 
 ## Addresses
 
-`https://ktema.systems` and `https://hub.ktema.systems`, each declared in its own
-config. Every build writes a sitemap, a markdown version of each page at
-`<path>/index.md`, and an index at `/llms.txt`. The social card is `og.png`,
-1200 by 630, captured from the built page at that viewport.
+`https://ktema.systems`, `https://hub.ktema.systems` and
+`https://blog.ktema.systems`, each declared in its own config. Every build writes a
+sitemap, a markdown version of each page at `<path>/index.md`, and an index at
+`/llms.txt`. The company site and the hub carry a social card, `og.png`, 1200 by
+630, captured from the built page at that viewport; the blog names the company's.

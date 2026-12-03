@@ -6,7 +6,7 @@
 #   corpus hub    demo/, the pages the corpus renders            CENTER_PORT (4322)
 #   delta demo    Delta shown as Delta, the exhibition board  DEMO_PORT   (5276)
 #   corpus        Ktema Systems' records, `--board corpus`     VIEW_PORT   (5277)
-#   blog          reserved: nothing to serve yet                 BLOG_PORT   (4323)
+#   blog          blog/, the writing                              BLOG_PORT   (4323)
 #
 # The two cockpits are one application. Delta is the viewer stack, and the delta demo is Delta
 # shown as itself. The Corpus app is Delta's first customer: Ktema Systems' own records, served.
@@ -27,7 +27,7 @@
 #   CENTER_PORT   the corpus hub's port
 #   DEMO_PORT     the delta demo's port
 #   VIEW_PORT     the Corpus app's port
-#   BLOG_PORT     the port held for the blog
+#   BLOG_PORT     the blog's port
 #   DELTA_DIR     a cockpit checkout, relative to this repository (../kletos/apps/delta)
 #   DELTA_URL     a cockpit this host is not serving; none is started here
 #   CORPUS_URL    the published export, which is what a deploy takes
@@ -52,7 +52,7 @@ usage() {
   cat <<'USAGE'
 run.sh: every surface this repository publishes, here or on the web.
 
-  ./run.sh                     serve the homepage, the corpus hub, the demo and the corpus
+  ./run.sh                     serve the homepage, the corpus hub, the blog, the demo and the corpus
   ./run.sh --home              serve the homepage alone, and nothing else
   ./run.sh --deploy            take the published corpus, build both renderings, and publish them
   ./run.sh --rebuild           rebuild the cockpits before serving them
@@ -339,9 +339,6 @@ fi
 
 [ "$own_delta" -eq 1 ] && wait_for "$demo_url"
 
-# The blog stack joins here when there is one: a directory, a start command, and
-# BLOG_PORT. Until then the port is named in the summary and nothing holds it.
-
 take_port "$HOME_PORT" HOME_PORT
 astro_lock
 "$astro" dev --port "$HOME_PORT" &
@@ -351,13 +348,17 @@ take_port "$CENTER_PORT" CENTER_PORT
 PUBLIC_DELTA_URL="http://localhost:$VIEW_PORT/" "$astro" dev --root demo --port "$CENTER_PORT" &
 pids="$pids $!"
 
+take_port "$BLOG_PORT" BLOG_PORT
+"$astro" dev --root blog --port "$BLOG_PORT" &
+pids="$pids $!"
+
 cat <<SUMMARY
 
   homepage       http://localhost:$HOME_PORT
   corpus hub     http://localhost:$CENTER_PORT
   delta demo     ${demo_url:-not served: DELTA_URL names one}
   corpus         http://localhost:$VIEW_PORT  (board: $view_board)
-  blog           reserved on $BLOG_PORT, nothing to serve yet
+  blog           http://localhost:$BLOG_PORT
 
   Ctrl-C stops the servers this run started. --deploy publishes both renderings instead.
 
