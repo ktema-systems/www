@@ -1,0 +1,44 @@
+---
+// The blog's list: every post, newest first, in the row a reader scans.
+import { getPosts } from '../data/source';
+import Shell from '../layouts/Shell.astro';
+
+const posts = await getPosts();
+---
+
+<Shell title="Blog">
+  <section class="hero">
+    <p class="eyebrow">Writing</p>
+    <h1>The work behind the corpus.</h1>
+    <p class="lede">
+      Notes from Ktema Systems on the stack, the measurements, and the demonstrations the corpus records. Every entry is
+      a Markdown file, published with the page it is.
+    </p>
+  </section>
+
+  {
+    posts.length ? (
+      <ul class="posts">
+        {posts.map((post) => (
+          <li class="post">
+            {post.date ? (
+              <time class="post__date" datetime={post.date}>
+                {post.date}
+              </time>
+            ) : (
+              <span class="post__date" />
+            )}
+            <div class="post__body">
+              <h2 class="post__title">
+                <a href={`/${post.id}/`}>{post.title}</a>
+              </h2>
+              <p class="post__summary">{post.description}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="lede">No entries yet.</p>
+    )
+  }
+</Shell>

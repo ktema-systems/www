@@ -1,0 +1,107 @@
+---
+// The blog's own chrome: who is writing this, where a reader is, and how to leave.
+//
+// It wears the same bar as the corpus hub: the company mark, the path, and one accent call to the corpus. A reader who
+// crosses from one surface to the other keeps the same first word and the same ground under it.
+import '../styles.css';
+import Bar from '../../../lib/site/Bar.astro';
+
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  crumbs?: Crumb[];
+}
+
+const { title, description, crumbs = [{ label: 'Blog' }] } = Astro.props;
+
+const pageTitle = title === 'Blog' ? 'Ktema Systems Blog' : `${title} | Ktema Systems Blog`;
+const pageDescription =
+  description ?? 'Writing from Ktema Systems: the work behind the corpus, the stack, and the measurements it records.';
+
+// The company this blog writes from, and the corpus it writes about. Both addresses are stated once.
+const company = 'https://ktema.systems/';
+const hub = 'https://hub.ktema.systems/';
+
+// `site` is set in the blog's astro.config.mjs, so its own address is known at build time.
+const origin = Astro.site!;
+const canonical = new URL(Astro.url.pathname, origin);
+// Every page also ships as markdown at its own address, so an agent can take the text without the page around it.
+const markdown = new URL(`${Astro.url.pathname}index.md`, origin);
+// The social card is the company's, because the blog has no still of its own to cut one from.
+const ogImage = new URL('og.png', company);
+
+const actions = [
+  {
+    label: 'Corpus Hub',
+    href: hub,
+    tone: 'main' as const,
+    external: true,
+    title: 'The demonstrations and measurements this writing refers to',
+  },
+  { label: 'Request a demo', href: 'mailto:demo@ktema.systems', tone: 'demo' as const },
+];
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': new URL('/#organization', company).href,
+      name: 'Ktema Systems',
+      url: company,
+      logo: new URL('/favicon.svg', company).href,
+    },
+    {
+      '@type': 'WebSite',
+      '@id': new URL('/#website', origin).href,
+      name: 'Ktema Systems Blog',
+      url: origin.href,
+      inLanguage: 'en',
+      publisher: { '@id': new URL('/#organization', company).href },
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="text/markdown" href={markdown} />
+    <link rel="describedby" href={new URL('/llms.txt', origin)} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#131210" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ktema Systems Blog" />
+    <meta property="og:locale" content="en" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ktema Systems" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </head>
+  <body>
+    <Bar siteName="Ktema Systems" home={company} crumbs={crumbs} actions={actions} />
+    <main class="main">
+      <slot />
+    </main>
+  </body>
+</html>

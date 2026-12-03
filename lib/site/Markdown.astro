@@ -1,0 +1,19 @@
+---
+// A document rendered from Markdown.
+//
+// The site's prose is written as Markdown, so the renderer is one module rather than one per page. A caller that needs a
+// value injected hands the document over already filled; this component renders what it is given.
+import { createSatteriMarkdownProcessor } from '@astrojs/markdown-satteri';
+
+interface Props {
+  /** The document, as Markdown. */
+  source: string;
+}
+
+const { source } = Astro.props;
+
+const processor = await createSatteriMarkdownProcessor({});
+const { code } = await processor.render(source);
+---
+
+<Fragment set:html={code} />

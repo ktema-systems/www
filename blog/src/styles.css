@@ -1,0 +1,4 @@
+/* The blog draws the same ground and the same bar as the corpus hub, and the same two shapes for a page of writing. What
+   is left here is the blog's own: nothing yet, because the shared sheets carry the list and the column. */
+@import "../../lib/styles/chrome.css";
+@import "../../lib/styles/reading.css";
