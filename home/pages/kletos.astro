@@ -5,66 +5,62 @@ const blocks = [
   {
     id: 'what',
     label: 'What it does',
-    title: 'One execution chain across people, agents, and machines',
-    lede: 'Kletos coordinates work across software agents, physical hardware, and human operators, keeping the request, execution, approval, and outcome in one verifiable record.',
+    title: 'Turns declared intent into completed execution across systems',
+    lede: 'Kletos routes work across software agents, hardware, and people, connecting each request to action and outcome in one record.',
     rows: [
       {
-        k: 'Unified dispatch',
-        v: 'Route tasks from a backlog, model, or external system to the right agent, machine, or operator without custom glue.',
+        k: 'Intent dispatch',
+        v: 'Take requests from queues, models, or external triggers and route them to the right agent, machine, or operator.',
       },
       {
-        k: 'Human-in-the-loop governance',
-        v: 'Define where human approval is required, whether before execution, on exception, or at final sign-off, while letting routine steps run autonomously.',
+        k: 'Cross-target execution',
+        v: 'Carry a task across software steps, physical hardware, and human actions without custom glue code.',
       },
       {
-        k: 'Built-in accountability',
-        v: 'Every outcome remains bound to who requested it, who or what executed it, and under which constraints it ran.',
+        k: 'Execution continuity',
+        v: 'Keep the original request, intermediate steps, and final result linked in one record.',
       },
     ],
-    note: 'Teams set the intent and own the sign-off; Kletos coordinates the execution in between.',
+    note: 'Kletos handles moving intent into execution; operating bounds belong to the governance layer.',
   },
   {
     id: 'use-cases',
     label: 'Use cases',
-    title: 'Where mixed teams and autonomous systems work together',
-    lede: 'Built for operations where work crosses software, physical devices, and human review.',
+    title: 'Where work moves across software, hardware, and people',
+    lede: 'Built for operations where an intent must become concrete action across mixed targets.',
     rows: [
       {
-        k: 'Engineering & release operations',
-        v: 'Turn tickets and change requests into executed builds, tests, and deployments with clear sign-off before production release.',
+        k: 'Release and build pipelines',
+        v: 'Turn change requests into executed builds, checks, and rollouts across environments.',
       },
       {
-        k: 'Industrial & field automation',
-        v: 'Coordinate work orders across robots, controllers, sensors, and floor engineers with a complete audit trail per task.',
+        k: 'Field and equipment tasks',
+        v: 'Send work orders to controllers, sensors, and operators and track each task to completion.',
       },
       {
-        k: 'Regulated & high-risk workflows',
-        v: 'Enforce policy gates and human approvals on AI-assisted actions where every decision must be attributable.',
-      },
-      {
-        k: 'Multi-agent & external integration',
-        v: 'Connect internal agents and third-party enterprise systems under one execution contract instead of brittle point-to-point scripts.',
+        k: 'Agent and service coordination',
+        v: 'Connect internal agents and external systems along one execution path instead of brittle scripts.',
       },
     ],
-    note: 'Works with or without AI models, automating deterministic workflows alongside agentic tasks.',
+    note: 'Runs deterministic tasks alongside agent-driven work.',
   },
   {
     id: 'value',
     label: 'Operational value',
-    title: 'Ship faster without losing control or auditability',
-    lede: 'Replaces fragmented scripts, manual hand-offs, and disconnected logs with a single operational backbone.',
+    title: 'Less glue code and fewer disconnected hand-offs',
+    lede: 'Gives teams a single execution layer instead of stitching separate scripts, queues, and status logs.',
     rows: [
       {
-        k: 'Zero log stitching',
-        v: 'Eliminate post-hoc investigation across chat threads, CI logs, and device traces when reviewing an outcome.',
+        k: 'Unified execution trail',
+        v: 'See what was requested, what ran, and what finished without hunting across separate tools.',
       },
       {
-        k: 'Configurable autonomy',
-        v: 'Start with strict human approval on every step and dial up autonomy as confidence grows, without changing workflows.',
+        k: 'Cleaner automation',
+        v: 'Replace ad-hoc scripts and manual hand-offs with a repeatable execution flow.',
       },
       {
-        k: 'Portable execution',
-        v: 'Run across lightweight edge nodes, workstations, and servers with sub-second response times and portable workspaces.',
+        k: 'Consistent operation',
+        v: 'Run the same execution flow across edge nodes, workstations, and servers.',
       },
     ],
   },
@@ -75,16 +71,16 @@ const blocks = [
   name="Kletos"
   href="/kletos"
   title="Intent delivers."
-  subline="Governed execution across people, agents, and machines."
-  description="Kletos coordinates work across software agents, hardware, and human operators, keeping intent, approval, execution, and outcome in one verifiable chain."
-  lede="Turn operational intent into completed work across software, hardware, and people while keeping human sign-off and full accountability intact."
-  body="Your team defines the work and approves the result. Kletos executes and records everything in between."
+  subline="The execution layer across people, agents, and machines."
+  description="Kletos turns operational intent into completed execution across software agents, hardware, and people, linking request, action, and outcome."
+  lede="Turn operational intent into completed work across software, hardware, and people with one connected execution trail."
+  body="Kletos takes the intent and drives it through execution to completion."
   blocks={blocks}
   figure="kletos"
-  note="One execution layer for people, models, machines, and external systems."
+  note="The execution layer from intent to outcome."
   contact={{
     title: 'Run a workflow through Kletos',
-    lede: 'Bring an active queue where agents, hardware, and human approvals intersect.',
-    body: 'We will map your workflow onto Kletos and demonstrate end-to-end execution with full sign-off and auditability.',
+    lede: 'Bring a workflow where requests need to move across agents, hardware, and people.',
+    body: 'Share how your tasks are triggered and executed today, and we will map the flow onto Kletos.',
   }}
 />
