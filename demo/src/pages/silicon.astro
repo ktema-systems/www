@@ -92,7 +92,8 @@ const stills = [
         <dt>Size</dt>
         <dd>
           588 two-input cells in the gate estimate and 388 standard cells covering 2,826 µm² in SkyWater 130 nm. The
-          standard-cell figure has no registers, since the decode is combinational.
+          demo top places at 255 of 384 logic cells on an iCE40 LP384 (66%). The standard-cell figure has no registers,
+          since the decode is combinational.
         </dd>
         <dt>Area</dt>
         <dd>
@@ -103,7 +104,8 @@ const stills = [
         <dt>Timing</dt>
         <dd>
           Worst setup slack +72.77 ns and total negative slack 0.00 at the 12 MHz constraint, from the placed and routed
-          netlist with extracted parasitics.
+          netlist with extracted parasitics. The same demo closes the 12 MHz constraint at 31.10 MHz on the LP384, from a
+          32.15 ns path.
         </dd>
         <dt>Power</dt>
         <dd>
@@ -117,7 +119,8 @@ const stills = [
       </dl>
       <p class="spec-note">
         These come from one synthesis and one placed run of one revision; a different cell library or clock constraint
-        moves them.
+        moves them. The LP384 figures are a placement and timing boundary; the bitstream-equivalence check remains on the
+        UP5K.
       </p>
     </div>
   </section>
