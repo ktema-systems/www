@@ -1,69 +1,67 @@
 ---
 import ProductPage from '../layouts/ProductPage.astro';
 
-// The transport page. What the buyer gets: an operator who stands where the work is, work
-// that is named by its place, a live state that travels, and a run that is sealed on one
-// machine and built again on another. The page names no part of the build.
 const blocks = [
   {
-    id: 'position',
-    label: 'The position',
-    title: 'The operator stands where the work is',
-    lede: 'A window reports what a machine did. Telos puts the operator inside the machine.',
-    prose: [
-      'What the operator reads is the run itself, from the place it is happening, so a decision is made where the work is and not in a report about it.',
-      'The same position is what makes a fleet readable: every machine is a place, and the operator moves between them without leaving the space.',
-    ],
-  },
-  {
-    id: 'address',
-    label: 'The address',
-    title: 'Work is named by its place, and it lands there',
-    prose: [
-      'A goal is written with the coordinate of the place it belongs to. It lands at the runner node that holds that place, and nothing between the two points is walked, indexed, or scanned.',
-      'A person, an agent, and a machine receive the same address, so a handover between them costs no translation.',
-    ],
-    note: 'A machine on the other side of the world is reached the same way as one on the same desk.',
-  },
-  {
-    id: 'state',
-    label: 'What travels',
-    title: 'The live state of a run',
-    prose: [
-      'What moves is the state of a run at that moment: what the machine sees, what bounds it, and what it is about to do.',
-      'Because the state travels, the person who receives it can read the run while it moves, and replay what it saw before the moment they arrived.',
-    ],
-  },
-  {
-    id: 'teleport',
-    label: 'The teleport',
-    title: 'A run is sealed where it stands, and built again where it lands',
-    prose: [
-      'A workspace is not a process image. It is sealed as three things: the name of the work, the history that produced it, and the part the history does not reach. The destination builds the workspace from those three, and the run continues under the same name.',
-      'Authority is issued at the destination inside the bounds the source already held, so a move never widens what the operator may do.',
-      'A machine that cannot carry the whole workspace states which part it leaves out, and the record carries that statement. A run that arrived reduced reads as a reduced run.',
-    ],
-    note: 'The identity is held by the record. The machine that carries it is replaceable.',
-  },
-  {
-    id: 'buyer',
-    label: 'The buyer',
-    title: 'Who stands inside',
+    id: 'what',
+    label: 'What it is',
+    title: 'Direct access to live execution by coordinate',
+    lede: 'Telos is the transport layer that lets operators step directly into active execution across a single coordinate space. See what is happening right now, and pick up work across machines without losing context, permissions, or state.',
     rows: [
       {
-        k: 'A fleet operator',
-        v: 'A team that has to act inside a machine at the moment it acts, and cannot wait for a report to be assembled.',
+        k: 'Direct access',
+        v: 'Reach the exact machine, agent, or teammate by address without extra middleware layers.',
       },
       {
-        k: 'An auditor',
-        v: "A reader who has to see what the machine saw, from the machine's own position, at the moment it acted.",
+        k: 'Live intervention',
+        v: 'Inspect current state and active constraints in real time, and adjust instructions while execution is running.',
       },
       {
-        k: 'A team that works in two places',
-        v: 'Work that starts on a desk and continues on a machine somewhere else, under the same record and the same authority.',
+        k: 'Continuous execution (Teleport)',
+        v: 'Teleport an active run instantly by address. If the target machine or entity holds the record, it resumes immediately without network consensus or hard forks.',
       },
     ],
-    note: 'The alternative is a screen that shows a result after the fact, which is the thing this layer exists to replace.',
+    note: 'Built so people can step directly into active work instead of watching delayed status reports.',
+  },
+  {
+    id: 'use-cases',
+    label: 'Use cases',
+    title: 'Field operations where this matters',
+    lede: 'Built for operations where execution spans remote machines, edge devices, and distributed teams.',
+    rows: [
+      {
+        k: 'Remote operations',
+        v: 'Teleport into an active field unit, robot, or remote system to inspect live physical state and adjust direction on the spot.',
+      },
+      {
+        k: 'Desk to field',
+        v: 'Start work at your desk and continue the exact same run on a remote server or field device without context loss.',
+      },
+      {
+        k: 'Review and follow-up',
+        v: 'Inspect the exact state and constraints that bounded an action at the moment it occurred, verified locally without relying on a network.',
+      },
+    ],
+  },
+  {
+    id: 'value',
+    label: 'Why it matters',
+    title: 'Instant intervention, strict boundaries, seamless continuity',
+    lede: 'Keeps teams directly connected to execution without adding operational friction.',
+    rows: [
+      {
+        k: 'No blind spots',
+        v: 'See live progress and constraints directly at the execution boundary, without waiting for delayed OS logs or summaries.',
+      },
+      {
+        k: 'Clear boundaries',
+        v: 'Work continues across places while strictly enforcing permissions on who can read, act, or verify.',
+      },
+      {
+        k: 'Works across setups',
+        v: 'Because it uses a single address system, offline edge devices and remote servers operate on the exact same record.',
+      },
+    ],
   },
 ];
 ---
@@ -71,17 +69,17 @@ const blocks = [
 <ProductPage
   name="Telos"
   href="/telos"
-  title="Work moves by coordinate."
-  subline="The operator stands inside the machine."
-  description="Telos is the transport layer: work is named by its place and lands there, a live run travels with the operator inside it, and a run sealed on one machine is built again on another."
-  lede="An operator who stands where the work is, and work that moves to a place instead of along a path."
-  body="The machine becomes a place a person can enter, and a run sealed on one machine continues on another."
+  title="Teleport to the exact coordinate of execution."
+  subline="Live control and seamless execution across a consensus-free coordinate space."
+  description="Telos lets teams teleport directly into active execution, intervene in real time, and continue runs across machines without losing state. No consensus, no hard forks, just a single address system."
+  lede="Teleport directly into running work. Inspect live states and constraints, and continue execution instantly on any machine holding the record. Because it is a single coordinate system, no network consensus is required."
+  body="People stay in direct control of active work, even as execution instantly teleports across machines and teams without waiting for network consensus."
   blocks={blocks}
   figure="telos"
-  note="Work moves to a place, not along a path."
+  note="Live intervention and continuous execution across any host."
   contact={{
-    title: 'Move the operator, not the data',
-    lede: 'If an operator has to stand inside a run rather than watch it, we should talk.',
-    body: 'Tell us where the operator sits today, and we will show you the same position taken inside the machine.',
+    title: 'See how Telos fits your operations',
+    lede: 'Tell us how execution moves across your machines, field devices, or teams today.',
+    body: 'We can walk through a practical example based on how your operations run.',
   }}
 />

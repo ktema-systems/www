@@ -9,11 +9,9 @@ import Section from '../components/Section.astro';
 import Contact from '../components/Contact.astro';
 import { buildHref, demoCta, product, productMenu, type NavItem } from '../config';
 
-// The engine's page: what it is, what it measures, and how it ships. The market
-// case and the comparison against other stores stay in the pitch.
 const productNav: readonly NavItem[] = [
   { label: 'Why', href: '#why' },
-  { label: 'Engine', href: '#engine' },
+  { label: 'What it does', href: '#what' },
   { label: 'Proof', href: '#proof' },
   { label: 'Device', href: '#device-run' },
   { label: 'Product', href: '#product' },
@@ -22,7 +20,7 @@ const productNav: readonly NavItem[] = [
 ---
 
 <Base
-  title={`${product.name}: deterministic storage engine`}
+  title={`${product.name}: coordinate-addressed storage engine`}
   description={product.description}
   nav={productNav}
   cta={demoCta}
@@ -31,10 +29,10 @@ const productNav: readonly NavItem[] = [
   openProducts
 >
   <Hero
-    title="Spatial Black Box for Autonomous Edges"
-    subline="One engine from bare metal to a data center."
-    lede="A multi-dimensional query engine for products that have to answer for what they did. It runs beside the database you already have, or on hardware that cannot run one."
-    body="A robot, a drive, or a monitor asks which readings moved together before the failure. The answer comes from the record the machine kept, with no server in the path."
+    title="Coordinate Storage Engine From Edge to Server."
+    subline="Index-free storage for structured operational records across hardware and hosts."
+    lede="Ktema stores facts, intent, and context directly by coordinate so systems write and query multi-dimensional records without database or index overhead."
+    body="Built for environments that need fast multi-condition lookup, tamper-evident history, and consistent records from small devices to server workloads."
   >
     <AddressFigure slot="figure" />
   </Hero>
@@ -42,71 +40,56 @@ const productNav: readonly NavItem[] = [
   <Section
     id="why"
     label="Why"
-    title="The system has to answer for what it did."
-    lede="Three failures end a deployment. The record answers all three from the machine that made it."
+    title="Conventional storage stacks split records and add index tax."
+    lede="Databases, event logs, and embedded filesystems force trade-offs between hardware footprint, write speed, and multi-axis queries."
     wide
   >
     <div class="cards cards--3">
       <div class="card">
-        <span class="card__value">The incident</span>
-        <p>Why it acted, what it saw, and what limited it, read from the machine's own record.</p>
+        <span class="card__value">Index and stack overhead</span>
+        <p>Maintaining indexes and heavy database layers increases hardware cost and slows down constrained or high-frequency workloads.</p>
       </div>
       <div class="card">
-        <span class="card__value">The link drop</span>
-        <p>The record is written on the machine, so the answer does not need a server.</p>
+        <span class="card__value">Fragmented records</span>
+        <p>Keeping events, state, and context in separate stores makes cross-condition lookup and audit reconstruction slow.</p>
       </div>
       <div class="card">
-        <span class="card__value">The audit</span>
-        <p>
-          The record is the evidence a regulator asks for: the CRA reporting duty applies, and the AI
-          Act asks for logging over the life of a high-risk system.
-        </p>
+        <span class="card__value">Compliance and audit gaps</span>
+        <p>Cybersecurity, safety, and high-risk system rules require verifiable lifecycle records and clear provenance that scattered logs rarely provide.</p>
       </div>
     </div>
   </Section>
 
   <Section
-    id="engine"
-    label="Engine"
-    title="A record written under its own address."
-    lede="Ktema stores the record where the question will look for it. A reader computes the address from the fields instead of walking an index."
+    id="what"
+    label="What it does"
+    title="What Ktema provides as a storage engine."
+    lede="A single coordinate-addressed storage model for predictable writes, direct queries, and verifiable records."
   >
     <dl class="spec">
-      <dt>Address</dt>
+      <dt>Coordinate-addressed storage</dt>
       <dd>
-        A record's fields are its coordinates, so a writer and a reader meet without a lookup,
-        and a part, a host, and a fleet read the same address with no translator between them.
+        Places facts, intent, and context by coordinate so readers locate records directly without secondary indexes or table scans.
       </dd>
-      <dt>Record</dt>
-      <dd>A fact, an intent, and a hint, each written once under its own coordinate.</dd>
-      <dt>Question</dt>
-      <dd>A region on the same axes, such as one origin over a time window. No index, no scan.</dd>
-      <dt>Medium</dt>
+      <dt>Multi-dimensional queries</dt>
       <dd>
-        A region, a write, and an erase. The log is append-only, and one segment bounds both recovery
-        and memory.
+        Queries across time, origin, and operational dimensions in one pass without building separate index structures or ETL steps.
       </dd>
-      <dt>Volume</dt>
+      <dt>Tamper-evident record integrity</dt>
       <dd>
-        A volume stops at 4 GiB, about 8,676,701 records at 495 bytes each. The unit is the volume,
-        not the record.
+        Binds records to their coordinates and history so changes or gaps remain visible for audits and incident review.
       </dd>
-      <dt>Edge</dt>
+      <dt>Audit trail and provenance readiness</dt>
       <dd>
-        A Rust library with a C ABI that links into your build: no operating system, file system, or
-        database under it.
+        Keeps structured, traceable records that support vulnerability reporting, lifecycle logging duties, and provenance audits across deployments.
       </dd>
-      <dt>Host</dt>
+      <dt>Fits small devices and servers</dt>
       <dd>
-        The same engine over a socket, so a service reaches it without linking it, with the same
-        format and the same read contract.
+        Runs on compact hardware where a conventional database does not fit, as well as on host environments with the same record contract.
       </dd>
-      <dt>Silicon</dt>
-      <dd>The same coordinate as a 16-bit decoder in RTL, with its key space enumerated on an FPGA.</dd>
-      <dt>Limit</dt>
+      <dt>Works alongside existing stores</dt>
       <dd>
-        For records that stay where they were made. A database, an event stream, a content-addressed
-        store, and a flash file system all hold the record above the medium; here it is on it.
+        Operates as a standalone store on devices or alongside existing databases to hold high-trust operational records.
       </dd>
     </dl>
   </Section>
@@ -115,9 +98,9 @@ const productNav: readonly NavItem[] = [
   <DeviceRun />
   <Product href={buildHref} />
   <Contact
-    title="Put the engine inside your product"
-    lede="The evaluation build runs on a part with no operating system and on a Linux host, from one build. Take it to your board."
-    body="It is the pre-commercial evaluation build of Ktema, the base tier, and it runs where your machine runs. Write to us with what your machine has to answer: we will show you that query on the device, and send the build that matches your hardware."
+    title="Evaluate Ktema on your workload"
+    lede="Test coordinate-addressed storage across constrained hardware and host environments."
+    body="Share your target hardware, data volume, and query or compliance requirements, and we will provide a matched evaluation build and live check."
     action={{ label: 'See the release space', href: buildHref }}
   />
 </Base>

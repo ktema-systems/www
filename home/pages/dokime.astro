@@ -1,113 +1,76 @@
 ---
 import ProductPage from '../layouts/ProductPage.astro';
 
-// The assurance page. The product as it is sold: the physical failure a model cannot
-// produce, the record that carries the run, the station that produces it, the domains
-// that need it, and the corpus that answers across them. The page names no project.
 const blocks = [
   {
     id: 'gap',
     label: 'Gap',
-    title: 'A model cannot fail the way hardware fails',
-    lede: 'A digital twin answers inside its model. Fielded hardware fails outside it.',
+    title: 'A digital twin is not a proof',
+    lede: 'A twin models behavior inside its assumptions. Fielded hardware fails outside them.',
     rows: [
-      {
-        k: 'What a twin answers',
-        v: 'What the model predicts, inside the conditions it was given.',
-      },
-      {
-        k: 'What a rig leaves',
-        v: 'A pass mark and a log a person reads. Power state, fixture, and reproducing command sit somewhere else.',
-      },
-      {
-        k: 'What an audit costs',
-        v: 'It arrives after an incident, and the answer is rebuilt from separate logs by someone who was not there.',
-      },
+      { k: 'Digital twin', v: 'Predicts behavior inside modeled conditions.' },
+      { k: 'Bench logs', v: 'Leaves pass marks and separate notes on setup, power, and commands.' },
+      { k: 'Post-incident review', v: 'Reconstructs causes after the fact from disconnected records.' },
     ],
-    note: 'A recording a person watches is a witness. A record a machine recomputes is a proof.',
+    note: 'A watched run is a witness. A recomputable record is a proof.',
   },
   {
     id: 'record',
     label: 'Record',
-    title: 'One address carries claim, run, and verdict',
-    lede: 'The record is the proof. Its address is computed from the fields it holds, so a machine reads it with no index and no trust in the bench that wrote it.',
+    title: 'Claim, run, verdict, and address in one record',
+    lede: 'Addresses derive directly from record fields for index-free, independent verification.',
     rows: [
-      { k: 'Claim', v: 'Part and property the run is for.' },
-      {
-        k: 'Run',
-        v: 'The stimuli applied, what the part answered, and the command that produces the run again.',
-      },
-      {
-        k: 'Verdict',
-        v: 'What the run established. The engine decides it, and the record carries it.',
-      },
-      {
-        k: 'Address',
-        v: 'Computed from the fields above. One field changed gives another address, so a recomputation that disagrees says so.',
-      },
+      { k: 'Claim', v: 'Target hardware and property under test.' },
+      { k: 'Run', v: 'Applied stimuli, observed response, and reproduction command.' },
+      { k: 'Verdict', v: 'Engine evaluation carried inside the record.' },
+      { k: 'Address', v: 'Computed from the fields above so any alteration changes the address.' },
     ],
-    note: 'The check needs the fields and the record. It needs no host, no database, and no network.',
+    note: 'Verified directly from fields and record with no host, database, or network required.',
   },
   {
     id: 'station',
     label: 'Station',
-    title: 'Real parts, real media, real faults',
-    lede: 'A target, a medium, a fault injector, and a second reader on hardware of its own: the station runs where the hardware is, with no cloud in the loop.',
+    title: 'Hardware, media, faults, and an independent reader',
+    lede: 'Local execution without cloud dependency.',
     rows: [
-      { k: 'Targets', v: 'A bare-metal MCU, a flight or motor controller, a SoC, or an FPGA.' },
-      { k: 'Media', v: 'A fieldbus, a radio link, a block device, or a NOR flash.' },
-      {
-        k: 'Faults',
-        v: 'A hard rail cut, a bus arbitration fault, and a write interrupted at the page boundary.',
-      },
-      {
-        k: 'Second reader',
-        v: 'A separate implementation computes the answer again, outside the part under test. It shares the record with the target and nothing else.',
-      },
+      { k: 'Targets', v: 'Bare-metal MCUs, flight or motor controllers, SoCs, and FPGAs.' },
+      { k: 'Media', v: 'Fieldbuses, radio links, block devices, and NOR flash.' },
+      { k: 'Faults', v: 'Hard rail cuts, bus arbitration faults, and page-boundary write interrupts.' },
+      { k: 'Second reader', v: 'Independent hardware recomputes the result outside the target under test.' },
     ],
-    note: 'The verdict comes from outside the part under test, so a target that misbehaves cannot write its own pass.',
+    note: 'External verification prevents a faulty target from certifying its own run.',
   },
   {
     id: 'used',
-    label: 'Where it is used',
-    title: 'Physical AI, industrial robotics, and aerospace',
-    lede: 'Built for systems where a wrong transition moves mass, damages hardware, or ends a mission.',
+    label: 'Domains',
+    title: 'Physical AI, robotics, and aerospace',
+    lede: 'For systems where state transitions carry physical or mission consequence.',
     rows: [
       {
-        k: 'Physical AI and embodied control',
-        v: 'A legged platform under a learned policy, driven through a latency spike, a sensor dropout, and a hard power cut. The run names the first transition that diverged, and the record carries that point into the next weight revision.',
+        k: 'Physical AI',
+        v: 'Embodied policies tested under latency spikes, sensor dropouts, and power cuts to isolate first divergence across revisions.',
       },
       {
         k: 'Industrial robotics',
-        v: 'A two-arm work cell under one safety controller. Emergency stop, boundary check, and a firmware update cut at the page boundary are proved together after assembly, so release rests on one record instead of separate logs.',
+        v: 'Multi-axis cells, safety stops, and interrupted firmware updates verified as one record prior to release.',
       },
       {
-        k: 'Aerospace and orbital systems',
-        v: 'A flight controller and its buses across a fault matrix, on a bench with no ground network. A link drop, a power transient, and a bus fault are driven as conditions, and each verdict sits at its own address.',
+        k: 'Aerospace',
+        v: 'Flight controllers and buses exercised across link drops, power transients, and bus faults on isolated benches.',
       },
     ],
-    note: 'A campaign is a set of runs. The corpus answers across revisions, weights, and steppings.',
+    note: 'Campaigns accumulate across revisions, weights, and hardware steppings.',
   },
   {
     id: 'oracle',
-    label: 'Oracle',
-    title: 'The corpus is the oracle, and it says what it does not cover',
-    lede: 'Every part is crossed with every kind of evidence the station can produce, and each combination holds one of three states.',
+    label: 'Coverage',
+    title: 'Three states across every part-evidence pair',
+    lede: 'Explicitly separates proven coverage from gaps and exclusions.',
     rows: [
-      {
-        k: 'Established',
-        v: 'A record cites it, and that record is the proof.',
-      },
-      {
-        k: 'Absent',
-        v: 'Possible, and no record cites it yet. The space names it instead of hiding it.',
-      },
-      {
-        k: 'Impossible',
-        v: 'It does not hold for that part, and the space says so.',
-      },
+      { k: 'Established', v: 'Backed by a recorded run.' },
+      { k: 'Absent', v: 'Within scope, not yet recorded.' },
+      { k: 'Impossible', v: 'Outside what applies to the part.' },
     ],
-    note: 'An absent combination is not a failure. It is where the next campaign goes.',
   },
 ];
 ---
@@ -116,16 +79,16 @@ const blocks = [
   name="Dokime"
   href="/dokime"
   title="A digital twin is not a proof."
-  subline="Physical-critical verification, answered from the record."
-  description="Dokime is a physical-critical verification station: real parts are driven across media and faults, every run is recomputed on independent hardware, and the run becomes a record a machine checks at an address."
-  lede="Dokime drives real parts across physical media and fault boundaries, recomputes each run on hardware of its own, and writes it into a record a machine checks at an address."
+  subline="Physical-critical test and independent verification."
+  description="Dokime is a physical-critical verification station where a digital twin is not treated as proof: real parts run across media and faults, independent hardware recomputes the run, and the result is checked at its address."
+  lede="A digital twin is not a proof. Dokime drives real parts across media and faults, recomputes each run on independent hardware, and records verifiable results at computed addresses."
   blocks={blocks}
   figure="dokime"
-  note="The bench runs the test. The record proves it happened."
+  note="Test on real hardware. Verify by address."
   contact={{
-    title: 'Run a campaign on your hardware',
-    lede: 'A campaign starts with a board, its specification, and the fault conditions that matter.',
-    body: 'A station can be deployed on-premise, and a campaign can run on ours. Either way the result is a corpus of records at addresses another machine checks.',
-    note: 'Send a board and its specification. The reply is a campaign scope: parts, fault matrix, and dates.',
+    title: 'Start a hardware campaign',
+    lede: 'Provide a board, target specification, and fault conditions of interest.',
+    body: 'Runs on-premise or on our stations, producing a record corpus verifiable on independent hardware.',
+    note: 'Share hardware, specification, and fault scope to receive a campaign plan and schedule.',
   }}
 />

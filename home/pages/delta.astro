@@ -3,13 +3,8 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Deck from '../components/Deck.astro';
 import DeltaDeck from '../components/DeltaDeck.astro';
-import DeltaShot from '../components/DeltaShot.astro';
 import Section from '../components/Section.astro';
 import { delta, demoCta, productMenu, site, type NavItem } from '../config';
-
-// Delta's page: the platform, the cases it runs, the seat it gives the operator,
-// and the loop. The island run comes first because it shows the whole platform at
-// once, and the hand-off carries the reader to the loop underneath.
 
 const deltaNav: readonly NavItem[] = [
   { label: 'Operations', href: '#operations' },
@@ -32,21 +27,21 @@ const deltaNav: readonly NavItem[] = [
   <Hero
     title={delta.category}
     subline={delta.tagline}
-    lede="A cockpit where operators read robots, drones, codebases, agents, and the people who run them in one unified space, and change the intent from where the record is read. It can run over any backend; on the Ktema stack, every interaction and campaign is recorded and replayable."
-    body="What the machine does is the sum of the intents that enter the loop."
+    lede="A unified cockpit to observe robots, drones, software agents, and human operators in one space, and update intent directly where the record is read."
+    body="Backend-agnostic by design; on the Ktema stack, every interaction and state transition is recorded for deterministic replay."
   />
 
   <Deck
     id="operations"
     eyebrow="Operations"
-    title="Two runs, one space."
-    lede="Delta is the cockpit of a campaign: the machines, the people, and the record of a run, read together. Each case is read from the seat inside the run."
+    title="Two environments, one control surface."
+    lede="Machines, operators, and live execution records brought into a single view."
     slides={[
       {
-        kicker: 'The run',
-        title: 'A fire on an island, answered by the fleet already there',
-        body: 'Delta puts every machine, person, and record of the run in one space. Survey and thermal drones map the perimeter, a relay holds the link over the strait, and crawlers and boats take the shore, each intent claimed by a different machine under the same wind and keep-out bounds. The operator changes the intent from the same record, and the fleet answers the new one without stopping.',
-        note: 'The reference campaign: one situation, one record, and a fleet that answers together.',
+        kicker: 'Field fleet',
+        title: 'Multi-domain response under shared bounds',
+        body: 'Survey drones, relays, crawlers, and surface vessels operate under shared wind and keep-out constraints. Operators update intent directly from the active record without halting the fleet.',
+        note: 'Reference scenario: unified state across heterogeneous autonomous units.',
         image: {
           src: '/delta_devscr.webp',
           alt: 'Rescue Wing: Island Fire. The intents and records on the left, the cell view of survey, thermal, photo and relay drones with crawlers, boats and rovers in the middle, the island and its shoreline on the right, and the timeline below.',
@@ -55,9 +50,9 @@ const deltaNav: readonly NavItem[] = [
         },
       },
       {
-        kicker: 'The cell',
-        title: 'A factory cell runs on one intent',
-        body: 'Servos, conveyors, cameras, maintenance robots, and the people who run them, read in one cell. An intent is written once, and every agent under the cell answers from it. The operator sees the whole cell and the record of each agent in the same view.',
+        kicker: 'Factory cell',
+        title: 'One intent across a production cell',
+        body: 'Servos, conveyors, cameras, maintenance robots, and operators share one cell view. Intent is issued once, and each unit executes and logs against the same record.',
         image: {
           src: '/delta_scr_factory.webp',
           alt: 'The cockpit on a factory cell: the intents and records on the left, the feed and the cell view in the middle with servos, conveyors and maintenance robots, and the timeline along the bottom.',
@@ -66,31 +61,49 @@ const deltaNav: readonly NavItem[] = [
         },
       },
     ]}
-    labels={['Run', 'Cell']}
-    footnote="The campaign data in these views is simulated. Delta is planned to be open source."
+    labels={['Field', 'Cell']}
+    footnote="Displayed campaign telemetry is simulated."
   />
 
   <Section
     id="seat"
-    label="The seat inside it"
-    title="The run, read from the inside."
-    lede="Delta is the entity's own coordinate space: its record and the constraints that bound it, read and acted on from the same place the intent is changed. The operator, the machines, and the auditor read one object."
+    label="The seat"
+    title="Read and act from the same record."
+    lede="Operators, machines, and auditors inspect the same execution state and active constraints."
     wide
   >
     <div class="cards cards--3">
       <div class="card">
-        <span class="card__value">To the past</span>
-        <p>The entity's point of view at the moment before an incident, replayed from the record.</p>
+        <span class="card__value">Replay</span>
+        <p>Inspect the exact state and active constraints prior to an incident.</p>
       </div>
       <div class="card">
-        <span class="card__value">To the edge</span>
-        <p>The entity's own space with the link down.</p>
+        <span class="card__value">Disconnected edge</span>
+        <p>Local state and bounds remain accessible when upstream links drop.</p>
       </div>
       <div class="card">
-        <span class="card__value">Across borders</span>
-        <p>The record a regulator asks for, produced from the machine.</p>
+        <span class="card__value">Audit</span>
+        <p>Export verifiable execution records directly from the system.</p>
       </div>
     </div>
+  </Section>
+
+  <Section
+    id="loop"
+    label="The loop"
+    title="Intent, execution, record, adjustment."
+    lede="Operator intent drives action, the run records state and active bounds, and the same record informs the next adjustment."
+  >
+    <dl class="spec">
+      <dt>Intent</dt>
+      <dd>Define objectives and active constraints for units in the run.</dd>
+      <dt>Execution</dt>
+      <dd>Agents, hardware, and operators act under those bounds while state transitions occur.</dd>
+      <dt>Record</dt>
+      <dd>Capture what ran, under which constraints, and what changed along the timeline.</dd>
+      <dt>Adjustment</dt>
+      <dd>Inspect the record and update intent directly without halting the active run.</dd>
+    </dl>
   </Section>
 
   <DeltaDeck />
@@ -98,24 +111,24 @@ const deltaNav: readonly NavItem[] = [
   <Section
     id="campaigns"
     label="Campaigns"
-    title="A run becomes a campaign"
-    lede="A campaign is one run inside a project: a situation, a briefing, the objectives, the constraints, and the record of what happened. The island run above is the reference campaign."
+    title="Structured runs for replay and hand-off"
+    lede="Each run bundles context, objectives, active constraints, and the resulting execution record."
   >
     <dl class="spec">
-      <dt>What a campaign holds</dt>
-      <dd>The situation, the briefing, the objectives, the constraints, and the record of the run.</dd>
-      <dt>What the platform does</dt>
-      <dd>Plays the run, reads the objectives at the cursor, and compares two runs on the same record.</dd>
-      <dt>What a finished run becomes</dt>
-      <dd>A package that can be replayed and handed to another team.</dd>
+      <dt>Scope</dt>
+      <dd>Situation context, objectives, constraints, and execution record in one unit.</dd>
+      <dt>Inspection</dt>
+      <dd>Scrub timelines, check objective states at any point, and compare runs.</dd>
+      <dt>Portability</dt>
+      <dd>Package completed runs for offline replay, review, or team hand-off.</dd>
     </dl>
   </Section>
 
   <Section
     id="contact"
     label="Contact"
-    title="Bring a run to the platform."
-    lede="If you run a system where intent changes while the work is moving, we should talk. Write to us."
+    title="Evaluate Delta on your workflow"
+    lede="Share your multi-agent or physical-fleet setup to discuss a scoped walkthrough."
     band
   >
     <p><a class="btn btn--accent" href={`mailto:${site.contact}`}>Write to us</a></p>

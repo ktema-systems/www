@@ -1,71 +1,72 @@
 ---
 import ProductPage from '../layouts/ProductPage.astro';
 
-// The execution page. The product as it is sold: one call, the ways work arrives, the two
-// ends a person holds, what the layer drives, and the scale it carries. The page names no
-// part of the build.
 const blocks = [
   {
-    id: 'call',
-    label: 'One call',
-    title: 'The ask, the work, and the result stay one record',
-    lede: 'Every team owes work, and every container of it has a local name: a backlog, an ECO list, a work order list, a manifest. The call is how that work moves.',
+    id: 'what',
+    label: 'What it does',
+    title: 'One execution chain across people, agents, and machines',
+    lede: 'Kletos coordinates work across software agents, physical hardware, and human operators, keeping the request, execution, approval, and outcome in one verifiable record.',
     rows: [
-      { k: 'Stated', v: 'A person writes the work: what is asked, who asks, and what limits it.' },
-      { k: 'Claimed', v: 'An agent, a machine, or a person takes it, and the claim is written.' },
-      { k: 'Performed', v: 'The work runs on the machine that took it.' },
-      { k: 'Deposited', v: 'The result is written with the evidence that the work was done.' },
+      {
+        k: 'Unified dispatch',
+        v: 'Route tasks from a backlog, model, or external system to the right agent, machine, or operator without custom glue.',
+      },
+      {
+        k: 'Human-in-the-loop governance',
+        v: 'Define where human approval is required, whether before execution, on exception, or at final sign-off, while letting routine steps run autonomously.',
+      },
+      {
+        k: 'Built-in accountability',
+        v: 'Every outcome remains bound to who requested it, who or what executed it, and under which constraints it ran.',
+      },
     ],
-    note: 'A planner, a model, and an outside system ask the same way, and one record answers each of them. Nothing is joined from separate logs when the question arrives.',
+    note: 'Teams set the intent and own the sign-off; Kletos coordinates the execution in between.',
   },
   {
-    id: 'arrives',
-    label: 'How work arrives',
-    title: 'A sentence, a model, an outside system',
+    id: 'use-cases',
+    label: 'Use cases',
+    title: 'Where mixed teams and autonomous systems work together',
+    lede: 'Built for operations where work crosses software, physical devices, and human review.',
     rows: [
-      { k: 'A person', v: 'A sentence on the console becomes the work.' },
-      { k: 'A model', v: 'A model proposes the same work, and it is taken the same way.' },
-      { k: 'An outside system', v: 'A system the layer does not own calls the same way, and reads each machine as a resource.' },
+      {
+        k: 'Engineering & release operations',
+        v: 'Turn tickets and change requests into executed builds, tests, and deployments with clear sign-off before production release.',
+      },
+      {
+        k: 'Industrial & field automation',
+        v: 'Coordinate work orders across robots, controllers, sensors, and floor engineers with a complete audit trail per task.',
+      },
+      {
+        k: 'Regulated & high-risk workflows',
+        v: 'Enforce policy gates and human approvals on AI-assisted actions where every decision must be attributable.',
+      },
+      {
+        k: 'Multi-agent & external integration',
+        v: 'Connect internal agents and third-party enterprise systems under one execution contract instead of brittle point-to-point scripts.',
+      },
     ],
-    note: 'A model is optional. The layer runs without one.',
+    note: 'Works with or without AI models, automating deterministic workflows alongside agentic tasks.',
   },
   {
-    id: 'ends',
-    label: 'The two ends',
-    title: 'A person states the work, and a person accepts it',
-    prose: [
-      'The first end is the ask: a person opens a project, writes a line, and watches it move.',
-      'The second end is the acceptance, written where the person and the agent both read it. It runs no work of its own.',
-      'Approval is a deployment setting: every action, actions on request, or none. A call that waits for an answer waits for the person who can give it.',
-    ],
-    note: 'The machine holds the middle. The two ends stay with people.',
-  },
-  {
-    id: 'drives',
-    label: 'What it drives',
-    title: 'Software, signals, hardware, people, outside systems',
+    id: 'value',
+    label: 'Operational value',
+    title: 'Ship faster without losing control or auditability',
+    lede: 'Replaces fragmented scripts, manual hand-offs, and disconnected logs with a single operational backbone.',
     rows: [
-      { k: 'Software', v: 'Work inside a service or on a desktop.' },
-      { k: 'Signals', v: 'Measurement and industrial signalling.' },
-      { k: 'Hardware', v: 'Robots and automation.' },
-      { k: 'People', v: 'Work where a person is part of the loop.' },
-      { k: 'Outside systems', v: 'A system the layer does not own, read and written the same way as the rest.' },
+      {
+        k: 'Zero log stitching',
+        v: 'Eliminate post-hoc investigation across chat threads, CI logs, and device traces when reviewing an outcome.',
+      },
+      {
+        k: 'Configurable autonomy',
+        v: 'Start with strict human approval on every step and dial up autonomy as confidence grows, without changing workflows.',
+      },
+      {
+        k: 'Portable execution',
+        v: 'Run across lightweight edge nodes, workstations, and servers with sub-second response times and portable workspaces.',
+      },
     ],
-    note: 'One contract covers all five, so a deployment does not change shape when another kind of machine or agent joins it.',
-  },
-  {
-    id: 'scale',
-    label: 'The scale',
-    title: 'One host carries the fleet',
-    lede: 'A node is small enough that a host carries many, and the fleet still answers as one record.',
-    rows: [
-      { k: 'A node', v: 'About 19 MB resident, with the editor, the terminals, and git inside that figure.' },
-      { k: 'A host', v: 'Three nodes and seven projects under one operator.' },
-      { k: 'A device', v: 'Acts within eighty milliseconds of being asked.' },
-      { k: 'A turn', v: 'End to end on one host, including a request from a phone.' },
-      { k: 'A run, moved', v: 'A workspace is sealed on one machine and built again on another, under the same record.' },
-    ],
-    note: 'The run starts at the phone that asked, continues on the host that performed it, and is read back as one chain.',
   },
 ];
 ---
@@ -74,16 +75,16 @@ const blocks = [
   name="Kletos"
   href="/kletos"
   title="Intent delivers."
-  subline="The chain from ask to delivery stays one record."
-  description="Kletos is the execution layer: work is stated, claimed, performed, and deposited on one record, so a result is read with the ask that produced it."
-  lede="The work a team owes gets done, and the team keeps the two ends: stating the work and accepting the outcome."
-  body="A project used to be the work a team owed. The project performs that work now."
+  subline="Governed execution across people, agents, and machines."
+  description="Kletos coordinates work across software agents, hardware, and human operators, keeping intent, approval, execution, and outcome in one verifiable chain."
+  lede="Turn operational intent into completed work across software, hardware, and people while keeping human sign-off and full accountability intact."
+  body="Your team defines the work and approves the result. Kletos executes and records everything in between."
   blocks={blocks}
   figure="kletos"
-  note="One contract for a person, a model, a machine, and an outside system."
+  note="One execution layer for people, models, machines, and external systems."
   contact={{
-    title: 'Put a run through the layer',
-    lede: 'If work moves through agents, machines, and people at once, we should talk.',
-    body: 'Bring one queue and the people who work it, and we will show the same work as one chain on the record.',
+    title: 'Run a workflow through Kletos',
+    lede: 'Bring an active queue where agents, hardware, and human approvals intersect.',
+    body: 'We will map your workflow onto Kletos and demonstrate end-to-end execution with full sign-off and auditability.',
   }}
 />
