@@ -92,6 +92,9 @@ export const buildHref = new URL('build/', corpusHub.href).href;
 // The measurements, as the hub's own page states them.
 export const measurementsHref = new URL('bench/', corpusHub.href).href;
 
+// The coverage space: the evidence recorded for every part and kind.
+export const coverageHref = new URL('coverage/', corpusHub.href).href;
+
 export const papers = [
   {
     title: 'Scheme–Segment Composition Computing System',

@@ -23,34 +23,31 @@ const parts = [
     href: '/ktema',
     body: 'The engine that answers a question from its own record, with no index to maintain.',
     area: 'ktema',
-    // Ktema stands alone in the stack, so its cell carries the three things a reader needs
-    // before the other five mean anything: what a record is, what it runs on, and whether
-    // it can be tried.
+    // Ktema stands alone in the stack, so its cell carries the one thing a reader needs
+    // before the other five mean anything: the same build runs on a part and on a host.
     points: [
-      'A record is three parts: a fact, an intent, and a hint. The address is computed from those fields, so a reader arrives without an index to walk.',
-      'One build, from a part with no operating system to a Linux host. A port is not a separate product line.',
-      'The evaluation build is ready: a binary per host class, and the same record returns the same address on a board and on a host.',
+      'One build runs on a part with no operating system and on a Linux host. A port is not a separate product line.',
     ],
   },
   {
     name: 'Kletos',
     role: 'Execution',
     href: '/kletos',
-    body: 'An ask becomes verified work, and the work becomes a fact on the record.',
+    body: 'Work is requested, claimed, done, and accepted as one record.',
     area: 'kletos',
   },
   {
     name: 'Delta',
     role: 'Operation',
     href: '/delta',
-    body: 'The cockpit where a run is seen, and the intent changed from where it is read.',
+    body: 'The cockpit where a run is seen and steered.',
     area: 'delta',
   },
   {
     name: 'Telos',
     role: 'Transport',
     href: '/telos',
-    body: 'Live state moved between agents, people, and spaces by address.',
+    body: 'Live state moved between agents, people, and spaces.',
     area: 'telos',
   },
   {
@@ -64,7 +61,7 @@ const parts = [
     name: 'Kleis',
     role: 'Security',
     href: '/kleis',
-    body: 'The key a holder presents, and the proof that the holder was in control.',
+    body: 'The key that proves who was in control.',
     area: 'kleis',
   },
 ];
@@ -74,9 +71,7 @@ const parts = [
   id={id}
   label={eyebrow}
   title="One format, through the stack."
-  lede="Ktema is the index-free record engine. On this base, Kletos orchestrates verifiable execution, and Krisis enforces governance over model, cost, and authority.
-  
-  Anchored by Ktema, the stack scales up to three tiers, with upper layers attaching to the same foundation. We are currently in the PoC partner phase, providing pre-commercial evaluation builds of Ktema."
+  lede="Ktema keeps the record. The products around it run the work, set the rules, show the run, move state, and prove who was in control, all on the same record."
 >
   <ul class="stack">
     {
