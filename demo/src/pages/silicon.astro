@@ -114,13 +114,14 @@ const stills = [
         <dt>Check</dt>
         <dd>
           The RTL is verified against the software reference over all 65,536 code points, the gate netlist is simulated
-          against the same anchors, and the RTL and the gate netlist are proven equivalent.
+          against the same anchors, and the RTL and the gate netlist are proven equivalent. The LP384 placed netlist is
+          compared against the RTL over the same 65,536 code points.
         </dd>
       </dl>
       <p class="spec-note">
         These come from one synthesis and one placed run of one revision; a different cell library or clock constraint
-        moves them. The LP384 figures are a placement and timing boundary; the bitstream-equivalence check remains on the
-        UP5K.
+        moves them. The LP384 figures are a placement and timing boundary, and its placed netlist is compared against the
+        RTL; the bitstream-equivalence check remains on the UP5K.
       </p>
     </div>
   </section>
