@@ -15,6 +15,7 @@
     "build:demo": "astro build --root demo",
     "preview:demo": "astro preview --root demo",
     "dev:blog": "astro dev --root blog",
+    "check:blog": "astro check --root blog && astro build --root blog",
     "build:blog": "astro build --root blog",
     "preview:blog": "astro preview --root blog",
     "demo": "node tools/demo.mjs run",

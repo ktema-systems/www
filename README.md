@@ -13,6 +13,7 @@ npm run dev:blog     # blog
 npm run build        # home into dist/
 npm run build:demo   # corpus hub into demo-dist/
 npm run build:blog   # blog into blog-dist/
+npm run check:blog   # type-check and build the blog
 npm run test:packages
 ```
 
