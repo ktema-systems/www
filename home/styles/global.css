@@ -671,7 +671,7 @@ svg {
   font-size: 15.5px;
 }
 
-/* The blog and the bar's call sit as one group, so the two buttons keep one edge. */
+/* The bar's calls sit as one group, so the buttons keep one edge. */
 .masthead__calls {
   display: flex;
   align-items: center;
@@ -679,13 +679,15 @@ svg {
   flex: 0 0 auto;
 }
 
-/* The bar's call to action is a box the row can close. On a page whose hero carries
-   the same call, this one takes no width until the hero's has passed under the bar;
-   the button inside keeps its own shape, so only the box moves. */
+/* The bar's calls are a box the row can close. On a page whose hero carries the
+   same calls, this one takes no width until the hero's have passed under the bar;
+   the buttons inside keep their own shape, so only the box moves. */
 .masthead__cta {
   display: flex;
+  align-items: center;
+  gap: 10px;
   flex: 0 0 auto;
-  max-width: var(--cta-w, 16rem);
+  max-width: var(--cta-w, 22rem);
   overflow: hidden;
   transition:
     max-width 240ms var(--ease),

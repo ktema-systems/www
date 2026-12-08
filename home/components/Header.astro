@@ -77,9 +77,9 @@ const sheetItems = items.filter((item) => !item.items);
       }
     </nav>
     <span class="masthead__calls">
-      <a class="btn" href={blog.href}>{blog.label}</a>
       <span class="masthead__cta">
         <a class="btn btn--accent" href={cta.href}>{cta.label}</a>
+        <a class="btn" href={blog.href}>{blog.label}</a>
       </span>
     </span>
     <button
@@ -391,21 +391,20 @@ const sheetItems = items.filter((item) => !item.items);
     });
   }
 
-  // The page's first call to action sits in the hero, so the bar's copy closes to
-  // nothing until the hero's has passed under the bar rather than offering the same
-  // button twice. The button is never squeezed by the closing box, so its width is
-  // the length the row closes; reading it costs one layout before the first paint.
+  // The page's first calls to action sit in the hero, so the bar's copies close to
+  // nothing until the hero's have passed under the bar rather than offering the same
+  // buttons twice. The box clips the group, so the button shapes are read once with
+  // the box open, before the first paint, and again when the web font arrives.
   const heroCta = document.querySelector<HTMLElement>('[data-hero-cta]');
   const barCta = masthead?.querySelector<HTMLElement>('.masthead__cta');
-  const barCtaButton = barCta?.querySelector<HTMLElement>('.btn');
 
-  if (masthead && heroCta && barCta && barCtaButton) {
+  if (masthead && barCta) {
     // The bar hides the call until the hero's has passed, so the box is open for the
     // measurement: a closed box would hand back the clipped width. The web font can
     // arrive after the first layout, so the width is read again once it is ready.
     const measure = () => {
       barCta.style.maxWidth = 'none';
-      const width = Math.ceil(barCtaButton.getBoundingClientRect().width);
+      const width = Math.ceil(barCta.getBoundingClientRect().width);
       barCta.style.maxWidth = '';
       if (width > 0) {
         masthead.style.setProperty('--cta-w', `${width + 8}px`);
@@ -416,11 +415,13 @@ const sheetItems = items.filter((item) => !item.items);
     void document.fonts?.ready.then(measure);
     window.addEventListener('resize', measure);
 
-    const barHeight = Math.ceil(masthead.getBoundingClientRect().height);
-    new IntersectionObserver(
-      ([entry]) => masthead.classList.toggle('is-cta-past', !entry.isIntersecting),
-      { rootMargin: `-${barHeight}px 0px 0px 0px` },
-    ).observe(heroCta);
+    if (heroCta) {
+      const barHeight = Math.ceil(masthead.getBoundingClientRect().height);
+      new IntersectionObserver(
+        ([entry]) => masthead.classList.toggle('is-cta-past', !entry.isIntersecting),
+        { rootMargin: `-${barHeight}px 0px 0px 0px` },
+      ).observe(heroCta);
+    }
   }
 
   // The strip marks the section the page is showing, so the menu says where the
