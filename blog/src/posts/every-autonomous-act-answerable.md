@@ -1,5 +1,5 @@
 ---
-title: Every autonomous act, answerable
+title: Running is easy. Answering afterward is hard.
 description: "What Ktema Systems builds, explained through one run: the request, the execution, the bounds, the record, and the check."
 date: 2026-12-08
 ---
