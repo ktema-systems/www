@@ -1,14 +1,9 @@
 ---
-// One surface in the center's grid.
+// The center's tile: the shared board frame, with the center's own vocabulary on it.
 //
-// A tile shows the still of the thing it opens when there is one, and the mark's construction when there is not. That is
-// the whole distinction a reader needs: a still means footage behind it, and no still means a page that describes the
-// work. A tile is a link when it has somewhere to go and a drawing when it does not.
-//
-// Two tags answer two questions: the product says whose surface it is, and the platform says where the property is
-// checked. They are drawn differently because they are not the same kind of word. What the entry is (a demonstration or
-// a measurement) is not a tag beside those two: it is the badge on the still, because it is the first thing a reader
-// sorts the grid by and the grid is read picture by picture.
+// The category decides the badge and its tone, the products ride over the still, and the platforms sit in the title row.
+// The frame itself lives in lib/site/Tile.astro, so the blog draws the same card without a second copy.
+import SharedTile from '../../../lib/site/Tile.astro';
 import { platformOf, type Platform } from '../data/taxonomy';
 import { CATEGORY_TAGS, type Category } from '../data/kinds';
 
@@ -28,101 +23,16 @@ interface Props {
   eager?: boolean;
 }
 
-const {
-  href,
-  title,
-  category,
-  products = [],
-  platforms = [],
-  summary,
-  poster,
-  posterAlt,
-  cta,
-  variant = 'default',
-  eager = false,
-} = Astro.props;
-
-// A bay is a tile with no still: the page behind it describes the work rather than showing a run.
-const bay = !poster;
-const Tag = href ? 'a' : 'div';
-const link = href ? { href } : {};
+const { category, products = [], platforms = [], ...rest } = Astro.props;
+const badge = category ? CATEGORY_TAGS[category].label : undefined;
+const badgeTitle = category ? CATEGORY_TAGS[category].title : undefined;
 ---
 
-<Tag
-  class:list={[
-    'tile',
-    Boolean(href) && 'tile--opens',
-    variant !== 'default' && `tile--${variant}`,
-  ]}
-  {...link}
-  style={poster ? `--wash: url('${poster}')` : undefined}
->
-  {
-    bay ? (
-      <span class="tile__screen tile__screen--empty" aria-hidden="true">
-        {
-          category && (
-            <span
-              class:list={['tile__kind', `tile__kind--${category}`]}
-              title={CATEGORY_TAGS[category].title}
-            >
-              {CATEGORY_TAGS[category].label}
-            </span>
-          )
-        }
-      </span>
-    ) : (
-      <>
-        <span class="tile__wash" aria-hidden="true" />
-        <span class="tile__screen">
-          <img
-            class="tile__still"
-            src={poster}
-            alt={posterAlt ?? ''}
-            loading={eager ? 'eager' : 'lazy'}
-            decoding="async"
-          />
-          {
-            category && (
-              <span
-                class:list={['tile__kind', `tile__kind--${category}`]}
-                title={CATEGORY_TAGS[category].title}
-              >
-                {CATEGORY_TAGS[category].label}
-              </span>
-            )
-          }
-        </span>
-      </>
-    )
-  }
-  {
-    products.length ? (
-      <span class="tile__products">
-        {products.map((name) => (
-          <span class="tile__product">{name}</span>
-        ))}
-      </span>
-    ) : null
-  }
-  <span class="tile__body">
-    <span class="tile__head">
-      <span class="tile__title">{title}</span>
-      <span class="tags">
-        {platforms.map((name) => (
-          <span class="platform-tag">{platformOf(name).label}</span>
-        ))}
-      </span>
-    </span>
-    <span class="tile__summary">{summary}</span>
-    {
-      cta && (
-        <span class="tile__cta">
-          {cta} <span class="tile__arrow" aria-hidden="true">
-            &#8594;
-          </span>
-        </span>
-      )
-    }
-  </span>
-</Tag>
+<SharedTile
+  {...rest}
+  badge={badge}
+  badgeTitle={badgeTitle}
+  badgeTone={category}
+  labels={products}
+  tags={platforms.map((name) => platformOf(name).label)}
+/>

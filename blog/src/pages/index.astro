@@ -1,47 +1,86 @@
 ---
-// The blog's list: every post, newest first, in the row a reader scans.
+// The blog's board: the same grid and list the corpus hub draws, with the writing as its entries.
 import { getPosts } from '../data/source';
 import Shell from '../layouts/Shell.astro';
+import Tile from '../../../lib/site/Tile.astro';
+import Row from '../../../lib/site/Row.astro';
 
 const posts = await getPosts();
 ---
 
 <Shell title="Blog">
+  <Fragment slot="bar">
+    <div class="views__bar">
+      <button type="button" data-view-set="grid" aria-pressed="true" aria-label="Tiles">
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+          <rect x="2.5" y="2.5" width="4.5" height="4.5" />
+          <rect x="9" y="2.5" width="4.5" height="4.5" />
+          <rect x="2.5" y="9" width="4.5" height="4.5" />
+          <rect x="9" y="9" width="4.5" height="4.5" />
+        </svg>
+      </button>
+      <button type="button" data-view-set="list" aria-pressed="false" aria-label="Rows">
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </Fragment>
+
   <section class="hero">
-    <p class="eyebrow">Writing</p>
     <h1>Notes on autonomous systems that can answer for themselves.</h1>
     <p class="lede">
-      Ktema Systems writes about the stack, the measurements, and the decisions behind the demonstrations in the Corpus Hub.
-    </p>
-    <p class="hero__actions">
-      <a class="btn" href="/every-autonomous-act-answerable/">Read the introduction</a>
-      <a class="btn" href="https://hub.ktema.systems/">Corpus Hub</a>
+      Ktema Systems writes about the stack, the measurements, and the decisions behind the demonstrations in the Corpus
+      Hub.
     </p>
   </section>
 
-  {
-    posts.length ? (
-      <ul class="posts">
-        {posts.map((post) => (
-          <li class="post">
-            {post.date ? (
-              <time class="post__date" datetime={post.date}>
-                {post.date}
-              </time>
-            ) : (
-              <span class="post__date" />
-            )}
-            <div class="post__body">
-              <h2 class="post__title">
-                <a href={`/${post.id}/`}>{post.title}</a>
-              </h2>
-              <p class="post__summary">{post.description}</p>
-            </div>
+  <div class="views" data-views data-view="grid">
+    <ul class="bento">
+      {
+        posts.map((post, index) => (
+          <li>
+            <Tile
+              href={`/${post.id}/`}
+              title={post.title}
+              badge="Writing"
+              labels={post.date ? [post.date] : []}
+              summary={post.description}
+              eager={index === 0}
+            />
           </li>
-        ))}
-      </ul>
-    ) : (
-      <p class="lede">No entries yet.</p>
-    )
-  }
+        ))
+      }
+    </ul>
+
+    <ul class="rows">
+      {
+        posts.map((post) => (
+          <Row
+            href={`/${post.id}/`}
+            title={post.title}
+            badge="Writing"
+            labels={post.date ? [post.date] : []}
+            summary={post.description}
+          />
+        ))
+      }
+    </ul>
+  </div>
 </Shell>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-views]');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-view-set]');
+  if (root) {
+    const select = (view: string) => {
+      root.dataset.view = view;
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', String(button.dataset.viewSet === view));
+      }
+    };
+    for (const button of buttons) {
+      button.addEventListener('click', () => select(button.dataset.viewSet ?? 'grid'));
+    }
+  }
+</script>
