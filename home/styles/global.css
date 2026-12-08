@@ -671,6 +671,14 @@ svg {
   font-size: 15.5px;
 }
 
+/* The blog and the bar's call sit as one group, so the two buttons keep one edge. */
+.masthead__calls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
 /* The bar's call to action is a box the row can close. On a page whose hero carries
    the same call, this one takes no width until the hero's has passed under the bar;
    the button inside keeps its own shape, so only the box moves. */
@@ -696,13 +704,6 @@ body:has([data-hero-cta]) .masthead:not(.is-cta-past) .masthead__cta {
 /* The box clips the button, so the focus ring is drawn inside it. */
 .masthead__cta .btn:focus-visible {
   outline-offset: -2px;
-}
-
-/* The row gap belongs to the call, so closing the box leaves the nav at the end. */
-@media (min-width: 901px) {
-  body:has([data-hero-cta]) .masthead:not(.is-cta-past) .masthead__cta {
-    margin-left: -32px;
-  }
 }
 
 /* The strip's Products item stretches to the bar's height, so the pointer can
@@ -1519,9 +1520,9 @@ body:has([data-hero-cta]) .masthead:not(.is-cta-past) .masthead__cta {
     display: none;
   }
 
-  /* With the strip gone the call to action is the only thing after the brand, and
-     it belongs at the far edge of the row rather than beside the name. */
-  .masthead__cta {
+  /* With the strip gone the calls are the only things after the brand, and they
+     belong at the far edge of the row rather than beside the name. */
+  .masthead__calls {
     margin-left: auto;
   }
 
@@ -1689,24 +1690,22 @@ body:has([data-hero-cta]) .masthead:not(.is-cta-past) .masthead__cta {
   }
 }
 
-/* Below this width the row cannot hold the whole name, the call to action and the
-   toggle together. Every page carries its own call to action further down, so the
-   bar keeps the name whole and closes the box instead of shortening the name. */
+/* Below this width the row cannot hold the whole name, the calls and the toggle
+   together. Every page carries its own call to action further down, so the bar keeps
+   the name whole and closes the primary call instead of shortening the name. */
 @media (max-width: 560px) {
+  /* The blog stays as the one call on a phone, and the primary call is further down. */
   .masthead__cta {
     display: none;
   }
 
-  /* With the call closed, the toggle is what closes the row, so it takes the edge.
-     Without this it sits against the brand, which is where the room it did not need
-     went. */
   .masthead__toggle {
-    margin-left: auto;
+    margin-left: 0;
   }
 }
 
 @media (max-width: 720px) {
-  /* Below 900px the row is the brand and the call to action and nothing else. The
+  /* Below 900px the row is the brand and the calls and nothing else. The
      lockup steps down rather than the name being shortened, so the bar keeps one
      form of the name at every width. */
   .masthead__inner {

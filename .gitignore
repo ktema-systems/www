@@ -5,6 +5,8 @@ node_modules/
 dist/
 # The demonstration center builds beside the site and publishes to its own project.
 demo-dist/
+# The blog builds beside the site and the center, and publishes to its own project.
+blog-dist/
 
 # Generated types, from `astro sync`
 .*

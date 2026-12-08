@@ -1,0 +1,72 @@
+name: Check the blog
+
+# A blog post is a Markdown file. The gate is the build: a post with a broken header, a missing import,
+# or an output that does not publish its markdown stops here before it reaches the web.
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "blog/**"
+      - "lib/**"
+      - "packages/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - ".github/workflows/check-blog.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "blog/**"
+      - "lib/**"
+      - "packages/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - ".github/workflows/check-blog.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cache node_modules
+        id: cache-npm
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
+
+      - name: Install dependencies
+        if: steps.cache-npm.outputs.cache-hit != 'true'
+        run: npm ci
+
+      # The blog publishes its text through this module, so the module is checked with the site.
+      - name: Test the llms module
+        run: node --test packages/astro-llms/index.test.mjs
+
+      - name: Check and build the blog
+        run: npm run check:blog
+
+      # A build that exits zero without a page would upload an empty site. The post markdown is the
+      # second assertion: the index can build while a post is dropped by the document reader.
+      - name: Assert the blog is deployable
+        run: |
+          for file in blog-dist/index.html blog-dist/llms.txt; do
+            test -s "$file" || { echo "$file is missing or empty"; exit 1; }
+          done
+          test "$(find blog-dist -mindepth 2 -name index.md | wc -l)" -gt 0 || {
+            echo "no post markdown was built"
+            exit 1
+          }

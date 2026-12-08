@@ -1,0 +1,128 @@
+---
+// One entry in a board.
+//
+// A tile shows the still of the thing it opens when there is one, and the mark's construction when there is not. The
+// badge says what the entry is, the labels over the still say whose it is, and the tags in the title row add the word a
+// site sorts by. A site hands over those words; the frame is the same on every board.
+interface Props {
+  href?: string;
+  title: string;
+  /** What the entry is, drawn on the still. */
+  badge?: string;
+  /** The sentence behind the badge, for a reader who asks what it means. */
+  badgeTitle?: string;
+  /** The class after `tile__kind--`, for a site with more than one kind of entry. */
+  badgeTone?: string;
+  /** The labels over the still, such as a product or a day. */
+  labels?: string[];
+  /** The quieter labels in the title row, such as a platform or a tag. */
+  tags?: string[];
+  summary: string;
+  poster?: string;
+  posterAlt?: string;
+  /** The line a tile ends with, where the card is not the whole link. */
+  cta?: string;
+  variant?: 'default' | 'proof';
+  eager?: boolean;
+}
+
+const {
+  href,
+  title,
+  badge,
+  badgeTitle,
+  badgeTone,
+  labels = [],
+  tags = [],
+  summary,
+  poster,
+  posterAlt,
+  cta,
+  variant = 'default',
+  eager = false,
+} = Astro.props;
+
+// A bay is a tile with no still: the page behind it describes the work rather than showing a run.
+const bay = !poster;
+const Tag = href ? 'a' : 'div';
+const link = href ? { href } : {};
+---
+
+<Tag
+  class:list={[
+    'tile',
+    Boolean(href) && 'tile--opens',
+    variant !== 'default' && `tile--${variant}`,
+  ]}
+  {...link}
+  style={poster ? `--wash: url('${poster}')` : undefined}
+>
+  {
+    bay ? (
+      <span class="tile__screen tile__screen--empty" aria-hidden="true">
+        {
+          badge && (
+            <span
+              class:list={['tile__kind', badgeTone && `tile__kind--${badgeTone}`]}
+              title={badgeTitle}
+            >
+              {badge}
+            </span>
+          )
+        }
+      </span>
+    ) : (
+      <>
+        <span class="tile__wash" aria-hidden="true" />
+        <span class="tile__screen">
+          <img
+            class="tile__still"
+            src={poster}
+            alt={posterAlt ?? ''}
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+          {
+            badge && (
+              <span
+                class:list={['tile__kind', badgeTone && `tile__kind--${badgeTone}`]}
+                title={badgeTitle}
+              >
+                {badge}
+              </span>
+            )
+          }
+        </span>
+      </>
+    )
+  }
+  {
+    labels.length ? (
+      <span class="tile__products">
+        {labels.map((name) => (
+          <span class="tile__product">{name}</span>
+        ))}
+      </span>
+    ) : null
+  }
+  <span class="tile__body">
+    <span class="tile__head">
+      <span class="tile__title">{title}</span>
+      <span class="tags">
+        {tags.map((name) => (
+          <span class="tile__tag">{name}</span>
+        ))}
+      </span>
+    </span>
+    <span class="tile__summary">{summary}</span>
+    {
+      cta && (
+        <span class="tile__cta">
+          {cta} <span class="tile__arrow" aria-hidden="true">
+            &#8594;
+          </span>
+        </span>
+      )
+    }
+  </span>
+</Tag>

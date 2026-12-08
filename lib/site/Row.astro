@@ -1,0 +1,74 @@
+---
+// One entry of a board read as a row: the same frame, laid on its side for a list.
+//
+// The thumbnail is the same still a tile carries, or the same bay when there is none, so the two views describe an entry
+// the same way and cannot disagree about it. What the entry is rides on the thumbnail in both, because that is where the
+// grid and the list both look first.
+interface Props {
+  href: string;
+  title: string;
+  badge?: string;
+  badgeTitle?: string;
+  badgeTone?: string;
+  labels?: string[];
+  tags?: string[];
+  summary: string;
+  poster?: string;
+  posterAlt?: string;
+  /** The values a page's filter reads, where the board has one. */
+  dataCategory?: string;
+  dataProducts?: string[];
+}
+
+const {
+  href,
+  title,
+  badge,
+  badgeTitle,
+  badgeTone,
+  labels = [],
+  tags = [],
+  summary,
+  poster,
+  posterAlt,
+  dataCategory,
+  dataProducts,
+} = Astro.props;
+---
+
+<li class="row" data-category={dataCategory} data-products={dataProducts?.join(' ')}>
+  <a class="row__link" href={href}>
+    <span class="row__thumb">
+      {poster ? (
+        <img src={poster} alt={posterAlt ?? ''} loading="lazy" decoding="async" />
+      ) : (
+        <span class="row__bay" aria-hidden="true" />
+      )}
+      {
+        labels.length ? (
+          <span class="tile__products">
+            {labels.map((name) => (
+              <span class="tile__product">{name}</span>
+            ))}
+          </span>
+        ) : null
+      }
+      {
+        badge && (
+          <span class:list={['tile__kind', badgeTone && `tile__kind--${badgeTone}`]} title={badgeTitle}>
+            {badge}
+          </span>
+        )
+      }
+    </span>
+    <span class="row__body">
+      <span class="row__head">
+        <span class="row__title">{title}</span>
+        <span class="tags">
+          {tags.map((name) => <span class="tile__tag">{name}</span>)}
+        </span>
+      </span>
+      <span class="row__summary">{summary}</span>
+    </span>
+  </a>
+</li>

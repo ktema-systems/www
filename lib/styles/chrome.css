@@ -1,0 +1,446 @@
+/* The ground every site in this repository is drawn from: one warm near-black, one accent, one measure. A site
+   imports this ahead of its own sheet and adds the surfaces only it draws, so a reader crossing between sites
+   stays on the same ground. */
+
+@import "./fonts.css";
+@import "./tokens.css";
+
+:root {
+  --bar: 60px;
+  --radius: 2px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--text);
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-family: var(--text);
+  font-stretch: 115%;
+  font-weight: 600;
+  letter-spacing: -0.026em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  max-width: 32ch;
+  font-size: clamp(1.7rem, 1.2rem + 2vw, 2.4rem);
+  line-height: 1.05;
+}
+
+h2 {
+  font-size: 1.1rem;
+}
+
+/* The front page's display line, one step above a page title. */
+.hero h1 {
+  font-size: clamp(1.9rem, 1.1rem + 2.4vw, 3rem);
+  line-height: 1;
+}
+
+/* The ground is the site's own: one warm near-black, and the accent as the only colour on it. Nothing is drawn behind the
+   page, because the site draws nothing behind its own and the surfaces here are the figure. */
+
+/* ── the bar ──────────────────────────────────────────────────────────── */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: var(--bar);
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  /* A row of labels that does not fit is clipped here rather than widening the page. The bar is the one element whose
+     contents change width while a reader watches, and a page that grows for a frame and shrinks back is a scrollbar
+     that appears and leaves. */
+  overflow: hidden;
+  backdrop-filter: blur(14px) saturate(120%);
+  transition:
+    background 260ms var(--ease),
+    border-color 260ms var(--ease);
+}
+
+/* A page whose scripts never run, and a browser without a scroll timeline, is drawn with the bar already settled: the
+   glass is the resting state and the top of the page is the exception. */
+@supports (animation-timeline: scroll()) {
+  .bar {
+    animation: bar-settle linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 96px;
+  }
+}
+
+@keyframes bar-settle {
+  from {
+    background: transparent;
+    border-bottom-color: transparent;
+  }
+  to {
+    background: color-mix(in srgb, var(--bg-2) 65%, transparent);
+    border-bottom-color: var(--line);
+  }
+}
+
+/* The bar carries the page's own measure, so its first word stands over the first word below it. */
+.bar__inner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: var(--page);
+  height: 100%;
+  margin-inline: auto;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px));
+  /* The bar is the company's masthead, so it is set in the same face and the same case as the one it belongs to. The
+     mono is kept for the badges, which are data rather than navigation. */
+  font-family: var(--text);
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
+/* The lockup is the site's: the mark, then the name in the display cut. */
+.bar__brand {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.bar__mark {
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  mask: url('/logo.svg') center / contain no-repeat;
+}
+
+.bar__name {
+  font-stretch: 115%;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-size: 15.5px;
+}
+
+.bar__brand:hover,
+.bar__crumb:hover,
+.bar__crumb:focus-visible {
+  color: var(--accent);
+}
+
+.bar__crumb[aria-current='page'] {
+  color: var(--fg);
+}
+
+/* A bar item is a label rather than a line of prose: it stays on one row and the title gives up its width first. */
+.bar__brand,
+.bar__sep,
+.bar__crumb,
+.bar__action {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* Both actions in the bar are one shape and one size, so the bar reads as two choices rather than two styles. */
+.bar__action {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  white-space: nowrap;
+  color: var(--fg-2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    background 240ms var(--ease),
+    border-color 240ms var(--ease),
+    color 240ms var(--ease);
+}
+
+.bar__action:hover,
+.bar__action:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* The hub's call and the two pages beside it: one row, one point colour. */
+.bar__action--main {
+  border-color: color-mix(in srgb, var(--accent) 46%, transparent);
+  color: var(--accent);
+}
+
+.bar__action--main:hover,
+.bar__action--main:focus-visible {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+/* The second way into the app, which only a figure set carries: it is the same box as the main call so the row stays one
+   size, and it takes the second row with the other actions when the bar is narrow. */
+.bar__action--figures {
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--accent-2);
+}
+
+.bar__action--figures:hover,
+.bar__action--figures:focus-visible {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+/* A measurement carries one more action than a demonstration. Below the width where the whole row no longer fits,
+   every action stays in the bar and the actions take the second row under the brand and trail. */
+@media (max-width: 900px) {
+  .bar:has(.bar__action--figures) {
+    height: auto;
+  }
+
+  .bar__inner:has(.bar__action--figures) {
+    height: auto;
+    flex-wrap: wrap;
+    padding-block: 10px;
+    row-gap: 10px;
+  }
+
+  .bar__inner:has(.bar__action--figures) .bar__spacer {
+    flex: 1 0 100%;
+    height: 0;
+  }
+}
+
+/* The request is the one action a narrow row can lose. A measurement keeps it with the other actions below the
+   brand, where the bar has room for it. */
+@media (max-width: 700px) {
+  .bar__action--demo {
+    display: none;
+  }
+
+  .bar:has(.bar__action--figures) .bar__action--demo {
+    display: inline-block;
+  }
+}
+
+/* The bar's own call is a box the row can close. On the front page the hero carries the same call, so this one takes no
+   width until that one has passed under the bar; the button inside keeps its shape, so only the box moves. A page with
+   no hero call has no `data-hero-cta`, and the box is open from the first paint. */
+.bar__main {
+  display: flex;
+  gap: 8px;
+  flex: 0 0 auto;
+  max-width: var(--cta-w, 16rem);
+  overflow: hidden;
+  transition:
+    max-width 240ms var(--ease),
+    margin-left 240ms var(--ease),
+    opacity 240ms var(--ease),
+    visibility 240ms;
+}
+
+body:has([data-hero-cta]) .bar__inner:not(.is-cta-past) .bar__main {
+  max-width: 0;
+  margin-left: -8px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* The box clips the button, so the focus ring is drawn inside it. */
+.bar__main .bar__action:focus-visible {
+  outline-offset: -2px;
+}
+
+.bar__title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--fg-3);
+}
+
+/* The page a reader is on is the one word in the bar that carries the accent. */
+.bar__title--current {
+  color: var(--accent);
+}
+
+.bar__sep {
+  width: 1px;
+  height: 16px;
+  background: var(--line-2);
+}
+
+.bar__spacer {
+  flex: 1;
+}
+
+.bar__crumb {
+  color: var(--fg-3);
+}
+
+
+/* ── the page ─────────────────────────────────────────────────────────── */
+
+.main {
+  width: 100%;
+  max-width: var(--page);
+  margin-inline: auto;
+  padding: clamp(52px, 0vh, 144px) max(var(--gutter), env(safe-area-inset-left, 0px)) 104px;
+}
+
+/* ── the hero ─────────────────────────────────────────────────────────── */
+
+.hero {
+  max-width: 900px;
+}
+
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 20px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+}
+
+/* A mark rather than a bullet: the eyebrow is a channel label on the console. */
+.eyebrow::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.lede {
+  margin: 24px 0 0;
+  max-width: 58ch;
+  font-size: 18.5px;
+  line-height: 1.58;
+  color: var(--fg-2);
+  text-wrap: pretty;
+}
+
+/* The front page's own call, which the bar carries the same of once it has scrolled past. Two buttons
+   sit on the row, so the gap is the row's rather than one space of inline text. */
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 32px 0 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 46%, transparent);
+  border-radius: var(--radius);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    background 240ms var(--ease),
+    border-color 240ms var(--ease),
+    color 240ms var(--ease);
+}
+
+.btn:hover,
+.btn:focus-visible {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+/* The same bar and measure on a phone: the actions take a second row, and the trail keeps the first. */
+@media (max-width: 620px) {
+  :root {
+    --gutter: 22px;
+    --bar: 96px;
+  }
+
+  /* The brand keeps the size it has at the widest layout. Below the width where
+     the brand, the trail, and the actions cannot share one row, the actions take
+     a second row: the row count is what changes, and the brand gives up nothing. */
+  .bar {
+    height: auto;
+  }
+
+  .bar__inner {
+    height: auto;
+    min-height: var(--bar);
+    flex-wrap: wrap;
+    gap: 10px 8px;
+    padding-block: 10px;
+  }
+
+  /* A full-width spacer is a line break: everything after it starts on the next
+     row, so the brand and the trail keep the first one. */
+  .bar__spacer {
+    flex: 1 0 100%;
+    height: 0;
+  }
+
+  .bar__sep,
+  .bar__title {
+    display: none;
+  }
+
+  .bar__crumb {
+    font-size: 12px;
+  }
+
+  .bar__action {
+    padding: 6px 10px;
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    margin-left: 0;
+  }
+
+  .bar__crumb:not(.bar__crumb--root) {
+    display: none;
+  }
+
+  .main {
+    padding-top: 44px;
+  }
+
+  .lede {
+    font-size: 16.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

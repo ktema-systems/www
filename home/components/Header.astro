@@ -1,5 +1,5 @@
 ---
-import { companyCta, defaultNav, site, type NavItem, type NavLink } from '../config';
+import { blog, companyCta, defaultNav, site, type NavItem, type NavLink } from '../config';
 
 // Each page hands its own strip in, because an anchor points at a section the page
 // it sits on carries. A page that passes nothing gets the site's fallback strip.
@@ -76,8 +76,11 @@ const sheetItems = items.filter((item) => !item.items);
         )
       }
     </nav>
-    <span class="masthead__cta">
-      <a class="btn btn--accent" href={cta.href}>{cta.label}</a>
+    <span class="masthead__calls">
+      <a class="btn" href={blog.href}>{blog.label}</a>
+      <span class="masthead__cta">
+        <a class="btn btn--accent" href={cta.href}>{cta.label}</a>
+      </span>
     </span>
     <button
       class="masthead__toggle"

@@ -1,0 +1,170 @@
+/* The two shapes a page of writing takes: the list a reader scans, and the column a reader reads. A note on the
+   corpus hub and a post on the blog are drawn from these rules, so the two read as one publication. */
+
+.page__head {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+/* ── a list of writing ─────────────────────────────────────────────────── */
+
+/* The row view. The date is fixed width so the titles line up down the page, which is the only reason a list
+   beats a grid for reading in order. */
+.posts {
+  margin: 44px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.post {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.post__date {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: var(--fg-3);
+}
+
+.post__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.post__title {
+  margin: 0;
+  font-family: var(--text);
+  font-stretch: 115%;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.post__title a:hover,
+.post__title a:focus-visible {
+  color: var(--accent);
+}
+
+.post .tags {
+  justify-content: flex-start;
+}
+
+.post__summary {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--fg-2);
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .post {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+/* ── one piece ─────────────────────────────────────────────────────────── */
+
+.note__date {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: var(--fg-3);
+}
+
+.note {
+  max-width: 70ch;
+}
+
+.note p {
+  margin: 0 0 18px;
+  color: var(--fg-2);
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.note p:last-child {
+  margin-bottom: 0;
+}
+
+.note h2 {
+  margin: 34px 0 12px;
+  font-size: 1.15rem;
+}
+
+/* A table in a piece is read as prose with rows, so it keeps the site's hairlines and the column rhythm. */
+.note table {
+  width: 100%;
+  margin-block: 22px 0;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+
+.note th,
+.note td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.note th {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+
+.note td {
+  color: var(--fg-2);
+  font-size: 0.92em;
+  line-height: 1.55;
+}
+
+.note td:first-child {
+  color: var(--fg-3);
+}
+
+@media (max-width: 560px) {
+  .note table {
+    display: block;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+}
+
+.note ol,
+.note ul {
+  margin: 0 0 18px;
+  padding-left: 22px;
+  color: var(--fg-2);
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.note a {
+  color: var(--accent);
+}
+
+.note__demo {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.note__demo a {
+  color: var(--accent);
+}

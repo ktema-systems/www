@@ -1,0 +1,5 @@
+/* The blog draws the same ground, bar and board as the corpus hub, and the same column for a piece of writing. What is
+   left here is the blog's own: nothing yet. */
+@import "../../lib/styles/chrome.css";
+@import "../../lib/styles/reading.css";
+@import "../../lib/styles/board.css";

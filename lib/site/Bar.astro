@@ -1,0 +1,92 @@
+---
+// The masthead the corpus hub and the blog wear: the company mark, the path a reader is on, and the actions that leave
+// the page. A site hands over its crumbs and its actions; the bar's shape is the same on each of them, which is what lets
+// a reader cross from the blog to the hub without changing where their eye starts.
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Action {
+  label: string;
+  href: string;
+  /** The accent call, the second accent, the request, or a plain label. */
+  tone?: 'main' | 'figures' | 'demo' | 'plain';
+  title?: string;
+  external?: boolean;
+}
+
+interface Props {
+  siteName: string;
+  /** Where the mark opens: the company, so every site returns to the same place. */
+  home: string;
+  crumbs?: Crumb[];
+  actions?: Action[];
+}
+
+const { siteName, home, crumbs = [{ label: siteName }], actions = [] } = Astro.props;
+const main = actions.filter((action) => (action.tone ?? 'plain') === 'main');
+const rest = actions.filter((action) => (action.tone ?? 'plain') !== 'main');
+---
+
+<header class="bar">
+  <div class="bar__inner">
+    <a class="bar__brand" href={home}>
+      <span class="bar__mark" aria-hidden="true"></span>
+      <span class="bar__name">{siteName}</span>
+    </a>
+    {
+      crumbs.map((crumb, index) => (
+        <>
+          <span class="bar__sep" aria-hidden="true" />
+          {crumb.href ? (
+            <a class:list={['bar__crumb', index === 0 && 'bar__crumb--root']} href={crumb.href}>
+              {crumb.label}
+            </a>
+          ) : (
+            <span class="bar__title bar__title--current">{crumb.label}</span>
+          )}
+        </>
+      ))
+    }
+    <span class="bar__spacer"></span>
+
+    <slot />
+
+    {
+      main.length > 0 && (
+        <span class="bar__main">
+          {main.map((action) => (
+            <a
+              class:list={['bar__action', 'bar__action--main']}
+              href={action.href}
+              title={action.title}
+              target={action.external ? '_blank' : undefined}
+              rel={action.external ? 'noreferrer' : undefined}
+            >
+              {action.label}
+            </a>
+          ))}
+        </span>
+      )
+    }
+
+    {
+      rest.map((action) => (
+        <a
+          class:list={[
+            'bar__action',
+            action.tone === 'figures' && 'bar__action--figures',
+            action.tone === 'demo' && 'bar__action--demo',
+          ]}
+          href={action.href}
+          title={action.title}
+          target={action.external ? '_blank' : undefined}
+          rel={action.external ? 'noreferrer' : undefined}
+        >
+          {action.label}
+        </a>
+      ))
+    }
+  </div>
+</header>

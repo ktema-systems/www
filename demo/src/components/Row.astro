@@ -1,9 +1,6 @@
 ---
-// One entry of the center read as a row: the same tile, laid on its side for a list.
-//
-// The thumbnail is the same still a tile carries, or the same bay when there is none, so the two views describe an
-// entry the same way and cannot disagree about it. What the entry is rides on the thumbnail in both, because that is
-// where the grid and the list both look first.
+// The center's row: the shared board frame on its side, with the center's own vocabulary on it.
+import SharedRow from '../../../lib/site/Row.astro';
 import { platformOf, type Platform } from '../data/taxonomy';
 import { CATEGORY_TAGS, type Category } from '../data/kinds';
 
@@ -19,44 +16,18 @@ interface Props {
   posterAlt?: string;
 }
 
-const { href, title, category, products = [], platforms = [], summary, poster, posterAlt } = Astro.props;
+const { category, products = [], platforms = [], ...rest } = Astro.props;
+const badge = category ? CATEGORY_TAGS[category].label : undefined;
+const badgeTitle = category ? CATEGORY_TAGS[category].title : undefined;
 ---
 
-<li class="row" data-category={category} data-products={products.join(' ')}>
-  <a class="row__link" href={href}>
-    <span class="row__thumb">
-      {
-        poster ? (
-          <img src={poster} alt={posterAlt ?? ''} loading="lazy" decoding="async" />
-        ) : (
-          <span class="row__bay" aria-hidden="true" />
-        )
-      }
-      {
-        products.length ? (
-          <span class="tile__products">
-            {products.map((name) => (
-              <span class="tile__product">{name}</span>
-            ))}
-          </span>
-        ) : null
-      }
-      {
-        category && (
-          <span class:list={['tile__kind', `tile__kind--${category}`]} title={CATEGORY_TAGS[category].title}>
-            {CATEGORY_TAGS[category].label}
-          </span>
-        )
-      }
-    </span>
-    <span class="row__body">
-      <span class="row__head">
-        <span class="row__title">{title}</span>
-        <span class="tags">
-          {platforms.map((name) => <span class="platform-tag">{platformOf(name).label}</span>)}
-        </span>
-      </span>
-      <span class="row__summary">{summary}</span>
-    </span>
-  </a>
-</li>
+<SharedRow
+  {...rest}
+  badge={badge}
+  badgeTitle={badgeTitle}
+  badgeTone={category}
+  labels={products}
+  tags={platforms.map((name) => platformOf(name).label)}
+  dataCategory={category}
+  dataProducts={products}
+/>
