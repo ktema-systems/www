@@ -82,6 +82,12 @@ export const corpusHub: NavItem = {
   href: 'https://hub.ktema.systems/',
 };
 
+// The blog is the writing surface beside the corpus, and it is reached from the same calls the corpus is.
+export const blog: NavItem = {
+  label: 'Blog',
+  href: 'https://blog.ktema.systems/',
+};
+
 /** The call to action the homepage and the product pages share. */
 export const demoCta: NavItem = corpusHub;
 
