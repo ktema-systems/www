@@ -98,6 +98,10 @@ it draws them with the same bar and the same reading styles from `lib/`. A post
 that does not fit is repaired or left out the same way a hub document is. The list
 is ordered by day, newest first.
 
+The blog is checked on every change. `Deploy the blog` publishes `blog-dist/` to the
+`ktema-blog` Cloudflare Pages project. The project and `blog.ktema.systems` are set
+up in Cloudflare.
+
 ## Addresses
 
 `https://ktema.systems`, `https://hub.ktema.systems` and
