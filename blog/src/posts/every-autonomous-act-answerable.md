@@ -4,71 +4,75 @@ description: "What Ktema Systems builds, explained through one run: the request,
 date: 2026-12-08
 ---
 
-A robot moves a part on a bench. An agent changes a deployment. A person approves a release.
+Getting a machine to do something is rarely the hard part anymore. A robot arm picks up a part on a bench. An autonomous agent pushes a new configuration to production. An engineer clicks approve on a release.
 
-Each act is ordinary. Each one is also easy to start. The difficult part begins after it happens. Can you say what was asked, what actually ran, what allowed it, who was in control, and whether the result is real?
+Starting the action takes milliseconds. The real headache starts five minutes—or five months—later, when something goes sideways and someone asks: *What exactly was supposed to happen here, what actually ran, and who gave it the green light?*
 
-Ktema Systems builds the layers that answer those questions. The company states the idea in one sentence: every autonomous act, answerable. This post explains what that sentence means by following a single run.
+At Ktema Systems, we sum up our entire reason for existing in four words: **every autonomous act, answerable.**
 
-## Five questions after the act
+Instead of throwing a wall of architecture diagrams at you, the easiest way to explain what we are building is to walk through a single run from start to finish.
 
-An autonomous act leaves a trail. A log file, a screenshot, a chat thread, a person's memory. The trail becomes useful when it answers the questions at one address.
+## The five questions you can't easily answer today
 
-- What was asked for?
-- What ran?
-- What allowed it?
-- Who was in control?
-- Can the result be checked independently?
+Every time an autonomous system acts, it leaves behind digital exhaust. You end up with a text log on a local drive, a policy trace in some cloud dashboard, a Slack thread where a human weighed in, and a video feed sitting on an SD card.
 
-In practice, the answers often live in different tools. A log answers what ran. A policy engine answers what was allowed. A recording answers what a person saw. A run becomes answerable when the answers share one record and one address.
+When you need to audit a run, you have to stitch those fragments together by hand. A record only becomes genuinely useful when you can point to a single address and get clear answers to five questions:
 
-## The layers
+1. **What was asked for?**
+2. **What actually ran?**
+3. **What allowed it to happen?**
+4. **Who was in control?**
+5. **Can we prove the result is real without trusting the machine that made it?**
 
-Ktema Systems builds one layer for each part of that answer. The product names are labels on the layers.
+Right now, those answers live in completely different tools that don't talk to each other. Our stack is designed to collapse them into one unified record.
 
-| Question | Layer | Product |
-|---|---|---|
-| What was asked, and what ran | Record | [Ktema](https://ktema.systems/ktema) |
-| How intent becomes action | Execution | [Kletos](https://ktema.systems/kletos) |
-| What allowed it | Judgment | [Krisis](https://ktema.systems/krisis) |
-| Where the run is read | Operation | [Delta](https://ktema.systems/delta) |
-| How a person joins a live run | Transport | [Telos](https://ktema.systems/telos) |
-| Who was in control | Authorization | [Kleis](https://ktema.systems/kleis) |
-| Whether the result is real | Assurance | [Dokime](https://ktema.systems/dokime) |
+## Mapping the layers
 
-The table is a map. The run below is one path through it.
+We built a dedicated layer for each part of that accountability chain. Instead of hiding behind abstract jargon, we named each layer after the specific job it does:
 
-## One run
+| The Question | The Layer | The Product |
+| --- | --- | --- |
+| What was asked, and what ran? | Record | [Ktema](https://ktema.systems/ktema) |
+| How does intent become action? | Execution | [Kletos](https://ktema.systems/kletos) |
+| What allowed it to happen? | Judgment | [Krisis](https://ktema.systems/krisis) |
+| Where do you read the run? | Operation | [Delta](https://ktema.systems/delta) |
+| How does a human step into a live run? | Transport | [Telos](https://ktema.systems/telos) |
+| Who was actually in control? | Authorization | [Kleis](https://ktema.systems/kleis) |
+| Is the physical result real? | Assurance | [Dokime](https://ktema.systems/dokime) |
 
-A request enters as intent. Kletos carries it across software agents, hardware, and people, and links the request to the action and the outcome.
+Think of that table as the map. Now, let's trace what happens when a real run moves through it.
 
-Krisis sets operating bounds on actions, models, cost, and authority. It enforces the bounds on the machine and ties each decision to the record. A run that crosses a bound is blocked or held for approval, and the decision is written down.
+## Anatomy of a single run
 
-Ktema is the record engine. It is a portable multi-dimensional query engine: working memory does not grow with the log, and a question is answered without an index to maintain. That design is what lets the record stay useful after the run is old.
+**First, intent enters the system.** Everything starts with a request. **Kletos** is the execution fabric that carries that intent across software agents, physical hardware, and human operators. It makes sure the original request stays permanently bound to the resulting actions and outcomes, no matter how many boundaries it crosses.
 
-Delta reads the run in one space. On the Ktema stack it is the cockpit. A person can replay the run, compare it with another run, and see the decisions beside the actions.
+**Next, the boundaries kick in.** Before anything moves, **Krisis** enforces hard operating limits on actions, models, compute spend, and authority directly on the machine. If a run tries to step outside its bounds, Krisis either blocks it cold or holds it for human sign-off—and writes that exact judgment down.
 
-Telos lets a person step into an active run, intervene in real time, and continue across machines without losing state.
+**Underneath it all, the record is written.** This is where **Ktema**, our core record engine, does the heavy lifting. Traditional databases choke on continuous physical telemetry because indexes bloat and memory balloons. Ktema is a portable, multi-dimensional query engine: its working memory stays flat regardless of how big the log gets, and it answers queries without maintaining heavy indexes. That means a record from two years ago is just as fast and cheap to inspect as one from two seconds ago.
 
-Kleis is the physical gate into the record: the key a holder presents, the seal that makes a copy worth nothing, and the proof that the holder was there.
+**When you need to see what is happening, you open Delta.** Delta is the operational cockpit sitting on top of the stack. Instead of grepping through raw text files, an operator can replay a run visually, diff it against a previous baseline, and see every policy decision right next to the physical action it governed.
 
-Dokime checks the physical result. Real parts run across media and faults, independent hardware recomputes the run, and the result is checked at its address.
+**If a human needs to take the wheel, Telos handles the handoff.** Autonomous systems don't always fail cleanly; sometimes an operator needs to intervene mid-flight. Telos lets a person step directly into an active run, take control in real time, and hand state cleanly across machines without dropping context.
 
-The run ends with a record that can answer the five questions, and with a check that does not depend on the machine that produced it.
+**Authority is anchored in the physical world via Kleis.** Software tokens are easy to copy or spoof. Kleis acts as the physical gate into the record—the hardware key a holder presents, the cryptographic seal that renders a forged copy worthless, and hard proof that an authorized human was physically present.
 
-## What is public
+**Finally, Dokime verifies the physical truth.** Software logs can lie, and sensors can glitch. Dokime checks whether the physical outcome actually happened. Real hardware runs across degraded media and injected faults while independent hardware recomputes the run, verifying the result directly at its address.
 
-The Corpus Hub publishes the demonstrations and measurements behind this stack. A demonstration shows a surface running. A measurement states what a run cost. The release space holds the Ktema record engine as a pre-commercial evaluation build, with the targets it runs on, what arrives, and the terms it is sent under.
+By the time the run finishes, you aren't left hoping the logs survived. You have a single, self-contained record that answers all five questions—backed by verification that doesn't rely on blindly trusting the machine that did the work.
 
-- [The Corpus Hub](https://hub.ktema.systems/) holds the records.
-- [The release space](https://hub.ktema.systems/build/) states the evaluation build and its terms.
-- [The product pages](https://ktema.systems/) state what each layer is for.
-- [The documentation](https://docs.ktema.systems) carries the technical detail.
+## Don't take our word for it—inspect the records
 
-The records are public so a reader can check the work. The blog is where the reasoning behind those records is written down. A post takes one decision, one run, or one failed attempt, and links back to the record it belongs to.
+We don't want this to read like vaporware, so we publish our working surfaces and raw measurements out in the open.
 
-## The sentence to remember
+* **[The Corpus Hub](https://hub.ktema.systems/)** is where we keep the public demonstrations and hard numbers—showing live surfaces running and exactly what each run costs in compute and memory.
+* **[The Release Space](https://hub.ktema.systems/build/)** hosts the pre-commercial evaluation build of the Ktema record engine, complete with supported hardware targets and evaluation terms.
+* **[The Product Pages](https://ktema.systems/)** break down what each layer is built to solve.
+* **[The Documentation](https://docs.ktema.systems)** holds the low-level technical specs.
 
-Ktema Systems makes autonomous work answerable. It records what ran, binds the run to what was asked, enforces what was allowed, and lets someone check the result.
+This blog is where we unpack the engineering decisions behind those public records. Going forward, each post will zoom in on a single architectural trade-off, a specific run, or an experiment that broke—and link straight back to the underlying record so you can verify it yourself.
 
-That is the whole company in one sentence. The rest of the stack is how the sentence holds under load.
+## The takeaway
+
+Ktema Systems exists to make autonomous work answerable. We record what actually ran, bind it to what was asked, enforce what was allowed, and give you a way to independently prove the result.
+
+That is the entire company in a nutshell. The rest of our stack is simply what it takes to keep that promise when things get messy in the real world.
