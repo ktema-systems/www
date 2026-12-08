@@ -54,6 +54,7 @@ run.sh: every surface this repository publishes, here or on the web.
 
   ./run.sh                     serve the homepage, the corpus hub, the blog, the demo and the corpus
   ./run.sh --home              serve the homepage alone, and nothing else
+  ./run.sh --blog              serve the blog alone, and nothing else
   ./run.sh --deploy            take the published corpus, build both renderings, and publish them
   ./run.sh --rebuild           rebuild the cockpits before serving them
   ./run.sh --take-ports        stop whatever holds a port this run needs (the default)
@@ -77,6 +78,7 @@ USAGE
 rebuild=0
 deploy=0
 home_only=0
+blog_only=0
 take_ports=1
 board=
 brand=
@@ -85,6 +87,7 @@ while [ $# -gt 0 ]; do
     --rebuild) rebuild=1 ;;
     --deploy) deploy=1 ;;
     --home) home_only=1 ;;
+    --blog) blog_only=1 ;;
     --take-ports) take_ports=1 ;;
     --no-take-ports) take_ports=0 ;;
     # The viewer is what this launcher already serves, and the board is how another one is drawn here. Naming the
@@ -108,12 +111,21 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-# --home is the smallest run there is, so it refuses the modes that would do more than serve one
-# surface. Checked here rather than where the work starts, because a deploy is answered earlier.
+# --home and --blog are the smallest runs there are, so each refuses the modes that would do more
+# than serve one surface. Checked here rather than where the work starts, because a deploy is
+# answered earlier.
+if [ "$home_only" -eq 1 ] && [ "$blog_only" -eq 1 ]; then
+  die '--home serves the homepage and --blog serves the blog; pick one'
+fi
 if [ "$home_only" -eq 1 ]; then
   [ "$deploy" -eq 0 ] || die '--home serves the homepage; --deploy is its own run'
   [ -z "$board" ] || die '--home serves the homepage; --board needs the cockpit at its side'
   [ -z "$brand" ] || die '--home serves the homepage; --brand names the cockpit'
+fi
+if [ "$blog_only" -eq 1 ]; then
+  [ "$deploy" -eq 0 ] || die '--blog serves the blog; --deploy is its own run'
+  [ -z "$board" ] || die '--blog serves the blog; --board needs the cockpit at its side'
+  [ -z "$brand" ] || die '--blog serves the blog; --brand names the cockpit'
 fi
 
 # Astro refuses to start below the Node floor this package declares, and an unchecked run
@@ -269,7 +281,28 @@ if [ "$home_only" -eq 1 ]; then
   homepage       http://localhost:$HOME_PORT
 
   Ctrl-C stops the server this run started. ./run.sh without --home adds the corpus hub,
-  the demo and the Corpus app.
+  the blog, the demo and the Corpus app.
+
+SUMMARY
+  wait
+  exit 0
+fi
+
+# The blog alone: one surface, no cockpit checkout, no corpus take, and no other port. It is the
+# fastest way to read the writing beside the hub's shared chrome and sheets.
+if [ "$blog_only" -eq 1 ]; then
+  take_port "$BLOG_PORT" BLOG_PORT
+  astro_lock
+  say "the blog is on http://localhost:$BLOG_PORT"
+  "$astro" dev --root blog --port "$BLOG_PORT" &
+  pids="$pids $!"
+
+  cat <<SUMMARY
+
+  blog           http://localhost:$BLOG_PORT
+
+  Ctrl-C stops the server this run started. ./run.sh without --blog adds the homepage,
+  the corpus hub, the demo and the Corpus app.
 
 SUMMARY
   wait

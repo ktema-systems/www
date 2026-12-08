@@ -17,9 +17,10 @@ npm run test:packages
 ```
 
 `./run.sh` serves all three sites locally, with the cockpit from a sibling `kletos`
-checkout. `npm run demo` starts the center beside a local cockpit and stops the
-preview with it. `DELTA_URL` points the center at a cockpit this host does not
-serve.
+checkout. `./run.sh --home` and `./run.sh --blog` serve one surface each, with no
+cockpit and no corpus take. `npm run demo` starts the center beside a local cockpit
+and stops the preview with it. `DELTA_URL` points the center at a cockpit this host
+does not serve.
 
 ## Layout
 
