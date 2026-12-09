@@ -68,7 +68,7 @@ A record becomes genuinely useful when one address answers seven questions:
 1. How did a request become an action?
 2. What allowed it to happen?
 3. What was asked, and what actually ran?
-4. Is the physical result real?
+4. Is the result real?
 5. Who was in control?
 6. How did a human step in?
 7. Where do you read all of it?
@@ -84,12 +84,12 @@ We built a dedicated layer for each link in that chain, and named each layer aft
 | How did the request become an action? | Execution | [Kletos](https://ktema.systems/kletos) |
 | What allowed it to happen? | Judgment | [Krisis](https://ktema.systems/krisis) |
 | What was asked, and what actually ran? | Record | [Ktema](https://ktema.systems/ktema) |
-| Is the physical result real? | Assurance | [Dokime](https://ktema.systems/dokime) |
+| Is the result real? | Assurance | [Dokime](https://ktema.systems/dokime) |
 | Who was in control? | Authorization | [Kleis](https://ktema.systems/kleis) |
 | How did a human step in? | Transport | [Telos](https://ktema.systems/telos) |
 | Where do you read all of it? | Operation | [Delta](https://ktema.systems/delta) |
 
-The table is the map. The run below is the path through it.
+The table is the map. The run below is the path through it, walked in the order the questions are asked.
 
 ## Anatomy of a single run
 
@@ -130,7 +130,7 @@ The table is the map. The run below is the path through it.
     <text x="56" y="254" class="fig-index">04</text>
     <text x="78" y="254" class="fig-name">Dokime</text>
     <text x="176" y="254" class="fig-layer">ASSURANCE</text>
-    <text x="78" y="272" class="fig-note">the result is recomputed</text>
+    <text x="78" y="272" class="fig-note">the result is verified</text>
     <text x="486" y="242" class="fig-label">reads it back</text>
     <line x1="588" y1="250" x2="470" y2="250" class="fig-link-read" marker-end="url(#run-arrow-read)" />
     <circle cx="40" cy="308" r="3.5" class="fig-dot" />
@@ -161,15 +161,15 @@ The table is the map. The run below is the path through it.
 
 **The record is written.** This is where **Ktema**, our core record engine, does the heavy lifting. An audit stack built on log files and a search index answers these questions by scanning and joining, and that works until the volume grows: the index becomes one of the largest things you operate, and the oldest records, the ones an audit is most likely to ask about, are the most expensive to read. Ktema is built the other way around. The record is addressed by coordinate rather than indexed by term, so a run from two years ago is as cheap to inspect as one from two seconds ago, and working memory stays flat as the record grows.
 
-**The result is checked.** Software logs can lie, and sensors can glitch. **Dokime** checks whether the physical outcome actually happened. Real hardware runs across degraded media and injected faults while independent hardware recomputes the run, verifying the result directly at its address.
+**The result is checked.** Software logs can lie, and sensors can glitch. **Dokime** checks whether the outcome actually happened. Real hardware runs across degraded media and injected faults, and an independent reader recomputes the record's hash and checks the signature at its address, so the evidence is verified without trusting the machine that produced it.
 
-**Authority is anchored in the physical world.** Software tokens are easy to copy or spoof. **Kleis** is the physical gate into the record: the hardware key a holder presents, the cryptographic seal that renders a forged copy worthless, and proof that an authorized human was physically present.
+**Authority is anchored in the physical world.** Software tokens are easy to copy or spoof. **Kleis** is the physical gate into the record: the hardware key a holder presents at the machine, the cryptographic seal that renders a forged copy worthless, and the machine's own account of which key was present, and when.
 
 **A human takes the wheel.** Autonomous systems do not always fail cleanly; sometimes an operator needs to intervene mid-flight. **Telos** lets a person step into an active run, take control in real time, and hand state across machines without dropping context.
 
-**The run is read.** **Delta** is the operational cockpit on top of the stack. Instead of grepping through raw text files, an operator replays a run visually, diffs it against a previous baseline, and sees every policy decision next to the physical action it governed.
+**The run is read.** **Delta** is the operational cockpit on top of the stack. Instead of grepping through raw text files, an operator replays a run visually, diffs it against a previous baseline, and sees every policy decision next to the action it governed.
 
-By the time the run finishes, you are not hoping the logs survived. You have one address that answers all seven questions, backed by a check that does not rely on trusting the machine that did the work.
+By the time the run finishes, you are not hoping the logs survived. You have one address that answers all seven questions, backed by a check anyone can run from the bytes alone.
 
 ## What one address prints
 
