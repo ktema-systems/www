@@ -18,6 +18,8 @@ interface Props {
   /** The values a page's filter reads, where the board has one. */
   dataCategory?: string;
   dataProducts?: string[];
+  /** A board with filters makes the badge and the product chips act as those filters. */
+  filterable?: boolean;
 }
 
 const {
@@ -33,6 +35,7 @@ const {
   posterAlt,
   dataCategory,
   dataProducts,
+  filterable = false,
 } = Astro.props;
 ---
 
@@ -48,14 +51,24 @@ const {
         labels.length ? (
           <span class="tile__products">
             {labels.map((name) => (
-              <span class="tile__product">{name}</span>
+              <span
+                class="tile__product"
+                data-filter-product={filterable ? name : undefined}
+                title={filterable ? `Filter by ${name}` : undefined}
+              >
+                {name}
+              </span>
             ))}
           </span>
         ) : null
       }
       {
         badge && (
-          <span class:list={['tile__kind', badgeTone && `tile__kind--${badgeTone}`]} title={badgeTitle}>
+          <span
+            class:list={['tile__kind', badgeTone && `tile__kind--${badgeTone}`]}
+            title={badgeTitle}
+            data-filter-kind={filterable ? dataCategory : undefined}
+          >
             {badge}
           </span>
         )

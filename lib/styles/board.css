@@ -66,6 +66,19 @@
   color: var(--accent);
 }
 
+/* A chip that filters is a control: it takes the pointer the still would, and answers it. */
+[data-filter-product],
+[data-filter-kind] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+[data-filter-product]:hover,
+[data-filter-kind]:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
 /* The grid sizes itself from the container, so a catalogue grows by adding items rather than by editing columns. An
    item that carries a thumbnail takes a wider bay, which is the emphasis the cockpit had when the grid was fixed. */
 .bento {

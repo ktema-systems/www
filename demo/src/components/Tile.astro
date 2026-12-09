@@ -21,6 +21,7 @@ interface Props {
   cta?: string;
   variant?: 'default' | 'proof';
   eager?: boolean;
+  filterable?: boolean;
 }
 
 const { category, products = [], platforms = [], ...rest } = Astro.props;

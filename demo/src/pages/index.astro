@@ -66,6 +66,10 @@ const further = (await getSurfaces()).map((surface) => ({
 
 // The filter offers only what the grid carries, in the taxonomy's order, so a choice never opens an empty page.
 const present = CATEGORIES.filter((name) => [...recorded, ...further].some((entry) => entry.category === name));
+// The products the board carries, in the order they first appear.
+const productNames = [
+  ...new Set([...recorded, ...further].flatMap((entry) => entry.products).filter(Boolean)),
+];
 ---
 
 <Shell title="Corpus Hub">
@@ -92,6 +96,14 @@ const present = CATEGORIES.filter((name) => [...recorded, ...further].some((entr
           ))}
         </select>
       </span>
+      <span class="views__filter">
+        <select data-product-filter aria-label="Filter by product">
+          <option value="all">All products</option>
+          {productNames.map((name) => (
+            <option value={name}>{name}</option>
+          ))}
+        </select>
+      </span>
     </div>
   </Fragment>
 
@@ -114,7 +126,7 @@ const present = CATEGORIES.filter((name) => [...recorded, ...further].some((entr
     <ul class="bento">
       {
         recorded.map((entry, index) => (
-          <li data-category={entry.category}>
+          <li data-category={entry.category} data-products={entry.products.join(' ')}>
             <Tile
               href={entry.page}
               title={entry.title}
@@ -125,6 +137,7 @@ const present = CATEGORIES.filter((name) => [...recorded, ...further].some((entr
               poster={entry.poster}
               posterAlt={entry.posterAlt}
               eager={index === 0}
+              filterable
             />
           </li>
         ))
@@ -143,6 +156,7 @@ const present = CATEGORIES.filter((name) => [...recorded, ...further].some((entr
             summary={entry.summary}
             poster={entry.poster}
             posterAlt={entry.posterAlt}
+            filterable
           />
         ))
       }
@@ -161,13 +175,14 @@ const present = CATEGORIES.filter((name) => [...recorded, ...further].some((entr
       {further.length ? (
         <ul class="bento">
           {further.map((entry) => (
-            <li data-category={entry.category}>
+            <li data-category={entry.category} data-products={entry.products.join(' ')}>
               <Tile
                 href={`/${entry.id}`}
                 title={entry.title}
                 products={entry.products}
                 platforms={entry.platforms}
                 summary={entry.summary}
+                filterable
               />
             </li>
           ))}
@@ -184,6 +199,7 @@ const present = CATEGORIES.filter((name) => [...recorded, ...further].some((entr
               products={entry.products}
               platforms={entry.platforms}
               summary={entry.summary}
+              filterable
             />
           ))}
         </ul>
@@ -207,19 +223,49 @@ const present = CATEGORIES.filter((name) => [...recorded, ...further].some((entr
     }
   }
 
-  // The category filter narrows both views at once, since they draw the same entries. The planned section stands apart in
-  // the page, so it is hidden as a whole unless it is what was asked for.
-  const filter = document.querySelector<HTMLSelectElement>('[data-category-filter]');
-  if (root && filter) {
+  // Two filters narrow both views at once, since they draw the same entries: what an entry is, and whose surface
+  // it belongs to. The planned section stands apart in the page, so it is hidden as a whole when neither filter
+  // leaves an entry in it.
+  const categoryFilter = document.querySelector<HTMLSelectElement>('[data-category-filter]');
+  const productFilter = document.querySelector<HTMLSelectElement>('[data-product-filter]');
+  if (root && categoryFilter) {
     const items = root.querySelectorAll<HTMLElement>('[data-category]');
     const further = root.querySelector<HTMLElement>('.further');
-    const planned = further ? further.querySelectorAll('[data-category]').length : 0;
     const apply = () => {
-      const want = filter.value;
-      for (const item of items) item.hidden = want !== 'all' && item.dataset.category !== want;
-      if (further) further.hidden = planned === 0 || (want !== 'all' && want !== 'planned');
+      const wantCategory = categoryFilter.value;
+      const wantProduct = productFilter?.value ?? 'all';
+      for (const item of items) {
+        const products = (item.dataset.products ?? '').split(' ').filter(Boolean);
+        const category = wantCategory === 'all' || item.dataset.category === wantCategory;
+        const product = wantProduct === 'all' || products.includes(wantProduct);
+        item.hidden = !(category && product);
+      }
+      if (further) {
+        further.hidden = ![...further.querySelectorAll<HTMLElement>('[data-category]')].some(
+          (item) => !item.hidden,
+        );
+      }
     };
-    filter.addEventListener('change', apply);
+    categoryFilter.addEventListener('change', apply);
+    productFilter?.addEventListener('change', apply);
     apply();
+
+    // The badge and the product chips on a thumbnail are the same two filters read off the picture: a click sets
+    // the select, the board applies it, and the card does not open.
+    root.addEventListener('click', (event) => {
+      const chip = (event.target as Element | null)?.closest<HTMLElement>(
+        '[data-filter-product], [data-filter-kind]',
+      );
+      if (!chip || !root.contains(chip)) return;
+      event.preventDefault();
+      if (chip.dataset.filterProduct && productFilter) {
+        productFilter.value = chip.dataset.filterProduct;
+        productFilter.dispatchEvent(new Event('change'));
+      }
+      if (chip.dataset.filterKind) {
+        categoryFilter.value = chip.dataset.filterKind;
+        categoryFilter.dispatchEvent(new Event('change'));
+      }
+    });
   }
 </script>

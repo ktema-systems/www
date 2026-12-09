@@ -24,6 +24,8 @@ interface Props {
   cta?: string;
   variant?: 'default' | 'proof';
   eager?: boolean;
+  /** A board with filters makes the badge and the product chips act as those filters. */
+  filterable?: boolean;
 }
 
 const {
@@ -40,6 +42,7 @@ const {
   cta,
   variant = 'default',
   eager = false,
+  filterable = false,
 } = Astro.props;
 
 // A bay is a tile with no still: the page behind it describes the work rather than showing a run.
@@ -65,6 +68,7 @@ const link = href ? { href } : {};
             <span
               class:list={['tile__kind', badgeTone && `tile__kind--${badgeTone}`]}
               title={badgeTitle}
+              data-filter-kind={filterable ? badgeTone : undefined}
             >
               {badge}
             </span>
@@ -87,6 +91,7 @@ const link = href ? { href } : {};
               <span
                 class:list={['tile__kind', badgeTone && `tile__kind--${badgeTone}`]}
                 title={badgeTitle}
+                data-filter-kind={filterable ? badgeTone : undefined}
               >
                 {badge}
               </span>
@@ -100,7 +105,13 @@ const link = href ? { href } : {};
     labels.length ? (
       <span class="tile__products">
         {labels.map((name) => (
-          <span class="tile__product">{name}</span>
+          <span
+            class="tile__product"
+            data-filter-product={filterable ? name : undefined}
+            title={filterable ? `Filter by ${name}` : undefined}
+          >
+            {name}
+          </span>
         ))}
       </span>
     ) : null
