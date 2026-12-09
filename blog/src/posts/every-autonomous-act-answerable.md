@@ -91,6 +91,8 @@ We built a dedicated layer for each link in that chain, and named each layer aft
 
 The table is the map. The run below is the path through it, walked in the order the questions are asked.
 
+The record engine and the check are the parts in evaluation today; the layers around them are at earlier stages.
+
 ## Anatomy of a single run
 
 <figure>
@@ -159,7 +161,7 @@ The table is the map. The run below is the path through it, walked in the order 
 
 **The bounds kick in.** Before anything moves, **Krisis** enforces hard operating limits on actions, models, compute spend, and authority directly on the machine. If a run tries to step outside its bounds, Krisis either blocks it cold or holds it for human sign-off, and writes that judgment down.
 
-**The record is written.** This is where **Ktema**, our core record engine, does the heavy lifting. An audit stack built on log files and a search index answers these questions by scanning and joining, and that works until the volume grows: the index becomes one of the largest things you operate, and the oldest records, the ones an audit is most likely to ask about, are the most expensive to read. Ktema is built the other way around. The record is addressed by coordinate rather than indexed by term, so a run from two years ago is as cheap to inspect as one from two seconds ago, and working memory stays flat as the record grows.
+**The record is written.** This is where **Ktema**, our core record engine, does the heavy lifting. An audit stack built on log files and a search index answers these questions by scanning and joining, and that works until the volume grows: the index becomes one of the largest things you operate, and the oldest records, the ones an audit is most likely to ask about, are the most expensive to read. Ktema is built the other way around. The record is addressed by coordinate rather than indexed by term, so a run from two years ago is as cheap to inspect as one from two seconds ago, and working memory stays flat as the record grows. Flat here is the read and the working memory; the write path is a separate budget.
 
 **The result is checked.** Software logs can lie, and sensors can glitch. **Dokime** checks whether the outcome actually happened. Real hardware runs across degraded media and injected faults, and an independent reader recomputes the record's hash and checks the signature at its address, so the evidence is verified without trusting the machine that produced it.
 
@@ -216,6 +218,8 @@ $ ktema-audit spindle.img 0000683u22nr1kv85l1la27387o61y0u84bh2j75th1qy4mi1mv8gb
           target and content match, signature verified
           the contract binds OP-17 to 4e0509b8, which is the signing key
 ```
+
+This is one run from one plant. The same address form holds for a robot, a release, or a dose: the fields change, the questions do not.
 
 Read the block against the seven questions.
 
