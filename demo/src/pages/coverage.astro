@@ -96,12 +96,23 @@ const anchorOf = (key: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')}`;
 
+// A part observed more than once cites the same cell from every observation. The newest observation is
+// the one a cell names and the one the list draws, so a subject stands once and the older keys stay in
+// the corpus rather than in the page.
+const newestPerSubject = (keys: string[]) => {
+  const best = new Map<string, CorpusRecord>();
+  for (const key of keys) {
+    const record = records.get(key);
+    if (!record) continue;
+    const held = best.get(record.subject);
+    if (!held || record.created > held.created) best.set(record.subject, record);
+  }
+  return [...best.values()];
+};
+
 const cited = parts.flatMap((part) =>
   part.cells.flatMap((cell) =>
-    (cell.records ?? []).flatMap((key) => {
-      const record = records.get(key);
-      return record ? [{ part, cell, record }] : [];
-    }),
+    newestPerSubject(cell.records ?? []).map((record) => ({ part, cell, record })),
   ),
 );
 
@@ -237,7 +248,7 @@ const slug = (key: string) => anchorOf(key);
                   const cell =
                     part.cells.find((entry) => entry.kind === kind.key) ??
                     ({ kind: kind.key, state: 'absent' } as Cell);
-                  const key = cell.records?.[0];
+                  const key = newestPerSubject(cell.records ?? [])[0]?.key;
                   const declared = declarations.get(`${part.id}:${kind.key}`);
                   const href = declared?.href ?? (key ? `#${slug(key)}` : null);
                   const mark = (
