@@ -30,3 +30,17 @@ export function recordOf(subject: string): RecordEntry | undefined {
   }
   return latest;
 }
+
+/**
+ * When the corpus a page reads was last written: the instant of the newest coverage board, because that
+ * board is the lattice the page draws, and of the newest record where the corpus holds no board.
+ */
+export function updatedAt(): string | undefined {
+  let newest: string | undefined;
+  let board: string | undefined;
+  for (const record of records) {
+    if (!newest || record.created > newest) newest = record.created;
+    if (record.subject === 'coverage' && (!board || record.created > board)) board = record.created;
+  }
+  return board ?? newest;
+}

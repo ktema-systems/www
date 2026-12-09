@@ -8,8 +8,11 @@
 // declaration. The evidence itself is the coverage space, and the table links to it.
 import Shell from '../layouts/Shell.astro';
 import corpus from '../data/corpus.json';
+import { updatedAt } from '../data/records';
 
 const coverage = corpus.coverage;
+
+const updated = updatedAt();
 
 const contact = 'mailto:demo@ktema.systems';
 
@@ -114,6 +117,13 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
     <p class="page-section__lede">
       A target is the row a partner orders against.
     </p>
+    {
+      updated && (
+        <p class="page-note">
+          Last updated <time datetime={updated}>{updated.slice(0, 10)}</time>.
+        </p>
+      )
+    }
     <dl class="kinds">
       {artifacts.map((artifact) => (
         <div class="kind-cell">
