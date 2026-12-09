@@ -158,6 +158,138 @@
   color: var(--accent);
 }
 
+/* A figure is drawn at the column's width, so a diagram, a caption, and the prose
+   keep one measure. */
+.note figure {
+  margin: 26px 0;
+}
+
+.note figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.note figcaption {
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--fg-3);
+}
+
+/* A diagram keeps its labels at a readable size, so on a narrow screen it scrolls
+   inside the column the way a wide table does. */
+@media (max-width: 560px) {
+  .note figure {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .note figure svg {
+    min-width: 620px;
+  }
+}
+
+.fig-label,
+.fig-index {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  fill: var(--fg-3);
+}
+
+.fig-layer {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  fill: var(--fg-3);
+}
+
+.fig-name {
+  font-family: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--fg);
+}
+
+.fig-note {
+  font-family: var(--text);
+  font-size: 12.5px;
+  fill: var(--fg-2);
+}
+
+.fig-question {
+  font-family: var(--mono);
+  font-size: 13px;
+  fill: var(--accent);
+}
+
+.fig-question-ring {
+  fill: var(--bg-2);
+  stroke: var(--line-2);
+}
+
+.fig-card {
+  fill: var(--bg-2);
+  stroke: var(--line-2);
+}
+
+.fig-card-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--fg);
+}
+
+.fig-card-note {
+  font-family: var(--text);
+  font-size: 10.5px;
+  fill: var(--fg-3);
+}
+
+.fig-record {
+  fill: color-mix(in srgb, var(--accent) 8%, transparent);
+  stroke: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.fig-spine {
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+
+.fig-link {
+  stroke: var(--line-2);
+  stroke-width: 1;
+}
+
+.fig-link-read {
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+
+.fig-dash {
+  stroke: var(--line-2);
+  stroke-dasharray: 3 4;
+  fill: none;
+}
+
+.fig-divider {
+  stroke: var(--line);
+  stroke-dasharray: 2 5;
+}
+
+.fig-dot {
+  fill: var(--accent);
+}
+
+.fig-arrowhead {
+  fill: var(--fg-3);
+}
+
+.fig-arrowhead-read {
+  fill: var(--accent);
+}
+
 .note__demo {
   margin-top: 32px;
   padding-top: 20px;

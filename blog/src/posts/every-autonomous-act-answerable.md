@@ -6,73 +6,184 @@ date: 2026-12-08
 
 Getting a machine to do something is rarely the hard part anymore. A robot arm picks up a part on a bench. An autonomous agent pushes a new configuration to production. An engineer clicks approve on a release.
 
-Starting the action takes milliseconds. The real headache starts five minutes—or five months—later, when something goes sideways and someone asks: *What exactly was supposed to happen here, what actually ran, and who gave it the green light?*
+Starting the action takes milliseconds. The hard part arrives five minutes, or five months, later, when something goes sideways and someone asks: *What exactly was supposed to happen here, what actually ran, and who gave it the green light?*
 
-At Ktema Systems, we sum up our entire reason for existing in four words: **every autonomous act, answerable.**
+At Ktema Systems, the whole company fits in one line: **every autonomous act, answerable.**
 
-Instead of throwing a wall of architecture diagrams at you, the easiest way to explain what we are building is to walk through a single run from start to finish.
+Instead of a wall of architecture diagrams, the easiest way to explain what we build is to walk through a single run from start to finish.
 
-## The five questions you can't easily answer today
+## The questions a run leaves behind
 
-Every time an autonomous system acts, it leaves behind digital exhaust. You end up with a text log on a local drive, a policy trace in some cloud dashboard, a Slack thread where a human weighed in, and a video feed sitting on an SD card.
+Every autonomous system leaves digital exhaust. A text log on a local drive. A policy trace in some cloud dashboard. A Slack thread where a human weighed in. A video feed on an SD card.
 
-When you need to audit a run, you have to stitch those fragments together by hand. A record only becomes genuinely useful when you can point to a single address and get clear answers to five questions:
+The evidence exists. The shape is wrong. To audit a run, you stitch those fragments together by hand, and the answer depends on who did the stitching.
 
-1. **What was asked for?**
-2. **What actually ran?**
-3. **What allowed it to happen?**
-4. **Who was in control?**
-5. **Can we prove the result is real without trusting the machine that made it?**
+<figure>
+  <svg viewBox="0 0 680 288" role="img" aria-labelledby="fig-fragments">
+    <title id="fig-fragments">The same run kept as four scattered fragments on the left and as one record on the right</title>
+    <text x="16" y="20" class="fig-label">TODAY</text>
+    <text x="376" y="20" class="fig-label">ONE RECORD</text>
+    <line x1="340" y1="6" x2="340" y2="282" class="fig-divider" />
+    <rect x="16" y="40" width="132" height="44" rx="2" class="fig-card" />
+    <text x="28" y="59" class="fig-card-title">log.txt</text>
+    <text x="28" y="74" class="fig-card-note">local drive</text>
+    <rect x="168" y="88" width="148" height="44" rx="2" class="fig-card" />
+    <text x="180" y="107" class="fig-card-title">policy trace</text>
+    <text x="180" y="122" class="fig-card-note">cloud dashboard</text>
+    <rect x="16" y="136" width="140" height="44" rx="2" class="fig-card" />
+    <text x="28" y="155" class="fig-card-title">chat thread</text>
+    <text x="28" y="170" class="fig-card-note">who approved it</text>
+    <rect x="168" y="184" width="128" height="44" rx="2" class="fig-card" />
+    <text x="180" y="203" class="fig-card-title">video feed</text>
+    <text x="180" y="218" class="fig-card-note">SD card</text>
+    <path d="M148 84 C 200 84, 240 180, 246 232" class="fig-dash" />
+    <path d="M242 132 C 242 180, 250 205, 252 232" class="fig-dash" />
+    <path d="M156 158 C 200 158, 230 210, 245 238" class="fig-dash" />
+    <path d="M200 228 C 214 232, 234 238, 243 241" class="fig-dash" />
+    <circle cx="252" cy="244" r="11" class="fig-question-ring" />
+    <text x="252" y="249" class="fig-question" text-anchor="middle">?</text>
+    <text x="252" y="276" class="fig-label" text-anchor="middle">one question</text>
+    <rect x="376" y="40" width="240" height="212" rx="2" class="fig-record" />
+    <text x="392" y="62" class="fig-label">one address</text>
+    <text x="392" y="84" class="fig-index">01</text>
+    <text x="416" y="84" class="fig-card-title">what ran</text>
+    <text x="392" y="106" class="fig-index">02</text>
+    <text x="416" y="106" class="fig-card-title">what allowed it</text>
+    <text x="392" y="128" class="fig-index">03</text>
+    <text x="416" y="128" class="fig-card-title">what was asked</text>
+    <text x="392" y="150" class="fig-index">04</text>
+    <text x="416" y="150" class="fig-card-title">is it real</text>
+    <text x="392" y="172" class="fig-index">05</text>
+    <text x="416" y="172" class="fig-card-title">who controlled</text>
+    <text x="392" y="194" class="fig-index">06</text>
+    <text x="416" y="194" class="fig-card-title">who stepped in</text>
+    <text x="392" y="216" class="fig-index">07</text>
+    <text x="416" y="216" class="fig-card-title">where to read</text>
+  </svg>
+  <figcaption>The same evidence, in two shapes: four tools that each hold a fragment, and one address that holds the run.</figcaption>
+</figure>
 
-Right now, those answers live in completely different tools that don't talk to each other. Our stack is designed to collapse them into one unified record.
+A record becomes genuinely useful when one address answers seven questions:
+
+1. How did a request become an action?
+2. What allowed it to happen?
+3. What was asked, and what actually ran?
+4. Is the physical result real?
+5. Who was in control?
+6. How did a human step in?
+7. Where do you read all of it?
+
+Today those answers live in tools that do not talk to each other. Our stack collapses them into one record.
 
 ## Mapping the layers
 
-We built a dedicated layer for each part of that accountability chain. Instead of hiding behind abstract jargon, we named each layer after the specific job it does:
+We built a dedicated layer for each link in that chain, and named each layer after the job it does.
 
-| The Question | The Layer | The Product |
+| What it answers | The layer | The product |
 | --- | --- | --- |
-| What was asked, and what ran? | Record | [Ktema](https://ktema.systems/ktema) |
-| How does intent become action? | Execution | [Kletos](https://ktema.systems/kletos) |
+| How did the request become an action? | Execution | [Kletos](https://ktema.systems/kletos) |
 | What allowed it to happen? | Judgment | [Krisis](https://ktema.systems/krisis) |
-| Where do you read the run? | Operation | [Delta](https://ktema.systems/delta) |
-| How does a human step into a live run? | Transport | [Telos](https://ktema.systems/telos) |
-| Who was actually in control? | Authorization | [Kleis](https://ktema.systems/kleis) |
+| What was asked, and what actually ran? | Record | [Ktema](https://ktema.systems/ktema) |
 | Is the physical result real? | Assurance | [Dokime](https://ktema.systems/dokime) |
+| Who was in control? | Authorization | [Kleis](https://ktema.systems/kleis) |
+| How did a human step in? | Transport | [Telos](https://ktema.systems/telos) |
+| Where do you read all of it? | Operation | [Delta](https://ktema.systems/delta) |
 
-Think of that table as the map. Now, let's trace what happens when a real run moves through it.
+The table is the map. The run below is the path through it.
 
 ## Anatomy of a single run
 
-**First, intent enters the system.** Everything starts with a request. **Kletos** is the execution fabric that carries that intent across software agents, physical hardware, and human operators. It makes sure the original request stays permanently bound to the resulting actions and outcomes, no matter how many boundaries it crosses.
+<figure>
+  <svg viewBox="0 0 680 480" role="img" aria-labelledby="fig-run">
+    <title id="fig-run">One run passing through seven layers, every step writing into one record</title>
+    <defs>
+      <marker id="run-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 L6 3 L0 6 Z" class="fig-arrowhead" />
+      </marker>
+      <marker id="run-arrow-read" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 L6 3 L0 6 Z" class="fig-arrowhead-read" />
+      </marker>
+    </defs>
+    <text x="16" y="52" class="fig-label">ONE RUN</text>
+    <text x="610" y="52" class="fig-label" text-anchor="middle">RECORD</text>
+    <line x1="40" y1="64" x2="40" y2="440" class="fig-spine" />
+    <rect x="592" y="64" width="36" height="376" rx="2" class="fig-record" />
+    <circle cx="40" cy="76" r="3.5" class="fig-dot" />
+    <text x="56" y="80" class="fig-index">01</text>
+    <text x="78" y="80" class="fig-name">Kletos</text>
+    <text x="176" y="80" class="fig-layer">EXECUTION</text>
+    <text x="78" y="98" class="fig-note">the request becomes action</text>
+    <line x1="470" y1="76" x2="588" y2="76" class="fig-link" marker-end="url(#run-arrow)" />
+    <circle cx="40" cy="134" r="3.5" class="fig-dot" />
+    <text x="56" y="138" class="fig-index">02</text>
+    <text x="78" y="138" class="fig-name">Krisis</text>
+    <text x="176" y="138" class="fig-layer">JUDGMENT</text>
+    <text x="78" y="156" class="fig-note">the bounds hold</text>
+    <line x1="470" y1="134" x2="588" y2="134" class="fig-link" marker-end="url(#run-arrow)" />
+    <circle cx="40" cy="192" r="3.5" class="fig-dot" />
+    <text x="56" y="196" class="fig-index">03</text>
+    <text x="78" y="196" class="fig-name">Ktema</text>
+    <text x="176" y="196" class="fig-layer">RECORD</text>
+    <text x="78" y="214" class="fig-note">one record, written by address</text>
+    <line x1="470" y1="192" x2="588" y2="192" class="fig-link" marker-end="url(#run-arrow)" />
+    <circle cx="40" cy="250" r="3.5" class="fig-dot" />
+    <text x="56" y="254" class="fig-index">04</text>
+    <text x="78" y="254" class="fig-name">Dokime</text>
+    <text x="176" y="254" class="fig-layer">ASSURANCE</text>
+    <text x="78" y="272" class="fig-note">the result is recomputed</text>
+    <text x="486" y="242" class="fig-label">reads it back</text>
+    <line x1="588" y1="250" x2="470" y2="250" class="fig-link-read" marker-end="url(#run-arrow-read)" />
+    <circle cx="40" cy="308" r="3.5" class="fig-dot" />
+    <text x="56" y="312" class="fig-index">05</text>
+    <text x="78" y="312" class="fig-name">Kleis</text>
+    <text x="176" y="312" class="fig-layer">AUTHORIZATION</text>
+    <text x="78" y="330" class="fig-note">authority is presented</text>
+    <line x1="470" y1="308" x2="588" y2="308" class="fig-link" marker-end="url(#run-arrow)" />
+    <circle cx="40" cy="366" r="3.5" class="fig-dot" />
+    <text x="56" y="370" class="fig-index">06</text>
+    <text x="78" y="370" class="fig-name">Telos</text>
+    <text x="176" y="370" class="fig-layer">TRANSPORT</text>
+    <text x="78" y="388" class="fig-note">a human takes over</text>
+    <line x1="470" y1="366" x2="588" y2="366" class="fig-link" marker-end="url(#run-arrow)" />
+    <circle cx="40" cy="424" r="3.5" class="fig-dot" />
+    <text x="56" y="428" class="fig-index">07</text>
+    <text x="78" y="428" class="fig-name">Delta</text>
+    <text x="176" y="428" class="fig-layer">OPERATION</text>
+    <text x="78" y="446" class="fig-note">the run is read</text>
+    <line x1="470" y1="424" x2="588" y2="424" class="fig-link" marker-end="url(#run-arrow)" />
+  </svg>
+  <figcaption>A run passes through seven checks. Every step writes into one record, and the assurance step reads it back.</figcaption>
+</figure>
 
-**Next, the boundaries kick in.** Before anything moves, **Krisis** enforces hard operating limits on actions, models, compute spend, and authority directly on the machine. If a run tries to step outside its bounds, Krisis either blocks it cold or holds it for human sign-off—and writes that exact judgment down.
+**Intent enters the system.** Everything starts with a request. **Kletos** is the execution fabric that carries that intent across software agents, physical hardware, and human operators. It keeps the original request bound to the resulting actions and outcomes, no matter how many boundaries it crosses.
 
-**Underneath it all, the record is written.** This is where **Ktema**, our core record engine, does the heavy lifting. Traditional databases choke on continuous physical telemetry because indexes bloat and memory balloons. Ktema is a portable, multi-dimensional query engine: its working memory stays flat regardless of how big the log gets, and it answers queries without maintaining heavy indexes. That means a record from two years ago is just as fast and cheap to inspect as one from two seconds ago.
+**The bounds kick in.** Before anything moves, **Krisis** enforces hard operating limits on actions, models, compute spend, and authority directly on the machine. If a run tries to step outside its bounds, Krisis either blocks it cold or holds it for human sign-off, and writes that judgment down.
 
-**When you need to see what is happening, you open Delta.** Delta is the operational cockpit sitting on top of the stack. Instead of grepping through raw text files, an operator can replay a run visually, diff it against a previous baseline, and see every policy decision right next to the physical action it governed.
+**The record is written.** This is where **Ktema**, our core record engine, does the heavy lifting. An audit stack built on log files and a search index answers these questions by scanning and joining, and that works until the volume grows: the index becomes one of the largest things you operate, and the oldest records, the ones an audit is most likely to ask about, are the most expensive to read. Ktema is built the other way around. The record is addressed by coordinate rather than indexed by term, so a run from two years ago is as cheap to inspect as one from two seconds ago, and working memory stays flat as the record grows.
 
-**If a human needs to take the wheel, Telos handles the handoff.** Autonomous systems don't always fail cleanly; sometimes an operator needs to intervene mid-flight. Telos lets a person step directly into an active run, take control in real time, and hand state cleanly across machines without dropping context.
+**The result is checked.** Software logs can lie, and sensors can glitch. **Dokime** checks whether the physical outcome actually happened. Real hardware runs across degraded media and injected faults while independent hardware recomputes the run, verifying the result directly at its address.
 
-**Authority is anchored in the physical world via Kleis.** Software tokens are easy to copy or spoof. Kleis acts as the physical gate into the record—the hardware key a holder presents, the cryptographic seal that renders a forged copy worthless, and hard proof that an authorized human was physically present.
+**Authority is anchored in the physical world.** Software tokens are easy to copy or spoof. **Kleis** is the physical gate into the record: the hardware key a holder presents, the cryptographic seal that renders a forged copy worthless, and proof that an authorized human was physically present.
 
-**Finally, Dokime verifies the physical truth.** Software logs can lie, and sensors can glitch. Dokime checks whether the physical outcome actually happened. Real hardware runs across degraded media and injected faults while independent hardware recomputes the run, verifying the result directly at its address.
+**A human takes the wheel.** Autonomous systems do not always fail cleanly; sometimes an operator needs to intervene mid-flight. **Telos** lets a person step into an active run, take control in real time, and hand state across machines without dropping context.
 
-By the time the run finishes, you aren't left hoping the logs survived. You have a single, self-contained record that answers all five questions—backed by verification that doesn't rely on blindly trusting the machine that did the work.
+**The run is read.** **Delta** is the operational cockpit on top of the stack. Instead of grepping through raw text files, an operator replays a run visually, diffs it against a previous baseline, and sees every policy decision next to the physical action it governed.
 
-## Don't take our word for it—inspect the records
+By the time the run finishes, you are not hoping the logs survived. You have a single, self-contained record that answers all seven questions, backed by a check that does not rely on trusting the machine that did the work.
 
-We don't want this to read like vaporware, so we publish our working surfaces and raw measurements out in the open.
+## Don't take our word for it, inspect the records
 
-* **[The Corpus Hub](https://hub.ktema.systems/)** is where we keep the public demonstrations and hard numbers—showing live surfaces running and exactly what each run costs in compute and memory.
+We do not want this to read like vaporware, so we publish our working surfaces and raw measurements out in the open.
+
+* **[The Corpus Hub](https://hub.ktema.systems/)** is where we keep the public demonstrations and hard numbers, showing live surfaces running and exactly what each run costs in compute and memory.
 * **[The Release Space](https://hub.ktema.systems/build/)** hosts the pre-commercial evaluation build of the Ktema record engine, complete with supported hardware targets and evaluation terms.
 * **[The Product Pages](https://ktema.systems/)** break down what each layer is built to solve.
 * **[The Documentation](https://docs.ktema.systems)** holds the low-level technical specs.
 
-This blog is where we unpack the engineering decisions behind those public records. Going forward, each post will zoom in on a single architectural trade-off, a specific run, or an experiment that broke—and link straight back to the underlying record so you can verify it yourself.
+This blog is where we unpack the engineering decisions behind those public records. The next post takes the hardest claim in this one apart: how a coordinate-addressed record stays flat while an index-first audit stack grows, and why a two-year-old record can be as cheap to read as a two-second-old one. Every number in it links to the record it came from.
 
 ## The takeaway
 
 Ktema Systems exists to make autonomous work answerable. We record what actually ran, bind it to what was asked, enforce what was allowed, and give you a way to independently prove the result.
 
-That is the entire company in a nutshell. The rest of our stack is simply what it takes to keep that promise when things get messy in the real world.
+That is the whole company. The rest of the stack is what it takes to keep that promise when things get messy in the real world.
