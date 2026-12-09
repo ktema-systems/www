@@ -46,11 +46,11 @@ The evidence exists. The shape is wrong. To audit a run, you stitch those fragme
     <rect x="376" y="40" width="240" height="212" rx="2" class="fig-record" />
     <text x="392" y="62" class="fig-label">one address</text>
     <text x="392" y="84" class="fig-index">01</text>
-    <text x="416" y="84" class="fig-card-title">what ran</text>
+    <text x="416" y="84" class="fig-card-title">request to action</text>
     <text x="392" y="106" class="fig-index">02</text>
     <text x="416" y="106" class="fig-card-title">what allowed it</text>
     <text x="392" y="128" class="fig-index">03</text>
-    <text x="416" y="128" class="fig-card-title">what was asked</text>
+    <text x="416" y="128" class="fig-card-title">what was asked and ran</text>
     <text x="392" y="150" class="fig-index">04</text>
     <text x="416" y="150" class="fig-card-title">is it real</text>
     <text x="392" y="172" class="fig-index">05</text>
@@ -73,7 +73,7 @@ A record becomes genuinely useful when one address answers seven questions:
 6. How did a human step in?
 7. Where do you read all of it?
 
-Today those answers live in tools that do not talk to each other. Our stack collapses them into one record.
+Today those answers live in tools that do not talk to each other. Our stack collapses them into one address.
 
 ## Mapping the layers
 
@@ -95,7 +95,7 @@ The table is the map. The run below is the path through it.
 
 <figure>
   <svg viewBox="0 0 680 480" role="img" aria-labelledby="fig-run">
-    <title id="fig-run">One run passing through seven layers, every step writing into one record</title>
+    <title id="fig-run">One run passing through the layers that act, each writing into one record, and two layers reading it back</title>
     <defs>
       <marker id="run-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto">
         <path d="M0 0 L6 3 L0 6 Z" class="fig-arrowhead" />
@@ -124,7 +124,7 @@ The table is the map. The run below is the path through it.
     <text x="56" y="196" class="fig-index">03</text>
     <text x="78" y="196" class="fig-name">Ktema</text>
     <text x="176" y="196" class="fig-layer">RECORD</text>
-    <text x="78" y="214" class="fig-note">one record, written by address</text>
+    <text x="78" y="214" class="fig-note">every record, written by address</text>
     <line x1="470" y1="192" x2="588" y2="192" class="fig-link" marker-end="url(#run-arrow)" />
     <circle cx="40" cy="250" r="3.5" class="fig-dot" />
     <text x="56" y="254" class="fig-index">04</text>
@@ -150,9 +150,9 @@ The table is the map. The run below is the path through it.
     <text x="78" y="428" class="fig-name">Delta</text>
     <text x="176" y="428" class="fig-layer">OPERATION</text>
     <text x="78" y="446" class="fig-note">the run is read</text>
-    <line x1="470" y1="424" x2="588" y2="424" class="fig-link" marker-end="url(#run-arrow)" />
+    <line x1="588" y1="424" x2="470" y2="424" class="fig-link-read" marker-end="url(#run-arrow-read)" />
   </svg>
-  <figcaption>A run passes through seven checks. Every step writes into one record, and the assurance step reads it back.</figcaption>
+  <figcaption>A run passes through the layers that act, and each writes into one record. The assurance and operation layers read it back.</figcaption>
 </figure>
 
 **Intent enters the system.** Everything starts with a request. **Kletos** is the execution fabric that carries that intent across software agents, physical hardware, and human operators. It keeps the original request bound to the resulting actions and outcomes, no matter how many boundaries it crosses.
@@ -169,7 +169,7 @@ The table is the map. The run below is the path through it.
 
 **The run is read.** **Delta** is the operational cockpit on top of the stack. Instead of grepping through raw text files, an operator replays a run visually, diffs it against a previous baseline, and sees every policy decision next to the physical action it governed.
 
-By the time the run finishes, you are not hoping the logs survived. You have a single, self-contained record that answers all seven questions, backed by a check that does not rely on trusting the machine that did the work.
+By the time the run finishes, you are not hoping the logs survived. You have one address that answers all seven questions, backed by a check that does not rely on trusting the machine that did the work.
 
 ## What one address prints
 
