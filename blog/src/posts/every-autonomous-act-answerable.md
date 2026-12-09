@@ -175,10 +175,10 @@ By the time the run finishes, you are not hoping the logs survived. You have a s
 
 We do not want this to read like vaporware, so we publish our working surfaces and raw measurements out in the open.
 
-* **[The Corpus Hub](https://hub.ktema.systems/)** is where we keep the public demonstrations and hard numbers, showing live surfaces running and exactly what each run costs in compute and memory.
-* **[The Release Space](https://hub.ktema.systems/build/)** hosts the pre-commercial evaluation build of the Ktema record engine, complete with supported hardware targets and evaluation terms.
-* **[The Product Pages](https://ktema.systems/)** break down what each layer is built to solve.
-* **[The Documentation](https://docs.ktema.systems)** holds the low-level technical specs.
+* **[Corpus Hub](https://hub.ktema.systems/)** is where we keep the public demonstrations and hard numbers, showing live surfaces running and exactly what each run costs in compute and memory.
+* **[Release Space](https://hub.ktema.systems/build/)** hosts the pre-commercial evaluation build of the Ktema record engine, complete with supported hardware targets and evaluation terms.
+* **[Product Pages](https://ktema.systems/ktema)** break down what each layer is built to solve.
+* **[Documentation](https://docs.ktema.systems)** holds the low-level technical specs.
 
 This blog is where we unpack the engineering decisions behind those public records. The next post takes the hardest claim in this one apart: how a coordinate-addressed record stays flat while an index-first audit stack grows, and why a two-year-old record can be as cheap to read as a two-second-old one. Every number in it links to the record it came from.
 
