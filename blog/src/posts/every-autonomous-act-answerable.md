@@ -95,7 +95,7 @@ The table is the map. The run below is the path through it, walked in the order 
 
 <figure>
   <svg viewBox="0 0 680 480" role="img" aria-labelledby="fig-run">
-    <title id="fig-run">One run passing through the layers that act, each writing into one record, and two layers reading it back</title>
+    <title id="fig-run">One run passing through the layers that act, each writing into the record layer, and two layers reading it back</title>
     <defs>
       <marker id="run-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto">
         <path d="M0 0 L6 3 L0 6 Z" class="fig-arrowhead" />
@@ -152,7 +152,7 @@ The table is the map. The run below is the path through it, walked in the order 
     <text x="78" y="446" class="fig-note">the run is read</text>
     <line x1="588" y1="424" x2="470" y2="424" class="fig-link-read" marker-end="url(#run-arrow-read)" />
   </svg>
-  <figcaption>A run passes through the layers that act, and each writes into one record. The assurance and operation layers read it back.</figcaption>
+  <figcaption>A run passes through the layers that act, and each writes into the record layer. The assurance and operation layers read it back.</figcaption>
 </figure>
 
 **Intent enters the system.** Everything starts with a request. **Kletos** is the execution fabric that carries that intent across software agents, physical hardware, and human operators. It keeps the original request bound to the resulting actions and outcomes, no matter how many boundaries it crosses.
