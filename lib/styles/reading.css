@@ -105,7 +105,7 @@
 /* A table in a piece is read as prose with rows, so it keeps the site's hairlines and the column rhythm. */
 .note table {
   width: 100%;
-  margin-block: 22px 0;
+  margin-block: 22px;
   border-collapse: collapse;
   font-size: 16px;
 }
