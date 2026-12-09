@@ -10,7 +10,7 @@ Starting the action takes milliseconds. The hard part arrives five minutes, or f
 
 At Ktema Systems, the whole company fits in one line: **every autonomous act, answerable.**
 
-Instead of a wall of architecture diagrams, the easiest way to explain what we build is to walk through a single run from start to finish.
+The easiest way to explain what we build is to walk through a single run from start to finish.
 
 ## The questions a run leaves behind
 
@@ -222,15 +222,15 @@ Read the block against the seven questions.
 * `[FIELD]` is what was asked and what ran: one bore, one measurement, one limit, one verdict, one operator.
 * `[ORIGIN]`, `[CREATOR]`, and `[TIME]` place it: the station, the writing process, the second.
 * `[INTEGRITY]` is the reader hashing the payload and comparing it with the hash the record states, so the bytes and the claim agree without trusting either.
-* `[CONTRACT]` is the plant's own rulebook applied: the required fields, the units, and whether the verdict follows from the measurement and the limit. The two lines under it are the reader refusing to assume a unit. A plant that wants the unit on the record makes it required, and those lines go away.
+* `[CONTRACT]` is the plant's own rulebook applied: the required fields, the units, and whether the verdict follows from the measurement and the limit. The two lines under it are the reader refusing to assume a unit. Whether a record must state one is the plant's decision, written in the same file.
 * `[INTENT]` is a human stepping in: the disposition quality opened on the failure, and the recheck that closed it. Neither record overwrote the other.
 * `[ATTEST]` is authority: the signature checked against the key the plant bound to the operator who signed.
 
-Every line comes from the image and the published format. A reader that trusts none of our software gets the same answer, which is the only version of this claim worth making.
+Every line comes from the image and the published format. A reader that trusts none of our software gets the same answer.
 
 ## Don't take our word for it, inspect the records
 
-We do not want this to read like vaporware, so we publish our working surfaces and raw measurements out in the open.
+Working surfaces and raw measurements are public.
 
 * **[Corpus Hub](https://hub.ktema.systems/)** is where we keep the public demonstrations and hard numbers, showing live surfaces running and exactly what each run costs in compute and memory.
 * **[Release Space](https://hub.ktema.systems/build/)** hosts the pre-commercial evaluation build of the Ktema record engine, complete with supported hardware targets and evaluation terms.
