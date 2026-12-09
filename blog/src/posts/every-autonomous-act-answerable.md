@@ -171,6 +171,63 @@ The table is the map. The run below is the path through it.
 
 By the time the run finishes, you are not hoping the logs survived. You have a single, self-contained record that answers all seven questions, backed by a check that does not rely on trusting the machine that did the work.
 
+## What one address prints
+
+One command, one address, and the run comes back. The file is the 64 KiB flash image the run wrote. The reader opens it where it lies, hashes what it finds, and asks the address the failed inspection was recorded under. No server, no index, no export.
+
+```text
+$ ktema-audit spindle.img 0000683u22nr1kv85l1la27387o61y0u84bh2j75th1qy4mi1mv8gb4qy7az \
+    --profile qc-disposition.toml
+[MEDIUM]  image spindle.img (65536 bytes)
+[ASK]     0000683u22nr1kv85l1la27387o61y0u84bh2j75th1qy4mi1mv8gb4qy7az
+[FIELD]   comparator = le
+[FIELD]   kind = inspection
+[FIELD]   limit = 40.010
+[FIELD]   measurement = 40.012
+[FIELD]   operator = OP-17
+[FIELD]   station = CMM-01
+[FIELD]   unit = SN-0001
+[FIELD]   verdict = fail
+[ORIGIN]  line/a/cmm
+[CREATOR] device-scenario
+[TIME]    2023-11-14T22:13:20Z
+[INTEGRITY] intact
+[CONTRACT] qc-disposition/0.1 inspection
+           limit states no unit, and the contract assumes mm
+           measurement states no unit, and the contract assumes mm
+[HINT]    none
+[INTENT]  none
+[INTENTS] 1
+[INTENT]  rework-bore
+          concluded by quality/a, at 00105l17
+          result bore-2 [intact]:
+            [FIELD] comparator = le
+            [FIELD] kind = inspection
+            [FIELD] limit = 40.010
+            [FIELD] measurement = 40.006
+            [FIELD] operator = OP-17
+            [FIELD] station = CMM-01
+            [FIELD] unit = SN-0001
+            [FIELD] verdict = pass
+          [CONTRACT] qc-disposition/0.1 inspection
+                     limit states no unit, and the contract assumes mm
+                     measurement states no unit, and the contract assumes mm
+[ATTEST]  ed25519 4e0509b8 "inspection-result"
+          target and content match, signature verified
+          the contract binds OP-17 to 4e0509b8, which is the signing key
+```
+
+Read the block against the seven questions.
+
+* `[FIELD]` is what was asked and what ran: one bore, one measurement, one limit, one verdict, one operator.
+* `[ORIGIN]`, `[CREATOR]`, and `[TIME]` place it: the station, the writing process, the second.
+* `[INTEGRITY]` is the reader hashing the payload and comparing it with the hash the record states, so the bytes and the claim agree without trusting either.
+* `[CONTRACT]` is the plant's own rulebook applied: the required fields, the units, and whether the verdict follows from the measurement and the limit. The two lines under it are the reader refusing to assume a unit. A plant that wants the unit on the record makes it required, and those lines go away.
+* `[INTENT]` is a human stepping in: the disposition quality opened on the failure, and the recheck that closed it. Neither record overwrote the other.
+* `[ATTEST]` is authority: the signature checked against the key the plant bound to the operator who signed.
+
+Every line comes from the image and the published format. A reader that trusts none of our software gets the same answer, which is the only version of this claim worth making.
+
 ## Don't take our word for it, inspect the records
 
 We do not want this to read like vaporware, so we publish our working surfaces and raw measurements out in the open.
