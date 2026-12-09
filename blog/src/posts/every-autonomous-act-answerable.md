@@ -20,9 +20,9 @@ The evidence exists. The shape is wrong. To audit a run, you stitch those fragme
 
 <figure>
   <svg viewBox="0 0 680 288" role="img" aria-labelledby="fig-fragments">
-    <title id="fig-fragments">The same run kept as four scattered fragments on the left and as one record on the right</title>
+    <title id="fig-fragments">The same run kept as four scattered fragments on the left and as one place holding one address on the right</title>
     <text x="16" y="20" class="fig-label">TODAY</text>
-    <text x="376" y="20" class="fig-label">ONE RECORD</text>
+    <text x="376" y="20" class="fig-label">ONE PLACE</text>
     <line x1="340" y1="6" x2="340" y2="282" class="fig-divider" />
     <rect x="16" y="40" width="132" height="44" rx="2" class="fig-card" />
     <text x="28" y="59" class="fig-card-title">log.txt</text>
