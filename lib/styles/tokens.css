@@ -20,6 +20,9 @@
      and can fall freely, because measured contrast is set by lightness alone. */
   --accent: oklch(0.65 0.095 255);
   --accent-2: oklch(0.74 0.075 255);
+  /* Light, not text. The glow carries no word, so it may sit above the contrast the accent is
+     pinned to, and it is the accent's own hue at the accent's own chroma. */
+  --glow: oklch(0.6 0.095 255);
   --on-accent: rgb(19, 18, 16);
 
   --text: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

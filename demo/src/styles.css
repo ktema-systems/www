@@ -6,13 +6,6 @@
 @import "../../lib/styles/reading.css";
 @import "../../lib/styles/board.css";
 
-:root {
-  /* Light, not text. The glow carries no word, so it may sit above the contrast the accent is pinned to, and it is the
-     accent's own hue at the accent's own chroma: the light on this page is the light the site already uses. */
-  --glow: oklch(0.6 0.095 255);
-  --ok: oklch(0.76 0.12 155);
-}
-
 /* The two axes a page states, in one row under its tags. */
 .relations {
   display: flex;
