@@ -523,6 +523,18 @@
   word-break: break-all;
 }
 
+/* When the corpus a page draws was last written, set in the head's far corner where a version sits:
+   a state of the page rather than a sentence in it. */
+.page-stamp {
+  margin: 18px 0 0;
+  text-align: end;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+
 .section-head {
   display: flex;
   flex-wrap: wrap;

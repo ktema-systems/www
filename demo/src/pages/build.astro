@@ -85,6 +85,13 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
       <span class="phase__label">PoC partner phase</span> The build is pre-commercial and covers Ktema alone, not the
       tiers above it. The covered cells are the scope of a proof of concept.
     </p>
+    {
+      updated && (
+        <p class="page-stamp">
+          Updated <time datetime={updated}>{updated.slice(0, 10)}</time>
+        </p>
+      )
+    }
   </header>
 
   <section class="page-section">
@@ -117,13 +124,6 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
     <p class="page-section__lede">
       A target is the row a partner orders against.
     </p>
-    {
-      updated && (
-        <p class="page-note">
-          Last updated <time datetime={updated}>{updated.slice(0, 10)}</time>.
-        </p>
-      )
-    }
     <dl class="kinds">
       {artifacts.map((artifact) => (
         <div class="kind-cell">

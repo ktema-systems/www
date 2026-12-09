@@ -147,6 +147,13 @@ const slug = (key: string) => anchorOf(key);
   <header class="page__head">
     <h1>Coverage Space</h1>
     <p class="artifact__statement">The evidence recorded on each part, and the record that cites it.</p>
+    {
+      updated && (
+        <p class="page-stamp">
+          Updated <time datetime={updated}>{updated.slice(0, 10)}</time>
+        </p>
+      )
+    }
   </header>
 
   <section class="bench__fit">
@@ -196,14 +203,6 @@ const slug = (key: string) => anchorOf(key);
     </dl>
 
     <h2>The lattice</h2>
-
-    {
-      updated && (
-        <p class="page-note">
-          Last updated <time datetime={updated}>{updated.slice(0, 10)}</time>.
-        </p>
-      )
-    }
 
     <div class="lattice-wrap">
       <table class="lattice">
