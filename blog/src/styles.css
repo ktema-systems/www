@@ -1,5 +1,20 @@
-/* The blog draws the same ground, bar and board as the corpus hub, and the same column for a piece of writing. What is
-   left here is the blog's own: nothing yet. */
+/* The blog draws the same ground, bar and board as the corpus hub. What is left here is the blog's own: the page's
+   width is the measure, so a post, its title, and its figures share one edge. */
 @import "../../lib/styles/chrome.css";
 @import "../../lib/styles/reading.css";
 @import "../../lib/styles/board.css";
+
+/* The blog does not cap a reading measure. The page frame is the measure, so a paragraph runs to the
+   same edge as the figures and the table, and a line breaks only when the page does. The hub keeps the
+   70ch column a note is written in; a post here is a document rather than a column. */
+.main h1,
+.main .hero,
+.main .lede,
+.note {
+  max-width: none;
+}
+
+/* At the page's width a paragraph ends where the sentence ends rather than on a lone word. */
+.note p {
+  text-wrap: pretty;
+}
