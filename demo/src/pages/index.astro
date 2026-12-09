@@ -172,10 +172,6 @@ const productNames = [
         </p>
       </header>
 
-      <p class="further__empty" data-further-empty hidden>
-        No further demonstrations match the current filter.
-      </p>
-
       {further.length ? (
         <ul class="bento">
           {further.map((entry) => (
@@ -235,7 +231,6 @@ const productNames = [
   if (root && categoryFilter) {
     const items = root.querySelectorAll<HTMLElement>('[data-category]');
     const further = root.querySelector<HTMLElement>('.further');
-    const furtherEmpty = root.querySelector<HTMLElement>('[data-further-empty]');
     const apply = () => {
       const wantCategory = categoryFilter.value;
       const wantProduct = productFilter?.value ?? 'all';
@@ -245,11 +240,10 @@ const productNames = [
         const product = wantProduct === 'all' || products.includes(wantProduct);
         item.hidden = !(category && product);
       }
-      if (further && furtherEmpty) {
-        const any = [...further.querySelectorAll<HTMLElement>('[data-category]')].some(
+      if (further) {
+        further.hidden = ![...further.querySelectorAll<HTMLElement>('[data-category]')].some(
           (item) => !item.hidden,
         );
-        furtherEmpty.hidden = any;
       }
     };
     categoryFilter.addEventListener('change', apply);

@@ -682,15 +682,6 @@ tbody tr:target > :first-child {
   margin-top: clamp(64px, 8vw, 96px);
 }
 
-/* The section stays in the scoped page when a filter leaves it empty, so the reader sees that it was
-   filtered rather than that it never existed. */
-.further__empty {
-  margin: 0;
-  padding: 18px 0;
-  color: var(--fg-3);
-  font-size: 15px;
-}
-
 .coverage {
   margin: 22px 0 0;
   padding: 0;
