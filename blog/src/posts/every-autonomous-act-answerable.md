@@ -241,7 +241,7 @@ Working surfaces and raw measurements are public.
 * **[Product Pages](https://ktema.systems/ktema)** break down what each layer is built to solve.
 * **[Documentation](https://docs.ktema.systems)** holds the low-level technical specs.
 
-This blog is where we unpack the engineering decisions behind those public records. The next post takes the hardest claim in this one apart: how a coordinate-addressed record stays flat while an index-first audit stack grows, and why a two-year-old record can be as cheap to read as a two-second-old one. Every number in it links to the record it came from.
+This blog is where we unpack the engineering decisions behind those public records. A later post takes the hardest claim in this one apart: how a coordinate-addressed record stays flat while an index-first audit stack grows, and why a two-year-old record can be as cheap to read as a two-second-old one. Every number in it links to the record it came from.
 
 ## The takeaway
 
