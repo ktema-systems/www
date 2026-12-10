@@ -55,6 +55,17 @@ const crumbs = [
     )
   }
 
+  {
+    // A run whose recording is a cast rather than a video has a frame and no player here: the
+    // still is what the reader sees, and the recording link below opens the cast itself.
+    !run.video && run.poster && (
+      <figure class="run__figure">
+        <img src={run.poster} alt={run.posterAlt} />
+        <figcaption>{run.posterAlt}</figcaption>
+      </figure>
+    )
+  }
+
   <div class="run__body">
     <Markdown source={run.body ?? ''} />
   </div>
