@@ -14,6 +14,12 @@ interface Props {
   summary: string;
   poster?: string;
   posterAlt?: string;
+  /** The entry's address, so a board's sort orders the list the way it orders the grid. */
+  entry?: string;
+  /** The day the entry is dated, for a board that sorts by date. */
+  date?: string;
+  /** Where the corpus keeps the entry. */
+  order?: number;
   filterable?: boolean;
 }
 

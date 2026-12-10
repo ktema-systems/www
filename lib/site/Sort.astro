@@ -1,0 +1,37 @@
+---
+// The order a board is read in, as a control.
+//
+// It sits beside the filters because it narrows nothing: the same entries are drawn, in another
+// order. The options come from the shared list, so the hub, a collection and the blog offer the
+// same words for the same order.
+import { SORTS, type SortKey } from './sort';
+
+interface Props {
+  /** The order the page rendered, which the control starts on. */
+  value?: SortKey;
+  /** The orders this board offers, in the menu's order. */
+  keys?: readonly SortKey[];
+  label?: string;
+}
+
+const { value = 'newest', keys = ['newest', 'oldest'], label = 'Sort' } = Astro.props;
+const offered = SORTS.filter((sort) => keys.includes(sort.value));
+---
+
+<span class="views__filter">
+  <select data-sort aria-label={label}>
+    {
+      offered.map((sort) => (
+        <option value={sort.value} selected={sort.value === value}>
+          {sort.label}
+        </option>
+      ))
+    }
+  </select>
+</span>
+
+<script>
+  import { mountSorts } from './sort';
+
+  mountSorts();
+</script>

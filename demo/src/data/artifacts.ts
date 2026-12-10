@@ -11,7 +11,9 @@ import { warn } from './warn';
 import { isText, itemName, strings, text, type Document } from './documents';
 import { KINDS, categoryOf, isCategory, type ArtifactKind, type Category } from './kinds';
 import { recordOf, type RecordEntry } from './records';
+import type { Placement } from './placements';
 import type { Platform } from './taxonomy';
+import type { Sortable } from '../../../lib/site/sort';
 
 /** Re-exported for the page that maps each kind to the component that draws it. */
 export type { ArtifactKind } from './kinds';
@@ -21,6 +23,9 @@ export interface CellTarget {
   part: string;
   cell: string;
 }
+
+/** Where an entry stands: the grid's own board, or an item under a collection. */
+export type Place = 'grid' | 'collection';
 
 export interface ArtifactFact {
   label: string;
@@ -64,7 +69,9 @@ export interface Artifact {
   /** Where the page stands in the grid: the document's `ktma.order`. */
   order: number;
   /** How the site places it: a page in the grid, or an item under a collection. */
-  place: 'grid' | 'collection';
+  place: Place;
+  /** Another place the entry is drawn, where the site declares one. A grid entry here is a link to this item's own page, not a second entry. */
+  also: Place[];
   /** The collection the item is filed under, where it is one. */
   collection?: string;
   /** The corpus record this item is evidence of, where the volume holds one. */
@@ -134,6 +141,7 @@ function artifactOf(document: Document, liveSource?: string): Artifact | undefin
   const record = recordOf(subject);
   const cut = document.id.indexOf('/');
   const collection = cut > 0 ? document.id.slice(0, cut) : undefined;
+  const place: Place = collection ? 'collection' : 'grid';
 
   const facts = Array.isArray(artifact.facts)
     ? artifact.facts.filter(
@@ -171,7 +179,8 @@ function artifactOf(document: Document, liveSource?: string): Artifact | undefin
     data: text(artifact.data),
     poster: text(artifact.poster),
     posterAlt: text(artifact.posterAlt),
-    place: collection ? 'collection' : 'grid',
+    place,
+    also: [],
     collection,
     command: text(artifact.command),
     href: text(artifact.href),
@@ -192,9 +201,39 @@ export function itemsOf(artifacts: Artifact[], collection: string): Artifact[] {
   );
 }
 
+/** How a board orders an item: the day its newest record was written, and where the corpus keeps it. */
+export function sortOf(artifact: Artifact): Sortable {
+  return { key: artifact.id, date: artifact.record?.created ?? '', order: artifact.order };
+}
+
 /** Where a build serves a deployed application from, when it is not the address in the document. */
 export interface BuildOptions {
   liveSource?: string;
+  /** The entries the site draws in a second place, each as a link to the page it already has. */
+  placements?: readonly Placement[];
+}
+
+/**
+ * Applies the site's placements, and refuses one the corpus cannot satisfy.
+ *
+ * A placement adds a place an item is drawn in; the item itself is untouched, so the grid and the
+ * listing read one document, one address and one record. A name the corpus does not file is a link
+ * that would go nowhere, so the build stops rather than dropping it silently.
+ */
+function place(artifacts: Artifact[], placements: readonly Placement[]): void {
+  for (const placement of placements) {
+    const artifact = artifacts.find((item) => item.id === placement.id);
+    if (!artifact) {
+      throw new Error(
+        `[placements] ${placement.id}: the corpus files no item under that id; the link would go nowhere`,
+      );
+    }
+    if (artifact.place === placement.place) {
+      warn(`[placements] ${placement.id}: the item already stands in the ${placement.place}; left out`);
+      continue;
+    }
+    artifact.also.push(placement.place);
+  }
 }
 
 /** The artifacts, in the order the grid draws them. */
@@ -207,5 +246,6 @@ export function buildArtifacts(documents: Document[], options: BuildOptions = {}
     const artifact = artifactOf(page, options.liveSource);
     if (artifact) artifacts.push(artifact);
   }
+  if (options.placements?.length) place(artifacts, options.placements);
   return artifacts;
 }

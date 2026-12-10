@@ -8,6 +8,7 @@ import { readDocuments, type SourceEntry } from './documents';
 import { buildArtifacts, type Artifact } from './artifacts';
 import { buildNotes, type Note } from './posts';
 import { buildSurfaces, type Surface } from './surfaces';
+import { placements } from './placements';
 
 function pathOf(id: string, filePath: string | undefined): string {
   const path = filePath ?? `src/posts/${id}.md`;
@@ -30,7 +31,10 @@ async function read(): Promise<ReturnType<typeof readDocuments>> {
 
 /** Every item the corpus carries: a page in the grid, or a recorded run under `/runs`. */
 export async function getItems(): Promise<Artifact[]> {
-  return buildArtifacts(await read(), { liveSource: import.meta.env.PUBLIC_DELTA_URL });
+  return buildArtifacts(await read(), {
+    liveSource: import.meta.env.PUBLIC_DELTA_URL,
+    placements,
+  });
 }
 
 /** The items the grid draws. An item filed under a collection has its own page, not a grid entry. */

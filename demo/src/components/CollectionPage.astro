@@ -6,9 +6,12 @@
 // category without leaving the listing.
 import { type Collection } from '../data/collections';
 import { CATEGORY_TAGS } from '../data/kinds';
+import { sortOf } from '../data/artifacts';
+import { compareEntries } from '../../../lib/site/sort';
 import Shell from '../layouts/Shell.astro';
 import Tile from './Tile.astro';
 import Relations from './Relations.astro';
+import Sort from '../../../lib/site/Sort.astro';
 
 interface Props {
   collection: Collection;
@@ -19,6 +22,10 @@ const { collection } = Astro.props;
 // The filters offer what the listing holds, so a choice never empties it.
 const categories = [...new Set(collection.items.map((item) => item.category))];
 const products = [...new Set(collection.items.flatMap((item) => item.products))].sort();
+
+// The listing is dated, so it opens on the newest run. The page renders the order the control
+// starts on, and both read the same comparator, so the two cannot disagree.
+const runs = [...collection.items].sort((a, b) => compareEntries(sortOf(a), sortOf(b), 'newest'));
 ---
 
 <Shell
@@ -53,12 +60,19 @@ const products = [...new Set(collection.items.flatMap((item) => item.products))]
         }
       </select>
     </span>
+    <Sort label="Sort the runs" />
   </div>
 
   <ul class="runs">
     {
-      collection.items.map((run) => (
-        <li data-category={run.category} data-products={run.products.join(' ')}>
+      runs.map((run) => (
+        <li
+          data-category={run.category}
+          data-products={run.products.join(' ')}
+          data-entry={run.id}
+          data-date={run.record?.created ?? ''}
+          data-order={run.order}
+        >
           <Tile
             href={run.page}
             title={run.title}

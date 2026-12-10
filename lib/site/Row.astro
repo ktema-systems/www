@@ -18,6 +18,12 @@ interface Props {
   /** The values a page's filter reads, where the board has one. */
   dataCategory?: string;
   dataProducts?: string[];
+  /** The entry's address, so a board's sort orders the list the way it orders the grid. */
+  entry?: string;
+  /** The day the entry is dated, for a board that sorts by date. */
+  date?: string;
+  /** Where the corpus keeps the entry. */
+  order?: number;
   /** A board with filters makes the badge and the product chips act as those filters. */
   filterable?: boolean;
 }
@@ -35,11 +41,21 @@ const {
   posterAlt,
   dataCategory,
   dataProducts,
+  entry,
+  date,
+  order,
   filterable = false,
 } = Astro.props;
 ---
 
-<li class="row" data-category={dataCategory} data-products={dataProducts?.join(' ')}>
+<li
+  class="row"
+  data-category={dataCategory}
+  data-products={dataProducts?.join(' ')}
+  data-entry={entry}
+  data-date={date}
+  data-order={order}
+>
   <a class="row__link" href={href}>
     <span class="row__thumb">
       {poster ? (

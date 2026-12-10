@@ -17,6 +17,8 @@ export interface CollectionDecl {
 export interface Collection extends CollectionDecl {
   page: string;
   items: Artifact[];
+  /** The day the newest record under it was written, where the corpus holds one. */
+  date?: string;
   products: string[];
   platforms: Platform[];
   lines: string[];
@@ -47,10 +49,15 @@ export function collectionsOf(items: Artifact[]): Collection[] {
         members.flatMap((item) => item.establishes ?? []).map((cell) => [`${cell.part}:${cell.cell}`, cell]),
       ).values(),
     ];
+    // A folder states no record of its own, so its day is the day of the newest record filed under it.
+    const dates = members
+      .map((item) => item.record?.created)
+      .filter((date): date is string => Boolean(date));
     out.push({
       ...decl,
       page: `/${decl.id}`,
       items: members,
+      date: dates.length ? dates.reduce((a, b) => (a > b ? a : b)) : undefined,
       products: [...new Set(members.flatMap((item) => item.products))],
       platforms: platformsCovered([...new Set(members.flatMap((item) => item.platforms))]),
       lines,

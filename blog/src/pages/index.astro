@@ -4,6 +4,7 @@ import { getPosts } from '../data/source';
 import Shell from '../layouts/Shell.astro';
 import Tile from '../../../lib/site/Tile.astro';
 import Row from '../../../lib/site/Row.astro';
+import Sort from '../../../lib/site/Sort.astro';
 
 const posts = await getPosts();
 ---
@@ -24,6 +25,7 @@ const posts = await getPosts();
           <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke-linecap="round" />
         </svg>
       </button>
+      <Sort label="Sort the posts" />
     </div>
   </Fragment>
 
@@ -39,7 +41,7 @@ const posts = await getPosts();
     <ul class="bento">
       {
         posts.map((post, index) => (
-          <li>
+          <li data-entry={post.id} data-date={post.date ?? ''}>
             <Tile
               href={`/${post.id}/`}
               title={post.title}
@@ -62,6 +64,8 @@ const posts = await getPosts();
             badge="Writing"
             labels={post.date ? [post.date] : []}
             summary={post.description}
+            entry={post.id}
+            date={post.date}
           />
         ))
       }
