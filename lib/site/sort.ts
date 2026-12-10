@@ -10,7 +10,7 @@
 export type SortKey = 'newest' | 'oldest' | 'order';
 
 export const SORTS: readonly { value: SortKey; label: string }[] = [
-  { value: 'order', label: 'Corpus order' },
+  { value: 'order', label: 'Curated' },
   { value: 'newest', label: 'Newest' },
   { value: 'oldest', label: 'Oldest' },
 ];
