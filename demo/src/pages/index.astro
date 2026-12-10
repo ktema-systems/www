@@ -63,8 +63,9 @@ const board = [
     },
   })),
 ]
-  // The page renders the order the control starts on, so the board is read right before any script runs.
-  .sort((a, b) => compareEntries(a.sort, b.sort, 'newest'));
+  // The page renders the order the control starts on: the order the corpus keeps. A date is a second
+  // reading of the same board, and the reader asks for it rather than landing on it.
+  .sort((a, b) => compareEntries(a.sort, b.sort, 'order'));
 const recorded = board.map((item) => item.entry);
 
 const further = (await getSurfaces()).map((surface) => ({
@@ -118,7 +119,7 @@ const productNames = [
           ))}
         </select>
       </span>
-      <Sort keys={['newest', 'oldest', 'order']} label="Sort the board" />
+      <Sort value="order" keys={['order', 'newest', 'oldest']} label="Sort the board" />
     </div>
   </Fragment>
 
