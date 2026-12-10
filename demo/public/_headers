@@ -5,3 +5,8 @@
   Content-Type: text/plain; charset=utf-8
 /*.md
   Content-Type: text/markdown; charset=utf-8
+
+# A cast is the source a video was rendered from, so it is served as the format rather than as an
+# unknown binary a reader has to name. The casts live under one directory so the rule is a prefix.
+/proofs/casts/*
+  Content-Type: application/x-asciicast

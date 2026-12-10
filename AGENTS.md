@@ -81,6 +81,13 @@ digraph DOTGraph {
 - Terms carry no article: `Block`, not `The block`.
 - A table of numbers is introduced as `The <subject>, in numbers`, the way `The run, in numbers` introduces a run's figures.
 
+## Publishing run media
+
+- A run's cast, still, and video come from `demo/tools/record/record.sh`; do not hand-run `asciinema`, `agg`, or `ffmpeg` per run. Add a manifest line and record it there.
+- One preset is the standard: a `120x30` cast, `agg --font-size 14 --fps-cap 8`, H.264 `-crf 28 -preset veryfast`, and a still from `agg --select 100% --font-size 18`. Do not tune it per run. The slight compression is deliberate: a clean 1080p capture reads as produced, a slightly soft one reads as captured.
+- A document states `href` (asciinema), `video` (bucket), and `poster` (committed still), and the run is published through the corpus flow, not by uploading a file on its own.
+- The procedure, the traps, and the field map are `demo/tools/record/README.md`.
+
 ## Git
 
 - Do not push.

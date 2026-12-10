@@ -56,13 +56,15 @@ region|verify/region/check.sh
 smoke|__smoke__
 c-abi|__c_abi__
 faults|verify/faults/check.sh
+c6|verify/gate.sh c6
+c6-cut|verify/c6/cut.sh
 EOF
 )
 
 castdir=$(mktemp -d)
 trap 'rm -rf "$castdir"' EXIT
 
-while IFS='|' read -r name command; do
+while IFS='|' read -r name command <&3; do
     [ -z "$name" ] && continue
     want "$name" || continue
 
@@ -83,17 +85,27 @@ while IFS='|' read -r name command; do
 
     cast="$castdir/$name.cast"
     echo "recording $name"
-    ( cd "$cwd" && asciinema rec --window-size 120x30 -c "$command" --idle-time-limit 1 --overwrite "$cast" )
+    # v2 rather than the v3 default: a player or an upload target that only knows v2 shows the
+    # first line and stops. Stdin is closed to the recorder: a child that reads it would take the
+    # next manifest line.
+    ( cd "$cwd" && asciinema rec -f asciicast-v2 --window-size 120x30 -c "$command" --idle-time-limit 1 --overwrite "$cast" </dev/null )
 
-    # The still is a page asset and is committed. The video is footage and is published, so
-    # it is rendered beside the cast and leaves with it.
+    # The cast is the source of the video, so it is archived beside the still rather than left in
+    # the temporary directory.
+    archived="$repo/demo/public/proofs/casts/$name.cast"
+    mkdir -p "$(dirname "$archived")"
+    cp "$cast" "$archived"
+
+    # The still is a page asset and is committed. The video is footage and is published, so it is
+    # rendered beside the cast and leaves with it. agg reads the cast's own idle limit, so a wait
+    # before the first line arrives as that limit rather than as the wall clock.
     still="$repo/demo/public/proofs/$name.png"
     video="$castdir/$name.mp4"
     preview="$castdir/$name.gif"
     agg --select 100% --no-loop --font-size 18 "$cast" "$cast.still.gif" >/dev/null 2>&1
     agg --font-size 14 --fps-cap 8 "$cast" "$preview" >/dev/null 2>&1
     ffmpeg -loglevel error -y -i "$preview" -movflags +faststart -pix_fmt yuv420p \
-        -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -crf 18 "$video"
+        -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -preset veryfast -crf 28 "$video"
     ffmpeg -loglevel error -y -i "$cast.still.gif" -frames:v 1 "$still"
 
     if [ "$upload" = 1 ]; then
@@ -102,8 +114,15 @@ while IFS='|' read -r name command; do
         stamp=$(stat -f '%Sm' -t '%Y%m%d-%H%M%S' "$video" 2>/dev/null || date -r "$video" +%Y%m%d-%H%M%S)
         key="demo/run-$name/$stamp.mp4"
         npx --yes wrangler@4 r2 object put "$bucket/$key" --file "$video" \
-            --content-type video/mp4 --cache-control "public, max-age=31536000, immutable" --remote
+            --content-type video/mp4 --cache-control "public, max-age=31536000, immutable" --remote </dev/null
         echo "  $name  $host/$key"
-        echo "  replace its video in corpus/docs/runs/$name.md"
+        # The cast is archived on asciinema, which is where the other runs' `href` points.
+        if cast_url=$(asciinema upload "$cast" </dev/null 2>/dev/null | awk '/https:\/\/asciinema.org/{print $1}') \
+            && [ -n "$cast_url" ]; then
+            echo "  cast   $cast_url"
+        else
+            echo "  cast   not uploaded; run: asciinema upload $archived" >&2
+        fi
+        echo "  replace its video and href in corpus/docs/runs/$name.md"
     fi
-done <<<"$manifest"
+done 3<<<"$manifest"
