@@ -28,9 +28,13 @@ const packageKind = kinds[0];
 const hasPackage = (target: Target) => target.package.state === 'available';
 
 // The target is the row a partner orders against, so the table carries one row per target and names no
-// machine: which parts a class compiles for is the coverage space's reading of the corpus. One class at a
-// time, each offered before the targets that have no package, and alphabetical inside.
+// machine: which parts a class compiles for is the coverage space's reading of the corpus. The hosted
+// class leads, because whether the build runs on the machine a partner already has is the first question;
+// the other classes keep the alphabetical order. Inside a class, a target with a package comes first,
+// then the ones without, alphabetically.
+const rankOf = (target: Target) => (target.class === 'hosted' ? 0 : 1);
 const rows = [...targets].sort((a, b) => {
+  if (rankOf(a) !== rankOf(b)) return rankOf(a) - rankOf(b);
   if (a.class !== b.class) return a.class.localeCompare(b.class);
   if (hasPackage(a) !== hasPackage(b)) return hasPackage(a) ? -1 : 1;
   return a.id.localeCompare(b.id);
@@ -70,6 +74,12 @@ const ARTIFACT_NOTES: Record<string, string> = {
 // The table carries every artifact a class ships, so a class that lacks one shows it as not built
 // rather than hiding the common ones in a line under the table.
 const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
+
+// A hosted target without a package is a build away, so the row says how it is obtained rather than
+// leaving the package cell and the ships cells to read as an omission. A bare-metal target without a
+// package needs a port, and the offer does not promise one.
+const noteOf = (target: Target) =>
+  target.class === 'hosted' && !hasPackage(target) ? 'Built to order' : undefined;
 
 ---
 
@@ -155,6 +165,12 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
         </thead>
         {
           rows.map((target) => {
+            const note = noteOf(target);
+            const packageNote = hasPackage(target)
+              ? 'Trial build'
+              : note
+                ? 'No package; built to order'
+                : 'No package';
             return (
               <tbody>
                 <tr
@@ -164,12 +180,11 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
                   <th scope="rowgroup">
                     <code>{target.id}</code>
                     <span class="kind">{target.class}</span>
+                    {note && <span class="order-note">{note}</span>}
                   </th>
-                  <td class="pkg" title={hasPackage(target) ? 'Trial build' : 'No package'}>
+                  <td class="pkg" title={packageNote}>
                     {hasPackage(target) ? <span class="mark mark--done" aria-hidden="true" /> : null}
-                    <span class="sr-only">
-                      {hasPackage(target) ? 'Trial build' : 'No package'}
-                    </span>
+                    <span class="sr-only">{packageNote}</span>
                   </td>
                   {artifacts.map((artifact) => {
                     const state = carries(target, artifact);
@@ -331,6 +346,19 @@ const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
     font-family: var(--mono);
     font-size: 10px;
     font-weight: 400;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: var(--fg-3);
+  }
+
+  /* A hosted target with no package is a build away, and the note sits where a reader stops on the row,
+     so the empty package and ships cells read as a fact rather than as an unfinished table. */
+  .matrix .order-note {
+    display: block;
+    margin-block-start: 0.1rem;
+    font-family: var(--mono);
+    font-size: 9.5px;
     letter-spacing: 0.06em;
     line-height: 1.3;
     text-transform: uppercase;
