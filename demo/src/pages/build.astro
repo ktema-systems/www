@@ -172,7 +172,7 @@ const noteOf = (target: Target) =>
             <th scope="col" rowspan="2">Target</th>
             <th scope="colgroup">Package</th>
             <th scope="colgroup" colspan={artifacts.length} class="ship-cell">Ships</th>
-            <th scope="col" rowspan="2">Domain</th>
+            <th scope="colgroup" rowspan="2" class="domain-head">Domain Examples</th>
           </tr>
           <tr>
             <th scope="col" title={packageKind.why}>Trial</th>
@@ -372,6 +372,12 @@ const noteOf = (target: Target) =>
     line-height: 1.35;
     letter-spacing: 0.02em;
     color: var(--fg-2);
+  }
+
+  /* The column is a group of one, so its label belongs on the group row: the cell spans both header
+     rows, and top alignment sets the label beside Package and Ships rather than beside Trial. */
+  .matrix thead th.domain-head {
+    vertical-align: top;
   }
 
   .matrix .kind {
