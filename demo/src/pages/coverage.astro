@@ -240,7 +240,7 @@ const slug = (key: string) => anchorOf(key);
                     <span class="lattice__part">{part.name}</span>
                   )}
                   <span class="lattice__class">{part.class}</span>
-                  {part.note ? <span class="lattice__note">{part.note}</span> : null}
+                  {part.note ? <span class="lattice__class">{part.note}</span> : null}
                   {part.target ? <code class="lattice__target">{part.target}</code> : null}
                 </th>
                 {kinds.map((kind) => {
@@ -1209,25 +1209,18 @@ const slug = (key: string) => anchorOf(key);
     color: var(--fg-3);
   }
 
-  .lattice__note {
-    display: block;
-    font-size: 10px;
-    line-height: 1.4;
-    color: var(--fg-3);
-  }
-
   /* The official target id, in the same face, weight, and size the build page gives it, so a
      reader carries one name from the lattice to the offer. */
   .lattice__target {
     display: block;
     margin-top: 4px;
     font-family: var(--mono);
-    font-size: 13px;
+    font-size: 10px;
     font-weight: 600;
     line-height: 1.3;
     letter-spacing: normal;
     text-transform: none;
-    color: var(--fg);
+    color: var(--fg-3);
     overflow-wrap: anywhere;
   }
 
