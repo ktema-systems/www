@@ -28,11 +28,11 @@ const packageKind = kinds[0];
 const hasPackage = (target: Target) => target.package.state === 'available';
 
 // The target is the row a partner orders against, so the table carries one row per target and names no
-// machine: which parts a class compiles for is the coverage space's reading of the corpus. The hosted
-// class leads, because whether the build runs on the machine a partner already has is the first question;
-// the other classes keep the alphabetical order. Inside a class, a target with a package comes first,
-// then the ones without, alphabetically.
-const rankOf = (target: Target) => (target.class === 'hosted' ? 0 : 1);
+// machine: which parts a class compiles for is the coverage space's reading of the corpus. The host
+// classes lead, because whether the build runs on the machine a partner already has is the first question;
+// the device classes follow. Inside a rank, a class keeps its alphabetical order, a target with a package
+// comes before one without, and the ids are alphabetical.
+const rankOf = (target: Target) => (target.class === 'hosted' || target.class === 'static' ? 0 : 1);
 const rows = [...targets].sort((a, b) => {
   if (rankOf(a) !== rankOf(b)) return rankOf(a) - rankOf(b);
   if (a.class !== b.class) return a.class.localeCompare(b.class);
