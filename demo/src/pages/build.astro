@@ -71,6 +71,33 @@ const ARTIFACT_NOTES: Record<string, string> = {
   daemon: 'a process that answers queries on a socket',
 };
 
+// An example of the work a target runs, so a partner reads the offer in the terms of their own
+// plant. It is an example and names no customer.
+const TARGET_DOMAINS: Record<string, string> = {
+  'aarch64-linux-android': 'Field terminals',
+  'aarch64-unknown-linux-gnu': 'Robotics',
+  'aarch64-unknown-linux-musl': 'Container edge',
+  'aarch64-unknown-none': 'Boot firmware',
+  'armv7-unknown-linux-gnueabihf': 'Gateways',
+  'armv7r-none-eabihf': 'Safety control',
+  'riscv32imac-unknown-none-elf': 'Wireless sensors',
+  'riscv32imc-unknown-none-elf': 'Wireless sensors',
+  'riscv64gc-unknown-linux-gnu': 'Edge gateways',
+  'thumbv6m-none-eabi': 'Low-power nodes',
+  'thumbv7em-none-eabihf': 'Motion control',
+  'thumbv7m-none-eabi': 'Field nodes',
+  'thumbv8m.base-none-eabi': 'Secure entry',
+  'thumbv8m.main-none-eabihf': 'Secure nodes',
+  'x86_64-unknown-linux-gnu': 'HMI / SCADA',
+  'x86_64-unknown-linux-musl': 'Container edge',
+  'xtensa-esp32s3-none-elf': 'Drone flight',
+};
+const domainOf = (target: Target) => TARGET_DOMAINS[target.id];
+
+for (const target of targets) {
+  if (!domainOf(target)) console.warn(`build: no domain for ${target.id}`);
+}
+
 // The table carries every artifact a class ships, so a class that lacks one shows it as not built
 // rather than hiding the common ones in a line under the table.
 const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
@@ -145,6 +172,7 @@ const noteOf = (target: Target) =>
             <th scope="col" rowspan="2">Target</th>
             <th scope="colgroup">Package</th>
             <th scope="colgroup" colspan={artifacts.length} class="ship-cell">Ships</th>
+            <th scope="col" rowspan="2">Domain</th>
           </tr>
           <tr>
             <th scope="col" title={packageKind.why}>Trial</th>
@@ -202,10 +230,11 @@ const noteOf = (target: Target) =>
                       </td>
                     );
                   })}
+                  <td class="domain">{domainOf(target)}</td>
                 </tr>
                 {carried(target).length ? (
                   <tr class="row-ships">
-                    <td colspan={artifacts.length + 2}>{carried(target).join(', ')}</td>
+                    <td colspan={artifacts.length + 3}>{carried(target).join(', ')}</td>
                   </tr>
                 ) : null}
               </tbody>
@@ -333,6 +362,16 @@ const noteOf = (target: Target) =>
     font-size: 13px;
     font-weight: 600;
     color: var(--fg);
+  }
+
+  /* A domain is an example of the work, so it reads at the label scale and never in the accent. */
+  .matrix .domain {
+    min-inline-size: 6rem;
+    font-family: var(--mono);
+    font-size: 10px;
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+    color: var(--fg-2);
   }
 
   .matrix .kind {
@@ -510,6 +549,11 @@ const noteOf = (target: Target) =>
 
     .matrix .pkg {
       min-inline-size: 2.4rem;
+    }
+
+    .matrix .domain {
+      min-inline-size: 0;
+      font-size: 9px;
     }
 
     .matrix th[scope='rowgroup'],
