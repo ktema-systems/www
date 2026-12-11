@@ -85,15 +85,15 @@ const noteOf = (target: Target) =>
 
 <Shell
   title="Releases Space"
-  description="The Ktema record engine as a pre-commercial evaluation build: the targets it runs on, what arrives, and the terms it is sent under."
+  description="The Ktema record engine: the targets it runs on, what arrives, and the terms it is sent under."
   crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Release Space' }]}
 >
   <header class="page__head">
     <p class="hero__product"><span class="product-tag">Ktema</span></p>
     <h1>Release Space</h1>
     <p class="phase">
-      <span class="phase__label">PoC partner phase</span> The build is pre-commercial and covers Ktema alone, not the
-      tiers above it. The covered cells are the scope of a proof of concept.
+      <span class="phase__label">By invitation</span> The full package is sent by invitation through{' '}
+      <a href={contact}>Request a demo</a>, and covers the supported targets below.
     </p>
     {
       updated && (
@@ -109,8 +109,8 @@ const noteOf = (target: Target) =>
     <dl class="ready">
       <dt>Package</dt>
       <dd>
-        The table names what arrives for each target, and the manifest states the targets a build got and the ones it did
-        not. A target outside the table, or a board with its own storage, is built to order.
+        The table names what arrives for each target. A target outside the table, or a board with its own storage, is
+        built to order.
       </dd>
       <dt>Specification</dt>
       <dd>
@@ -123,17 +123,11 @@ const noteOf = (target: Target) =>
         it.
       </dd>
     </dl>
-    <p class="page-note">
-      It runs where you put it, with no account and no network call. 
-    </p>
-    
+
   </section>
 
   <section class="page-section">
-    <h2>The offer, in a table</h2>
-    <p class="page-section__lede">
-      A target is the row a partner orders against.
-    </p>
+    <h2>Supported targets</h2>
     <dl class="kinds">
       {artifacts.map((artifact) => (
         <div class="kind-cell">
@@ -145,10 +139,10 @@ const noteOf = (target: Target) =>
 
     <div class="matrix-wrap" id="table">
       <table class="matrix">
-        <caption class="sr-only"> The offer per target </caption>
+        <caption class="sr-only">Supported targets</caption>
         <thead>
           <tr>
-            <th scope="col" rowspan="2"><span class="sr-only">Target</span></th>
+            <th scope="col" rowspan="2">Target</th>
             <th scope="colgroup">Package</th>
             <th scope="colgroup" colspan={artifacts.length} class="ship-cell">Ships</th>
           </tr>
@@ -230,7 +224,7 @@ const noteOf = (target: Target) =>
     <p class="page-section__lede">
       The build is sent under an evaluation agreement for the term its licence states. It may be unpacked, read, and run
       on a machine you control. Linking it into a product, redistributing it, or publishing a benchmark needs a written
-      agreement. An NDA can be signed before anything is shared, and the terms travel in the archive as
+      agreement. An NDA is available before anything is shared, and the terms travel in the archive as
       <code>LICENSE</code>.
     </p>
     <p class="page-note">
@@ -242,8 +236,8 @@ const noteOf = (target: Target) =>
   <section class="page-section">
     <h2>Requesting it</h2>
     <p class="page-section__lede">
-      The build that matches your target is sent on request. This is a pre-commercial proof of concept of Ktema alone:
-      payment, invoicing, and customer management are outside it, and the reply is a technical one.
+      The build that matches your target is sent on request, under an evaluation agreement. The reply is technical and
+      names the package and its terms.
     </p>
     <div class="close">
       <p class="call">
@@ -312,7 +306,6 @@ const noteOf = (target: Target) =>
     font-size: 10px;
     font-weight: 500;
     letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--fg-3);
     vertical-align: bottom;
   }
