@@ -63,8 +63,7 @@ const shown = new Set(kinds.map((kind) => kind.key));
 const parts = coverage.parts;
 const declarations = await getDeclarations();
 
-// A part with no target is synthesized rather than compiled, so it stands after every part a target
-// declares, under its own heading.
+// The ball draws the target-bearing parts in data order and the synthesized part last.
 const ordered = [...parts.filter((part) => part.target), ...parts.filter((part) => !part.target)];
 
 const cellsOf = (part: Part) => part.cells.filter((cell) => shown.has(cell.kind));
@@ -202,7 +201,7 @@ const slug = (key: string) => anchorOf(key);
       ))}
     </dl>
 
-    <h2>The lattice</h2>
+    <h2>Coverage matrix</h2>
 
     <div class="lattice-wrap">
       <table class="lattice">
@@ -221,16 +220,8 @@ const slug = (key: string) => anchorOf(key);
         </thead>
         <tbody>
           {
-            ordered.map((part, index) => (
-              <>
-                {part.target === null && (index === 0 || ordered[index - 1].target !== null) ? (
-                  <tr class="lattice__group">
-                    <th scope="rowgroup" colspan={kinds.length + 1}>
-                      Synthesized, with no Rust target
-                    </th>
-                  </tr>
-                ) : null}
-                <tr id={`part-${part.id}`}>
+            parts.map((part) => (
+              <tr id={`part-${part.id}`}>
                 <th scope="row">
                   {part.target ? (
                     <a class="lattice__part" href={`/build/#target-${part.target}`} title="The build offer for this part">
@@ -281,7 +272,6 @@ const slug = (key: string) => anchorOf(key);
                   );
                 })}
               </tr>
-              </>
             ))
           }
         </tbody>
@@ -1175,17 +1165,6 @@ const slug = (key: string) => anchorOf(key);
     scroll-margin-block-start: calc(var(--bar) + 1rem);
   }
 
-  .lattice__group th {
-    padding: 22px 8px 10px;
-    border-bottom-color: var(--line-2);
-    font-family: var(--mono);
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--fg-3);
-  }
-
   .lattice__part {
     display: block;
     font-weight: 600;
@@ -1197,8 +1176,8 @@ const slug = (key: string) => anchorOf(key);
     color: var(--accent);
   }
 
-  /* The class is a label, so it keeps the mono capitals the build page gives it. The note is a
-     description, so it keeps the text face. */
+  /* The row's annotation: the class and the board it names, in the mono capitals the build page
+     gives a class. */
   .lattice__class {
     display: block;
     margin-top: 2px;
@@ -1209,8 +1188,8 @@ const slug = (key: string) => anchorOf(key);
     color: var(--fg-3);
   }
 
-  /* The official target id, in the same face, weight, and size the build page gives it, so a
-     reader carries one name from the lattice to the offer. */
+  /* The official target id, in the mono the build page names it with, so a reader carries one name
+     from the lattice to the offer. */
   .lattice__target {
     display: block;
     margin-top: 4px;
