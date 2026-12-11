@@ -315,10 +315,12 @@ const noteOf = (target: Target) =>
     color: var(--accent);
   }
 
-  /* A target opens a group and carries the same rule as the rows under it, so the group reads as one block. */
+  /* A target opens a group and carries the same rule as the rows under it, so the group reads as one block.
+     The padding is symmetric, so the name and class stack is centered with the marks and the rule has the
+     same room above and below it. */
   .matrix .row-target th,
   .matrix .row-target td {
-    padding-block-start: 1.5rem;
+    padding-block: 1rem;
   }
 
   .matrix tbody:first-of-type .row-target th,
