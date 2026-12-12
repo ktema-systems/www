@@ -535,6 +535,20 @@
   color: var(--fg-3);
 }
 
+/* The product a page belongs to and the corpus stamp share one corner: two states of the page, set in
+   the same tier, so a reader learns both before the body. */
+.page__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  margin-block-start: 18px;
+}
+
+.page__meta .page-stamp {
+  margin: 0;
+}
+
 .section-head {
   display: flex;
   flex-wrap: wrap;

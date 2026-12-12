@@ -116,19 +116,21 @@ const noteOf = (target: Target) =>
   crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Release Space' }]}
 >
   <header class="page__head">
-    <p class="hero__product"><span class="product-tag">Ktema</span></p>
     <h1>Release Space</h1>
     <p class="phase">
       <span class="phase__label">By invitation</span> The full package is sent by invitation through{' '}
       <a href={contact}>Request a demo</a>, and covers the supported targets below.
     </p>
-    {
-      updated && (
-        <p class="page-stamp">
-          Updated <time datetime={updated}>{updated.slice(0, 10)}</time>
-        </p>
-      )
-    }
+    <div class="page__meta">
+      <span class="product-tag">Ktema</span>
+      {
+        updated && (
+          <p class="page-stamp">
+            Updated <time datetime={updated}>{updated.slice(0, 10)}</time>
+          </p>
+        )
+      }
+    </div>
   </header>
 
   <section class="page-section">
@@ -281,10 +283,6 @@ const noteOf = (target: Target) =>
 </Shell>
 
 <style>
-  .hero__product {
-    margin: 0;
-  }
-
   /* The phase is a status, not a sentence: a label in the mono face, then what the label means. */
   .phase {
     margin: 0;

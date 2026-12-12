@@ -146,13 +146,16 @@ const slug = (key: string) => anchorOf(key);
   <header class="page__head">
     <h1>Coverage Space</h1>
     <p class="artifact__statement">The evidence recorded on each part, and the record that cites it.</p>
-    {
-      updated && (
-        <p class="page-stamp">
-          Updated <time datetime={updated}>{updated.slice(0, 10)}</time>
-        </p>
-      )
-    }
+    <div class="page__meta">
+      <span class="product-tag">Ktema</span>
+      {
+        updated && (
+          <p class="page-stamp">
+            Updated <time datetime={updated}>{updated.slice(0, 10)}</time>
+          </p>
+        )
+      }
+    </div>
   </header>
 
   <section class="bench__fit">
