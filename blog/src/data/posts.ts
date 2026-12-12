@@ -3,7 +3,7 @@
 // A post is a Markdown document under `blog/src/posts`. It is read through the same document reader the corpus hub uses,
 // so a missing title, a missing description and an unreadable date are repaired or reported by one piece of code. A post
 // is dated, so a missing date is printed where the document was read and the post is ordered after the dated ones.
-import { readDocuments, type SourceEntry } from '../../../lib/site/documents';
+import { isText, readDocuments, type SourceEntry } from '../../../lib/site/documents';
 
 export interface BlogPost {
   /** The address: `/<id>`, taken from the file name. */
@@ -13,6 +13,10 @@ export interface BlogPost {
   description: string;
   /** The day the post is dated, where it states one. */
   date?: string;
+  /** A still the board draws instead of the mark, where the post has one of its own. */
+  poster?: string;
+  /** What the still shows, for a reader who cannot see it. */
+  posterAlt?: string;
   /** The post, as Markdown, with the header removed. */
   body: string;
 }
@@ -25,6 +29,8 @@ export function buildPosts(entries: SourceEntry[]): BlogPost[] {
       title: document.title,
       description: document.description,
       date: document.date,
+      poster: isText(document.data.poster) ? document.data.poster : undefined,
+      posterAlt: isText(document.data.posterAlt) ? document.data.posterAlt : undefined,
       body: document.body,
     }))
     .sort((a, b) => {

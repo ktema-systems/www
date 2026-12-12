@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="t">
+  <title id="t">Peak working memory of 1,472 bytes to read 256 KiB of records from a part's internal flash</title>
+  <rect width="1200" height="675" fill="#131210"/>
+  <text x="72" y="150" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="20" letter-spacing="2.4" fill="#a3a2a0">PEAK WORKING MEMORY, READING</text>
+  <text x="72" y="330" font-family="Archivo, ui-sans-serif, system-ui, sans-serif" font-size="148" font-weight="600" fill="#faf9f7">1,472</text>
+  <text x="72" y="392" font-family="Archivo, ui-sans-serif, system-ui, sans-serif" font-size="32" fill="#bebdbb">bytes of working memory</text>
+  <text x="72" y="440" font-family="Archivo, ui-sans-serif, system-ui, sans-serif" font-size="26" fill="#a3a2a0">to read 256 KiB of records from internal flash</text>
+
+  <text x="72" y="519" font-family="Archivo, ui-sans-serif, system-ui, sans-serif" font-size="22" fill="#a3a2a0">writing</text>
+  <rect x="210" y="500" width="900" height="20" fill="#1c1b1a" stroke="#2b2a28" stroke-width="1"/>
+  <rect x="210" y="500" width="148" height="20" fill="#8aa0cf"/>
+  <text x="374" y="517" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="22" fill="#faf9f7">10,800 bytes</text>
+
+  <text x="72" y="571" font-family="Archivo, ui-sans-serif, system-ui, sans-serif" font-size="22" fill="#a3a2a0">reading</text>
+  <rect x="210" y="552" width="900" height="20" fill="#1c1b1a" stroke="#2b2a28" stroke-width="1"/>
+  <rect x="210" y="552" width="20" height="20" fill="#8aa0cf"/>
+  <text x="246" y="569" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="22" fill="#faf9f7">1,472 bytes</text>
+
+  <text x="210" y="604" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="17" fill="#6f6e6c">0</text>
+  <text x="1110" y="604" text-anchor="end" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="17" fill="#6f6e6c">64 KiB ARENA</text>
+</svg>

@@ -170,6 +170,13 @@
   height: auto;
 }
 
+/* A photograph in a piece is evidence, so it keeps the column's width and its own frame. */
+.note figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .note figcaption {
   margin-top: 10px;
   font-family: var(--mono);
@@ -250,6 +257,11 @@
 .fig-record {
   fill: color-mix(in srgb, var(--accent) 8%, transparent);
   stroke: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+/* A bar is the value itself rather than a card around it, so it takes the accent at full strength. */
+.fig-bar {
+  fill: var(--accent);
 }
 
 .fig-spine {

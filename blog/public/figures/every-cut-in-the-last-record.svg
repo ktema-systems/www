@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="t">
+  <title id="t">1,300 cut points through one log, and a record count that steps down without ever rising</title>
+  <rect width="1200" height="675" fill="#131210"/>
+  <text x="72" y="92" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="20" letter-spacing="2.4" fill="#a3a2a0">CUT SWEEP, ONE LOG</text>
+  <text x="72" y="216" font-family="Archivo, ui-sans-serif, system-ui, sans-serif" font-size="120" font-weight="600" fill="#faf9f7">1,300</text>
+  <text x="72" y="266" font-family="Archivo, ui-sans-serif, system-ui, sans-serif" font-size="30" fill="#bebdbb">cuts through the end of one log</text>
+
+  <line x1="200" y1="300" x2="1128" y2="300" stroke="#1c1b1a" stroke-width="1"/>
+  <line x1="200" y1="411" x2="1128" y2="411" stroke="#1c1b1a" stroke-width="1"/>
+  <line x1="200" y1="560" x2="1128" y2="560" stroke="#2b2a28" stroke-width="1"/>
+  <path d="M200 300 H323 V337 H664 V411 H896 V486 H1128 V560" fill="none" stroke="#8aa0cf" stroke-width="4" stroke-linejoin="round"/>
+
+  <circle cx="432" cy="337" r="6" fill="#8aa0cf"/>
+  <circle cx="664" cy="411" r="6" fill="#8aa0cf"/>
+  <circle cx="896" cy="486" r="6" fill="#8aa0cf"/>
+  <circle cx="1128" cy="560" r="6" fill="#8aa0cf"/>
+
+  <text x="188" y="306" text-anchor="end" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="17" fill="#6f6e6c">7</text>
+  <text x="188" y="417" text-anchor="end" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="17" fill="#6f6e6c">4</text>
+  <text x="188" y="566" text-anchor="end" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="17" fill="#6f6e6c">0</text>
+
+  <text x="200" y="592" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="15" fill="#6f6e6c">0</text>
+  <text x="664" y="592" text-anchor="middle" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="15" fill="#6f6e6c">2,000</text>
+  <text x="1128" y="592" text-anchor="end" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="15" fill="#6f6e6c">4,000 bytes cut</text>
+
+  <text x="72" y="640" font-family="Archivo, ui-sans-serif, system-ui, sans-serif" font-size="22" fill="#a3a2a0">the record count never rises as the cut deepens</text>
+</svg>

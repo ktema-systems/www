@@ -2,6 +2,8 @@
 title: "Every cut in the last record"
 description: "A durability contract tested one byte at a time: 1,300 cuts through the end of a log, and the record count steps only at the boundary."
 date: 2026-12-10
+poster: "/figures/every-cut-in-the-last-record.svg"
+posterAlt: "A record count that steps from 7 to 6, 4, 2 and 0 as the cut deepens to 4,000 bytes, and never rises."
 ---
 
 The durability contract is one sentence: a torn append loses the append, and the record before it stays. The sentence is easy to write. The bytes between one write and the next are where it has to be true.

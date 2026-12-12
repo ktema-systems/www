@@ -48,6 +48,8 @@ const posts = await getPosts();
               badge="Writing"
               labels={post.date ? [post.date] : []}
               summary={post.description}
+              poster={post.poster}
+              posterAlt={post.posterAlt}
               eager={index === 0}
             />
           </li>
@@ -64,6 +66,8 @@ const posts = await getPosts();
             badge="Writing"
             labels={post.date ? [post.date] : []}
             summary={post.description}
+            poster={post.poster}
+            posterAlt={post.posterAlt}
             entry={post.id}
             date={post.date}
           />

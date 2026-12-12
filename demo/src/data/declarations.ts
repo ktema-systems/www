@@ -1,11 +1,17 @@
 // The pages that state a coverage cell, resolved from the corpus and checked against the export.
 //
 // A page states the cells it is the run for, and this file reads that declaration back. An id the
-// export does not declare, a cell the export does not draw, a cell the export does not state as
-// established, or two pages on one cell all stop the build: a link that has to be guessed is the
-// one thing the coverage view cannot carry.
+// export does not declare, a cell the export does not draw, or a cell the export does not state as
+// established stop the build: a link that has to be guessed is the one thing the coverage view
+// cannot carry.
+//
+// The corpus lets a cell carry every record that is evidence for it, and it should: a later take
+// on the same part adds evidence rather than replacing it. The view carries one link per cell, so
+// the earliest record keeps it and later ones are named and skipped. That way new evidence never
+// repoints a link a reader may already have opened.
 import corpus from './corpus.json';
 import { getItems } from './source';
+import { warn } from './warn';
 
 export interface CoverageDeclaration {
   part: string;
@@ -14,6 +20,8 @@ export interface CoverageDeclaration {
   href: string;
   /** The entry that states it, for a message a person can act on. */
   from: string;
+  /** The day the page's record was written; the earliest one keeps the link. */
+  created: string;
 }
 
 interface ExportCell {
@@ -42,10 +50,11 @@ export async function getDeclarations(): Promise<Map<string, CoverageDeclaration
       cell: target.cell,
       from: item.id,
       href: item.page,
+      created: item.record?.created ?? '',
     })),
   );
 
-  const map = new Map<string, CoverageDeclaration>();
+  const byCell = new Map<string, CoverageDeclaration[]>();
   for (const declaration of declarations) {
     const part = parts.get(declaration.part);
     if (!part) {
@@ -60,11 +69,21 @@ export async function getDeclarations(): Promise<Map<string, CoverageDeclaration
         `${declaration.from} is the run for ${declaration.part}:${declaration.cell}, and the coverage export states that cell ${state ?? 'not at all'}`,
       );
     }
-    const other = map.get(`${declaration.part}:${declaration.cell}`);
-    if (other) {
-      throw new Error(`${declaration.from} and ${other.from} both state ${declaration.part}:${declaration.cell}`);
+    const key = `${declaration.part}:${declaration.cell}`;
+    const list = byCell.get(key) ?? [];
+    list.push(declaration);
+    byCell.set(key, list);
+  }
+
+  const map = new Map<string, CoverageDeclaration>();
+  for (const [key, list] of byCell) {
+    // An undated declaration sorts last, so it cannot take a link from a dated one.
+    list.sort((a, b) => a.created.localeCompare(b.created) || a.from.localeCompare(b.from));
+    const [kept, ...rest] = list;
+    if (rest.length) {
+      warn(`[coverage] ${key}: /${kept.from} keeps the link; ${rest.map((each) => `/${each.from}`).join(', ')} also state it`);
     }
-    map.set(`${declaration.part}:${declaration.cell}`, declaration);
+    map.set(key, kept);
   }
 
   return map;
