@@ -582,14 +582,6 @@
   border-top: 1px solid var(--line);
 }
 
-/* A body that opens with the number row takes no rule above it, or the row sits under an empty band
-   between the head's own rule and this one. */
-.bench__fit:has(> .tally:first-child) {
-  margin-block-start: 0;
-  padding-block-start: 0;
-  border-top: 0;
-}
-
 .page-section > * + *,
 .bench__fit > * + *,
 .prose-labels > * + *,
