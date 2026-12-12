@@ -75,11 +75,7 @@ if (artifact && !ArtifactBody) throw new Error(`the center draws no page for a $
         <span class="product-tag">{name}</span>
       ))}
     </span>
-    <Relations
-      line={lineId}
-      cells={artifact?.establishes}
-      together={Boolean(artifact && artifact.establishes && artifact.establishes.length > 1)}
-    />
+    <Relations line={lineId} cells={artifact?.establishes} />
     <p class="artifact__statement">{statement}</p>
     {
       brief?.record && (

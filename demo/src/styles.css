@@ -35,10 +35,6 @@
   color: var(--line-2);
 }
 
-.relations__note {
-  color: var(--fg-2);
-}
-
 .video {
   margin: 0;
 }
