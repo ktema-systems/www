@@ -7,8 +7,8 @@
 //
 // The corpus lets a cell carry every record that is evidence for it, and it should: a later take
 // on the same part adds evidence rather than replacing it. The view carries one link per cell, so
-// the earliest record keeps it and later ones are named and skipped. That way new evidence never
-// repoints a link a reader may already have opened.
+// the newest record keeps it: a cell opens the strongest case that states it, and the counts in the
+// matrix name how many cells that case establishes.
 import corpus from './corpus.json';
 import { getItems } from './source';
 import { warn } from './warn';
@@ -78,7 +78,7 @@ export async function getDeclarations(): Promise<Map<string, CoverageDeclaration
   const map = new Map<string, CoverageDeclaration>();
   for (const [key, list] of byCell) {
     // An undated declaration sorts last, so it cannot take a link from a dated one.
-    list.sort((a, b) => a.created.localeCompare(b.created) || a.from.localeCompare(b.from));
+    list.sort((a, b) => b.created.localeCompare(a.created) || a.from.localeCompare(b.from));
     const [kept, ...rest] = list;
     if (rest.length) {
       warn(`[coverage] ${key}: /${kept.from} keeps the link; ${rest.map((each) => `/${each.from}`).join(', ')} also state it`);

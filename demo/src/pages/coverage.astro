@@ -4,6 +4,7 @@
 import corpus from '../data/corpus.json';
 import { updatedAt } from '../data/records';
 import { getDeclarations } from '../data/declarations';
+import { getItems } from '../data/source';
 import Shell from '../layouts/Shell.astro';
 import PageHead from '../components/PageHead.astro';
 
@@ -63,6 +64,8 @@ const kinds = coverage.kinds.filter((kind) => kind.key !== 'pkg');
 const shown = new Set(kinds.map((kind) => kind.key));
 const parts = coverage.parts;
 const declarations = await getDeclarations();
+const items = await getItems();
+const itemById = new Map(items.map((item) => [item.id, item]));
 
 // The ball draws the target-bearing parts in data order and the synthesized part last.
 const ordered = [...parts.filter((part) => part.target), ...parts.filter((part) => !part.target)];
@@ -118,14 +121,11 @@ const cited = parts.flatMap((part) =>
 
 const citedRecords = [...new Map(cited.map((entry) => [entry.record.key, entry.record])).values()];
 
-// A record is evidence for [part, kind] pairs, and the page that states those pairs is the run's page.
-// The first declared pair is enough: one page states all of a record's cells.
+// A record's page is the page that carries that record, not the page a cell now opens: a cell opens
+// the newest case that states it, and an older case still has its own page.
 const pageOf = (record: CorpusRecord) => {
-  for (const cell of record.establishes ?? []) {
-    const declared = declarations.get(`${cell.part}:${cell.cell}`);
-    if (declared) return declared.href;
-  }
-  return null;
+  const item = items.find((entry) => entry.record?.key === record.key);
+  return item?.page ?? null;
 };
 
 const stateText = (cell: Cell) => {
@@ -180,6 +180,7 @@ const slug = (key: string) => anchorOf(key);
     </p>
     <ul class="marks">
       <li><span class="mark mark--established mark--linked" aria-hidden="true" /> established, opens its run</li>
+      <li><span class="mark mark--established" aria-hidden="true" /><span class="lattice__case">4</span> the number is how many cells its run establishes</li>
       <li><span class="mark mark--established" aria-hidden="true" /> established, record below</li>
       <li><span class="mark mark--established mark--provisional" aria-hidden="true" /> provisional, no record yet</li>
       <li><span class="mark mark--absent" aria-hidden="true" /> absent</li>
@@ -195,6 +196,11 @@ const slug = (key: string) => anchorOf(key);
     </dl>
 
     <h2>Coverage matrix</h2>
+
+    <p class="lattice__note">
+      A mark is one cell. A number beside it is how many cells the run that establishes it also
+      establishes, so one run can cover several parts. The list below groups the cells by that run.
+    </p>
 
     <div class="lattice-wrap">
       <table class="lattice">
@@ -234,6 +240,11 @@ const slug = (key: string) => anchorOf(key);
                   const key = newestPerSubject(cell.records ?? [])[0]?.key;
                   const declared = declarations.get(`${part.id}:${kind.key}`);
                   const href = declared?.href ?? (key ? `#${slug(key)}` : null);
+                  // A cell opens the strongest case that states it, and the case says how many cells
+                  // it establishes. A mark with a number is one cell of that set.
+                  const together = declared
+                    ? (itemById.get(declared.from)?.record?.establishes?.length ?? 0)
+                    : 0;
                   const mark = (
                     <span
                       class:list={[
@@ -248,12 +259,17 @@ const slug = (key: string) => anchorOf(key);
                   return (
                     <td
                       class="lattice__cell"
-                      title={`${part.name}, ${kind.name}: ${stateText(cell)}`}
+                      title={`${part.name}, ${kind.name}: ${stateText(cell)}${together > 1 ? `, one of ${together} cells the run establishes` : ''}`}
                       data-state={cell.state}
                     >
                       {href ? (
-                        <a class="lattice__link" href={href} aria-label={`${part.name}: open the run`}>
+                        <a
+                          class="lattice__link"
+                          href={href}
+                          aria-label={`${part.name}: open the run${together > 1 ? `, one of ${together} cells it establishes` : ''}`}
+                        >
                           {mark}
+                          {together > 1 && <span class="lattice__case">{together}</span>}
                         </a>
                       ) : (
                         mark
@@ -310,7 +326,9 @@ const slug = (key: string) => anchorOf(key);
                   </div>
                 </dl>
                 <p class="record__cells">
-                  <span class="record__label">Establishes</span>
+                  <span class="record__label">
+                    {cells.length > 1 ? `Establishes ${cells.length} cells, one run` : 'Establishes'}
+                  </span>
                   {
                     cells.map((entry) => (
                       <a class="cell-tag" href={`#part-${entry.part.id}`}>
@@ -1209,8 +1227,16 @@ const slug = (key: string) => anchorOf(key);
 
   .lattice__link {
     display: inline-flex;
+    align-items: baseline;
     padding: 4px;
     margin: -4px;
+  }
+
+  .lattice__case {
+    margin-left: 4px;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--fg-3);
   }
 
   .lattice__link:hover .mark,

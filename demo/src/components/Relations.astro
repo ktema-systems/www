@@ -8,9 +8,11 @@ interface Props {
   line?: string;
   lines?: string[];
   cells?: CellTarget[];
+  /** Whether the cells were established by one run, so the row says so rather than listing them as separate claims. */
+  together?: boolean;
 }
 
-const { line: lineId, lines, cells = [] } = Astro.props;
+const { line: lineId, lines, cells = [], together = false } = Astro.props;
 const ids = lines ?? (lineId ? [lineId] : []);
 const resolved = ids
   .map((id) => lineOf(id))
@@ -27,6 +29,9 @@ const resolved = ids
       ))}
       {resolved.length > 0 && cells.length > 0 && (
         <span class="relations__sep" aria-hidden="true">|</span>
+      )}
+      {together && cells.length > 1 && (
+        <span class="relations__note">established together</span>
       )}
       {cells.map((cell) => (
         <a href={`/coverage/#part-${cell.part}`} title="The coverage space, per part and kind">
