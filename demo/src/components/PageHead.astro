@@ -1,0 +1,30 @@
+---
+// One head for a page that states an offer or a space: the title, the line under it, and the
+// product and corpus stamp in one corner. A page supplies the words, never the arrangement.
+interface Props {
+  title: string;
+  product: string;
+  updated?: string | null;
+  label?: string;
+}
+
+const { title, product, updated = null, label } = Astro.props;
+---
+
+<header class="page__head">
+  <h1>{title}</h1>
+  <p class="phase">
+    {label && <span class="phase__label">{label}</span>}
+    <slot />
+  </p>
+  <div class="page__meta">
+    <span class="product-tag">{product}</span>
+    {
+      updated && (
+        <p class="page-stamp">
+          Updated <time datetime={updated}>{updated.slice(0, 10)}</time>
+        </p>
+      )
+    }
+  </div>
+</header>

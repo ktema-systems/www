@@ -549,6 +549,23 @@
   margin: 0;
 }
 
+/* The phase is a status, not a sentence: a label in the mono face, then what the label means. */
+.phase {
+  margin: 0;
+  color: var(--fg-3);
+  font-size: 0.9em;
+  max-inline-size: 64ch;
+}
+
+.phase__label {
+  margin-inline-end: 0.5em;
+  font-family: var(--mono);
+  font-size: 0.85em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
 .section-head {
   display: flex;
   flex-wrap: wrap;

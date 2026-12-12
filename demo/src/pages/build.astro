@@ -7,6 +7,7 @@
 // call. Every number and every mark is read from the coverage export, which is generated from the
 // declaration. The evidence itself is the coverage space, and the table links to it.
 import Shell from '../layouts/Shell.astro';
+import PageHead from '../components/PageHead.astro';
 import corpus from '../data/corpus.json';
 import { updatedAt } from '../data/records';
 
@@ -115,23 +116,10 @@ const noteOf = (target: Target) =>
   description="The Ktema record engine: the targets it runs on, what arrives, and the terms it is sent under."
   crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Release Space' }]}
 >
-  <header class="page__head">
-    <h1>Release Space</h1>
-    <p class="phase">
-      <span class="phase__label">By invitation</span> The full package is sent by invitation through{' '}
-      <a href={contact}>Request a demo</a>, and covers the supported targets below.
-    </p>
-    <div class="page__meta">
-      <span class="product-tag">Ktema</span>
-      {
-        updated && (
-          <p class="page-stamp">
-            Updated <time datetime={updated}>{updated.slice(0, 10)}</time>
-          </p>
-        )
-      }
-    </div>
-  </header>
+  <PageHead title="Release Space" product="Ktema" updated={updated} label="By invitation">
+    The full package is sent by invitation through <a href={contact}>Request a demo</a>, and covers the supported
+    targets below.
+  </PageHead>
 
   <section class="page-section">
     <h2>What you receive</h2>
@@ -283,23 +271,6 @@ const noteOf = (target: Target) =>
 </Shell>
 
 <style>
-  /* The phase is a status, not a sentence: a label in the mono face, then what the label means. */
-  .phase {
-    margin: 0;
-    color: var(--fg-3);
-    font-size: 0.9em;
-    max-inline-size: 64ch;
-  }
-
-  .phase__label {
-    margin-inline-end: 0.5em;
-    font-family: var(--mono);
-    font-size: 0.85em;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
-  }
-
   /* One table for the offer: one row a target, and the Ships columns read the artifact the
      package carries. */
   .matrix-wrap {
