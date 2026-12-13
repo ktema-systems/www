@@ -150,7 +150,7 @@ The host is part of the chain. On another package in this tree the host's file-s
 
 ## Where to look
 
-The take is the record on the corpus hub: [The record does not need the chip that wrote it](https://hub.ktema.systems/record-outlives-part/)
+The take is the record on the corpus hub: [The record outlives the chip](https://hub.ktema.systems/record-outlives-part/)
 
 The durability contract under a different instrument, one byte at a time: [Every cut in the last record](/every-cut-in-the-last-record/)
 
