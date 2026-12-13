@@ -1,0 +1,30 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  background: #000;
+}
+
+.poster {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  background: #000;
+}
+
+/* The still sits whole on black: no crop, no overlay. */
+.poster__bg {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: 50% 50%;
+}
+
+/* A still already cut to 16:9 fills the card. */
+.poster--fill .poster__bg {
+  background-size: cover;
+}
