@@ -30,8 +30,8 @@
 #   BLOG_PORT     the blog's port
 #   DELTA_DIR     a cockpit checkout, relative to this repository (../kletos/apps/delta)
 #   DELTA_URL     a cockpit this host is not serving; none is started here
-#   CORPUS_URL    the published export, which is what a deploy takes
-#   CORPUS_SOURCE an export beside this checkout, which is what a local run takes when there is one
+#   CORPUS_URL    the published export, which is what a local run and a deploy both take
+#   CORPUS_SOURCE an export beside this checkout, which overrides CORPUS_URL
 
 set -eu
 
@@ -67,8 +67,9 @@ run.sh: every surface this repository publishes, here or on the web.
 Ports: HOME_PORT (4321), CENTER_PORT (4322), DEMO_PORT (5276), VIEW_PORT (5277),
 BLOG_PORT (4323).
 NODE names the interpreter to run the servers with. DELTA_DIR names another cockpit
-checkout, DELTA_URL a cockpit this host is not serving. CORPUS_URL names the export a
-deploy takes, and CORPUS_SOURCE an export beside this checkout.
+checkout, DELTA_URL a cockpit this host is not serving. CORPUS_URL names the export both
+a local run and a deploy take, and CORPUS_SOURCE an export beside this checkout that
+overrides it.
 
 A port this run needs that another process holds is stopped first. --no-take-ports
 reports the holder and leaves it alone.
@@ -315,24 +316,12 @@ delta_url=${DELTA_URL:-}
 demo_url=
 own_delta=0
 
-# The hub is a projection of the corpus, so a run takes the export in when there is one to hand: the published one named
-# by CORPUS_URL, or the sibling checkout's. A page served from a copy the corpus moved past is the one thing this surface
-# must not do, and taking the copy is cheap.
-corpus_at=${CORPUS_SOURCE:-}
-# A deploy publishes the corpus as it was recorded, so it takes the hub's export. A local run reads the sibling checkout
-# first, because that is what a person who has just measured something is looking at.
-# A sibling checkout is where a person is most likely to have just built one, and it is the producer's own build
-# directory rather than a copy: the export never lives in the tree it came from.
-sibling=${KTEMA_DIR:-../ktema}/.build/corpus/export
-if [ "$deploy" -eq 1 ]; then
-  corpus_at=${corpus_at:-$published}
-elif [ -z "$corpus_at" ] && [ -f "$sibling/bench.json" ]; then
-  corpus_at=$sibling
-fi
-if [ -n "$corpus_at" ]; then
-  say "taking the corpus from $corpus_at"
-  CORPUS_URL="$corpus_at" node tools/demo.mjs take || die 'the corpus could not be taken into both renderings'
-fi
+# One source for a local run and a deploy: the published export, or the export a producer names with
+# CORPUS_SOURCE. The take runs before anything is served, so a page is never drawn from the copy an
+# earlier take left behind. The deploy branch above has already taken the same source and exited.
+corpus_at=${CORPUS_SOURCE:-${CORPUS_URL:-$published}}
+say "taking the corpus from $corpus_at"
+CORPUS_URL="$corpus_at" node tools/demo.mjs take || die 'the corpus could not be taken into both renderings'
 
 # Both cockpits come from one checkout, so the build is made once and served twice: the demo on the exhibition board
 # and the Corpus app on the corpus board. The board and the record it reads are files the cockpit's own launcher serves

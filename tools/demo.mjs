@@ -435,8 +435,7 @@ function check() {
   const exported = process.env.CORPUS_URL || process.env.CORPUS_SOURCE || !existsSync(held) ? sourceOf() : held;
   const wanted = pairs();
   if (wanted.some(([from]) => !existsSync(join(exported, from)))) {
-    say('corpus: no export beside this checkout, so the committed copy is what is served');
-    return;
+    fail('the export is incomplete: run the take against the source the corpus publishes');
   }
   const drift = [];
   for (const [from, to] of wanted) {
