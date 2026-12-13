@@ -92,6 +92,14 @@ const proofSlides = [
       { text: 'The database keeps its transactions; the record answers the history.', rule: true },
     ],
   },
+  {
+    meta: '04',
+    stamp: 'the agreement',
+    metrics: [{ value: '4', unit: 'parts' }],
+    body: 'A record written on an Arm chip came back at the same address on a RISC-V chip, an Xtensa chip, and a chip with no processor at all.',
+    rows: [{ text: 'Four toolchains, four erase units, one address.', rule: true }],
+    link: { label: 'How we measured it', href: 'https://blog.ktema.systems/four-chips-one-cut/' },
+  },
 ];
 
 const pumpCase = {
@@ -286,7 +294,7 @@ const assertNever = (value: never): never => {
             title="What it needs to run."
             lede="What it needs on a device, and what it needs on a server. The full measurements are published separately."
             slides={proofSlides}
-            labels={['Device', 'Server', 'Comparison']}
+            labels={['Device', 'Server', 'Comparison', 'Agreement']}
             reference={{ label: 'Benchmarks', href: measurementsHref }}
           />
         );
