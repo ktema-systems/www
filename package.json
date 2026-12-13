@@ -24,6 +24,7 @@
     "corpus:publish": "node tools/demo.mjs publish",
     "astro": "astro",
     "test:packages": "node --test packages/*/index.test.mjs",
+    "test:demo": "node --test demo/test/*.test.mjs",
     "corpus:sync": "node tools/demo.mjs corpus",
     "corpus:take": "node tools/demo.mjs take",
     "corpus:flow": "node tools/demo.mjs flow",

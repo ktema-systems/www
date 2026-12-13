@@ -65,7 +65,6 @@ const shown = new Set(kinds.map((kind) => kind.key));
 const parts = coverage.parts;
 const declarations = await getDeclarations();
 const items = await getItems();
-const itemById = new Map(items.map((item) => [item.id, item]));
 
 // The ball draws the target-bearing parts in data order and the synthesized part last.
 const ordered = [...parts.filter((part) => part.target), ...parts.filter((part) => !part.target)];
@@ -79,16 +78,6 @@ for (const part of parts) {
 
 // The ball draws the same cells the table does: one orbit a kind, one ray a part.
 const drawn = parts.reduce((total, part) => total + cellsOf(part).length, 0);
-const sphereData = {
-  kinds: kinds.map((kind) => ({ label: kind.label, name: kind.name })),
-  rays: ordered.map((part) => ({
-    name: part.name,
-    target: part.target ?? 'synthesized',
-    note: part.note,
-    states: cellsOf(part).map((cell) => cell.state),
-  })),
-};
-
 const records = new Map<string, CorpusRecord>(
   (corpus.records as unknown as CorpusRecord[]).map((record) => [record.key, record]),
 );
@@ -113,6 +102,23 @@ const newestPerSubject = (keys: string[]) => {
   return [...best.values()];
 };
 
+/** The cases that state one cell, one per subject and the newest run of each. */
+const sphereData = {
+  kinds: kinds.map((kind) => ({ label: kind.label, name: kind.name })),
+  rays: ordered.map((part) => ({
+    name: part.name,
+    target: part.target ?? 'synthesized',
+    note: part.note,
+    states: cellsOf(part).map((cell) => cell.state),
+    counts: cellsOf(part).map((cell) => newestPerSubject(cell.records ?? []).length),
+  })),
+};
+
+const casesOf = (part: Part, kindKey: string) => {
+  const cell = part.cells.find((entry) => entry.kind === kindKey);
+  return newestPerSubject(cell?.records ?? []);
+};
+
 const cited = parts.flatMap((part) =>
   part.cells.flatMap((cell) =>
     newestPerSubject(cell.records ?? []).map((record) => ({ part, cell, record })),
@@ -120,6 +126,34 @@ const cited = parts.flatMap((part) =>
 );
 
 const citedRecords = [...new Map(cited.map((entry) => [entry.record.key, entry.record])).values()];
+
+// The cells a record is cited for, which is narrower than the cells it declares: a cell names the
+// newest run of a subject, so an older run of the same subject is cited by another cell only.
+const citedCells = new Map<string, string[]>();
+for (const entry of cited) {
+  const pair = `${entry.part.id}:${entry.cell.kind}`;
+  const held = citedCells.get(entry.record.key) ?? [];
+  if (!held.includes(pair)) held.push(pair);
+  citedCells.set(entry.record.key, held);
+}
+
+// The three axes the list below is narrowed by, read from the citations it draws.
+const recordPlatforms = [...new Set(citedRecords.map((record) => record.platform))].sort();
+const recordKinds = [...new Set(cited.map((entry) => entry.cell.kind))].sort();
+const kindLabel = (key: string) => coverage.kinds.find((kind) => kind.key === key)?.label ?? key;
+const recordParts = [...new Set(cited.map((entry) => entry.part.id))]
+  .sort()
+  .map((id) => ({ id, name: parts.find((part) => part.id === id)?.name ?? id }));
+
+const platformLabel = (value: string) =>
+  ({
+    'bare-metal': 'Bare metal',
+    fpga: 'FPGA',
+    host: 'Host',
+    browser: 'Browser',
+    microkernel: 'Microkernel',
+    rtos: 'RTOS',
+  })[value] ?? value;
 
 // A record's page is the page that carries that record, not the page a cell now opens: a cell opens
 // the newest case that states it, and an older case still has its own page.
@@ -137,6 +171,7 @@ const stateText = (cell: Cell) => {
 };
 
 const slug = (key: string) => anchorOf(key);
+
 ---
 
 <Shell
@@ -180,7 +215,7 @@ const slug = (key: string) => anchorOf(key);
     </p>
     <ul class="marks">
       <li><span class="mark mark--established mark--linked" aria-hidden="true" /> established, opens its run</li>
-      <li><span class="mark mark--established" aria-hidden="true" /><span class="lattice__case">4</span> the number is how many cells its run establishes</li>
+      <li><span class="mark mark--established" aria-hidden="true" /><span class="lattice__case">4</span> the number is how many cases state the cell</li>
       <li><span class="mark mark--established" aria-hidden="true" /> established, record below</li>
       <li><span class="mark mark--established mark--provisional" aria-hidden="true" /> provisional, no record yet</li>
       <li><span class="mark mark--absent" aria-hidden="true" /> absent</li>
@@ -196,11 +231,6 @@ const slug = (key: string) => anchorOf(key);
     </dl>
 
     <h2>Coverage matrix</h2>
-
-    <p class="lattice__note">
-      A mark is one cell. A number beside it is how many cells the run that establishes it also
-      establishes, so one run can cover several parts. The list below groups the cells by that run.
-    </p>
 
     <div class="lattice-wrap">
       <table class="lattice">
@@ -239,12 +269,10 @@ const slug = (key: string) => anchorOf(key);
                     ({ kind: kind.key, state: 'absent' } as Cell);
                   const key = newestPerSubject(cell.records ?? [])[0]?.key;
                   const declared = declarations.get(`${part.id}:${kind.key}`);
-                  const href = declared?.href ?? (key ? `#${slug(key)}` : null);
-                  // A cell opens the strongest case that states it, and the case says how many cells
-                  // it establishes. A mark with a number is one cell of that set.
-                  const together = declared
-                    ? (itemById.get(declared.from)?.record?.establishes?.length ?? 0)
-                    : 0;
+                  const count = casesOf(part, kind.key).length;
+                  // A single case opens its page. More than one filters the case list to this cell's
+                  // kind and part, then jumps to it.
+                  const href = count > 1 ? '#cases' : (declared?.href ?? (key ? `#${slug(key)}` : null));
                   const mark = (
                     <span
                       class:list={[
@@ -259,17 +287,19 @@ const slug = (key: string) => anchorOf(key);
                   return (
                     <td
                       class="lattice__cell"
-                      title={`${part.name}, ${kind.name}: ${stateText(cell)}${together > 1 ? `, one of ${together} cells the run establishes` : ''}`}
+                      title={`${part.name}, ${kind.name}: ${stateText(cell)}${count > 1 ? `, ${count} cases` : ''}`}
                       data-state={cell.state}
                     >
                       {href ? (
                         <a
                           class="lattice__link"
                           href={href}
-                          aria-label={`${part.name}: open the run${together > 1 ? `, one of ${together} cells it establishes` : ''}`}
+                          aria-label={`${part.name}: ${count > 1 ? `show the ${count} cases` : 'open the run'}`}
+                          data-cell-kind={count > 1 ? kind.key : undefined}
+                          data-cell-part={count > 1 ? part.id : undefined}
                         >
                           {mark}
-                          {together > 1 && <span class="lattice__case">{together}</span>}
+                          {count > 1 && <span class="lattice__case">{count}</span>}
                         </a>
                       ) : (
                         mark
@@ -287,7 +317,34 @@ const slug = (key: string) => anchorOf(key);
       </table>
     </div>
 
-    <h2>The records behind the cells</h2>
+    <h2 id="cases">Cases</h2>
+
+    <div class="runs__filters">
+      <span class="views__filter">
+        <select data-record-platform aria-label="Filter by platform">
+          <option value="all">Every platform</option>
+          {recordPlatforms.map((platform) => (
+            <option value={platform}>{platformLabel(platform)}</option>
+          ))}
+        </select>
+      </span>
+      <span class="views__filter">
+        <select data-record-part aria-label="Filter by part">
+          <option value="all">Every part</option>
+          {recordParts.map((part) => (
+            <option value={part.id}>{part.name}</option>
+          ))}
+        </select>
+      </span>
+      <span class="views__filter">
+        <select data-record-kind aria-label="Filter by kind">
+          <option value="all">Every kind</option>
+          {recordKinds.map((kind) => (
+            <option value={kind}>{kindLabel(kind)}</option>
+          ))}
+        </select>
+      </span>
+    </div>
 
     {
       citedRecords.length === 0 ? (
@@ -298,7 +355,12 @@ const slug = (key: string) => anchorOf(key);
             const cells = cited.filter((entry) => entry.record.key === record.key);
             const page = pageOf(record);
             return (
-              <li class="record" id={slug(record.key)}>
+              <li
+                class="record"
+                id={slug(record.key)}
+                data-platform={record.platform}
+                data-cited={(citedCells.get(record.key) ?? []).join(' ')}
+              >
                 <header class="record__head">
                   <h3 class="record__subject">{record.subject}</h3>
                   <span class="record__class" data-class={record.class}>
@@ -343,6 +405,64 @@ const slug = (key: string) => anchorOf(key);
         </ol>
       )
     }
+
+    <script>
+      // Part and kind are the two axes of one cell, so choosing both narrows to that cell rather
+      // than to every case touching the part and every case establishing the kind. A hash into a
+      // hidden case clears the filters, so a link into the list never lands on nothing.
+      const cases = document.querySelector('.records');
+      const platform = document.querySelector('[data-record-platform]');
+      const kind = document.querySelector('[data-record-kind]');
+      const part = document.querySelector('[data-record-part]');
+      if (
+        cases &&
+        platform instanceof HTMLSelectElement &&
+        kind instanceof HTMLSelectElement &&
+        part instanceof HTMLSelectElement
+      ) {
+        const items = cases.querySelectorAll<HTMLElement>('[data-platform]');
+        const apply = () => {
+          for (const item of items) {
+            const cells = (item.dataset.cited ?? '').split(' ');
+            const byPlatform = platform.value === 'all' || item.dataset.platform === platform.value;
+            const byKind = kind.value === 'all' || cells.some((cell) => cell.endsWith(`:${kind.value}`));
+            const byPart = part.value === 'all' || cells.some((cell) => cell.startsWith(`${part.value}:`));
+            const byCell =
+              kind.value === 'all' || part.value === 'all' || cells.includes(`${part.value}:${kind.value}`);
+            item.hidden = !(byPlatform && byKind && byPart && byCell);
+          }
+        };
+        const choose = (select: HTMLSelectElement, value: string) => {
+          if (Array.from(select.options).some((option) => option.value === value)) select.value = value;
+        };
+        platform.addEventListener('change', apply);
+        kind.addEventListener('change', apply);
+        part.addEventListener('change', apply);
+        apply();
+
+        // A cell holding several cases opens the list narrowed to that cell.
+        for (const link of document.querySelectorAll<HTMLElement>('[data-cell-kind]')) {
+          link.addEventListener('click', (event) => {
+            event.preventDefault();
+            choose(kind, link.dataset.cellKind ?? 'all');
+            choose(part, link.dataset.cellPart ?? 'all');
+            apply();
+            document.getElementById('cases')?.scrollIntoView();
+          });
+        }
+
+        addEventListener('hashchange', () => {
+          const target = document.getElementById(location.hash.slice(1));
+          if (target instanceof HTMLElement && target.hidden) {
+            platform.value = 'all';
+            kind.value = 'all';
+            part.value = 'all';
+            apply();
+            target.scrollIntoView();
+          }
+        });
+      }
+    </script>
 
     <p>
       <a href="/build#table">The offer, in a table</a>
@@ -425,7 +545,7 @@ const slug = (key: string) => anchorOf(key);
         const cells = [];
         for (const ray of rays) {
           ray.part.states.forEach((state, index) => {
-            cells.push({ ray, name: ray.part.name, state, shell: shells[index] });
+            cells.push({ ray, name: ray.part.name, state, shell: shells[index], count: ray.part.counts[index] ?? 0 });
           });
         }
 
@@ -575,6 +695,13 @@ const slug = (key: string) => anchorOf(key);
             const near = (point[2] + 1) / 2;
             if (cell.state === 'established') {
               const size = 4.2;
+              if ((cell.count ?? 0) > 1) {
+                context.beginPath();
+                context.arc(point[0], point[1], size + 2.5 + Math.min(cell.count, 6) * 0.7, 0, Math.PI * 2);
+                context.globalAlpha = 0.1 + 0.08 * near;
+                context.fillStyle = accent;
+                context.fill();
+              }
               context.globalAlpha = 0.66 + 0.34 * near;
               context.fillStyle = accent;
               context.fillRect(point[0] - size, point[1] - size, size * 2, size * 2);
@@ -798,7 +925,8 @@ const slug = (key: string) => anchorOf(key);
               : cell.state === 'impossible'
                 ? 'not possible here'
                 : 'not established yet';
-          return `${cell.name} \u00b7 ${whereOf(cell.ray.part)} \u00b7 ${cell.shell.kind.name} \u00b7 ${state}`;
+          const many = (cell.count ?? 0) > 1 ? ` \u00b7 ${cell.count} cases` : '';
+          return `${cell.name} \u00b7 ${whereOf(cell.ray.part)} \u00b7 ${cell.shell.kind.name} \u00b7 ${state}${many}`;
         };
 
         // A platform is read across its orbits: what it verified, and on how many orbits nothing was
@@ -1135,7 +1263,7 @@ const slug = (key: string) => anchorOf(key);
     color: var(--fg);
   }
 
-  .lattice-wrap {
+    .lattice-wrap {
     overflow-x: auto;
     max-width: 100%;
     contain: paint;
@@ -1239,6 +1367,8 @@ const slug = (key: string) => anchorOf(key);
     color: var(--fg-3);
   }
 
+
+
   .lattice__link:hover .mark,
   .lattice__link:focus-visible .mark {
     outline: 1px solid var(--accent);
@@ -1334,6 +1464,16 @@ const slug = (key: string) => anchorOf(key);
     margin-block: 22px;
     padding: 0;
     list-style: none;
+  }
+
+  .runs__filters + .records {
+    margin-block-start: 16px;
+  }
+
+  /* Both the heading and a record are link targets, and the bar is sticky over the top of the page. */
+  #cases,
+  .record {
+    scroll-margin-top: calc(var(--bar) + 8px);
   }
 
   .record {
