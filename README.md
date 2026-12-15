@@ -19,11 +19,15 @@ npm run test:packages
 
 `./run.sh` serves all three sites locally, with the cockpit from a sibling `kletos`
 checkout. `./run.sh --home` and `./run.sh --blog` serve one surface each, with no
-cockpit and no corpus take. `./run.sh --deploy` is the full release: it exports and
-records the corpus, rebuilds and checks the homepage, corpus hub, blog, and cockpit
-viewer, and publishes all four to their Cloudflare Pages projects. `npm run demo`
-starts the center beside a local cockpit and stops the preview with it. `DELTA_URL`
-points the center at a cockpit this host does not serve.
+cockpit and no corpus take. `npm run demo` starts the center beside a local cockpit
+and stops the preview with it. `DELTA_URL` points the center at a cockpit this host
+does not serve.
+
+Publishing runs in `.github/workflows/ci.yml`. A pull request verifies the site: it
+takes the published corpus export, runs the package and demo tests, checks and builds
+the homepage, blog, and corpus hub. A push to main, a manual dispatch, or a
+`repository_dispatch` of type `corpus` publishes the verified build trees to the
+`ktema-www`, `ktema-blog`, and `ktema-corpus-hub` Cloudflare Pages projects.
 
 ## Layout
 
@@ -35,6 +39,7 @@ points the center at a cockpit this host does not serve.
 | `lib/` | the palette, the type stacks, and the bar and reader the hub and the blog share |
 | `packages/astro-llms/` | the text of every page, at `/llms.txt` and `<path>/index.md` |
 | `tools/demo.mjs` | the command that runs the center beside a cockpit |
+| `.github/workflows/ci.yml` | the verification and publish pipeline for the homepage, blog, and corpus hub |
 
 Each site has its own `astro.config` and `public/`. Styles the sites share live in
 `lib/styles/`; the bar and the Markdown reader the hub and the blog share live in
@@ -100,7 +105,7 @@ it draws them with the same bar and the same reading styles from `lib/`. A post
 that does not fit is repaired or left out the same way a hub document is. The list
 is ordered by day, newest first.
 
-The blog is checked on every change. `Deploy the blog` publishes `blog-dist/` to the
+The blog is checked on every change and published by the CI workflow to the
 `ktema-blog` Cloudflare Pages project. The project and `blog.ktema.systems` are set
 up in Cloudflare.
 

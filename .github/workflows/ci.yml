@@ -1,0 +1,156 @@
+name: CI
+
+# One pipeline for the sites this repository publishes. The verify job takes the export a
+# producer recorded, runs the package and demo tests, checks and builds the homepage, the blog
+# and the corpus hub, and keeps the built trees as an artifact. The publish jobs upload those
+# exact artifacts to their Cloudflare Pages projects, so what passed verification is what
+# ships. Pull requests run verify only; a push to main, a manual dispatch, and a producer's
+# corpus dispatch publish all three projects.
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  repository_dispatch:
+    types: [corpus]
+  workflow_dispatch:
+    inputs:
+      corpus_url:
+        description: The published export, as a directory URL
+        required: false
+        default: https://raw.githubusercontent.com/ktema-systems/corpus-board/main/export
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  CORPUS_URL: ${{ github.event.client_payload.corpus_url || github.event.inputs.corpus_url || 'https://raw.githubusercontent.com/ktema-systems/corpus-board/main/export' }}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cache node_modules
+        id: cache-npm
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
+
+      - name: Install dependencies
+        if: steps.cache-npm.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: Test the shared packages
+        run: npm run test:packages
+
+      - name: Take the corpus
+        run: npm run corpus:take
+
+      - name: Check and build the homepage
+        run: |
+          npx astro check
+          npm run build
+
+      - name: Assert the homepage build
+        run: |
+          for file in dist/index.html dist/llms.txt dist/index.md; do
+            test -s "$file" || { echo "$file is missing or empty"; exit 1; }
+          done
+
+      - name: Check and build the blog
+        run: npm run check:blog
+
+      - name: Assert the blog build
+        run: |
+          for file in blog-dist/index.html blog-dist/llms.txt; do
+            test -s "$file" || { echo "$file is missing or empty"; exit 1; }
+          done
+          test "$(find blog-dist -mindepth 2 -name index.md | wc -l)" -gt 0 || {
+            echo "no post markdown was built"
+            exit 1
+          }
+
+      - name: Check types for the hub
+        run: npx astro check --root demo
+
+      - name: Assert the hub is the export
+        run: npm run corpus:check
+
+      - name: Build the hub
+        run: npm run build:demo
+
+      - name: Assert the hub build
+        run: |
+          for file in demo-dist/index.html demo-dist/llms.txt demo-dist/index.md demo-dist/pages.json; do
+            test -s "$file" || { echo "$file is missing or empty"; exit 1; }
+          done
+
+      - name: Test the coverage page and the build
+        run: npm run test:demo
+
+      - name: Report the corpus digest
+        run: |
+          digest=$(node -p "require('./demo/src/data/corpus.json').digest ?? ''")
+          echo "the site serves the corpus ${digest}"
+          echo "### Corpus ${digest}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the built sites for publish
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-builds
+          path: |
+            dist
+            blog-dist
+            demo-dist
+            demo/src/data/corpus.json
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    name: publish ${{ matrix.name }}
+    needs: verify
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: homepage
+            dist: dist
+            project: ktema-www
+          - name: blog
+            dist: blog-dist
+            project: ktema-blog
+          - name: corpus hub
+            dist: demo-dist
+            project: ktema-corpus-hub
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Read the built sites
+        uses: actions/download-artifact@v4
+        with:
+          name: site-builds
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Publish ${{ matrix.name }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_PAGES_DEPLOY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages deploy ${{ matrix.dist }} --project-name=${{ matrix.project }} --commit-dirty=true
