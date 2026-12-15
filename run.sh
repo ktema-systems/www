@@ -18,8 +18,9 @@
 #
 # A plain run does the local corpus work when a ktema checkout is present at KTEMA_DIR (default
 # ../ktema): it exports the corpus, takes that export into both renderings, builds the hub, and
-# serves the local surfaces. Without a ktema checkout it keeps the existing source behavior: it
-# takes from CORPUS_SOURCE, CORPUS_URL, or the published export, and serves.
+# serves the local surfaces. While the hub dev server runs it watches the ktema corpus sources
+# and re-exports and takes them on a change. Without a ktema checkout it keeps the existing
+# source behavior: it takes from CORPUS_SOURCE, CORPUS_URL, or the published export, and serves.
 #
 # `--sync` stops after the local corpus work: export from ktema, take, build, and exit. It starts
 # no servers.
@@ -60,6 +61,7 @@ VIEW_PORT=${VIEW_PORT:-5277}
 BLOG_PORT=${BLOG_PORT:-4323}
 DELTA_DIR=${DELTA_DIR:-../kletos/apps/delta}
 KTEMA_DIR=${KTEMA_DIR:-../ktema}
+export KTEMA_DIR
 
 say() { printf 'run: %s\n' "$*"; }
 die() { printf 'run: %s\n' "$*" >&2; exit 1; }
@@ -380,6 +382,8 @@ own_delta=0
 # take, and build the hub. Without one it keeps the existing source behavior: the published
 # export, or the export a producer names with CORPUS_SOURCE. The take runs before anything is
 # served, so a page is never drawn from the copy an earlier take left behind.
+# The hub dev server watches the ktema corpus sources and re-syncs them on a change, so the
+# command line holds only this initial step.
 if [ "$ktema" -eq 1 ]; then
   sync_local
 else
@@ -387,6 +391,7 @@ else
   say "taking the corpus from $corpus_at"
   CORPUS_URL="$corpus_at" node tools/demo.mjs take || die 'the corpus could not be taken into both renderings'
 fi
+export CORPUS_SYNCED=1
 
 # Both cockpits come from one checkout, so the build is made once and served twice: the demo on the exhibition board
 # and the Corpus app on the corpus board. The board and the record it reads are files the cockpit's own launcher serves

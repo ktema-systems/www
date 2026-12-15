@@ -3,6 +3,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { llmsTxt } from '../packages/astro-llms/index.mjs';
+import { corpusWatch } from './corpus-watch.mjs';
 
 // The viewer is deployed on its own, so the index names its address rather than importing it. `PUBLIC_CENTER_URL` is what
 // a build points at when the application moves, and the viewer's own address is what the bar opens: the hub is the
@@ -16,6 +17,8 @@ export default defineConfig({
   site: 'https://hub.ktema.systems',
   outDir: '../demo-dist',
   integrations: [
+    // The dev server watches the ktema corpus sources and re-exports and takes them on a change.
+    corpusWatch(),
     // The index and the markdown pages are text rather than pages, so they stay out of the sitemap.
     sitemap({ filter: (page) => !page.endsWith('.txt') }),
     // The index at /llms.txt, and a markdown version of every page beside it.

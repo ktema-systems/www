@@ -259,6 +259,12 @@
   stroke: color-mix(in srgb, var(--accent) 32%, transparent);
 }
 
+.fig-core {
+  fill: color-mix(in srgb, var(--accent) 11%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1.2;
+}
+
 /* A bar is the value itself rather than a card around it, so it takes the accent at full strength. */
 .fig-bar {
   fill: var(--accent);

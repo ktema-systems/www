@@ -23,6 +23,11 @@ cockpit and no corpus take. `npm run demo` starts the center beside a local cock
 and stops the preview with it. `DELTA_URL` points the center at a cockpit this host
 does not serve.
 
+While the hub dev server runs, `demo/corpus-watch.mjs` watches the corpus sources in
+`KTEMA_DIR` and re-runs ktema's export and the take on a change, then refreshes the
+content layer and reloads the page. Edits under `ktema/corpus/docs` therefore appear in
+the local hub without rerunning `run.sh`.
+
 Publishing runs in `.github/workflows/ci.yml`. A pull request verifies the site: it
 takes the published corpus export, runs the package and demo tests, checks and builds
 the homepage, blog, and corpus hub. A push to main, a manual dispatch, or a
