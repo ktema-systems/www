@@ -1,6 +1,7 @@
 #!/usr/bin/env sh
 #
-# Bring up every surface this repository publishes, on this machine or on the web, in one step.
+# Bring up every surface this repository publishes on this machine, sync the corpus locally from
+# the ktema checkout, or publish both renderings to the web.
 #
 #   homepage      this package's own site                       HOME_PORT   (4321)
 #   corpus hub    demo/, the pages the corpus renders            CENTER_PORT (4322)
@@ -12,13 +13,23 @@
 # shown as itself. The Corpus app is Delta's first customer: Ktema Systems' own records, served.
 # Both are up, so a reader can compare what the application is with what it does for a customer.
 #
-# `--sync` runs the corpus chain in one command: it exports and records the corpus from the ktema
-# checkout, takes that export into both renderings, and builds the hub. `--sync --deploy` goes
-# one step further and publishes the export it just recorded.
+# The deploy boundary: a plain run and `--sync` stay local. They never commit to corpus-board and
+# never publish to Cloudflare Pages. Only `--deploy` records the corpus and publishes; `--sync
+# --deploy` is the same as `--deploy`.
 #
-# `--deploy` is the same pipeline against the web: it takes the corpus hub's export, builds both
-# renderings, and publishes them to their Cloudflare Pages projects. Nothing else changes, so
-# what a person looks at locally is what a deploy sends.
+# A plain run does the local corpus work when a ktema checkout is present at KTEMA_DIR (default
+# ../ktema): it exports the corpus, takes that export into both renderings, builds the hub, and
+# serves the local surfaces. Without a ktema checkout it keeps the existing source behavior: it
+# takes from CORPUS_SOURCE, CORPUS_URL, or the published export, and serves.
+#
+# `--sync` stops after the local corpus work: export from ktema, take, build, and exit. It starts
+# no servers.
+#
+# `--deploy` is the public path. With a ktema checkout it exports the corpus, records it in
+# corpus-board with corpus/assembly/record.mjs (needing GH_TOKEN, or `gh auth token`), and
+# publishes both renderings from that export to their Cloudflare Pages projects. Without a ktema
+# checkout it publishes from CORPUS_SOURCE, CORPUS_URL, or the published export. It binds no port
+# and starts no server.
 #
 # The builds are the cockpit's dist-demo, because that is the build the hub names in its links;
 # --rebuild rebuilds them first, and a checkout without one is built on the first run.
@@ -27,8 +38,8 @@
 #
 # Environment, all optional:
 #   NODE          the interpreter to run the servers with, chosen automatically when unset
-#   KTEMA_DIR     the ktema checkout --sync exports and records from (../ktema)
-#   GH_TOKEN      the token record.mjs deposits with; when unset, --sync asks `gh auth token`
+#   KTEMA_DIR     the ktema checkout local corpus work exports from (../ktema)
+#   GH_TOKEN      the token record.mjs deposits with; when unset, --deploy asks `gh auth token`
 #   HOME_PORT     the homepage's port
 #   CENTER_PORT   the corpus hub's port
 #   DEMO_PORT     the delta demo's port
@@ -36,7 +47,7 @@
 #   BLOG_PORT     the blog's port
 #   DELTA_DIR     a cockpit checkout, relative to this repository (../kletos/apps/delta)
 #   DELTA_URL     a cockpit this host is not serving; none is started here
-#   CORPUS_URL    the published export, which is what a local run and a deploy both take
+#   CORPUS_URL    the published export, used when no ktema checkout or CORPUS_SOURCE is present
 #   CORPUS_SOURCE an export beside this checkout, which overrides CORPUS_URL
 
 set -eu
@@ -59,25 +70,27 @@ usage() {
   cat <<'USAGE'
 run.sh: every surface this repository publishes, here or on the web.
 
-  ./run.sh                     serve the homepage, the corpus hub, the blog, the demo and the corpus
-  ./run.sh --home              serve the homepage alone, and nothing else
-  ./run.sh --blog              serve the blog alone, and nothing else
-  ./run.sh --sync              export and record the corpus from ktema, take it here, and build the hub
-  ./run.sh --deploy            take the published corpus, build both renderings, and publish them
-  ./run.sh --sync --deploy     sync from ktema and publish the export just recorded in one run
-  ./run.sh --rebuild           rebuild the cockpits before serving them
+  ./run.sh                     sync the corpus locally from ktema (export, take, build) and serve the local surfaces; no deploy
+  ./run.sh --sync              sync the corpus locally only (export, take, build), no servers, no deploy
+  ./run.sh --deploy            export and record the corpus on corpus-board, build both renderings, publish to Cloudflare Pages
+  ./run.sh --sync --deploy     sync locally and deploy in one run
+  ./run.sh --home / --blog     serve one surface only
+  ./run.sh --rebuild           rebuild the cockpits before serving
   ./run.sh --board NAME        serve that board instead of the exhibition, through the cockpit's launcher
   ./run.sh --brand NAME        the name the board's cockpit goes by
   ./run.sh --help              this text
 
 --delta and --web belong to the cockpit's own launcher, and this one points there.
 
+The deploy boundary: a plain run and --sync never commit to corpus-board and never publish to
+Cloudflare Pages. Only --deploy (alone or with --sync) records the corpus and publishes.
+
 Environment, all optional:
   NODE           the interpreter to run the servers with, chosen automatically when unset
-  KTEMA_DIR      the ktema checkout --sync exports and records from (default ../ktema)
-  GH_TOKEN       the token record.mjs deposits with; when unset, --sync asks `gh auth token`
-  CORPUS_SOURCE  an export beside this checkout, which overrides CORPUS_URL
-  CORPUS_URL     the published export, which is what a local run and a deploy both take
+  KTEMA_DIR      the ktema checkout local corpus work exports from (default ../ktema)
+  GH_TOKEN       the token record.mjs deposits with; when unset, --deploy asks `gh auth token`
+  CORPUS_SOURCE  an export beside this checkout; used when no ktema checkout is present, and by --deploy without one
+  CORPUS_URL     the published export used when no ktema checkout or CORPUS_SOURCE is present
   DELTA_DIR      a cockpit checkout, relative to this repository (../kletos/apps/delta)
   DELTA_URL      a cockpit this host is not serving; none is started here
   HOME_PORT (4321), CENTER_PORT (4322), DEMO_PORT (5276), VIEW_PORT (5277),
@@ -192,61 +205,76 @@ astro=$ROOT/node_modules/.bin/astro
 # The corpus this repository publishes to. A deploy takes it by name rather than asking for one.
 published=${CORPUS_URL:-https://raw.githubusercontent.com/ktema-systems/corpus-board/main/export}
 
-# The sync runs the whole chain in the producer's checkout: export the volume, record it in the
-# hub, take that export into both renderings here, then build the hub. It is answered here rather
-# than at the bottom of the file so that a sync never binds a port or starts a viewer it would
-# leave running. With --deploy the publish path takes the same export instead of building twice.
-if [ "$sync" -eq 1 ]; then
-  [ -d "$KTEMA_DIR" ] || die "no ktema checkout at $KTEMA_DIR: set KTEMA_DIR to the ktema repository"
+# A ktema checkout supplies the corpus locally. Its presence is the directory with the export
+# script; a directory that is not a ktema checkout is refused rather than treated as missing.
+ktema=0
+if [ "$home_only" -eq 0 ] && [ "$blog_only" -eq 0 ] && [ -d "$KTEMA_DIR" ]; then
   [ -f "$KTEMA_DIR/corpus/assembly/export.sh" ] ||
     die "$KTEMA_DIR/corpus/assembly/export.sh is missing: $KTEMA_DIR is not a ktema checkout"
-  [ -f "$KTEMA_DIR/corpus/assembly/record.mjs" ] ||
-    die "$KTEMA_DIR/corpus/assembly/record.mjs is missing: $KTEMA_DIR is not a ktema checkout"
+  ktema=1
+fi
 
-  if [ -z "${GH_TOKEN:-}" ]; then
-    command -v gh >/dev/null 2>&1 || die "GH_TOKEN is unset and gh is not installed: install gh, or set GH_TOKEN"
-    GH_TOKEN=$(gh auth token 2>/dev/null) || die "GH_TOKEN is unset and 'gh auth token' failed: run gh auth login, or set GH_TOKEN"
-    [ -n "$GH_TOKEN" ] || die "GH_TOKEN is unset and 'gh auth token' printed nothing: run gh auth login, or set GH_TOKEN"
-  fi
-  export GH_TOKEN
-
+# The local corpus work shared by a plain run and --sync: export from ktema, take the export into
+# both renderings, and build the hub. Nothing here records to corpus-board or publishes.
+sync_local() {
   say "exporting the corpus in $KTEMA_DIR"
   (cd "$KTEMA_DIR" && ./corpus/assembly/export.sh) || die "the corpus did not export"
-
-  say "recording the corpus in the hub"
-  (cd "$KTEMA_DIR" && node corpus/assembly/record.mjs) || die "the corpus did not record"
 
   say "taking the corpus from $KTEMA_DIR/.build/corpus/export"
   CORPUS_SOURCE="$KTEMA_DIR/.build/corpus/export" node tools/demo.mjs take ||
     die 'the corpus could not be taken into both renderings'
 
-  if [ "$deploy" -eq 0 ]; then
-    say "building the hub"
-    npm run build:demo || die "the hub did not build"
-  fi
+  say "building the hub"
+  npm run build:demo || die "the hub did not build"
 
   digest=$(node -e 'const fs=require("node:fs");const d=JSON.parse(fs.readFileSync(process.argv[1],"utf8")).digest ?? "";process.stdout.write(String(d))' "$KTEMA_DIR/.build/corpus/export/corpus.json") ||
     die "could not read the digest from $KTEMA_DIR/.build/corpus/export/corpus.json"
   [ -n "$digest" ] || die "the export states no digest: $KTEMA_DIR/.build/corpus/export/corpus.json"
   say "corpus digest $digest"
   say "synced the corpus from $KTEMA_DIR"
+}
 
-  if [ "$deploy" -eq 1 ]; then
-    say "publishing the corpus from $KTEMA_DIR/.build/corpus/export"
-    CORPUS_SOURCE="$KTEMA_DIR/.build/corpus/export" exec node tools/demo.mjs publish
+# record.mjs commits to corpus-board, so it runs only on --deploy, with GH_TOKEN from the
+# environment or `gh auth token` when unset.
+record_corpus() {
+  [ -f "$KTEMA_DIR/corpus/assembly/record.mjs" ] ||
+    die "$KTEMA_DIR/corpus/assembly/record.mjs is missing: $KTEMA_DIR is not a ktema checkout"
+  if [ -z "${GH_TOKEN:-}" ]; then
+    command -v gh >/dev/null 2>&1 || die "GH_TOKEN is unset and gh is not installed: install gh, or set GH_TOKEN"
+    GH_TOKEN=$(gh auth token 2>/dev/null) || die "GH_TOKEN is unset and 'gh auth token' failed: run gh auth login, or set GH_TOKEN"
+    [ -n "$GH_TOKEN" ] || die "GH_TOKEN is unset and 'gh auth token' printed nothing: run gh auth login, or set GH_TOKEN"
   fi
-  exit 0
-fi
+  export GH_TOKEN
+  say "recording the corpus in the hub"
+  (cd "$KTEMA_DIR" && node corpus/assembly/record.mjs) || die "the corpus did not record"
+}
 
-# The deploy is the same pipeline as a local run, stopping at the publish instead of a server. It is answered here rather
-# than at the bottom of the file so that a deploy never binds a port or starts a viewer it would leave running.
+# --deploy is the only mode that records to corpus-board and publishes. With a ktema checkout it
+# exports and records first; without one, it keeps the existing published path. Answered here
+# rather than at the bottom of the file so a deploy never binds a port or starts a server.
+# --sync --deploy lands here too, so the two flags do the deploy once.
 if [ "$deploy" -eq 1 ]; then
   [ -z "$board" ] || die '--deploy publishes the corpus itself; a board is what a local run draws with --board'
   [ -z "$brand" ] || die '--deploy publishes the corpus itself; --brand names a viewer a local run starts'
-  say "taking the corpus from ${CORPUS_SOURCE:-$published} and publishing both renderings"
-  CORPUS_URL="${CORPUS_SOURCE:-$published}"
-  export CORPUS_URL
-  exec node tools/demo.mjs publish
+  if [ "$ktema" -eq 1 ]; then
+    say "exporting the corpus in $KTEMA_DIR"
+    (cd "$KTEMA_DIR" && ./corpus/assembly/export.sh) || die "the corpus did not export"
+    record_corpus
+    say "publishing the corpus from $KTEMA_DIR/.build/corpus/export"
+    CORPUS_SOURCE="$KTEMA_DIR/.build/corpus/export" exec node tools/demo.mjs publish
+  else
+    say "taking the corpus from ${CORPUS_SOURCE:-$published} and publishing both renderings"
+    CORPUS_URL="${CORPUS_SOURCE:-$published}"
+    export CORPUS_URL
+    exec node tools/demo.mjs publish
+  fi
+fi
+
+# --sync is local-only: export, take, build, then exit. No record.mjs, no publish, no servers.
+if [ "$sync" -eq 1 ]; then
+  [ "$ktema" -eq 1 ] || die "no ktema checkout at $KTEMA_DIR: set KTEMA_DIR to the ktema repository"
+  sync_local
+  exit 0
 fi
 
 pids=
@@ -385,12 +413,17 @@ delta_url=${DELTA_URL:-}
 demo_url=
 own_delta=0
 
-# One source for a local run and a deploy: the published export, or the export a producer names with
-# CORPUS_SOURCE. The take runs before anything is served, so a page is never drawn from the copy an
-# earlier take left behind. The deploy branch above has already taken the same source and exited.
-corpus_at=${CORPUS_SOURCE:-${CORPUS_URL:-$published}}
-say "taking the corpus from $corpus_at"
-CORPUS_URL="$corpus_at" node tools/demo.mjs take || die 'the corpus could not be taken into both renderings'
+# A local run takes its corpus from the ktema checkout when one is present, which means export,
+# take, and build the hub. Without one it keeps the existing source behavior: the published
+# export, or the export a producer names with CORPUS_SOURCE. The take runs before anything is
+# served, so a page is never drawn from the copy an earlier take left behind.
+if [ "$ktema" -eq 1 ]; then
+  sync_local
+else
+  corpus_at=${CORPUS_SOURCE:-${CORPUS_URL:-$published}}
+  say "taking the corpus from $corpus_at"
+  CORPUS_URL="$corpus_at" node tools/demo.mjs take || die 'the corpus could not be taken into both renderings'
+fi
 
 # Both cockpits come from one checkout, so the build is made once and served twice: the demo on the exhibition board
 # and the Corpus app on the corpus board. The board and the record it reads are files the cockpit's own launcher serves
