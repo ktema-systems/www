@@ -27,6 +27,13 @@ export const product = {
     'Ktema is a portable multi-dimensional query engine: working memory does not grow with the log, and a question is answered without an index to maintain.',
 } as const;
 
+export const aether = {
+  name: 'Aether',
+  href: '/aether',
+  description:
+    'Aether is the record transport layer of Ktema: records carried across physical links with the same address at each end.',
+} as const;
+
 // Delta is the Single-Space Agentic Operations Platform, with the cockpit as the surface a
 // person reads the run from. A campaign is one run inside a project, and a
 // finished run is a package that can be replayed and compared.
@@ -57,11 +64,12 @@ export const dokime = {
 // own, so the menu is the way between them.
 export const productMenu: readonly NavLink[] = [
   { label: 'Ktema', note: 'Record', href: product.href },
+  { label: 'Aether', note: 'Transport', href: aether.href },
   { label: 'Kletos', note: 'Execution', href: '/kletos' },
-  { label: 'Krisis', note: 'Judgment', href: '/krisis' },
   { label: 'Delta', note: 'Operation', href: delta.href },
-  { label: 'Telos', note: 'Transport', href: '/telos' },
-  { label: 'Kleis', note: 'Authorization', href: '/kleis' },
+  { label: 'Telos', note: 'Continuity', href: '/telos' },
+  { label: 'Krisis', note: 'Judgment', href: '/krisis' },
+  { label: 'Kleis', note: 'Security', href: '/kleis' },
   { label: 'Dokime', note: 'Assurance', href: dokime.href },
 ];
 

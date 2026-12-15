@@ -1,0 +1,93 @@
+---
+import ProductPage from '../layouts/ProductPage.astro';
+import { aether } from '../config';
+
+const blocks = [
+  {
+    id: 'what',
+    label: 'What it does',
+    title: 'Carries records over a link with bounded frames',
+    lede: 'Aether moves record identifiers, framing, and payloads across a physical link with explicit offsets and chunk boundaries.',
+    rows: [
+      {
+        k: 'Record identity',
+        v: 'Carries the record coordinate, framing, and payload together so the reader reaches the same address at the other end.',
+      },
+      {
+        k: 'Bounded frames',
+        v: 'A link declares its maximum frame payload. Listings and payloads arrive in ordered chunks with explicit offsets.',
+      },
+      {
+        k: 'Retry and resume',
+        v: 'A dropped frame retries the same offset, and an interrupted collection continues from the last complete byte.',
+      },
+      {
+        k: 'Host collection',
+        v: 'Delivers received records into a host Ktema volume through the same record contract the device uses.',
+      },
+    ],
+    note: 'The record source and deposit rules belong to Ktema. Aether carries them across the link.',
+  },
+  {
+    id: 'link',
+    label: 'The link',
+    title: 'One protocol over any carrier',
+    lede: 'The protocol core stays independent of the carrier and bounded by the link it runs on.',
+    rows: [
+      {
+        k: 'Physical media',
+        v: 'Radio, serial, optical, and network paths sit below the protocol as link adapters.',
+      },
+      {
+        k: 'Transparent bridge',
+        v: 'A carrier or bridge moves frames without interpreting record content.',
+      },
+      {
+        k: 'One contract',
+        v: 'A constrained radio link and a host link carry the same record semantics.',
+      },
+    ],
+  },
+  {
+    id: 'stack',
+    label: 'In the stack',
+    title: 'The transport half of the record layer',
+    lede: 'Aether sits with Ktema and carries the records the other layers build on.',
+    rows: [
+      {
+        k: 'Ktema',
+        v: 'Defines the record address, storage contract, and source and deposit surfaces.',
+      },
+      {
+        k: 'Aether',
+        v: 'Moves those records between device and host volumes over a physical link.',
+      },
+      {
+        k: 'Telos',
+        v: 'Execution continuity consumes the record layer and continues active work on another machine.',
+      },
+      {
+        k: 'Dokime',
+        v: 'Verifies collected record sets independently at their addresses.',
+      },
+    ],
+  },
+];
+---
+
+<ProductPage
+  name={aether.name}
+  href={aether.href}
+  title="Records leave the device by address."
+  subline="The transport layer that carries Ktema records across a physical link."
+  description={aether.description}
+  lede="Aether moves record identifiers, framing, and payloads between a device volume and a host, so a collected record arrives under the same coordinate it had at the source."
+  body="One framed contract across radio, serial, and network links, with chunked reads and resume at the same offset."
+  blocks={blocks}
+  note="The transport layer of the record system."
+  contact={{
+    title: 'Evaluate Aether on your link',
+    lede: 'Bring a device volume, a host volume, and the link between them.',
+    body: 'Share the hardware on each side, the link, and the records to collect, and we will map the collection path.',
+  }}
+/>

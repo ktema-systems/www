@@ -1,14 +1,13 @@
 ---
 import Section from './Section.astro';
 
-// The stack as the reader meets it: the six names, what each one does in a phrase, and
-// the page where it is explained. The depth stays on the product pages, so this band is
-// an index rather than a second telling of the same six parts.
+// The stack as the reader meets it: the product names, what each one does in a
+// phrase, and the page where it is explained. The depth stays on the product pages,
+// so this band is an index rather than a second telling of the same parts.
 //
-// The grid is the stack's shape. Ktema fills the first column, Kletos runs down the
-// second, and Krisis and Kleis share the third. Delta and Telos sit in the second
-// column under Kletos, which is where they are carried: the two parts a run takes when
-// it needs a seat, a move, or a door.
+// The grid is the stack's shape. Ktema fills the first column with Aether beneath it,
+// Kletos runs down the second with Delta and Telos beneath it, and Krisis, Kleis, and
+// Dokime share the third as independent modules.
 interface Props {
   id?: string;
   eyebrow?: string;
@@ -24,10 +23,17 @@ const parts = [
     body: 'The engine that answers a question from its own record, with no index to maintain.',
     area: 'ktema',
     // Ktema stands alone in the stack, so its cell carries the one thing a reader needs
-    // before the other five mean anything: the same build runs on a part and on a host.
+    // before the other parts mean anything: the same build runs on a part and on a host.
     points: [
       'One build runs on a part with no operating system and on a Linux host. A port is not a separate product line.',
     ],
+  },
+  {
+    name: 'Aether',
+    role: 'Transport',
+    href: '/aether',
+    body: 'Records moved over a physical link, from a device volume to a host.',
+    area: 'aether',
   },
   {
     name: 'Kletos',
@@ -45,9 +51,9 @@ const parts = [
   },
   {
     name: 'Telos',
-    role: 'Transport',
+    role: 'Continuity',
     href: '/telos',
-    body: 'Live state moved between agents, people, and spaces.',
+    body: 'An active run continues on another machine at the same record.',
     area: 'telos',
   },
   {
@@ -64,6 +70,13 @@ const parts = [
     body: 'The key that proves who was in control.',
     area: 'kleis',
   },
+  {
+    name: 'Dokime',
+    role: 'Assurance',
+    href: '/dokime',
+    body: 'Real parts across media and faults, verified on independent hardware at the record address.',
+    area: 'dokime',
+  },
 ];
 ---
 
@@ -71,7 +84,7 @@ const parts = [
   id={id}
   label={eyebrow}
   title="One format, through the stack."
-  lede="Ktema keeps the record. The products around it run the work, set the rules, show the run, move state, and prove who was in control, all on the same record."
+  lede="Ktema keeps the record and Aether carries it across the link. The products around it run the work, set the rules, show the run, continue it, and prove who was in control, all on the same record."
 >
   <ul class="stack">
     {
@@ -96,17 +109,17 @@ const parts = [
 </Section>
 
 <style>
-  /* Three columns and three rows, with the parts spanning the cells they carry. The
-     column widths differ because the spans do: Ktema stands alone, Kletos is one of two
-     in its column, and the third column holds Krisis above Kleis. */
+  /* Three columns and three rows. Ktema stands as the base of the first column with
+     Aether beneath it. Kletos runs down the second column with Delta and Telos beneath
+     it. Krisis, Kleis, and Dokime share the third column as equal peers. */
   .stack {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto;
+    grid-template-rows: auto auto auto;
     grid-template-areas:
       'ktema kletos krisis'
       'ktema delta  kleis'
-      'ktema telos  kleis';
+      'aether telos dokime';
     gap: 1px;
     padding: 0;
     list-style: none;
@@ -122,6 +135,10 @@ const parts = [
 
   .stack__item--ktema {
     grid-area: ktema;
+  }
+
+  .stack__item--aether {
+    grid-area: aether;
   }
 
   .stack__item--kletos {
@@ -142,6 +159,10 @@ const parts = [
 
   .stack__item--kleis {
     grid-area: kleis;
+  }
+
+  .stack__item--dokime {
+    grid-area: dokime;
   }
 
   .stack__part {
@@ -183,7 +204,7 @@ const parts = [
     text-wrap: pretty;
   }
 
-  /* Ktema's cell is the one that carries the engine's own account, so its three points sit
+  /* Ktema's cell is the one that carries the engine's own account, so its point sits
      under the sentence and above a rule, at the size the other cells use for their body. */
   .stack__points {
     margin: 14px 0 0;
@@ -212,44 +233,43 @@ const parts = [
     background: var(--accent);
   }
 
-  /* The parts that ride under Kletos or close a column are set a step down in size and in
-   colour, so the eye reads them as parts of the column above rather than as two more
-   peers. */
-.stack__part--delta,
-.stack__part--telos,
-.stack__part--kleis {
-  padding: 14px 22px 15px;
-}
+  /* The components carried beneath Ktema and Kletos are set a step down so the eye
+     reads them with the product above rather than as peers. */
+  .stack__part--aether,
+  .stack__part--delta,
+  .stack__part--telos {
+    padding: 14px 22px 15px;
+  }
 
-.stack__part--delta .stack__name,
-.stack__part--telos .stack__name,
-.stack__part--kleis .stack__name {
-  font-size: 1rem;
-  color: var(--fg-2);
-}
+  .stack__part--aether .stack__name,
+  .stack__part--delta .stack__name,
+  .stack__part--telos .stack__name {
+    font-size: 1rem;
+    color: var(--fg-2);
+  }
 
-.stack__part--delta .stack__role,
-.stack__part--telos .stack__role,
-.stack__part--kleis .stack__role {
-  color: var(--fg-3);
-}
+  .stack__part--aether .stack__role,
+  .stack__part--delta .stack__role,
+  .stack__part--telos .stack__role {
+    color: var(--fg-3);
+  }
 
-.stack__part--delta .stack__body,
-.stack__part--telos .stack__body,
-.stack__part--kleis .stack__body {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--fg-3);
-}
+  .stack__part--aether .stack__body,
+  .stack__part--delta .stack__body,
+  .stack__part--telos .stack__body {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--fg-3);
+  }
 
   @media (max-width: 900px) {
     .stack {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       grid-template-areas:
         'ktema kletos'
-        'ktema delta'
-        'ktema telos'
-        'krisis kleis';
+        'aether delta'
+        'krisis telos'
+        'kleis dokime';
     }
   }
 
@@ -258,11 +278,13 @@ const parts = [
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
         'ktema'
+        'aether'
         'kletos'
         'delta'
         'telos'
         'krisis'
-        'kleis';
+        'kleis'
+        'dokime';
     }
   }
 </style>

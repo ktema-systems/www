@@ -1,6 +1,6 @@
 ---
 title: Running is easy. Answering afterward is hard.
-description: "What Ktema Systems builds, explained through one run: the request, the execution, the bounds, the record, and the check."
+description: "What Ktema Systems builds, explained through one run: the request, the execution, the bounds, the record, the transport, and the check."
 date: 2026-12-08
 ---
 
@@ -84,20 +84,23 @@ We built a dedicated layer for each link in that chain, and named each layer aft
 | How did the request become an action? | Execution | [Kletos](https://ktema.systems/kletos) |
 | What allowed it to happen? | Judgment | [Krisis](https://ktema.systems/krisis) |
 | What was asked, and what actually ran? | Record | [Ktema](https://ktema.systems/ktema) |
+| How did the record reach the reader? | Transport | [Aether](https://ktema.systems/aether) |
 | Is the result real? | Assurance | [Dokime](https://ktema.systems/dokime) |
-| Who was in control? | Authorization | [Kleis](https://ktema.systems/kleis) |
-| How did a human step in? | Transport | [Telos](https://ktema.systems/telos) |
+| Who was in control? | Security | [Kleis](https://ktema.systems/kleis) |
+| How did a human step in? | Continuity | [Telos](https://ktema.systems/telos) |
 | Where do you read all of it? | Operation | [Delta](https://ktema.systems/delta) |
+
+Aether is the transport half of the record layer: Ktema keeps the record, and Aether carries it across a physical link to a reader that is not the machine that wrote it. The seven questions remain the spine of the run; the table adds the link that carries the record between them.
 
 The table is the map. The run below is the path through it, walked in the order the questions are asked.
 
-The record engine and the check are the parts in evaluation today; the layers around them are at earlier stages.
+The record engine, record transport, and the check have working surfaces today; the layers around them are at earlier stages.
 
 ## Anatomy of a single run
 
 <figure>
-  <svg viewBox="0 0 680 480" role="img" aria-labelledby="fig-run">
-    <title id="fig-run">One run passing through the layers that act, each writing into the record layer, and two layers reading it back</title>
+  <svg viewBox="0 0 680 540" role="img" aria-labelledby="fig-run">
+    <title id="fig-run">One run passing through the layers that act, each writing into the record layer, the transport layer carrying it to the reader, and two layers reading it back</title>
     <defs>
       <marker id="run-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto">
         <path d="M0 0 L6 3 L0 6 Z" class="fig-arrowhead" />
@@ -108,8 +111,8 @@ The record engine and the check are the parts in evaluation today; the layers ar
     </defs>
     <text x="16" y="52" class="fig-label">ONE RUN</text>
     <text x="610" y="52" class="fig-label" text-anchor="middle">RECORD</text>
-    <line x1="40" y1="64" x2="40" y2="440" class="fig-spine" />
-    <rect x="592" y="64" width="36" height="376" rx="2" class="fig-record" />
+    <line x1="40" y1="64" x2="40" y2="500" class="fig-spine" />
+    <rect x="592" y="64" width="36" height="436" rx="2" class="fig-record" />
     <circle cx="40" cy="76" r="3.5" class="fig-dot" />
     <text x="56" y="80" class="fig-index">01</text>
     <text x="78" y="80" class="fig-name">Kletos</text>
@@ -130,48 +133,56 @@ The record engine and the check are the parts in evaluation today; the layers ar
     <line x1="470" y1="192" x2="588" y2="192" class="fig-link" marker-end="url(#run-arrow)" />
     <circle cx="40" cy="250" r="3.5" class="fig-dot" />
     <text x="56" y="254" class="fig-index">04</text>
-    <text x="78" y="254" class="fig-name">Dokime</text>
-    <text x="176" y="254" class="fig-layer">ASSURANCE</text>
-    <text x="78" y="272" class="fig-note">the result is verified</text>
-    <text x="486" y="242" class="fig-label">reads it back</text>
-    <line x1="588" y1="250" x2="470" y2="250" class="fig-link-read" marker-end="url(#run-arrow-read)" />
+    <text x="78" y="254" class="fig-name">Aether</text>
+    <text x="176" y="254" class="fig-layer">TRANSPORT</text>
+    <text x="78" y="272" class="fig-note">the record leaves the machine</text>
+    <line x1="470" y1="250" x2="588" y2="250" class="fig-link" marker-end="url(#run-arrow)" />
     <circle cx="40" cy="308" r="3.5" class="fig-dot" />
     <text x="56" y="312" class="fig-index">05</text>
-    <text x="78" y="312" class="fig-name">Kleis</text>
-    <text x="176" y="312" class="fig-layer">AUTHORIZATION</text>
-    <text x="78" y="330" class="fig-note">authority is presented</text>
-    <line x1="470" y1="308" x2="588" y2="308" class="fig-link" marker-end="url(#run-arrow)" />
+    <text x="78" y="312" class="fig-name">Dokime</text>
+    <text x="176" y="312" class="fig-layer">ASSURANCE</text>
+    <text x="78" y="330" class="fig-note">the result is verified</text>
+    <text x="486" y="300" class="fig-label">reads it back</text>
+    <line x1="588" y1="308" x2="470" y2="308" class="fig-link-read" marker-end="url(#run-arrow-read)" />
     <circle cx="40" cy="366" r="3.5" class="fig-dot" />
     <text x="56" y="370" class="fig-index">06</text>
-    <text x="78" y="370" class="fig-name">Telos</text>
-    <text x="176" y="370" class="fig-layer">TRANSPORT</text>
-    <text x="78" y="388" class="fig-note">a human takes over</text>
+    <text x="78" y="370" class="fig-name">Kleis</text>
+    <text x="176" y="370" class="fig-layer">SECURITY</text>
+    <text x="78" y="388" class="fig-note">authority is presented</text>
     <line x1="470" y1="366" x2="588" y2="366" class="fig-link" marker-end="url(#run-arrow)" />
     <circle cx="40" cy="424" r="3.5" class="fig-dot" />
     <text x="56" y="428" class="fig-index">07</text>
-    <text x="78" y="428" class="fig-name">Delta</text>
-    <text x="176" y="428" class="fig-layer">OPERATION</text>
-    <text x="78" y="446" class="fig-note">the run is read</text>
-    <line x1="588" y1="424" x2="470" y2="424" class="fig-link-read" marker-end="url(#run-arrow-read)" />
+    <text x="78" y="428" class="fig-name">Telos</text>
+    <text x="176" y="428" class="fig-layer">CONTINUITY</text>
+    <text x="78" y="446" class="fig-note">an active run continues elsewhere</text>
+    <line x1="470" y1="424" x2="588" y2="424" class="fig-link" marker-end="url(#run-arrow)" />
+    <circle cx="40" cy="482" r="3.5" class="fig-dot" />
+    <text x="56" y="486" class="fig-index">08</text>
+    <text x="78" y="486" class="fig-name">Delta</text>
+    <text x="176" y="486" class="fig-layer">OPERATION</text>
+    <text x="78" y="504" class="fig-note">the run is read</text>
+    <line x1="588" y1="482" x2="470" y2="482" class="fig-link-read" marker-end="url(#run-arrow-read)" />
   </svg>
-  <figcaption>A run passes through the layers that act, and each writes into the record layer. The assurance and operation layers read it back.</figcaption>
+  <figcaption>A run passes through the layers that act, and each writes into the record layer. Aether carries the record to the reader, and assurance and operation read it back.</figcaption>
 </figure>
 
 **Intent enters the system.** Everything starts with a request. **Kletos** is the execution fabric that carries that intent across software agents, physical hardware, and human operators. It keeps the original request bound to the resulting actions and outcomes, no matter how many boundaries it crosses.
 
 **The bounds kick in.** Before anything moves, **Krisis** enforces hard operating limits on actions, models, compute spend, and authority directly on the machine. If a run tries to step outside its bounds, Krisis either blocks it cold or holds it for human sign-off, and writes that judgment down.
 
-**The record is written.** This is where **Ktema**, our core record engine, does the heavy lifting. An audit stack built on log files and a search index answers these questions by scanning and joining, and that works until the volume grows: the index becomes one of the largest things you operate, and the oldest records, the ones an audit is most likely to ask about, are the most expensive to read. Ktema is built the other way around. The record is addressed by coordinate rather than indexed by term, so a run from two years ago is as cheap to inspect as one from two seconds ago, and working memory stays flat as the record grows. Flat here is the read and the working memory; the write path is a separate budget.
+**The record is written.** This is where **Ktema**, our core record engine, does the heavy lifting. An audit stack built on log files and a search index answers these questions by scanning and joining, and that works until the volume grows: the index becomes one of the largest things you operate, and the oldest records, the ones an audit is most likely to ask about, are the most expensive to read. Ktema is built the other way around. The record is addressed by coordinate rather than indexed by term, so a run from two years ago is as cheap to inspect as one from two seconds ago, and working memory stays flat as the record grows. Flat here is the read and the working memory; the write path is a separate budget. The record layer has two halves: Ktema keeps the record and **Aether** carries it across a physical link.
+
+**The record leaves the machine.** **Aether** is the transport layer of the record system. It moves Ktema records over a physical link, radio, serial, optical, or network, with the coordinate, framing, and payload intact. A host collects the same record at the same address, so a reader does not need the device to stay connected or the cable to stay attached.
 
 **The result is checked.** Software logs can lie, and sensors can glitch. **Dokime** checks whether the outcome actually happened. Real hardware runs across degraded media and injected faults, and an independent reader recomputes the record's hash and checks the signature at its address, so the evidence is verified without trusting the machine that produced it.
 
 **Authority is anchored in the physical world.** Software tokens are easy to copy or spoof. **Kleis** is the physical gate into the record: the hardware key a holder presents at the machine, the cryptographic seal that renders a forged copy worthless, and the machine's own account of which key was present, and when.
 
-**A human takes the wheel.** Autonomous systems do not always fail cleanly; sometimes an operator needs to intervene mid-flight. **Telos** lets a person step into an active run, take control in real time, and hand state across machines without dropping context.
+**A human takes the wheel.** Autonomous systems do not always fail cleanly; sometimes an operator needs to intervene mid-flight. **Telos** is the execution continuity layer: it encapsulates an active run and continues it on another machine at the same record, with its context, bounds, and history intact.
 
 **The run is read.** **Delta** is the operational cockpit on top of the stack. Instead of grepping through raw text files, an operator replays a run visually, diffs it against a previous baseline, and sees every policy decision next to the action it governed.
 
-By the time the run finishes, you are not hoping the logs survived. You have one address that answers all seven questions, backed by a check anyone can run from the bytes alone.
+By the time the run finishes, you are not hoping the logs survived. You have one address that answers all seven questions, backed by a check anyone can run from the bytes alone, and the record can travel over Aether without losing that address.
 
 ## What one address prints
 
@@ -219,6 +230,8 @@ $ ktema-audit spindle.img 0000683u22nr1kv85l1la27387o61y0u84bh2j75th1qy4mi1mv8gb
           the contract binds OP-17 to 4e0509b8, which is the signing key
 ```
 
+The same bytes cross an Aether link when the reader sits on another machine; the address and the audit output stay the same.
+
 This is one run from one plant. The same address form holds for a robot, a release, or a dose: the fields change, the questions do not.
 
 Read the block against the seven questions.
@@ -245,6 +258,6 @@ This blog is where we unpack the engineering decisions behind those public recor
 
 ## The takeaway
 
-Ktema Systems exists to make autonomous work answerable. We record what actually ran, bind it to what was asked, enforce what was allowed, and give you a way to independently prove the result.
+Ktema Systems exists to make autonomous work answerable. We record what actually ran, carry it across the link at the same address, bind it to what was asked, enforce what was allowed, and give you a way to independently prove the result.
 
 That is the whole company. The rest of the stack is what it takes to keep that promise when things get messy in the real world.

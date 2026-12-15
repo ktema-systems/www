@@ -24,13 +24,14 @@ const {
   openProducts = false,
 } = Astro.props;
 
-// The stack's shape, as the panel draws it: three columns that carry the stack, and the
-// parts that wait under two of them. The panel is the only menu; a second hover list
+// The stack's shape, as the panel draws it: the top-level products, with the parts
+// carried beneath Ktema and Kletos. The panel is the only menu; a second hover list
 // beside it would say the same thing twice and open on the same pointer.
 const COLUMNS = [
-  { root: '/ktema', children: [] },
+  { root: '/ktema', children: ['/aether'] },
   { root: '/kletos', children: ['/delta', '/telos'] },
-  { root: '/krisis', children: ['/kleis'] },
+  { root: '/krisis', children: [] },
+  { root: '/kleis', children: [] },
   { root: '/dokime', children: [] },
 ] as const;
 

@@ -881,12 +881,12 @@ body:has([data-hero-cta]) .masthead:not(.is-cta-past) .masthead__cta {
   }
 }
 
-/* The panel carries the stack's own shape: Ktema down the first column, Kletos with Delta
-   and Telos under it in the second, and Krisis above Kleis in the third. The nav shows
-   the same structure as the Stack band without a second drawing of it. */
-/* The first level sits together in the middle of the panel: three names with air between
-   them, not three columns stretched to the page edges. The parts that expand under a name
-   hang below it, so the distance between names never changes as the panel grows. */
+/* The panel carries the stack's own shape: Ktema with Aether under it, Kletos with Delta
+   and Telos under it, and Krisis, Kleis, and Dokime as peers. The nav shows the same
+   structure as the Stack band without a second drawing of it. */
+/* The first level sits together in the middle of the panel: the top-level products with
+   air between them, not columns stretched to the page edges. The parts that expand under
+   a name hang below it, so the distance between names never changes as the panel grows. */
 .product-menu__inner {
   display: flex;
   justify-content: center;
