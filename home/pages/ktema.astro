@@ -29,10 +29,10 @@ const productNav: readonly NavItem[] = [
   openProducts
 >
   <Hero
-    title="A record you can find again, on any machine."
-    subline="The storage engine for operational records, from a small device to a server."
-    lede="Ktema computes a record's address from what the record says. Finding it later needs no index, no database, and no help from the machine that wrote it."
-    body="Built for environments that need fast multi-condition lookup, tamper-evident history, and consistent records from small devices to server workloads."
+    title="A record you can find again, on any machine, from silicon to server."
+    subline="The record engine for low-power devices and the hosts that collect their history."
+    lede="Ktema computes a record's address from what the record says. The engine writes and queries operational records directly from silicon, and the same address holds across different architectures and on a host. A reader computes the address from the record itself; the writer need not be present."
+    body="Deterministic, low-power coordinate lookups at the edge. One consistent history when those records reach a larger system. Multi-dimensional queries over stored coordinates, tamper-evident history, and one record contract from the smallest target to the server."
   >
     <AddressFigure slot="figure" />
   </Hero>
@@ -40,14 +40,14 @@ const productNav: readonly NavItem[] = [
   <Section
     id="why"
     label="Why"
-    title="Conventional storage stacks split records and add index tax."
-    lede="Databases, event logs, and embedded filesystems force trade-offs between hardware footprint, write speed, and multi-axis queries."
+    title="Conventional storage stacks split records and add an index tax."
+    lede="Databases, event logs, and embedded filesystems force a trade-off between hardware footprint, write speed, and multi-axis query depth. Ktema removes that trade-off with one coordinate contract from silicon to host."
     wide
   >
     <div class="cards cards--3">
       <div class="card">
         <span class="card__value">Index and stack overhead</span>
-        <p>Maintaining indexes and heavy database layers increases hardware cost and slows down constrained or high-frequency workloads.</p>
+        <p>Maintaining indexes and heavy database layers increases hardware cost and slows constrained or high-frequency workloads.</p>
       </div>
       <div class="card">
         <span class="card__value">Fragmented records</span>
@@ -63,29 +63,41 @@ const productNav: readonly NavItem[] = [
   <Section
     id="what"
     label="What it does"
-    title="What Ktema provides as a storage engine."
-    lede="A single coordinate-addressed storage model for predictable writes, direct queries, and verifiable records."
+    title="What Ktema is, and where it runs."
+    lede="A record engine with a direct address and a bounded working set, running the same format from silicon to host."
   >
     <dl class="spec">
-      <dt>Coordinate-addressed storage</dt>
+      <dt>Coordinate-addressed record model</dt>
       <dd>
-        Places facts, intent, and context by coordinate so readers locate records directly without secondary indexes or table scans.
+        Stores immutable operational records, from readings and inspection results to agent state, as facts, intent, and context under one coordinate-addressed format.
       </dd>
-      <dt>Multi-dimensional queries</dt>
+      <dt>Direct multi-dimensional queries</dt>
       <dd>
-        Queries across time, origin, and operational dimensions in one pass without building separate index structures or ETL steps.
+        Answers questions across time, origin, and operational fields in one pass from the stored records, with no separate index structure or ETL step to maintain.
+      </dd>
+      <dt>Runs directly on silicon</dt>
+      <dd>
+        On a bare-metal part, Ktema reads and writes a flash region through a channel and answers from the same bytes. The record and the query are identical at every scale.
+      </dd>
+      <dt>Deterministic at low power</dt>
+      <dd>
+        Working memory is bounded independently of the record count. A boot answers from the record itself. The footprint fits a microcontroller and stays stable as the history grows.
+      </dd>
+      <dt>One address across silicon and host</dt>
+      <dd>
+        A record written on one architecture is read at the same address on another architecture and on a host.
+      </dd>
+      <dt>Scale follows the platform</dt>
+      <dd>
+        On a host, the same format and record contract use the platform's memory and storage to serve larger volumes. The edge defines the contract; the host extends it.
       </dd>
       <dt>Tamper-evident record integrity</dt>
       <dd>
-        Binds records to their coordinates and history so changes or gaps remain visible for audits and incident review.
+        Binds records to their coordinates and history so changes and gaps stay visible for audits and incident review. An independent reader can recompute the address and value from the same bytes.
       </dd>
       <dt>Audit trail and provenance readiness</dt>
       <dd>
         Keeps structured, traceable records that support vulnerability reporting, lifecycle logging duties, and provenance audits across deployments.
-      </dd>
-      <dt>Fits small devices and servers</dt>
-      <dd>
-        Runs on compact hardware where a conventional database does not fit, as well as on host environments with the same record contract.
       </dd>
       <dt>Works alongside existing stores</dt>
       <dd>
@@ -99,8 +111,8 @@ const productNav: readonly NavItem[] = [
   <Product href={buildHref} />
   <Contact
     title="Evaluate Ktema on your workload"
-    lede="Test coordinate-addressed storage across constrained hardware and host environments."
-    body="Share your target hardware, data volume, and query or compliance requirements, and we will provide a matched evaluation build and live check."
+    lede="Test one record contract across constrained hardware and host environments."
+    body="Share your target hardware, data volume, and query or compliance requirements. We will provide a matched evaluation build and live check."
     action={{ label: 'See the release space', href: buildHref }}
   />
 </Base>
