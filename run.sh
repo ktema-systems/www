@@ -12,6 +12,10 @@
 # shown as itself. The Corpus app is Delta's first customer: Ktema Systems' own records, served.
 # Both are up, so a reader can compare what the application is with what it does for a customer.
 #
+# `--sync` runs the corpus chain in one command: it exports and records the corpus from the ktema
+# checkout, takes that export into both renderings, and builds the hub. `--sync --deploy` goes
+# one step further and publishes the export it just recorded.
+#
 # `--deploy` is the same pipeline against the web: it takes the corpus hub's export, builds both
 # renderings, and publishes them to their Cloudflare Pages projects. Nothing else changes, so
 # what a person looks at locally is what a deploy sends.
@@ -23,6 +27,8 @@
 #
 # Environment, all optional:
 #   NODE          the interpreter to run the servers with, chosen automatically when unset
+#   KTEMA_DIR     the ktema checkout --sync exports and records from (../ktema)
+#   GH_TOKEN      the token record.mjs deposits with; when unset, --sync asks `gh auth token`
 #   HOME_PORT     the homepage's port
 #   CENTER_PORT   the corpus hub's port
 #   DEMO_PORT     the delta demo's port
@@ -44,6 +50,7 @@ DEMO_PORT=${DEMO_PORT:-5276}
 VIEW_PORT=${VIEW_PORT:-5277}
 BLOG_PORT=${BLOG_PORT:-4323}
 DELTA_DIR=${DELTA_DIR:-../kletos/apps/delta}
+KTEMA_DIR=${KTEMA_DIR:-../ktema}
 
 say() { printf 'run: %s\n' "$*"; }
 die() { printf 'run: %s\n' "$*" >&2; exit 1; }
@@ -55,19 +62,26 @@ run.sh: every surface this repository publishes, here or on the web.
   ./run.sh                     serve the homepage, the corpus hub, the blog, the demo and the corpus
   ./run.sh --home              serve the homepage alone, and nothing else
   ./run.sh --blog              serve the blog alone, and nothing else
+  ./run.sh --sync              export and record the corpus from ktema, take it here, and build the hub
   ./run.sh --deploy            take the published corpus, build both renderings, and publish them
+  ./run.sh --sync --deploy     sync from ktema and publish the export just recorded in one run
   ./run.sh --rebuild           rebuild the cockpits before serving them
   ./run.sh --board NAME        serve that board instead of the exhibition, through the cockpit's launcher
   ./run.sh --brand NAME        the name the board's cockpit goes by
   ./run.sh --help              this text
 
 --delta and --web belong to the cockpit's own launcher, and this one points there.
-Ports: HOME_PORT (4321), CENTER_PORT (4322), DEMO_PORT (5276), VIEW_PORT (5277),
-BLOG_PORT (4323).
-NODE names the interpreter to run the servers with. DELTA_DIR names another cockpit
-checkout, DELTA_URL a cockpit this host is not serving. CORPUS_URL names the export both
-a local run and a deploy take, and CORPUS_SOURCE an export beside this checkout that
-overrides it.
+
+Environment, all optional:
+  NODE           the interpreter to run the servers with, chosen automatically when unset
+  KTEMA_DIR      the ktema checkout --sync exports and records from (default ../ktema)
+  GH_TOKEN       the token record.mjs deposits with; when unset, --sync asks `gh auth token`
+  CORPUS_SOURCE  an export beside this checkout, which overrides CORPUS_URL
+  CORPUS_URL     the published export, which is what a local run and a deploy both take
+  DELTA_DIR      a cockpit checkout, relative to this repository (../kletos/apps/delta)
+  DELTA_URL      a cockpit this host is not serving; none is started here
+  HOME_PORT (4321), CENTER_PORT (4322), DEMO_PORT (5276), VIEW_PORT (5277),
+  BLOG_PORT (4323) name the ports a local run serves on.
 
 A run stops every process on a port it needs, clears the Astro dev state, and then
 starts: a server an earlier run left is never the one served.
@@ -76,6 +90,7 @@ USAGE
 
 rebuild=0
 deploy=0
+sync=0
 home_only=0
 blog_only=0
 board=
@@ -84,6 +99,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --rebuild) rebuild=1 ;;
     --deploy) deploy=1 ;;
+    --sync) sync=1 ;;
     --home) home_only=1 ;;
     --blog) blog_only=1 ;;
     # The viewer is what this launcher already serves, and the board is how another one is drawn here. Naming the
@@ -115,13 +131,19 @@ if [ "$home_only" -eq 1 ] && [ "$blog_only" -eq 1 ]; then
 fi
 if [ "$home_only" -eq 1 ]; then
   [ "$deploy" -eq 0 ] || die '--home serves the homepage; --deploy is its own run'
+  [ "$sync" -eq 0 ] || die '--home serves the homepage; --sync is its own run'
   [ -z "$board" ] || die '--home serves the homepage; --board needs the cockpit at its side'
   [ -z "$brand" ] || die '--home serves the homepage; --brand names the cockpit'
 fi
 if [ "$blog_only" -eq 1 ]; then
   [ "$deploy" -eq 0 ] || die '--blog serves the blog; --deploy is its own run'
+  [ "$sync" -eq 0 ] || die '--blog serves the blog; --sync is its own run'
   [ -z "$board" ] || die '--blog serves the blog; --board needs the cockpit at its side'
   [ -z "$brand" ] || die '--blog serves the blog; --brand names the cockpit'
+fi
+if [ "$sync" -eq 1 ]; then
+  [ -z "$board" ] || die '--sync syncs the corpus itself; a board is what a local run draws with --board'
+  [ -z "$brand" ] || die '--sync syncs the corpus itself; --brand names a viewer a local run starts'
 fi
 
 # Astro refuses to start below the Node floor this package declares, and an unchecked run
@@ -169,6 +191,52 @@ astro=$ROOT/node_modules/.bin/astro
 
 # The corpus this repository publishes to. A deploy takes it by name rather than asking for one.
 published=${CORPUS_URL:-https://raw.githubusercontent.com/ktema-systems/corpus-board/main/export}
+
+# The sync runs the whole chain in the producer's checkout: export the volume, record it in the
+# hub, take that export into both renderings here, then build the hub. It is answered here rather
+# than at the bottom of the file so that a sync never binds a port or starts a viewer it would
+# leave running. With --deploy the publish path takes the same export instead of building twice.
+if [ "$sync" -eq 1 ]; then
+  [ -d "$KTEMA_DIR" ] || die "no ktema checkout at $KTEMA_DIR: set KTEMA_DIR to the ktema repository"
+  [ -f "$KTEMA_DIR/corpus/assembly/export.sh" ] ||
+    die "$KTEMA_DIR/corpus/assembly/export.sh is missing: $KTEMA_DIR is not a ktema checkout"
+  [ -f "$KTEMA_DIR/corpus/assembly/record.mjs" ] ||
+    die "$KTEMA_DIR/corpus/assembly/record.mjs is missing: $KTEMA_DIR is not a ktema checkout"
+
+  if [ -z "${GH_TOKEN:-}" ]; then
+    command -v gh >/dev/null 2>&1 || die "GH_TOKEN is unset and gh is not installed: install gh, or set GH_TOKEN"
+    GH_TOKEN=$(gh auth token 2>/dev/null) || die "GH_TOKEN is unset and 'gh auth token' failed: run gh auth login, or set GH_TOKEN"
+    [ -n "$GH_TOKEN" ] || die "GH_TOKEN is unset and 'gh auth token' printed nothing: run gh auth login, or set GH_TOKEN"
+  fi
+  export GH_TOKEN
+
+  say "exporting the corpus in $KTEMA_DIR"
+  (cd "$KTEMA_DIR" && ./corpus/assembly/export.sh) || die "the corpus did not export"
+
+  say "recording the corpus in the hub"
+  (cd "$KTEMA_DIR" && node corpus/assembly/record.mjs) || die "the corpus did not record"
+
+  say "taking the corpus from $KTEMA_DIR/.build/corpus/export"
+  CORPUS_SOURCE="$KTEMA_DIR/.build/corpus/export" node tools/demo.mjs take ||
+    die 'the corpus could not be taken into both renderings'
+
+  if [ "$deploy" -eq 0 ]; then
+    say "building the hub"
+    npm run build:demo || die "the hub did not build"
+  fi
+
+  digest=$(node -e 'const fs=require("node:fs");const d=JSON.parse(fs.readFileSync(process.argv[1],"utf8")).digest ?? "";process.stdout.write(String(d))' "$KTEMA_DIR/.build/corpus/export/corpus.json") ||
+    die "could not read the digest from $KTEMA_DIR/.build/corpus/export/corpus.json"
+  [ -n "$digest" ] || die "the export states no digest: $KTEMA_DIR/.build/corpus/export/corpus.json"
+  say "corpus digest $digest"
+  say "synced the corpus from $KTEMA_DIR"
+
+  if [ "$deploy" -eq 1 ]; then
+    say "publishing the corpus from $KTEMA_DIR/.build/corpus/export"
+    CORPUS_SOURCE="$KTEMA_DIR/.build/corpus/export" exec node tools/demo.mjs publish
+  fi
+  exit 0
+fi
 
 # The deploy is the same pipeline as a local run, stopping at the publish instead of a server. It is answered here rather
 # than at the bottom of the file so that a deploy never binds a port or starts a viewer it would leave running.
