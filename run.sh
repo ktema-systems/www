@@ -197,6 +197,10 @@ fi
 [ -n "$node_bin" ] || die "no node at or above $node_floor was found: install one, or set NODE to its path"
 PATH=$(dirname "$node_bin"):$PATH
 export PATH
+# The update check writes .astro/settings.json at startup; the dev watcher reads that write
+# as a config change and restarts in place, which can leave the content layer unloaded.
+ASTRO_DISABLE_UPDATE_CHECK=true
+export ASTRO_DISABLE_UPDATE_CHECK
 say "node $("$node_bin" -v) at $node_bin"
 
 astro=$ROOT/node_modules/.bin/astro
@@ -369,6 +373,7 @@ if [ "$home_only" -eq 1 ]; then
   say "the homepage is on http://localhost:$HOME_PORT"
   "$astro" dev --port "$HOME_PORT" &
   pids="$pids $!"
+  wait_for "http://localhost:$HOME_PORT/"
 
   cat <<SUMMARY
 
@@ -390,6 +395,7 @@ if [ "$blog_only" -eq 1 ]; then
   say "the blog is on http://localhost:$BLOG_PORT"
   "$astro" dev --root blog --port "$BLOG_PORT" &
   pids="$pids $!"
+  wait_for "http://localhost:$BLOG_PORT/"
 
   cat <<SUMMARY
 
@@ -468,14 +474,17 @@ take_port "$HOME_PORT" HOME_PORT
 astro_lock
 "$astro" dev --port "$HOME_PORT" &
 pids="$pids $!"
+wait_for "http://localhost:$HOME_PORT/"
 
 take_port "$CENTER_PORT" CENTER_PORT
 PUBLIC_DELTA_URL="http://localhost:$VIEW_PORT/" "$astro" dev --root demo --port "$CENTER_PORT" &
 pids="$pids $!"
+wait_for "http://localhost:$CENTER_PORT/"
 
 take_port "$BLOG_PORT" BLOG_PORT
 "$astro" dev --root blog --port "$BLOG_PORT" &
 pids="$pids $!"
+wait_for "http://localhost:$BLOG_PORT/"
 
 cat <<SUMMARY
 
