@@ -14,8 +14,8 @@
 # Both are up, so a reader can compare what the application is with what it does for a customer.
 #
 # The deploy boundary: a plain run and `--sync` stay local. They never commit to corpus-board and
-# never publish to Cloudflare Pages. Only `--deploy` records the corpus and publishes; `--sync
-# --deploy` is the same as `--deploy`.
+# never publish to Cloudflare Pages. Only `--deploy` records the corpus and publishes every
+# surface; `--sync --deploy` is the same as `--deploy`.
 #
 # A plain run does the local corpus work when a ktema checkout is present at KTEMA_DIR (default
 # ../ktema): it exports the corpus, takes that export into both renderings, builds the hub, and
@@ -25,11 +25,13 @@
 # `--sync` stops after the local corpus work: export from ktema, take, build, and exit. It starts
 # no servers.
 #
-# `--deploy` is the public path. With a ktema checkout it exports the corpus, records it in
-# corpus-board with corpus/assembly/record.mjs (needing GH_TOKEN, or `gh auth token`), and
-# publishes both renderings from that export to their Cloudflare Pages projects. Without a ktema
-# checkout it publishes from CORPUS_SOURCE, CORPUS_URL, or the published export. It binds no port
-# and starts no server.
+# `--deploy` is the full release. From whatever state this checkout is in, it exports the corpus
+# when a ktema checkout is present (or takes the named published export), takes it into both
+# renderings, records it in corpus-board, rebuilds and checks all four sites, and publishes them
+# to their Cloudflare Pages projects: the homepage, the blog, the corpus hub, and the viewer.
+# With a ktema checkout the record step needs GH_TOKEN, or `gh auth token`; publishing needs a
+# Wrangler login or CLOUDFLARE_API_TOKEN. Without a ktema checkout it takes CORPUS_SOURCE,
+# CORPUS_URL, or the published export. It binds no port and starts no server.
 #
 # The builds are the cockpit's dist-demo, because that is the build the hub names in its links;
 # --rebuild rebuilds them first, and a checkout without one is built on the first run.
@@ -72,8 +74,8 @@ run.sh: every surface this repository publishes, here or on the web.
 
   ./run.sh                     sync the corpus locally from ktema (export, take, build) and serve the local surfaces; no deploy
   ./run.sh --sync              sync the corpus locally only (export, take, build), no servers, no deploy
-  ./run.sh --deploy            export and record the corpus on corpus-board, build both renderings, publish to Cloudflare Pages
-  ./run.sh --sync --deploy     sync locally and deploy in one run
+  ./run.sh --deploy            export, record and publish every surface: homepage, blog, hub and viewer
+  ./run.sh --sync --deploy     the same as --deploy
   ./run.sh --home / --blog     serve one surface only
   ./run.sh --rebuild           rebuild the cockpits before serving
   ./run.sh --board NAME        serve that board instead of the exhibition, through the cockpit's launcher
@@ -83,7 +85,8 @@ run.sh: every surface this repository publishes, here or on the web.
 --delta and --web belong to the cockpit's own launcher, and this one points there.
 
 The deploy boundary: a plain run and --sync never commit to corpus-board and never publish to
-Cloudflare Pages. Only --deploy (alone or with --sync) records the corpus and publishes.
+Cloudflare Pages. Only --deploy (alone or with --sync) records the corpus and publishes all four
+sites.
 
 Environment, all optional:
   NODE           the interpreter to run the servers with, chosen automatically when unset
@@ -93,6 +96,9 @@ Environment, all optional:
   CORPUS_URL     the published export used when no ktema checkout or CORPUS_SOURCE is present
   DELTA_DIR      a cockpit checkout, relative to this repository (../kletos/apps/delta)
   DELTA_URL      a cockpit this host is not serving; none is started here
+  HOME_PAGES_PROJECT (ktema-www), BLOG_PAGES_PROJECT (ktema-blog),
+  CENTER_PAGES_PROJECT (ktema-corpus-hub), DELTA_PAGES_PROJECT (ktema-corpus-viewer)
+  name the Cloudflare Pages projects --deploy uploads to
   HOME_PORT (4321), CENTER_PORT (4322), DEMO_PORT (5276), VIEW_PORT (5277),
   BLOG_PORT (4323) name the ports a local run serves on.
 
@@ -253,25 +259,97 @@ record_corpus() {
   (cd "$KTEMA_DIR" && node corpus/assembly/record.mjs) || die "the corpus did not record"
 }
 
-# --deploy is the only mode that records to corpus-board and publishes. With a ktema checkout it
-# exports and records first; without one, it keeps the existing published path. Answered here
-# rather than at the bottom of the file so a deploy never binds a port or starts a server.
-# --sync --deploy lands here too, so the two flags do the deploy once.
-if [ "$deploy" -eq 1 ]; then
-  [ -z "$board" ] || die '--deploy publishes the corpus itself; a board is what a local run draws with --board'
-  [ -z "$brand" ] || die '--deploy publishes the corpus itself; --brand names a viewer a local run starts'
+# --deploy is the only mode that records to corpus-board and publishes. It rebuilds and checks
+# every surface before the first upload, so a failure stops the run before a deployment goes out.
+# Answered here rather than at the bottom of the file so a deploy never binds a port or starts a
+# server. --sync --deploy lands here too, so the two flags do the deploy once.
+deploy_all() {
+  [ -z "$board" ] || die '--deploy publishes every surface; a board is what a local run draws with --board'
+  [ -z "$brand" ] || die '--deploy publishes every surface; --brand names a viewer a local run starts'
+  [ -d "$DELTA_DIR" ] || die "no cockpit at $DELTA_DIR: set DELTA_DIR to a cockpit checkout"
+  [ -f "$DELTA_DIR/package.json" ] || die "no package.json at $DELTA_DIR: set DELTA_DIR to a cockpit checkout"
+  [ -x "$DELTA_DIR/node_modules/.bin/vite" ] || die "the cockpit at $DELTA_DIR is not installed: run npm install there"
+
+  if [ "$ktema" -eq 1 ]; then
+    [ -f "$KTEMA_DIR/corpus/assembly/record.mjs" ] ||
+      die "$KTEMA_DIR/corpus/assembly/record.mjs is missing: $KTEMA_DIR is not a ktema checkout"
+    if [ -z "${GH_TOKEN:-}" ]; then
+      command -v gh >/dev/null 2>&1 || die "GH_TOKEN is unset and gh is not installed: install gh, or set GH_TOKEN"
+      GH_TOKEN=$(gh auth token 2>/dev/null) || die "GH_TOKEN is unset and 'gh auth token' failed: run gh auth login, or set GH_TOKEN"
+      [ -n "$GH_TOKEN" ] || die "GH_TOKEN is unset and 'gh auth token' printed nothing: run gh auth login, or set GH_TOKEN"
+      export GH_TOKEN
+    fi
+  fi
+
+  npx --yes wrangler@4 whoami >/dev/null 2>&1 ||
+    die 'Wrangler is not logged in: run `npx wrangler@4 login`, or set CLOUDFLARE_API_TOKEN'
+
   if [ "$ktema" -eq 1 ]; then
     say "exporting the corpus in $KTEMA_DIR"
     (cd "$KTEMA_DIR" && ./corpus/assembly/export.sh) || die "the corpus did not export"
-    record_corpus
-    say "publishing the corpus from $KTEMA_DIR/.build/corpus/export"
-    CORPUS_SOURCE="$KTEMA_DIR/.build/corpus/export" exec node tools/demo.mjs publish
+    CORPUS_SOURCE="$KTEMA_DIR/.build/corpus/export"
+    export CORPUS_SOURCE
+    unset CORPUS_URL
   else
-    say "taking the corpus from ${CORPUS_SOURCE:-$published} and publishing both renderings"
-    CORPUS_URL="${CORPUS_SOURCE:-$published}"
+    CORPUS_URL="${CORPUS_SOURCE:-${CORPUS_URL:-$published}}"
     export CORPUS_URL
-    exec node tools/demo.mjs publish
+    say "taking the corpus from $CORPUS_URL"
   fi
+
+  rm -rf dist blog-dist demo-dist
+
+  say "taking the corpus"
+  node tools/demo.mjs take || die "the corpus could not be taken"
+
+  say "testing the shared packages"
+  npm run test:packages || die "the packages tests failed"
+
+  say "checking and building the homepage"
+  "$astro" check || die "the homepage check failed"
+  npm run build || die "the homepage did not build"
+  for file in dist/index.html dist/llms.txt dist/index.md; do
+    [ -s "$file" ] || die "the homepage build has no $file"
+  done
+
+  say "checking and building the blog"
+  npm run check:blog || die "the blog check or build failed"
+  for file in blog-dist/index.html blog-dist/llms.txt; do
+    [ -s "$file" ] || die "the blog build has no $file"
+  done
+  posts=$(find blog-dist -mindepth 2 -name index.md | wc -l | tr -d ' ')
+  [ "$posts" -gt 0 ] || die "the blog build has no post markdown"
+
+  say "checking and building the hub"
+  "$astro" check --root demo || die "the hub check failed"
+  npm run corpus:check || die "the hub is not the corpus"
+  npm run build:demo || die "the hub did not build"
+  for file in demo-dist/index.html demo-dist/llms.txt demo-dist/index.md demo-dist/pages.json; do
+    [ -s "$file" ] || die "the hub build has no $file"
+  done
+  npm run test:demo || die "the hub build tests failed"
+
+  if [ "$ktema" -eq 1 ]; then
+    record_corpus
+  fi
+
+  say "publishing the corpus hub and the viewer"
+  node tools/demo.mjs publish || die "the hub or the viewer did not publish"
+
+  home_project=${HOME_PAGES_PROJECT:-ktema-www}
+  blog_project=${BLOG_PAGES_PROJECT:-ktema-blog}
+  say "uploading dist to Cloudflare Pages ($home_project)"
+  npx --yes wrangler@4 pages deploy dist --project-name="$home_project" --commit-dirty=true ||
+    die "the homepage did not publish"
+  say "uploading blog-dist to Cloudflare Pages ($blog_project)"
+  npx --yes wrangler@4 pages deploy blog-dist --project-name="$blog_project" --commit-dirty=true ||
+    die "the blog did not publish"
+
+  say "published the homepage, blog, corpus hub and viewer"
+}
+
+if [ "$deploy" -eq 1 ]; then
+  deploy_all
+  exit 0
 fi
 
 # --sync is local-only: export, take, build, then exit. No record.mjs, no publish, no servers.
