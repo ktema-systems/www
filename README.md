@@ -42,7 +42,9 @@ list, documents, and boards from that snapshot and this repository's documents u
 The committed files are the bytes every build reads, locally and in CI, so a preview and the
 deployed site are the same. A change to the documents under `demo/src/posts` needs no corpus sync
 and never runs a daemon. `npm run corpus:check` verifies the snapshot's digest and that the viewer's
-generated files match it.
+generated files match it. While the hub dev server runs, its Astro integration watches the sibling
+ktema corpus declarations and volume (`KTEMA_DIR`), and re-exports and takes them into the snapshot
+when they change.
 
 Nothing here checks out a product repository on a CI run, and there is no central corpus
 repository: `ktema` pushes its own corpus, and this repository pushes its own snapshot and build.

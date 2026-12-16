@@ -2,7 +2,7 @@
 //
 //   npm run corpus:sync    run the ktema export, copy it into the site snapshot, regenerate the viewer
 //   npm run corpus:check   verify the committed snapshot and the viewer against it
-//   npm run viewer         build Corpus Space from the committed snapshot
+//   npm run viewer:build   build Corpus Space from the committed snapshot
 //   npm run corpus:publish build and publish the hub and the viewer to their Pages projects
 //   npm run demo           the hub beside the viewer, both started and stopped together
 //
@@ -13,8 +13,8 @@
 // Environment, all optional:
 //   KTEMA_DIR       the ktema checkout for a sync (default ../ktema)
 //   CORPUS_SOURCE   an export directory beside this checkout, instead of running ktema's export
-//   CENTER_PORT     the hub's port on this host (4321)
-//   DELTA_PORT      the viewer's port on this host (5276)
+//   CENTER_PORT     the hub's port on this host (4322)
+//   VIEW_PORT       the viewer's port on this host (5277)
 //   CENTER_PAGES_PROJECT, DELTA_PAGES_PROJECT  the Pages projects the publish targets
 
 import { spawn, spawnSync } from 'node:child_process';
@@ -73,9 +73,9 @@ async function answered(url, tries = 40) {
 }
 
 async function run() {
-  const centerPort = process.env.CENTER_PORT ?? '4321';
-  const deltaPort = process.env.DELTA_PORT ?? '5276';
-  const deltaDir = VIEWER;
+  const centerPort = process.env.CENTER_PORT ?? '4322';
+  const viewerPort = process.env.VIEW_PORT ?? process.env.DELTA_PORT ?? '5277';
+  const viewerDir = VIEWER;
 
   const astro = join(ROOT, 'node_modules/.bin/astro');
   if (!existsSync(astro)) fail('the hub is not installed here: run npm install');
@@ -86,16 +86,16 @@ async function run() {
   let cockpit = null;
 
   if (!deltaUrl) {
-    const vite = join(deltaDir, 'node_modules/.bin/vite');
+    const vite = join(viewerDir, 'node_modules/.bin/vite');
     if (!existsSync(vite)) fail(`the viewer is not installed here: run (cd corpus && npm install)`);
-    deltaUrl = `http://localhost:${deltaPort}`;
+    deltaUrl = `http://localhost:${viewerPort}`;
 
     viewerBuild();
 
     say(`the viewer on ${deltaUrl}`);
-    cockpit = spawn(vite, ['preview', '--port', deltaPort], {
-      cwd: deltaDir,
-      env: { ...process.env, DELTA_DEMO: '1' },
+    cockpit = spawn(vite, ['preview', '--port', viewerPort], {
+      cwd: viewerDir,
+      env: process.env,
       stdio: 'inherit',
     });
     cockpit.on('error', (error) => fail(`the viewer did not start: ${error.message}`));
@@ -106,7 +106,7 @@ async function run() {
 
   const center = spawn(astro, ['dev', '--root', 'demo', '--port', centerPort, '--force'], {
     cwd: ROOT,
-    env: { ...process.env, PUBLIC_DELTA_URL: `${deltaUrl}/` },
+    env: { ...process.env, PUBLIC_DELTA_URL: `${deltaUrl}/`, PUBLIC_CENTER_URL: `${deltaUrl}/`, CORPUS_SYNCED: '1' },
     stdio: 'inherit',
   });
   center.on('error', (error) => fail(`the hub did not start: ${error.message}`));
@@ -285,7 +285,7 @@ function show() {
   flow();
   if (!existsSync(join(ROOT, 'demo-dist', 'index.html'))) fail('demo-dist/index.html is missing');
 
-  const port = process.env.CENTER_PORT ?? '4321';
+  const port = process.env.CENTER_PORT ?? '4322';
   say(`serving http://localhost:${port}/ (Control-C stops it)`);
   const served = spawn('npm', ['run', 'preview:demo', '--', '--port', port], { cwd: ROOT, stdio: 'inherit' });
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => served.kill(signal));

@@ -312,7 +312,7 @@ say 'building the viewer'
 npm run viewer:build || die 'the viewer did not build'
 
 take_port "$VIEW_PORT" VIEW_PORT
-(cd corpus && DELTA_DEMO=1 exec ./node_modules/.bin/vite preview --port "$VIEW_PORT" --strictPort) &
+(cd corpus && exec ./node_modules/.bin/vite preview --port "$VIEW_PORT" --strictPort) &
 pids="$pids $!"
 wait_for "http://localhost:$VIEW_PORT/"
 
@@ -323,7 +323,8 @@ pids="$pids $!"
 wait_for "http://localhost:$HOME_PORT/"
 
 take_port "$CENTER_PORT" CENTER_PORT
-PUBLIC_DELTA_URL="http://localhost:$VIEW_PORT/" "$astro" dev --root demo --port "$CENTER_PORT" &
+PUBLIC_DELTA_URL="http://localhost:$VIEW_PORT/" PUBLIC_CENTER_URL="http://localhost:$VIEW_PORT/" CORPUS_SYNCED=1 \
+  "$astro" dev --root demo --port "$CENTER_PORT" &
 pids="$pids $!"
 wait_for "http://localhost:$CENTER_PORT/"
 
