@@ -34,6 +34,13 @@ the homepage, blog, and corpus hub. A push to main, a manual dispatch, or a
 `repository_dispatch` of type `corpus` publishes the verified build trees to the
 `ktema-www`, `ktema-blog`, and `ktema-corpus-hub` Cloudflare Pages projects.
 
+This repository is private, so the workflow may not run. `./run.sh --deploy` runs the
+same verification and publish steps from a local checkout: it takes the published
+export (resolving corpus-board main at its commit unless `CORPUS_URL` names one), runs
+the package and demo tests, checks and builds the homepage, blog, and corpus hub, then
+uploads the same three build trees to the same Cloudflare Pages projects. It records
+nothing in corpus-board and starts no server.
+
 ## Layout
 
 | path | what |
