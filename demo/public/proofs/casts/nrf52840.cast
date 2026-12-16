@@ -1,0 +1,8 @@
+{"version":2,"width":120,"height":30,"timestamp":1797382531,"idle_time_limit":1.0,"command":"verify/nrf52/check.sh","env":{"SHELL":"/bin/bash"},"theme":{"fg":"#f2f2f2","bg":"#1e2030","palette":"#444973:#ff757f:#4ed6be:#ffc777:#82aaff:#bf99ff:#86e1fc:#7982a9:#444973:#ff757f:#4ed6be:#ffc777:#82aaff:#bf99ff:#86e1fc:#828ab8"}}
+[0.017349, "o", "carrier: demo/mcu-nrf52840_nucleof767-record/artifact/stm32f7.region (262144 bytes)\r\n"]
+[0.017618, "o", "reader: nRF52840 XIAO, verdict on its lights; the record states the observed pass\r\n"]
+[0.430673, "o", "[MEDIUM]  image demo/mcu-nrf52840_nucleof767-record/artifact/stm32f7.region (262144 bytes)\r\n"]
+[0.430779, "o", "[CLAIM]   checkpoint/0: 6 records, tail 0010q27r, floor 0000683u, written 2023-11-14T23:14:20Z\r\n          signed by ed25519 4e0509b8\r\n"]
+[0.430871, "o", "          signature verified, and no key list is configured\r\n"]
+[0.430885, "o", "[CHECK]   the volume holds 6 records, which is what the claim states\r\n[TAIL]    0010q27r is present, and its content hash is the one the claim names\r\n[FLOOR]   0000683u is present, and its content hash is the one the claim names\r\n"]
+[0.431488, "x", "0"]

@@ -58,6 +58,7 @@ c-abi|__c_abi__
 faults|verify/faults/check.sh
 c6|verify/gate.sh c6
 c6-cut|verify/c6/cut.sh
+nrf52840|verify/nrf52/check.sh
 EOF
 )
 
