@@ -102,7 +102,7 @@ jobs:
 
       - name: Install the viewer's dependencies
         if: steps.cache-viewer.outputs.cache-hit != 'true'
-        run: npm --prefix corpus ci --ignore-scripts
+        run: npm --prefix corpus install --ignore-scripts --no-audit --no-fund
 
       - name: Build the viewer
         run: npm run viewer:build
