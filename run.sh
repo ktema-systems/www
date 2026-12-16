@@ -43,7 +43,6 @@ run.sh: serve the sites locally, sync the corpus snapshot, or publish from this 
   ./run.sh --sync          run the ktema export into the committed snapshot and regenerate the viewer
   ./run.sh --deploy        verify, build, and publish all four surfaces
   ./run.sh --home / --blog serve one surface only
-  ./run.sh --rebuild       rebuild the viewer before serving
   ./run.sh --help          this text
 
 Publishing is `.github/workflows/ci.yml`, which runs the same checks and publishes from the same
@@ -51,14 +50,12 @@ committed snapshot. `--deploy` runs that pipeline from this checkout.
 USAGE
 }
 
-rebuild=0
 deploy=0
 sync=0
 home_only=0
 blog_only=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --rebuild) rebuild=1 ;;
     --deploy) deploy=1 ;;
     --sync) sync=1 ;;
     --home) home_only=1 ;;
@@ -311,10 +308,8 @@ npm run corpus:check || die 'the snapshot or the viewer is not consistent'
 
 [ -x "$ROOT/corpus/node_modules/.bin/vite" ] || die 'the viewer is not installed: run (cd corpus && npm install)'
 
-if [ "$rebuild" -eq 1 ] || [ ! -f "$ROOT/corpus/dist-demo/index.html" ]; then
-  say 'building the viewer'
-  npm run viewer:build || die 'the viewer did not build'
-fi
+say 'building the viewer'
+npm run viewer:build || die 'the viewer did not build'
 
 take_port "$VIEW_PORT" VIEW_PORT
 (cd corpus && DELTA_DEMO=1 exec ./node_modules/.bin/vite preview --port "$VIEW_PORT" --strictPort) &

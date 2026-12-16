@@ -5,24 +5,18 @@
   "type": "module",
   "description": "Corpus Space: the Ktema Systems corpus as a read-only board.",
   "scripts": {
-    "dev": "node tools/dev.mjs",
-    "dev:demo": "DELTA_DEMO=1 vite",
-    "dev:app": "vite",
+    "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:demo": "tsc -b && DELTA_DEMO=1 vite build",
+    "build:demo": "tsc -b && vite build",
     "preview": "vite preview",
-    "preview:demo": "DELTA_DEMO=1 vite preview",
+    "preview:demo": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -b",
     "frame": "node tools/frame.mjs",
     "preinstall": "node tools/frame.mjs",
-    "round": "tsx tools/round.ts",
     "board": "node tools/board.mjs",
     "corpus": "node tools/corpus.mjs && node tools/corpus-board.mjs && node tools/board.mjs --set corpus",
-    "corpus:check": "node tools/corpus.mjs --check && node tools/corpus-board.mjs --check && node tools/board.mjs --set corpus --check",
-    "sim": "tsx tools/sim-server.ts",
-    "mcp": "tsx tools/mcp-server.ts",
-    "mock": "tsx tools/sim-server.ts"
+    "corpus:check": "node tools/corpus.mjs --check && node tools/corpus-board.mjs --check && node tools/board.mjs --set corpus --check"
   },
   "dependencies": {
     "@ssccsorg/skene-board": "file:../../skene/packages/board",

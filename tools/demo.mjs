@@ -90,12 +90,7 @@ async function run() {
     if (!existsSync(vite)) fail(`the viewer is not installed here: run (cd corpus && npm install)`);
     deltaUrl = `http://localhost:${deltaPort}`;
 
-    if (process.env.DEMO_REBUILD === '1' || !existsSync(join(deltaDir, 'dist-demo/index.html'))) {
-      say('building the viewer');
-      if (exec('npm', ['run', 'build:demo'], { cwd: deltaDir, stdio: 'inherit', env: boardEnv(deltaDir) }) !== 0) {
-        fail('the viewer did not build');
-      }
-    }
+    viewerBuild();
 
     say(`the viewer on ${deltaUrl}`);
     cockpit = spawn(vite, ['preview', '--port', deltaPort], {
