@@ -18,7 +18,7 @@ const { artifact } = Astro.props;
 
 <figure class="live">
   <img src={artifact.poster} alt={artifact.posterAlt} loading="eager" decoding="async" />
-  <figcaption>{artifact.summary}</figcaption>
+  {artifact.summary !== artifact.statement && <figcaption>{artifact.summary}</figcaption>}
 </figure>
 
 <p class="live__enter">

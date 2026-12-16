@@ -25,7 +25,7 @@ const { artifact } = Astro.props;
     preload="metadata"
     poster={artifact.poster}
     src={artifact.source}></video>
-  <figcaption>{artifact.summary}</figcaption>
+  {artifact.summary !== artifact.statement && <figcaption>{artifact.summary}</figcaption>}
 </figure>
 
 {artifact.body && <section class="bench__fit"><Markdown source={artifact.body} /></section>}

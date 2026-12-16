@@ -13,6 +13,6 @@ interface Props {
 const { artifact } = Astro.props;
 ---
 
-<p class="run__lede">{artifact.summary}</p>
+{artifact.summary !== artifact.statement && <p class="run__lede">{artifact.summary}</p>}
 
 <Markdown source={artifact.body ?? ''} />

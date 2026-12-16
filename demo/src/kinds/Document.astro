@@ -12,6 +12,6 @@ const { artifact } = Astro.props;
 
 <article class="document">
   <h1>{artifact.title}</h1>
-  <p>{artifact.summary}</p>
+  {artifact.summary !== artifact.statement && <p>{artifact.summary}</p>}
   <p><a class="document__open" href={artifact.source}>Read it</a></p>
 </article>

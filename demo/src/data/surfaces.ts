@@ -37,7 +37,7 @@ function surfaceOf(document: Document, order: number): Surface {
     title: document.title,
     products: document.ktma.products as string[],
     platforms: document.ktma.platforms as Platform[],
-    statement: record?.claim ?? text(document.ktma.shows) ?? document.description,
+    statement: text(document.ktma.shows) ?? record?.claim ?? document.description,
     summary: document.description,
     line: text(document.ktma.line),
     order,
