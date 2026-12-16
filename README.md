@@ -1,31 +1,33 @@
 # www
 
-The Ktema Systems site. Four surfaces in one repository: `home/` is the company site, `demo/` is
-the demonstration center and corpus hub, `corpus/` is Corpus Space (a read-only viewer over the
-corpus), and `blog/` is the writing. Static output.
+The Ktema Systems site. Four surfaces in one repository aligned with their subdomains: `home/` is
+`ktema.systems`, `hub/` is `hub.ktema.systems`, `space/` is `space.ktema.systems`, and `blog/` is
+`blog.ktema.systems`. Static output for the Astro sites and the Space viewer.
 
 ## Run
 
 ```
 npm install
-(cd corpus && npm install)
+(cd space && npm install)
 npm run dev:home     # home
-npm run dev:demo     # corpus hub
+npm run dev:hub      # hub
 npm run dev:blog     # blog
 npm run build:home   # home into dist/
 npm run check:home   # type-check the home
-npm run build:demo   # corpus hub into demo-dist/
+npm run build:hub    # hub into hub-dist/
+npm run check:hub    # type-check the hub
 npm run build:blog   # blog into blog-dist/
 npm run check:blog   # type-check and build the blog
-npm run viewer:build # Corpus Space into corpus/dist-demo/
+npm run space:build  # Space into space/dist/
 npm run test:packages
-npm run viewer:test
+npm run space:test
+npm run test:hub
 ```
 
-`./run.sh` verifies the committed corpus snapshot and serves the homepage, corpus hub, Corpus
-Space, and blog. `./run.sh --home` and `./run.sh --blog` serve one surface each. `./run.sh --verify`
-runs the full verification and builds all four surfaces; `./run.sh --deploy` runs that same gate and
-publishes all four surfaces from the committed snapshot.
+`./run.sh` verifies the committed corpus snapshot and serves home, hub, Space, and blog.
+`./run.sh --home` and `./run.sh --blog` serve one surface each. `./run.sh --verify` runs the full
+verification and builds all four surfaces; `./run.sh --deploy` runs that same gate and publishes all
+four surfaces from the committed snapshot.
 
 ## Corpus snapshot
 
@@ -37,13 +39,13 @@ view, and the view reads a committed snapshot:
 ```
 
 runs the sibling ktema checkout's export (`KTEMA_DIR`, default `../ktema`), verifies the export's
-digest, copies `corpus.json` and `index.json` into `demo/src/data/`, and regenerates Corpus Space's
-list, documents, and boards from that snapshot and this repository's documents under
-`demo/src/posts`. `CORPUS_SOURCE` names an export directory instead of running ktema's export.
+digest, copies `corpus.json` and `index.json` into `hub/src/data/`, and regenerates Space's list,
+documents, and boards from that snapshot and this repository's documents under `hub/src/posts`.
+`CORPUS_SOURCE` names an export directory instead of running ktema's export.
 
 The committed files are the bytes every build reads, locally and in CI, so a preview and the
-deployed site are the same. A change to the documents under `demo/src/posts` needs no corpus sync
-and never runs a daemon. `npm run corpus:check` verifies the snapshot's digest and that the viewer's
+deployed site are the same. A change to the documents under `hub/src/posts` needs no corpus sync
+and never runs a daemon. `npm run corpus:check` verifies the snapshot's digest and that Space's
 generated files match it. While the hub dev server runs, its Astro integration watches the sibling
 ktema corpus declarations and volume (`KTEMA_DIR`), and re-exports and takes them into the snapshot
 when they change.
@@ -53,9 +55,9 @@ repository: `ktema` pushes its own corpus, and this repository pushes its own sn
 
 ## Publishing
 
-`.github/workflows/ci.yml` verifies the snapshot, builds the homepage, blog, corpus hub, and Corpus
-Space, and publishes the verified build trees to the `ktema-www`, `ktema-blog`, `ktema-corpus-hub`,
-and `ktema-corpus-viewer` Cloudflare Pages projects.
+`.github/workflows/ci.yml` verifies the snapshot, builds home, blog, hub, and Space, and publishes
+the verified build trees to the `ktema-www`, `ktema-blog`, `ktema-corpus-hub`, and
+`ktema-corpus-viewer` Cloudflare Pages projects.
 
 The publish path needs the Cloudflare Pages credentials on this repository (`CF_PAGES_DEPLOY` and
 `CF_ACCOUNT_ID`); no product token is held here. `./run.sh --deploy` runs the same verification and
@@ -65,23 +67,23 @@ publish pipeline from a local checkout.
 
 | path | what |
 |---|---|
-| `home/` | the company site: `src/pages`, `src/components`, `src/config.ts`, `astro.config.ts`, `public/` |
-| `demo/` | the demonstration center: pages, `kinds/`, `posts/`, `data/` |
-| `corpus/` | Corpus Space: the read-only viewer (Delta's demo entry over the corpus board) |
-| `blog/` | the blog: Markdown posts under `src/posts/`, one list and one page |
+| `home/` | the company site (`ktema.systems`): `src/pages`, `src/components`, `src/config.ts`, `astro.config.ts`, `public/` |
+| `hub/` | the corpus hub (`hub.ktema.systems`): pages, `kinds/`, `posts/`, `data/` |
+| `space/` | Space (`space.ktema.systems`): the read-only viewer over the corpus board |
+| `blog/` | the blog (`blog.ktema.systems`): Markdown posts under `src/posts/`, one list and one page |
 | `lib/` | the palette, the type stacks, and the bar and reader the hub and the blog share |
 | `tsconfig.base.json` | the shared strict TypeScript base each surface extends |
 | `packages/astro-llms/` | the text of every page, at `/llms.txt` and `<path>/index.md` |
-| `tools/demo.mjs` | sync, check, build, and publish commands for the snapshot, hub, and viewer |
+| `tools/site.mjs` | sync, check, build, and publish commands for the snapshot, hub, and Space |
 | `.github/workflows/ci.yml` | the verification and publish pipeline for the four surfaces |
 
 Each site has its own `astro.config` and `public/`. Styles the sites share live in
 `lib/styles/`; the bar and the Markdown reader the hub and the blog share live in `lib/site/`.
 Anything one site's components share lives in its own sheet.
 
-## The center's documents
+## The hub's documents
 
-A page is a Markdown file under `demo/src/posts` with a YAML header:
+A page is a Markdown file under `hub/src/posts` with a YAML header:
 
 ```
 ---
@@ -107,14 +109,14 @@ ktma:
 Markdown, with HTML wherever a page needs a figure or a table.
 ```
 
-A run is its own document under `demo/src/posts/runs/`, drawn at `/runs/<id>`.
+A run is its own document under `hub/src/posts/runs/`, drawn at `/runs/<id>`.
 A note is drawn at `/notes/<id>` and linked from the page it names.
 
 A document that does not fit never stops the build. `lib/site/documents.ts` repairs
 what it can (a missing title is the file name, a missing description the first line
 of the body), leaves out what it cannot draw, and prints the file path once.
-`demo/src/data/documents.ts` adds the `ktma` header and the platform vocabulary on
-top of that reader. In `demo/src/data/`, only `source.ts` imports Astro; the rest
+`hub/src/data/documents.ts` adds the `ktma` header and the platform vocabulary on
+top of that reader. In `hub/src/data/`, only `source.ts` imports Astro; the rest
 takes plain entries, so another build can draw the center from the same files.
 
 ## The blog's documents

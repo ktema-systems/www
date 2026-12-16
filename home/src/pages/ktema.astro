@@ -7,7 +7,7 @@ import ProofDeck from '../components/ProofDeck.astro';
 import DeviceRun from '../components/DeviceRun.astro';
 import Section from '../components/Section.astro';
 import Contact from '../components/Contact.astro';
-import { buildHref, demoCta, product, productMenu, type NavItem } from '../config';
+import { releaseHref, demoCta, product, productMenu, type NavItem } from '../config';
 
 const productNav: readonly NavItem[] = [
   { label: 'Why', href: '#why' },
@@ -108,11 +108,11 @@ const productNav: readonly NavItem[] = [
 
   <ProofDeck />
   <DeviceRun />
-  <Product href={buildHref} />
+  <Product href={releaseHref} />
   <Contact
     title="Evaluate Ktema on your workload"
     lede="Test one record contract across constrained hardware and host environments."
     body="Share your target hardware, data volume, and query or compliance requirements. We will provide a matched evaluation build and live check."
-    action={{ label: 'See the release space', href: buildHref }}
+    action={{ label: 'See the release space', href: releaseHref }}
   />
 </Base>

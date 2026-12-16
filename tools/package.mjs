@@ -107,7 +107,7 @@ const payload = {
   changelog: read('CHANGELOG.md'),
 };
 
-const out = join(site, 'demo', 'src', 'data', 'package-bundle.json');
+const out = join(site, 'hub', 'src', 'data', 'package-bundle.json');
 writeFileSync(out, `${JSON.stringify(payload, null, 2)}\n`);
 
 const megabytes = (bytes) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;

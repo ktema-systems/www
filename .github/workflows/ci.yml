@@ -1,8 +1,8 @@
 name: CI
 
 # One pipeline for the sites this repository publishes. The verify job checks the committed corpus
-# snapshot, runs the package, demo, and viewer tests, and builds the homepage, blog, corpus hub,
-# and Corpus Space. The publish jobs upload those exact artifacts to their Cloudflare Pages
+# snapshot, runs the package, hub, and Space tests, and builds home, blog, hub, and Space. The
+# publish jobs upload those exact artifacts to their Cloudflare Pages
 # projects, so what passed verification is what ships.
 # This repository is a view: it checks out no product, runs no daemon, and records no corpus. The
 # corpus snapshot is committed, so CI and a local build read the same bytes.
@@ -45,19 +45,19 @@ jobs:
         if: steps.cache-npm.outputs.cache-hit != 'true'
         run: npm ci
 
-      - name: Clone the skene frame the viewer resolves
+      - name: Clone the skene frame Space resolves
         run: git clone --depth 1 --branch main https://github.com/ssccsorg/skene.git "$GITHUB_WORKSPACE/../skene"
 
-      - name: Cache the viewer's node_modules
+      - name: Cache Space's node_modules
         id: cache-viewer
         uses: actions/cache@v5
         with:
-          path: corpus/node_modules
-          key: ${{ runner.os }}-node-viewer-${{ hashFiles('corpus/package-lock.json') }}
+          path: space/node_modules
+          key: ${{ runner.os }}-node-space-${{ hashFiles('space/package-lock.json') }}
 
-      - name: Install the viewer's dependencies
+      - name: Install Space's dependencies
         if: steps.cache-viewer.outputs.cache-hit != 'true'
-        working-directory: corpus
+        working-directory: space
         run: npm install --ignore-scripts --no-audit --no-fund
 
       - name: Verify and build all four surfaces
@@ -65,7 +65,7 @@ jobs:
 
       - name: Report the corpus digest
         run: |
-          digest=$(node -p "require('./demo/src/data/corpus.json').digest ?? ''")
+          digest=$(node -p "require('./hub/src/data/corpus.json').digest ?? ''")
           echo "the site serves the corpus ${digest}"
           echo "### Corpus ${digest}" >> "$GITHUB_STEP_SUMMARY"
 
@@ -76,8 +76,8 @@ jobs:
           path: |
             dist
             blog-dist
-            demo-dist
-            corpus/dist-demo
+            hub-dist
+            space/dist
           retention-days: 1
           if-no-files-found: error
 
@@ -96,11 +96,11 @@ jobs:
           - name: blog
             dist: blog-dist
             project: ktema-blog
-          - name: corpus hub
-            dist: demo-dist
+          - name: hub
+            dist: hub-dist
             project: ktema-corpus-hub
-          - name: corpus space
-            dist: corpus/dist-demo
+          - name: space
+            dist: space/dist
             project: ktema-corpus-viewer
     steps:
       - uses: actions/checkout@v6

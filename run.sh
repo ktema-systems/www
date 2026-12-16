@@ -4,14 +4,14 @@
 # ktema checkout, or run the release pipeline from this checkout.
 #
 #   homepage      this package's own site                       HOME_PORT   (4321)
-#   corpus hub    demo/, the pages the corpus renders            CENTER_PORT (4322)
-#   Corpus Space  corpus/, the corpus as a read-only board      VIEW_PORT   (5277)
+#   hub           hub/, the pages the corpus renders             CENTER_PORT (4322)
+#   space         space/, the corpus as a read-only board       VIEW_PORT   (5277)
 #   blog          blog/, the writing                              BLOG_PORT   (4323)
 #
-# This repository is a view. It owns its documents under demo/src, its blog, and the page
-# templates. The corpus snapshot under demo/src/data is committed, so a local build and the CI
+# This repository is a view. It owns its documents under hub/src, its blog, and the page
+# templates. The corpus snapshot under hub/src/data is committed, so a local build and the CI
 # deploy read the same bytes. `--sync` is the one step that reaches outside: it runs the sibling
-# ktema checkout's export, copies the export into the snapshot, and regenerates the viewer.
+# ktema checkout's export, copies the export into the snapshot, and regenerates Space.
 #
 # Environment, all optional:
 #   NODE          the interpreter to run the servers with, chosen automatically when unset
@@ -40,7 +40,7 @@ usage() {
 run.sh: serve the sites locally, sync the corpus snapshot, or publish from this checkout.
 
   ./run.sh                 verify the snapshot and serve the sites
-  ./run.sh --sync          run the ktema export into the committed snapshot and regenerate the viewer
+  ./run.sh --sync          run the ktema export into the committed snapshot and regenerate Space
   ./run.sh --verify        verify and build all four surfaces, and publish nothing
   ./run.sh --deploy        verify, build, and publish all four surfaces
   ./run.sh --home / --blog serve one surface only
@@ -128,13 +128,13 @@ if [ "$sync" -eq 1 ]; then
 fi
 
 verify_all() {
-  rm -rf dist blog-dist demo-dist corpus/dist-demo
+  rm -rf dist blog-dist hub-dist space/dist
 
   say 'testing the shared packages'
   npm run test:packages || die 'the packages tests failed'
 
   say 'checking the committed corpus snapshot'
-  npm run corpus:check || die 'the snapshot or the viewer is not consistent'
+  npm run corpus:check || die 'the snapshot or Space is not consistent'
 
   say 'checking and building the homepage'
   "$astro" check --root home || die 'the homepage check failed'
@@ -152,25 +152,25 @@ verify_all() {
   [ "$posts" -gt 0 ] || die 'the blog build has no post markdown'
 
   say 'checking types for the hub'
-  "$astro" check --root demo || die 'the hub check failed'
+  "$astro" check --root hub || die 'the hub check failed'
 
   say 'building the hub'
-  npm run build:demo || die 'the hub did not build'
-  for file in demo-dist/index.html demo-dist/llms.txt demo-dist/index.md demo-dist/pages.json; do
+  npm run build:hub || die 'the hub did not build'
+  for file in hub-dist/index.html hub-dist/llms.txt hub-dist/index.md hub-dist/pages.json; do
     [ -s "$file" ] || die "the hub build has no $file"
   done
 
-  say 'testing the coverage page and the build'
-  npm run test:demo || die 'the hub build tests failed'
+  say 'testing the proofs page and the build'
+  npm run test:hub || die 'the hub build tests failed'
 
-  [ -x "$ROOT/corpus/node_modules/.bin/vite" ] || die 'the viewer is not installed: run (cd corpus && npm install)'
-  say 'testing the viewer'
-  npm run viewer:test || die 'the viewer tests failed'
+  [ -x "$ROOT/space/node_modules/.bin/vite" ] || die 'Space is not installed: run (cd space && npm install)'
+  say 'testing Space'
+  npm run space:test || die 'Space tests failed'
 
-  say 'building the viewer'
-  npm run viewer:build || die 'the viewer did not build'
-  for file in corpus/dist-demo/index.html corpus/dist-demo/_redirects corpus/dist-demo/projects/corpus.json; do
-    [ -s "$file" ] || die "the viewer build has no $file"
+  say 'building Space'
+  npm run space:build || die 'Space did not build'
+  for file in space/dist/index.html space/dist/_redirects space/dist/projects/corpus.json; do
+    [ -s "$file" ] || die "the Space build has no $file"
   done
 }
 
@@ -192,13 +192,13 @@ deploy_all() {
   npx --yes wrangler@4 pages deploy blog-dist --project-name="$blog_project" --commit-dirty=true ||
     die 'the blog did not publish'
   say "publishing the corpus hub to Cloudflare Pages ($hub_project)"
-  npx --yes wrangler@4 pages deploy demo-dist --project-name="$hub_project" --commit-dirty=true ||
+  npx --yes wrangler@4 pages deploy hub-dist --project-name="$hub_project" --commit-dirty=true ||
     die 'the corpus hub did not publish'
-  say "publishing Corpus Space to Cloudflare Pages ($viewer_project)"
-  (cd corpus && npx --yes wrangler@4 pages deploy dist-demo --project-name="$viewer_project" --commit-dirty=true) ||
-    die 'Corpus Space did not publish'
+  say "publishing Space to Cloudflare Pages ($viewer_project)"
+  (cd space && npx --yes wrangler@4 pages deploy dist --project-name="$viewer_project" --commit-dirty=true) ||
+    die 'Space did not publish'
 
-  say 'published the homepage, blog, corpus hub, and Corpus Space'
+  say 'published the homepage, blog, hub, and Space'
 }
 
 if [ "$verify" -eq 1 ]; then
@@ -266,7 +266,7 @@ clear_state() {
               "$VIEW_PORT:VIEW_PORT" "$BLOG_PORT:BLOG_PORT"; do
     take_port "${spec%%:*}" "${spec#*:}"
   done
-  for dir in "$ROOT/home" "$ROOT/demo" "$ROOT/blog"; do
+  for dir in "$ROOT/home" "$ROOT/hub" "$ROOT/blog"; do
     astro_lock "$dir"
     rm -rf "$dir/.astro"
   done
@@ -322,15 +322,15 @@ fi
 clear_state
 
 say 'checking the committed corpus snapshot'
-npm run corpus:check || die 'the snapshot or the viewer is not consistent'
+npm run corpus:check || die 'the snapshot or Space is not consistent'
 
-[ -x "$ROOT/corpus/node_modules/.bin/vite" ] || die 'the viewer is not installed: run (cd corpus && npm install)'
+[ -x "$ROOT/space/node_modules/.bin/vite" ] || die 'Space is not installed: run (cd space && npm install)'
 
-say 'building the viewer'
-npm run viewer:build || die 'the viewer did not build'
+say 'building Space'
+npm run space:build || die 'Space did not build'
 
 take_port "$VIEW_PORT" VIEW_PORT
-(cd corpus && exec ./node_modules/.bin/vite preview --port "$VIEW_PORT" --strictPort) &
+(cd space && exec ./node_modules/.bin/vite preview --port "$VIEW_PORT" --strictPort) &
 pids="$pids $!"
 wait_for "http://localhost:$VIEW_PORT/"
 
@@ -341,9 +341,9 @@ pids="$pids $!"
 wait_for "http://localhost:$HOME_PORT/"
 
 take_port "$CENTER_PORT" CENTER_PORT
-astro_lock "$ROOT/demo"
+astro_lock "$ROOT/hub"
 PUBLIC_DELTA_URL="http://localhost:$VIEW_PORT/" PUBLIC_CENTER_URL="http://localhost:$VIEW_PORT/" CORPUS_SYNCED=1 \
-  "$astro" dev --root demo --port "$CENTER_PORT" &
+  "$astro" dev --root hub --port "$CENTER_PORT" &
 pids="$pids $!"
 wait_for "http://localhost:$CENTER_PORT/"
 
@@ -356,8 +356,8 @@ wait_for "http://localhost:$BLOG_PORT/"
 cat <<SUMMARY
 
   homepage       http://localhost:$HOME_PORT
-  corpus hub     http://localhost:$CENTER_PORT
-  corpus space   http://localhost:$VIEW_PORT
+  hub            http://localhost:$CENTER_PORT
+  space          http://localhost:$VIEW_PORT
   blog           http://localhost:$BLOG_PORT
 
   Ctrl-C stops the servers this run started. `./run.sh --sync` refreshes the snapshot from ktema.

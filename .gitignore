@@ -3,8 +3,8 @@ node_modules/
 
 # Build output
 dist/
-# The demonstration center builds beside the site and publishes to its own project.
-demo-dist/
+# The hub builds beside the site and publishes to its own project.
+hub-dist/
 # The blog builds beside the site and the center, and publishes to its own project.
 blog-dist/
 
@@ -35,10 +35,8 @@ blog-dist/
 .wrangler/
 
 # Old projections that no page reads.
-demo/src/data/corpus-bench.json
-demo/src/data/corpus-values.json
-demo/src/data/corpus-digest.txt
+hub/src/data/corpus-bench.json
+hub/src/data/corpus-values.json
+hub/src/data/corpus-digest.txt
 
-# The viewer builds beside its project and is not committed.
-dist-demo/
 *.tsbuildinfo

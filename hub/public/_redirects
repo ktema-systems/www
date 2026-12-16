@@ -1,0 +1,10 @@
+# The files page is the release space a partner asks for, and the names it was published
+# under still land. The earlier build and coverage paths redirect to their current names.
+/artifacts/ /release/ 301
+/artifacts /release/ 301
+/trial/ /release/ 301
+/trial /release/ 301
+/build/ /release/ 301
+/build /release/ 301
+/coverage/ /proofs/ 301
+/coverage /proofs/ 301

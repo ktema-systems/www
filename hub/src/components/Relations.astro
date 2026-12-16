@@ -1,0 +1,38 @@
+---
+// The two axes a page states, in one row under its tags: the property it holds and the coverage
+// cells it evidences. Both come from ids the page states or its record carries.
+import { lineOf } from '../data/properties';
+import type { CellTarget } from '../data/artifacts';
+
+interface Props {
+  line?: string;
+  lines?: string[];
+  cells?: CellTarget[];
+}
+
+const { line: lineId, lines, cells = [] } = Astro.props;
+const ids = lines ?? (lineId ? [lineId] : []);
+const resolved = ids
+  .map((id) => lineOf(id))
+  .filter((line): line is NonNullable<typeof line> => Boolean(line));
+---
+
+{
+  (resolved.length > 0 || cells.length > 0) && (
+    <p class="relations">
+      {resolved.map((line) => (
+        <a href={`/properties/#${line.id}`} title={line.title}>
+          <code>{line.id}</code>
+        </a>
+      ))}
+      {resolved.length > 0 && cells.length > 0 && (
+        <span class="relations__sep" aria-hidden="true">|</span>
+      )}
+      {cells.map((cell) => (
+        <a href={`/proofs/#part-${cell.part}`} title="The proofs, per part and kind">
+          <code>{cell.part}/{cell.cell}</code>
+        </a>
+      ))}
+    </p>
+  )
+}

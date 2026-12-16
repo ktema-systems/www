@@ -82,7 +82,7 @@ export const defaultNav: readonly NavItem[] = [
 
 export const companyCta: NavItem = { label: 'Contact', href: '#contact' };
 
-// The corpus hub holds every surface this corpus publishes, and the Corpus app is Delta's first customer: Ktema
+// The corpus hub holds every surface this corpus publishes, and Space is Delta's first customer: Ktema
 // Systems' own records, served. The homepage's call to action opens the hub, and the bar carries the same one: its copy
 // is only shown once the hero's has passed under it, so the two are one button that moves.
 export const corpusHub: NavItem = {
@@ -101,13 +101,13 @@ export const demoCta: NavItem = corpusHub;
 
 // The release space's page, named relative to the hub, so the address a page links to is
 // decided here rather than in each page that offers it.
-export const buildHref = new URL('build/', corpusHub.href).href;
+export const releaseHref = new URL('release/', corpusHub.href).href;
 
 // The measurements, as the hub's own page states them.
 export const measurementsHref = new URL('bench/', corpusHub.href).href;
 
-// The coverage space: the evidence recorded for every part and kind.
-export const coverageHref = new URL('coverage/', corpusHub.href).href;
+// The proofs: the evidence recorded for every part and kind.
+export const proofsHref = new URL('proofs/', corpusHub.href).href;
 
 export const papers = [
   {
