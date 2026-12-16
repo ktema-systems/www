@@ -87,7 +87,7 @@ async function run() {
 
   if (!deltaUrl) {
     const vite = join(deltaDir, 'node_modules/.bin/vite');
-    if (!existsSync(vite)) fail(`the viewer is not installed here: run npm --prefix corpus install`);
+    if (!existsSync(vite)) fail(`the viewer is not installed here: run (cd corpus && npm install)`);
     deltaUrl = `http://localhost:${deltaPort}`;
 
     if (process.env.DEMO_REBUILD === '1' || !existsSync(join(deltaDir, 'dist-demo/index.html'))) {

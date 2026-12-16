@@ -158,7 +158,7 @@ deploy_all() {
   say 'testing the coverage page and the build'
   npm run test:demo || die 'the hub build tests failed'
 
-  [ -x "$ROOT/corpus/node_modules/.bin/vite" ] || die 'the viewer is not installed: run npm --prefix corpus install'
+  [ -x "$ROOT/corpus/node_modules/.bin/vite" ] || die 'the viewer is not installed: run (cd corpus && npm install)'
   say 'testing the viewer'
   npm run viewer:test || die 'the viewer tests failed'
 
@@ -309,7 +309,7 @@ clear_state
 say 'checking the committed corpus snapshot'
 npm run corpus:check || die 'the snapshot or the viewer is not consistent'
 
-[ -x "$ROOT/corpus/node_modules/.bin/vite" ] || die 'the viewer is not installed: run npm --prefix corpus install'
+[ -x "$ROOT/corpus/node_modules/.bin/vite" ] || die 'the viewer is not installed: run (cd corpus && npm install)'
 
 if [ "$rebuild" -eq 1 ] || [ ! -f "$ROOT/corpus/dist-demo/index.html" ]; then
   say 'building the viewer'

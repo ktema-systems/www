@@ -8,7 +8,7 @@ corpus), and `blog/` is the writing. Static output.
 
 ```
 npm install
-npm --prefix corpus install
+(cd corpus && npm install)
 npm run dev          # home
 npm run dev:demo     # corpus hub
 npm run dev:blog     # blog

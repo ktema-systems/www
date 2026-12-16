@@ -168,7 +168,7 @@ here declares one; the shapes that would are device bridges and the boards they 
 The records are real: each is a file `ktema-sim` runs, and each run is green.
 
 ```
-ktema-sim apps/delta/projects/drive/drive.txt /tmp/v --reset
+ktema-sim corpus/projects/drive/drive.txt /tmp/v --reset
 ```
 
 ### One folder, one project
@@ -214,7 +214,7 @@ the only place a project's facts live. This page does not model the work; it rea
 executes.
 
 ```
-ktema-sim apps/delta/projects/drive/drive.txt /tmp/drive-volume --reset
+ktema-sim corpus/projects/drive/drive.txt /tmp/drive-volume --reset
 ```
 
 That run is green, and it leaves a real volume on the medium: `facts/f_<coordinate>.fact`,
@@ -242,7 +242,7 @@ grip sizes it. `/map` is the same ground read whole.
 ## Running it
 
 ```
-cd apps/delta
+cd corpus
 npm install
 npm run mock     # the record stream, ws://127.0.0.1:8790
 npm run dev      # the dashboard, http://127.0.0.1:5273
@@ -324,10 +324,9 @@ loopback address only when `tools/dev.mjs` set `DELTA_SIM`, which is what starts
 room and a browser shows no local-network prompt. `tools/probe-demo.mjs` prints what a running page requests, which is
 how that is checked rather than assumed.
 
-It is deployed to Cloudflare Pages as `ktema-delta-demo` and served at `delta.demo.ktema.systems`. The corpus hub is a
-deployment of its own, so the two hosts are separate projects and neither publishes to the other's. `.github/workflows/ci.yml` publishes the artifact the web job built on a push to main, which
-needs `CLOUDFLARE_API_TOKEN` (Pages, Edit) and `CLOUDFLARE_ACCOUNT_ID` as repository secrets. `./run.sh --demo-deploy`
-is the same publish from a host where Wrangler is logged in.
+Corpus Space is deployed to Cloudflare Pages as `ktema-corpus-viewer` and served at `space.ktema.systems`. The
+site repository's CI builds this board with `DELTA_BOARD=projects/corpus.json` and publishes `dist-demo` to that
+project; `./run.sh --deploy` there is the same publish from a host where Wrangler is logged in.
 
 A deployment is a board's. The exhibition board declares none, so it is the demonstration, which speaks for the stack:
 `delta.demo.ktema.systems` is where Delta's own demonstration stands. Delta is a viewer project, and this is its own demo.
@@ -335,9 +334,7 @@ A deployment is a board's. The exhibition board declares none, so it is the demo
 A board that is a product's surface declares its own deployment in `projects/<name>.board.json` (`deploy.project`,
 `deploy.url`, `deploy.title`, and the `about` lines its card opens with), and the corpus is the case this exists for:
 `Corpus Space`, at `ktema-corpus-viewer.pages.dev`. It is not a demonstration of the stack: it holds what the runs
-established, read from the corpus board. `./run.sh --delta --board corpus --demo-deploy`
-builds that board and publishes it there; a handed-over artifact is the demonstration's, so it is refused for any other
-board.
+established, read from the corpus board. The site repository's CI builds that board and publishes it there.
 
 ## The frame
 
