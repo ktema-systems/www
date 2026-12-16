@@ -259,40 +259,7 @@ function corpus() {
  * not the export stops the flow rather than being served.
  */
 function take() {
-  const exported = sourceOf();
   corpus();
-
-  const delta = resolve(ROOT, process.env.DELTA_DIR ?? '../kletos/apps/delta');
-  const corpusTool = join(delta, 'tools/corpus.mjs');
-  if (existsSync(corpusTool)) {
-    say('the board takes the corpus');
-    // The board reads the export from the same address this site did, so both renderings are drawn from one source and
-    // neither carries its own copy of it.
-    const env = { ...process.env, CORPUS_SOURCE: exported };
-    const steps = [
-      [corpusTool],
-      [join(delta, 'tools/corpus-board.mjs')],
-      [join(delta, 'tools/board.mjs'), '--set', 'corpus'],
-    ];
-    for (const [script, ...args] of steps) {
-      if (exec(process.execPath, [script, ...args], { cwd: delta, env, stdio: 'inherit' }) !== 0) {
-        fail('the board did not take the corpus');
-      }
-    }
-    const checks = [
-      [corpusTool, '--check'],
-      [join(delta, 'tools/corpus-board.mjs'), '--check'],
-      [join(delta, 'tools/board.mjs'), '--set', 'corpus', '--check'],
-    ];
-    for (const [script, ...args] of checks) {
-      if (exec(process.execPath, [script, ...args], { cwd: delta, env, stdio: 'inherit' }) !== 0) {
-        fail('the board is not the corpus');
-      }
-    }
-  } else {
-    say(`no cockpit at ${delta}: the site is the only consumer taken`);
-  }
-
   check();
 }
 
