@@ -17,22 +17,22 @@
 # Cloudflare Pages. `--deploy` is the same verification and publish pipeline as
 # `.github/workflows/ci.yml`, run from this checkout.
 #
-# A plain run does the local corpus work when a ktema checkout is present at KTEMA_DIR (default
-# ../ktema): it exports the corpus, takes that export into both renderings, builds the hub, and
-# serves the local surfaces. While the hub dev server runs it watches the ktema corpus sources
-# and re-exports and takes them on a change. Without a ktema checkout it keeps the existing
-# source behavior: it takes from CORPUS_SOURCE, CORPUS_URL, or the published export, and serves.
+# A plain run vacuums the corpus when a ktema checkout is present at KTEMA_DIR (default
+# ../ktema): it resolves the daemon from a local build or the published release asset, exports
+# the corpus, takes that export into both renderings, builds the hub, and serves the local
+# surfaces. While the hub dev server runs it watches the ktema corpus sources and vacuums them
+# again on a change. Without a ktema checkout it takes from CORPUS_SOURCE, CORPUS_URL, or the
+# published export, and serves.
 #
-# `--sync` stops after the local corpus work: export from ktema, take, build, and exit. It starts
-# no servers.
+# `--sync` stops after the local corpus work: vacuum, build, and exit. It starts no servers.
 #
 # `.github/workflows/ci.yml` is the release path: a pull request runs the verification; a push to
-# main, a manual dispatch, or a repository_dispatch of type corpus takes the export from
-# corpus-board, runs the package and demo tests, checks and builds the homepage, blog, and corpus
-# hub, and publishes all three to their Cloudflare Pages projects. `--deploy` performs the same
-# verification and publishes the same three build trees from a local checkout, because this
-# repository is private and the workflow may not run. It resolves corpus-board main at its commit
-# unless CORPUS_URL names an export, and it records nothing in corpus-board.
+# main, a manual dispatch, or a repository_dispatch of type corpus vacuums the source commit,
+# records the export in corpus-board, runs the package and demo tests, checks and builds the
+# homepage, blog, and corpus hub, and publishes all three to their Cloudflare Pages projects.
+# `--deploy` performs the same vacuum, record, verification, and publish pipeline from a local
+# checkout. With a ktema checkout it vacuums and records; without one it publishes the
+# corpus-board commit unless CORPUS_URL names an export.
 #
 # The builds are the cockpit's dist-demo, because that is the build the hub names in its links;
 # --rebuild rebuilds them first, and a checkout without one is built on the first run.
@@ -50,8 +50,9 @@
 #   DELTA_DIR     a cockpit checkout, relative to this repository (../kletos/apps/delta)
 #   DELTA_URL     a cockpit this host is not serving; none is started here
 #   CORPUS_URL    the published export, used when no ktema checkout or CORPUS_SOURCE is present;
-#                 `--deploy` uses it as the export to publish instead of resolving corpus-board main
+#                 `--deploy` without a ktema checkout uses it instead of resolving corpus-board main
 #   CORPUS_SOURCE an export beside this checkout, which overrides CORPUS_URL
+#   CORPUS_READ_TOKEN, CORPUS_HUB_TOKEN  tokens for the private ktema release and corpus-board
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID  credentials for `--deploy`; a Wrangler login works too
 
 set -eu
@@ -76,9 +77,9 @@ usage() {
 run.sh: the surfaces this repository serves locally, the local corpus sync, and the CI release
 pipeline.
 
-  ./run.sh                     sync the corpus locally from ktema (export, take, build) and serve the local surfaces
-  ./run.sh --sync              sync the corpus locally only (export, take, build), no servers
-  ./run.sh --deploy            run the CI verification and publish the homepage, blog, and corpus hub
+  ./run.sh                     vacuum the corpus locally and serve the local surfaces
+  ./run.sh --sync              vacuum the corpus locally only, no servers
+  ./run.sh --deploy            vacuum, record to corpus-board, verify, and publish the sites
   ./run.sh --sync --deploy     the same as --deploy
   ./run.sh --home / --blog     serve one surface only
   ./run.sh --rebuild           rebuild the cockpits before serving
@@ -89,16 +90,17 @@ pipeline.
 --delta and --web belong to the cockpit's own launcher, and this one points there.
 
 Publishing is `.github/workflows/ci.yml`. A pull request runs the verification; a push to main, a
-manual dispatch, or a repository_dispatch of type corpus takes the published export, builds the
-homepage, blog, and corpus hub from the verified trees, and publishes all three. `--deploy` runs
-the same verification and publish pipeline from this checkout. Neither a run nor --sync commits
-to corpus-board or publishes anything.
+manual dispatch, or a repository_dispatch of type corpus vacuums the source commit, records the
+export in corpus-board, builds the homepage, blog, and corpus hub from the verified trees, and
+publishes all three. `--deploy` runs the same vacuum, record, verification, and publish pipeline
+from this checkout. Neither a run nor --sync records to corpus-board or publishes anything.
 
 Environment, all optional:
   NODE           the interpreter to run the servers with, chosen automatically when unset
   KTEMA_DIR      the ktema checkout local corpus work exports from (default ../ktema)
   CORPUS_SOURCE  an export beside this checkout; used when no ktema checkout is present
-  CORPUS_URL     the published export; --deploy uses it instead of resolving corpus-board main
+  CORPUS_URL     the published export; --deploy without ktema uses it instead of corpus-board main
+  CORPUS_READ_TOKEN, CORPUS_HUB_TOKEN  tokens for the private ktema release and corpus-board
   DELTA_DIR      a cockpit checkout, relative to this repository (../kletos/apps/delta)
   DELTA_URL      a cockpit this host is not serving; none is started here
   HOME_PAGES_PROJECT (ktema-www), BLOG_PAGES_PROJECT (ktema-blog),
@@ -221,21 +223,17 @@ published=${CORPUS_URL:-https://raw.githubusercontent.com/ktema-systems/corpus-b
 # A ktema checkout supplies the corpus locally. Its presence is the directory with the export
 # script; a directory that is not a ktema checkout is refused rather than treated as missing.
 ktema=0
-if [ "$home_only" -eq 0 ] && [ "$blog_only" -eq 0 ] && [ "$deploy" -eq 0 ] && [ -d "$KTEMA_DIR" ]; then
+if [ "$home_only" -eq 0 ] && [ "$blog_only" -eq 0 ] && [ -d "$KTEMA_DIR" ]; then
   [ -f "$KTEMA_DIR/corpus/assembly/export.sh" ] ||
     die "$KTEMA_DIR/corpus/assembly/export.sh is missing: $KTEMA_DIR is not a ktema checkout"
   ktema=1
 fi
 
-# The local corpus work shared by a plain run and --sync: export from ktema, take the export into
-# both renderings, and build the hub. Nothing here records to corpus-board or publishes.
+# The local corpus work shared by a plain run and --sync: vacuum from ktema, take the export
+# into both renderings, and build the hub. Nothing here records to corpus-board or publishes.
 sync_local() {
-  say "exporting the corpus in $KTEMA_DIR"
-  (cd "$KTEMA_DIR" && ./corpus/assembly/export.sh) || die "the corpus did not export"
-
-  say "taking the corpus from $KTEMA_DIR/.build/corpus/export"
-  CORPUS_SOURCE="$KTEMA_DIR/.build/corpus/export" node tools/demo.mjs take ||
-    die 'the corpus could not be taken into both renderings'
+  say "vacuuming the corpus from $KTEMA_DIR"
+  node tools/corpus/vacuum.mjs || die "the corpus did not vacuum"
 
   say "building the hub"
   npm run build:demo || die "the hub did not build"
@@ -248,36 +246,37 @@ sync_local() {
 }
 
 
-# --deploy runs the verification and publish steps of `.github/workflows/ci.yml` from this
-# checkout. Every step matches the workflow's verify job in order, and the uploads match its three
-# publish jobs. Nothing is recorded in corpus-board and no server is started. --sync --deploy is
-# the same as --deploy.
+# --deploy runs the vacuum, record, verification, and publish steps of `.github/workflows/ci.yml`
+# from this checkout. Every step matches the workflow's verify job in order, and the uploads match
+# its three publish jobs. --sync --deploy is the same as --deploy.
 deploy_all() {
   [ -z "$board" ] || die '--deploy publishes every surface; a board is what a local run draws with --board'
   [ -z "$brand" ] || die '--deploy publishes every surface; --brand names a viewer a local run starts'
 
-  url=${CORPUS_URL:-}
-  if [ -n "$url" ]; then
-    say "the corpus export is $url"
-  else
-    sha=$(git ls-remote https://github.com/ktema-systems/corpus-board.git refs/heads/main | cut -f1) ||
-      die 'corpus-board main did not resolve'
-    [ -n "$sha" ] || die 'corpus-board main did not resolve'
-    url="https://raw.githubusercontent.com/ktema-systems/corpus-board/${sha}/export"
-    say "the corpus export is $url"
-  fi
-
-  # The published export is the only corpus the publish pipeline reads, as in CI.
-  unset CORPUS_SOURCE
-  CORPUS_URL=$url
-  export CORPUS_URL
+  named_url=${CORPUS_URL:-}
+  unset CORPUS_SOURCE CORPUS_URL
   rm -rf dist blog-dist demo-dist
 
   say 'testing the shared packages'
   npm run test:packages || die 'the packages tests failed'
 
-  say "taking the corpus from $url"
-  npm run corpus:take || die 'the corpus could not be taken'
+  if [ "$ktema" -eq 1 ]; then
+    say "vacuuming the corpus from $KTEMA_DIR and recording it in corpus-board"
+    node tools/corpus/vacuum.mjs --record || die 'the corpus did not vacuum and record'
+  else
+    url=$named_url
+    if [ -n "$url" ]; then
+      say "the corpus export is $url"
+    else
+      sha=$(git ls-remote https://github.com/ktema-systems/corpus-board.git refs/heads/main | cut -f1) ||
+        die 'corpus-board main did not resolve'
+      [ -n "$sha" ] || die 'corpus-board main did not resolve'
+      url="https://raw.githubusercontent.com/ktema-systems/corpus-board/${sha}/export"
+      say "the corpus export is $url"
+    fi
+    say "taking the corpus from $url"
+    CORPUS_URL=$url node tools/demo.mjs take || die 'the corpus could not be taken'
+  fi
 
   say 'checking and building the homepage'
   "$astro" check || die 'the homepage check failed'
@@ -338,7 +337,7 @@ if [ "$deploy" -eq 1 ]; then
   exit 0
 fi
 
-# --sync is local-only: export, take, build, then exit. No record.mjs, no publish, no servers.
+# --sync is local-only: vacuum, build, then exit. No record, no publish, no servers.
 if [ "$sync" -eq 1 ]; then
   [ "$ktema" -eq 1 ] || die "no ktema checkout at $KTEMA_DIR: set KTEMA_DIR to the ktema repository"
   sync_local

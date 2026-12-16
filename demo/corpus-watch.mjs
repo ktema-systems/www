@@ -2,9 +2,9 @@
 //
 // Astro's dev watcher already reloads the pages when the taken corpus changes. This
 // integration adds the missing step: a watch on the corpus sources under KTEMA_DIR, so an
-// edit to a document or the volume runs export.sh and tools/demo.mjs take before the
-// content layer and Vite reload the page. It runs only for the dev server; a build still
-// takes the export once, from CI or run.sh --sync.
+// edit to a document or the volume runs tools/corpus/vacuum.mjs before the content layer and
+// Vite reload the page. It runs only for the dev server; a build still takes the export once,
+// from CI or run.sh --sync.
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
@@ -130,13 +130,12 @@ export function corpusWatch() {
           try {
             if (!(await acquireLock())) throw new Error('another corpus sync still holds the lock');
             try {
-              logger.info('corpus-watch: exporting from ktema');
-              await run('bash', ['corpus/assembly/export.sh'], ktema, process.env);
+              logger.info('corpus-watch: vacuuming from ktema');
               await run(
                 process.execPath,
-                [join(SITE, 'tools/demo.mjs'), 'take'],
+                [join(SITE, 'tools/corpus/vacuum.mjs')],
                 SITE,
-                { ...process.env, CORPUS_SOURCE: join(ktema, '.build/corpus/export') },
+                { ...process.env, KTEMA_DIR: ktema },
               );
               await refreshContent?.();
               reload();
