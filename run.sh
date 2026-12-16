@@ -10,8 +10,9 @@
 #
 # This repository is a view. It owns its documents under hub/src, its blog, and the page
 # templates. The corpus snapshot under hub/src/data is committed, so a local build and the CI
-# deploy read the same bytes. `--sync` is the one step that reaches outside: it runs the sibling
-# ktema checkout's export, copies the export into the snapshot, and regenerates Space.
+# deploy read the same bytes. A sync reaches outside: it runs the sibling ktema checkout's export,
+# copies the export into the snapshot, and regenerates Space. A plain run syncs before serving;
+# --sync runs the same sync and exits without starting servers.
 #
 # Environment, all optional:
 #   NODE          the interpreter to run the servers with, chosen automatically when unset
@@ -39,8 +40,8 @@ usage() {
   cat <<'USAGE'
 run.sh: serve the sites locally, sync the corpus snapshot, or publish from this checkout.
 
-  ./run.sh                 verify the snapshot and serve the sites
-  ./run.sh --sync          run the ktema export into the committed snapshot and regenerate Space
+  ./run.sh                 sync the corpus snapshot and serve the sites
+  ./run.sh --sync          sync the corpus snapshot and regenerate Space, without servers
   ./run.sh --verify        verify and build all four surfaces, and publish nothing
   ./run.sh --deploy        verify, build, and publish all four surfaces
   ./run.sh --home / --blog serve one surface only
@@ -321,8 +322,8 @@ fi
 
 clear_state
 
-say 'checking the committed corpus snapshot'
-npm run corpus:check || die 'the snapshot or Space is not consistent'
+say 'syncing the corpus snapshot from ktema'
+npm run corpus:sync || die 'the corpus did not sync'
 
 [ -x "$ROOT/space/node_modules/.bin/vite" ] || die 'Space is not installed: run (cd space && npm install)'
 
@@ -360,7 +361,7 @@ cat <<SUMMARY
   space          http://localhost:$VIEW_PORT
   blog           http://localhost:$BLOG_PORT
 
-  Ctrl-C stops the servers this run started. `./run.sh --sync` refreshes the snapshot from ktema.
+  Ctrl-C stops the servers this run started. ./run.sh --sync refreshes the snapshot from ktema.
 
 SUMMARY
 

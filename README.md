@@ -24,10 +24,11 @@ npm run space:test
 npm run test:hub
 ```
 
-`./run.sh` verifies the committed corpus snapshot and serves home, hub, Space, and blog.
-`./run.sh --home` and `./run.sh --blog` serve one surface each. `./run.sh --verify` runs the full
-verification and builds all four surfaces; `./run.sh --deploy` runs that same gate and publishes all
-four surfaces from the committed snapshot.
+`./run.sh` syncs the corpus snapshot from the sibling ktema checkout and serves home, hub, Space,
+and blog. `./run.sh --sync` runs that sync without starting servers. `./run.sh --home` and
+`./run.sh --blog` serve one surface each. `./run.sh --verify` runs the full verification and builds
+all four surfaces; `./run.sh --deploy` runs that same gate and publishes all four surfaces from the
+committed snapshot.
 
 ## Corpus snapshot
 
@@ -38,7 +39,8 @@ view, and the view reads a committed snapshot:
 ./run.sh --sync
 ```
 
-runs the sibling ktema checkout's export (`KTEMA_DIR`, default `../ktema`), verifies the export's
+runs the sibling ktema checkout's export (`KTEMA_DIR`, default `../ktema`); a plain `./run.sh` runs
+the same sync before serving. The sync verifies the export's
 digest, copies `corpus.json` and `index.json` into `hub/src/data/`, and regenerates Space's list,
 documents, and boards from that snapshot and this repository's documents under `hub/src/posts`.
 `CORPUS_SOURCE` names an export directory instead of running ktema's export.
