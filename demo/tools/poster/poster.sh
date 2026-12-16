@@ -17,7 +17,7 @@ chrome=${CHROME:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
 
 publish=0
 [ "${1:-}" = "--publish" ] && { publish=1; shift; }
-names=${*:-"spiderpi record"}
+names=${*:-"spiderpi record radio"}
 
 [ -x "$chrome" ] || { echo "poster: no Chrome at $chrome; set CHROME" >&2; exit 1; }
 
@@ -29,7 +29,13 @@ for name in $names; do
 done
 
 if [ "$publish" = 1 ]; then
-  magick "$here/spiderpi.png" -quality 86 "$here/../../public/proofs/spiderpi-pro.webp"
-  magick "$here/record.png" -quality 92 "$here/../../public/proofs/record-outlives-part.jpg"
-  printf 'poster: demo/public/proofs/spiderpi-pro.webp and record-outlives-part.jpg\n'
+  for name in $names; do
+    case "$name" in
+      spiderpi) magick "$here/spiderpi.png" -quality 86 "$here/../../public/proofs/spiderpi-pro.webp" ;;
+      record) magick "$here/record.png" -quality 92 "$here/../../public/proofs/record-outlives-part.jpg" ;;
+      radio) magick "$here/radio.png" -quality 92 "$here/../../public/proofs/record-over-radio.jpg" ;;
+      *) printf 'poster: no published proof for %s\n' "$name" >&2 ;;
+    esac
+  done
+  printf 'poster: demo/public/proofs updated for %s\n' "$names"
 fi

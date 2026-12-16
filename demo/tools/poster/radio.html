@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>The record leaves the board over the air poster</title>
+    <link rel="stylesheet" href="poster.css" />
+    <style>
+      .pair__photo {
+        position: absolute;
+        top: 206px;
+        width: 548px;
+        height: 308px;
+        background-repeat: no-repeat;
+        background-size: cover;
+        background-position: center;
+      }
+      .pair__photo--sender {
+        left: 24px;
+        background-image: url('src/radio-xiao.jpg');
+      }
+      .pair__photo--receiver {
+        left: 708px;
+        background-image: url('src/radio-c6.jpg');
+      }
+      .pair__label {
+        position: absolute;
+        top: 218px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 18px;
+        letter-spacing: 1px;
+        color: #faf9f7;
+        background: #000;
+        padding: 6px 10px;
+      }
+      .pair__label--sender {
+        left: 36px;
+      }
+      .pair__label--receiver {
+        left: 720px;
+      }
+      .pair__arrow {
+        position: absolute;
+        left: 592px;
+        top: 324px;
+        width: 96px;
+        height: 72px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="poster">
+      <div class="pair__photo pair__photo--sender"></div>
+      <div class="pair__label pair__label--sender">SENDER: XIAO nRF52840</div>
+      <div class="pair__photo pair__photo--receiver"></div>
+      <div class="pair__label pair__label--receiver">RECEIVER: ESP32-C6</div>
+      <svg class="pair__arrow" viewBox="0 0 96 72" aria-hidden="true">
+        <path d="M28 8 L4 36 L28 64 Z" fill="#8aa0cf" />
+        <rect x="26" y="32" width="44" height="8" fill="#8aa0cf" />
+        <path d="M68 8 L92 36 L68 64 Z" fill="#8aa0cf" />
+      </svg>
+    </div>
+  </body>
+</html>
