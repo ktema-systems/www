@@ -132,7 +132,7 @@ function artifactOf(document: Document, liveSource?: string): Artifact | undefin
       `ktma.kind "${String(artifact.kind)}" is not one the center draws (${KINDS.join(', ')})`,
     );
   }
-  const statement = text(artifact.claim) ?? document.description;
+  const statement = text(artifact.shows) ?? document.description;
   // A run states where it replays in `video` or `href`; a page states `source`.
   const source = text(artifact.source) ?? text(artifact.video) ?? text(artifact.href);
   if (!source) return skip(document, 'ktma.source is missing');

@@ -10,7 +10,7 @@ ktma:
   order: 0
   products: ["Ktema"]
   platforms: []
-  claim: >-
+  shows: >-
     The same decode runs in software and in gates, and both are checked against one anchor set.
   source: "/silicon/"
   poster: "/proofs/silicon-tile.png"

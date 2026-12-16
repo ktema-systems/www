@@ -9,7 +9,7 @@ ktma:
   line: "second-reader"
   products: ["Ktema", "Aether", "Kletos"]
   platforms: ["bare-metal", "host"]
-  claim: >-
+  shows: >-
     A phone beside the machine reads the raw volume bytes several bare-metal parts keep over
     BLE, verifies every record on the phone, and names the part that disagrees, with no
     server or upload in the path.

@@ -9,7 +9,7 @@ ktma:
   line: "the-assembly-is-the-check"
   products: ["Ktema"]
   platforms: ["host", "fpga"]
-  claim: >-
+  shows: >-
     A device assembled from separately valid artifacts is only as sound as the invariant that crosses
     them, and the device has to answer that invariant in its own arithmetic.
 ---

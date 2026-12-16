@@ -8,7 +8,7 @@ ktma:
   line: "cockpit-over-the-record"
   products: ["Ktema", "Kletos"]
   platforms: ["host", "bare-metal"]
-  claim: >-
+  shows: >-
     An agent's decision, the limit that governed it, the action it produced, and the physical outcome
     resolve at one address, and a witness separate from the actuator says the outcome happened.
 ---
