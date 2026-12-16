@@ -19,6 +19,8 @@ All code, text content, output, and comments must be written in English.
 ## Documentation Guidelines
 
 - Write for the reader the document is for, not as a report back to the team: no account of what was received, attempted, or is planned next, and no confession of process. State the subject, what it does, what it does not cover, and the evidence.
+- Demo and hub pages follow the buyer-first article standard in the ktema repository's
+  `demo/PUBLISH.md` (`../ktema/demo/PUBLISH.md` in this workspace).
 
 - Don't put emojis.
 - Write every item of one list the same way.
