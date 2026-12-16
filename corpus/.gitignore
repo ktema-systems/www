@@ -1,0 +1,5 @@
+
+# The captures a layout check reads, which are a picture of one run rather than a source.
+.f-*.png
+.v-*.png
+.probe-*.png

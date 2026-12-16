@@ -1,0 +1,388 @@
+{
+  "format": "project/1",
+  "id": "corpus-demo",
+  "resources": [
+    {
+      "kind": "kinds",
+      "at": {
+        "workspace": [
+          "holds"
+        ]
+      }
+    },
+    {
+      "kind": "sources",
+      "at": [
+        {
+          "member": "aarch64",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "host 261202:01f5f48"
+            }
+          ]
+        },
+        {
+          "member": "c-abi",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "bare-metal 261112:91aff9d"
+            }
+          ]
+        },
+        {
+          "member": "device",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "bare-metal 261112:91aff9d"
+            }
+          ]
+        },
+        {
+          "member": "esp32s3_fpga-litewing_icesugarpro-witness",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "bare-metal 261117:978be27"
+            }
+          ]
+        },
+        {
+          "member": "faults",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "host 261112:91aff9d"
+            }
+          ]
+        },
+        {
+          "member": "fpga-icesugarpro-audit",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "fpga 261115:d821994"
+            }
+          ]
+        },
+        {
+          "member": "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "bare-metal 261211:7e6c87f"
+            },
+            {
+              "name": "bare-metal 261213:383443a"
+            },
+            {
+              "name": "bare-metal 261213:8a21c1e"
+            }
+          ]
+        },
+        {
+          "member": "mcu-nrf52840_esp32c6-radio",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "bare-metal 261214:c725c11"
+            },
+            {
+              "name": "bare-metal 261216:0ac01a0"
+            }
+          ]
+        },
+        {
+          "member": "region",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "host 261112:91aff9d"
+            }
+          ]
+        },
+        {
+          "member": "smoke",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "host 261112:91aff9d"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "record",
+      "at": "projects/corpus-demo/corpus-demo.txt"
+    },
+    {
+      "kind": "channel",
+      "at": "sim"
+    },
+    {
+      "kind": "status",
+      "at": "running"
+    },
+    {
+      "kind": "views",
+      "at": {
+        "on": [
+          "shell",
+          "graph",
+          "records",
+          "intents",
+          "act",
+          "docs"
+        ],
+        "main": "shell"
+      }
+    },
+    {
+      "kind": "place",
+      "at": {
+        "view": [
+          0,
+          0,
+          760,
+          560
+        ],
+        "sector": [
+          0,
+          8
+        ],
+        "ground": false,
+        "mark": "demo",
+        "recordPanel": "corpus",
+        "memberPanel": "corpus",
+        "store": {
+          "label": "Demonstrations"
+        },
+        "units": {
+          "aarch64": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                211,
+                34
+              ]
+            },
+            "views": [
+              {
+                "id": "aarch64-take",
+                "kind": "media",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-robot/20261203-1319.mp4",
+                "medium": "video",
+                "cells": [
+                  1.2,
+                  0.75
+                ],
+                "poster": "https://hub.ktema.systems/proofs/spiderpi-pro.webp"
+              }
+            ]
+          },
+          "c-abi": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                380,
+                34
+              ]
+            },
+            "views": [
+              {
+                "id": "c-abi-take",
+                "kind": "media",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-c-abi/20261201-233400.mp4",
+                "medium": "video",
+                "cells": [
+                  1.2,
+                  0.75
+                ],
+                "poster": "https://hub.ktema.systems/proofs/c-abi.png"
+              }
+            ]
+          },
+          "device": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                549,
+                34
+              ]
+            },
+            "views": [
+              {
+                "id": "device-take",
+                "kind": "media",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-device/20261201-233400.mp4",
+                "medium": "video",
+                "cells": [
+                  1.2,
+                  0.75
+                ],
+                "poster": "https://hub.ktema.systems/proofs/device.png"
+              }
+            ]
+          },
+          "esp32s3_fpga-litewing_icesugarpro-witness": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                211,
+                140
+              ]
+            },
+            "views": [
+              {
+                "id": "esp32s3_fpga-litewing_icesugarpro-witness-take",
+                "kind": "media",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/esp32s3_fpga-litewing_icesugarpro-witness/20261117-132019.mp4",
+                "medium": "video",
+                "cells": [
+                  1.2,
+                  0.75
+                ],
+                "poster": "https://hub.ktema.systems/proofs/witness.jpg"
+              }
+            ]
+          },
+          "faults": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                380,
+                140
+              ]
+            },
+            "views": [
+              {
+                "id": "faults-take",
+                "kind": "media",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-faults/20261123-011024.mp4",
+                "medium": "video",
+                "cells": [
+                  1.2,
+                  0.75
+                ],
+                "poster": "https://hub.ktema.systems/proofs/faults.png"
+              }
+            ]
+          },
+          "fpga-icesugarpro-audit": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                211,
+                420
+              ]
+            },
+            "views": [
+              {
+                "id": "fpga-icesugarpro-audit-take",
+                "kind": "media",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/fpga-icesugarpro-audit/20261115-083500-v3.mp4",
+                "medium": "video",
+                "cells": [
+                  1.2,
+                  0.75
+                ],
+                "poster": "https://hub.ktema.systems/proofs/fpga.jpg"
+              }
+            ]
+          },
+          "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                380,
+                420
+              ]
+            },
+            "views": [
+              {
+                "id": "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record-take",
+                "kind": "media",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/20261213-210658.mp4",
+                "medium": "video",
+                "cells": [
+                  1.2,
+                  0.75
+                ],
+                "poster": "https://hub.ktema.systems/proofs/record-outlives-part.jpg"
+              }
+            ]
+          },
+          "mcu-nrf52840_esp32c6-radio": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                549,
+                420
+              ]
+            },
+            "views": [
+              {
+                "id": "mcu-nrf52840_esp32c6-radio-take",
+                "kind": "media",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840_esp32c6-radio/20261216-001320.mp4",
+                "medium": "video",
+                "cells": [
+                  1.2,
+                  0.75
+                ],
+                "poster": "https://hub.ktema.systems/proofs/record-over-radio.jpg"
+              }
+            ]
+          },
+          "region": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                211,
+                526
+              ]
+            },
+            "views": [
+              {
+                "id": "region-take",
+                "kind": "media",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-region/20261123-011024.mp4",
+                "medium": "video",
+                "cells": [
+                  1.2,
+                  0.75
+                ],
+                "poster": "https://hub.ktema.systems/proofs/region.png"
+              }
+            ]
+          },
+          "smoke": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                380,
+                526
+              ]
+            },
+            "views": [
+              {
+                "id": "smoke-take",
+                "kind": "media",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-smoke/20261123-011024.mp4",
+                "medium": "video",
+                "cells": [
+                  1.2,
+                  0.75
+                ],
+                "poster": "https://hub.ktema.systems/proofs/smoke.png"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

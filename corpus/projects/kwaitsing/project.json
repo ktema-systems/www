@@ -1,0 +1,850 @@
+{
+  "id": "kwaitsing",
+  "resources": [
+    {
+      "kind": "abilities",
+      "at": [
+        "console"
+      ]
+    },
+    {
+      "kind": "channel",
+      "at": "sim"
+    },
+    {
+      "kind": "kinds",
+      "at": {
+        "drone": [
+          "reads",
+          "writes",
+          "emits",
+          "shows"
+        ],
+        "machine": [
+          "reads",
+          "writes",
+          "emits"
+        ],
+        "arm": [
+          "reads",
+          "writes",
+          "shows"
+        ],
+        "hauler": [
+          "reads",
+          "writes"
+        ],
+        "sensor": [
+          "reads",
+          "writes",
+          "emits"
+        ],
+        "boat": [
+          "reads",
+          "writes",
+          "shows"
+        ],
+        "station": [
+          "reads",
+          "writes"
+        ],
+        "console": [
+          "reads",
+          "writes",
+          "emits"
+        ],
+        "person": [
+          "person"
+        ]
+      }
+    },
+    {
+      "kind": "sims",
+      "at": {
+        "drone": {
+          "parts": [
+            "rotor",
+            "link",
+            "cargo"
+          ],
+          "commands": [
+            {
+              "tool": "sortie",
+              "label": "lift the pallet and fly the route",
+              "words": [
+                "sortie",
+                "launch",
+                "fly",
+                "lift"
+              ],
+              "part": "rotor",
+              "moves": [
+                -20,
+                -30
+              ]
+            },
+            {
+              "tool": "descend",
+              "label": "put it down where it is",
+              "words": [
+                "descend",
+                "land",
+                "drop",
+                "abort"
+              ],
+              "part": "rotor",
+              "moves": [
+                10,
+                40
+              ]
+            },
+            {
+              "tool": "report",
+              "label": "report the link and the pallet",
+              "words": [
+                "report",
+                "link",
+                "status"
+              ],
+              "part": "link"
+            }
+          ]
+        },
+        "machine": {
+          "parts": [
+            "zone"
+          ],
+          "commands": [
+            {
+              "tool": "report",
+              "label": "report the zone it is in",
+              "words": [
+                "report",
+                "zone",
+                "position"
+              ],
+              "part": "zone"
+            },
+            {
+              "tool": "stand-down",
+              "label": "leave the channel",
+              "words": [
+                "stand-down",
+                "leave",
+                "clear"
+              ],
+              "part": "zone",
+              "moves": [
+                -40,
+                0
+              ]
+            }
+          ]
+        },
+        "arm": {
+          "parts": [
+            "hoist"
+          ],
+          "commands": [
+            {
+              "tool": "hold",
+              "label": "hold the load where it is",
+              "words": [
+                "hold",
+                "stop",
+                "wind"
+              ],
+              "part": "hoist",
+              "moves": [
+                0,
+                -6
+              ]
+            },
+            {
+              "tool": "resume",
+              "label": "lift again",
+              "words": [
+                "resume",
+                "lift",
+                "continue"
+              ],
+              "part": "hoist",
+              "moves": [
+                0,
+                6
+              ]
+            },
+            {
+              "tool": "report",
+              "label": "report the hoist and the load",
+              "words": [
+                "report",
+                "load",
+                "hoist"
+              ],
+              "part": "hoist"
+            }
+          ]
+        },
+        "hauler": {
+          "parts": [
+            "bay"
+          ],
+          "commands": [
+            {
+              "tool": "haul",
+              "label": "carry the box to its bay",
+              "words": [
+                "haul",
+                "carry",
+                "move",
+                "go"
+              ],
+              "part": "bay",
+              "moves": [
+                30,
+                0
+              ]
+            },
+            {
+              "tool": "park",
+              "label": "hold the bay it is on",
+              "words": [
+                "park",
+                "hold",
+                "wait"
+              ],
+              "part": "bay"
+            },
+            {
+              "tool": "report",
+              "label": "report the bay and the box",
+              "words": [
+                "report",
+                "bay",
+                "box"
+              ],
+              "part": "bay"
+            }
+          ]
+        },
+        "sensor": {
+          "parts": [
+            "reading"
+          ],
+          "commands": [
+            {
+              "tool": "read",
+              "label": "read the box again",
+              "words": [
+                "read",
+                "check",
+                "temperature"
+              ],
+              "part": "reading"
+            }
+          ]
+        },
+        "boat": {
+          "parts": [
+            "berth"
+          ],
+          "commands": [
+            {
+              "tool": "report",
+              "label": "report the berth and the window",
+              "words": [
+                "report",
+                "berth",
+                "window"
+              ],
+              "part": "berth"
+            },
+            {
+              "tool": "shift",
+              "label": "move along the quay",
+              "words": [
+                "shift",
+                "move",
+                "berth"
+              ],
+              "part": "berth",
+              "moves": [
+                0,
+                -8
+              ]
+            }
+          ]
+        },
+        "station": {
+          "parts": [
+            "lane"
+          ],
+          "commands": [
+            {
+              "tool": "scan",
+              "label": "scan the seal again",
+              "words": [
+                "scan",
+                "read",
+                "seal",
+                "gate"
+              ],
+              "part": "lane"
+            }
+          ]
+        },
+        "console": {
+          "parts": [
+            "risk",
+            "note"
+          ],
+          "commands": [
+            {
+              "tool": "flag",
+              "label": "flag the conditions",
+              "words": [
+                "flag",
+                "wind",
+                "warn",
+                "gust"
+              ],
+              "part": "risk"
+            },
+            {
+              "tool": "record",
+              "label": "record the finding",
+              "words": [
+                "record",
+                "write",
+                "note"
+              ],
+              "part": "note"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "policy",
+      "at": {
+        "drone": {
+          "maxStep": 220,
+          "bounds": [
+            40,
+            20,
+            480,
+            160
+          ]
+        },
+        "machine": {
+          "maxStep": 120,
+          "bounds": [
+            40,
+            90,
+            480,
+            170
+          ]
+        },
+        "arm": {
+          "maxStep": 40,
+          "bounds": [
+            40,
+            10,
+            320,
+            120
+          ]
+        },
+        "hauler": {
+          "maxStep": 120,
+          "bounds": [
+            40,
+            90,
+            480,
+            170
+          ]
+        },
+        "sensor": {
+          "maxStep": 0,
+          "bounds": [
+            40,
+            10,
+            500,
+            170
+          ]
+        },
+        "boat": {
+          "maxStep": 60,
+          "bounds": [
+            40,
+            10,
+            500,
+            170
+          ]
+        },
+        "station": {
+          "maxStep": 0,
+          "bounds": [
+            40,
+            90,
+            200,
+            170
+          ]
+        },
+        "console": {
+          "maxStep": 0,
+          "bounds": [
+            0,
+            0,
+            520,
+            176
+          ]
+        }
+      }
+    },
+    {
+      "kind": "record",
+      "at": "projects/kwaitsing/kwaitsing.txt"
+    },
+    {
+      "kind": "campaigns",
+      "at": [
+        {
+          "id": "midnight-drop",
+          "title": "Kwai Tsing: the midnight drop",
+          "record": "projects/kwaitsing/kwaitsing.txt",
+          "start": {
+            "intent": "sortie"
+          },
+          "end": {
+            "hint": "finding"
+          },
+          "objectives": [
+            {
+              "id": "declared",
+              "title": "the sortie is declared",
+              "when": {
+                "intent": "sortie"
+              }
+            },
+            {
+              "id": "wind-held",
+              "title": "the cranes stop for the wind",
+              "when": {
+                "fact": "crane-3-held"
+              }
+            },
+            {
+              "id": "intruder-named",
+              "title": "the intruder is named",
+              "when": {
+                "fact": "forklift-intrusion"
+              }
+            },
+            {
+              "id": "crash-explained",
+              "title": "the crash is in the record",
+              "when": {
+                "fact": "payload-damaged"
+              }
+            },
+            {
+              "id": "reefer-rescued",
+              "title": "the reefer box is moved",
+              "when": {
+                "fact": "power-restored"
+              }
+            },
+            {
+              "id": "seal-cleared",
+              "title": "the seal is cleared",
+              "when": {
+                "fact": "gate-released"
+              }
+            },
+            {
+              "id": "window-booked",
+              "title": "the next berth window is booked",
+              "when": {
+                "fact": "window-booked"
+              }
+            },
+            {
+              "id": "delivered",
+              "title": "the cargo reaches the vessel",
+              "when": {
+                "fact": "delivered"
+              },
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "clock",
+      "at": {
+        "record": "00:00, the midnight drop",
+        "notice": "00:03, the wind warning",
+        "declare": "00:10, the link is lost",
+        "act": "00:13, the forced descent",
+        "resume": "00:40, the finding"
+      }
+    },
+    {
+      "kind": "status",
+      "at": "running"
+    },
+    {
+      "kind": "place",
+      "at": {
+        "view": [
+          0,
+          0,
+          520,
+          176
+        ],
+        "geo": {
+          "bounds": [
+            114.115,
+            22.333,
+            114.13,
+            22.342
+          ]
+        },
+        "sector": [
+          180,
+          0
+        ],
+        "store": {
+          "label": "Blackboard"
+        },
+        "areas": [
+          {
+            "x": 14,
+            "y": 10,
+            "w": 300,
+            "h": 66,
+            "label": "the quay"
+          },
+          {
+            "x": 326,
+            "y": 10,
+            "w": 180,
+            "h": 66,
+            "label": "the anchorage"
+          },
+          {
+            "x": 14,
+            "y": 88,
+            "w": 150,
+            "h": 40,
+            "label": "the approach channel"
+          },
+          {
+            "x": 180,
+            "y": 88,
+            "w": 326,
+            "h": 40,
+            "label": "the yard"
+          },
+          {
+            "x": 14,
+            "y": 132,
+            "w": 120,
+            "h": 36,
+            "label": "the north gate"
+          }
+        ],
+        "units": {
+          "cargo-drone-88": {
+            "icon": "drone",
+            "model": "drone",
+            "attributes": {
+              "battery": 64
+            },
+            "abilities": [
+              "sortie",
+              "descend",
+              "report"
+            ],
+            "at": {
+              "record": [
+                330,
+                52
+              ],
+              "notice": [
+                345,
+                61
+              ],
+              "declare": [
+                360,
+                70
+              ],
+              "act": [
+                300,
+                112
+              ],
+              "resume": [
+                300,
+                112
+              ]
+            }
+          },
+          "forklift-A12": {
+            "icon": "machine",
+            "abilities": [
+              "report",
+              "stand-down"
+            ],
+            "at": {
+              "record": [
+                150,
+                124
+              ],
+              "notice": [
+                150,
+                124
+              ],
+              "declare": [
+                220,
+                120
+              ],
+              "act": [
+                250,
+                118
+              ],
+              "resume": [
+                250,
+                118
+              ]
+            }
+          },
+          "quay-crane-3": {
+            "icon": "arm",
+            "abilities": [
+              "hold",
+              "resume",
+              "report"
+            ],
+            "at": {
+              "record": [
+                90,
+                40
+              ]
+            }
+          },
+          "quay-crane-7": {
+            "icon": "arm",
+            "abilities": [
+              "hold",
+              "resume",
+              "report"
+            ],
+            "at": {
+              "record": [
+                150,
+                40
+              ]
+            }
+          },
+          "agv-07": {
+            "icon": "hauler",
+            "abilities": [
+              "haul",
+              "park",
+              "report"
+            ],
+            "at": {
+              "record": [
+                210,
+                130
+              ],
+              "notice": [
+                210,
+                130
+              ],
+              "declare": [
+                206,
+                128
+              ],
+              "act": [
+                230,
+                124
+              ],
+              "resume": [
+                230,
+                124
+              ]
+            }
+          },
+          "agv-12": {
+            "icon": "hauler",
+            "abilities": [
+              "haul",
+              "park",
+              "report"
+            ],
+            "at": {
+              "record": [
+                260,
+                132
+              ]
+            }
+          },
+          "straddle-2": {
+            "icon": "hauler",
+            "abilities": [
+              "haul",
+              "park",
+              "report"
+            ],
+            "at": {
+              "record": [
+                320,
+                130
+              ],
+              "notice": [
+                320,
+                130
+              ],
+              "declare": [
+                330,
+                128
+              ],
+              "act": [
+                380,
+                120
+              ],
+              "resume": [
+                380,
+                120
+              ]
+            }
+          },
+          "reefer-14": {
+            "icon": "sensor",
+            "abilities": [
+              "read"
+            ],
+            "at": {
+              "record": [
+                400,
+                126
+              ]
+            }
+          },
+          "weather-mast": {
+            "icon": "sensor",
+            "abilities": [
+              "read"
+            ],
+            "at": {
+              "record": [
+                470,
+                30
+              ]
+            }
+          },
+          "mv-hansa": {
+            "icon": "boat",
+            "abilities": [
+              "report",
+              "shift"
+            ],
+            "at": {
+              "record": [
+                450,
+                40
+              ]
+            }
+          },
+          "tug-2": {
+            "icon": "boat",
+            "abilities": [
+              "report",
+              "shift"
+            ],
+            "at": {
+              "record": [
+                480,
+                60
+              ]
+            }
+          },
+          "gate-north": {
+            "icon": "station",
+            "abilities": [
+              "scan"
+            ],
+            "at": {
+              "record": [
+                60,
+                132
+              ]
+            }
+          },
+          "terminal-ops": {
+            "icon": "console",
+            "abilities": [
+              "flag",
+              "record"
+            ],
+            "at": {
+              "record": [
+                250,
+                60
+              ]
+            }
+          },
+          "krisis": {
+            "icon": "console",
+            "abilities": [
+              "flag",
+              "record"
+            ],
+            "at": {
+              "record": [
+                470,
+                90
+              ]
+            }
+          },
+          "port-operator-1": {
+            "icon": "person",
+            "role": "admin",
+            "abilities": [
+              "record"
+            ],
+            "at": {
+              "record": [
+                60,
+                80
+              ]
+            }
+          },
+          "port-operator-2": {
+            "icon": "person",
+            "role": "member",
+            "at": {
+              "record": [
+                60,
+                100
+              ]
+            }
+          },
+          "port-operator-3": {
+            "icon": "person",
+            "role": "member",
+            "at": {
+              "record": [
+                84,
+                62
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

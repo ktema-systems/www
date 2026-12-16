@@ -1,0 +1,17 @@
+{
+  "note": "Every project is one record model, and the app names no domain: a project is its bundle, and its name is the one its own record carries.",
+  "opens": "drive",
+  "order": [
+    "demo",
+    "drive",
+    "pump",
+    "ecu",
+    "drone",
+    "field",
+    "digital",
+    "game",
+    "villa",
+    "spiderwing",
+    "kwaitsing"
+  ]
+}

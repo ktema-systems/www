@@ -1,12 +1,14 @@
 # www
 
-The Ktema Systems site. Three Astro roots in one repository: `home/` is the company
-site, `demo/` is the demonstration center, `blog/` is the writing. Static output.
+The Ktema Systems site. Four surfaces in one repository: `home/` is the company site, `demo/` is
+the demonstration center and corpus hub, `corpus/` is Corpus Space (a read-only viewer over the
+corpus), and `blog/` is the writing. Static output.
 
 ## Run
 
 ```
 npm install
+npm --prefix corpus install
 npm run dev          # home
 npm run dev:demo     # corpus hub
 npm run dev:blog     # blog
@@ -14,38 +16,46 @@ npm run build        # home into dist/
 npm run build:demo   # corpus hub into demo-dist/
 npm run build:blog   # blog into blog-dist/
 npm run check:blog   # type-check and build the blog
+npm run viewer:build # Corpus Space into corpus/dist-demo/
 npm run test:packages
+npm run viewer:test
 ```
 
-`./run.sh` takes the public corpus export, serves all three sites, and runs the cockpit
-from a sibling `kletos` checkout when one is present. `./run.sh --sync` takes the export
-and builds the hub, without starting servers. `./run.sh --home` and `./run.sh --blog`
-serve one surface each, with no cockpit and no corpus take. `npm run demo` starts the
-center beside a local cockpit and stops the preview with it. `DELTA_URL` points the
-center at a cockpit this host does not serve.
+`./run.sh` verifies the committed corpus snapshot and serves the homepage, corpus hub, Corpus
+Space, and blog. `./run.sh --home` and `./run.sh --blog` serve one surface each. `./run.sh --deploy`
+runs the same checks and publishes all four surfaces from the committed snapshot.
 
-The corpus export is read from `CORPUS_SOURCE` (a directory beside this checkout),
-`CORPUS_URL`, or the published export under `ktema-systems/corpus`. A sibling
-`../corpus/export` is used when it exists and neither variable is set. The export is one
-document (`corpus.json`) plus the hub's artifact index (`index.json`); its digest is
-checked before anything is written. Documents and plans are this repository's own
-content under `demo/src`, so editing a page never runs a collection.
+## Corpus snapshot
 
-This repository is a view. It owns its content, blog, and page templates; it does not
-check out a product repository, run a daemon, or record evidence. The central corpus
-repository owns collection and publishes the export.
+The corpus is Ktema's, and `ktema` owns the volume, assembly, and export. This repository owns the
+view, and the view reads a committed snapshot:
 
-Publishing runs in `.github/workflows/ci.yml`. A pull request verifies the site against
-the public corpus export. A push to main, a manual dispatch, or a `repository_dispatch`
-of type `corpus` (which carries the export URL the central corpus just published) takes
-that export, builds the homepage, blog, and corpus hub, and publishes the verified build
-trees to the `ktema-www`, `ktema-blog`, and `ktema-corpus-hub` Cloudflare Pages projects.
+```
+./run.sh --sync
+```
 
-The publish path needs the Cloudflare Pages credentials on this repository
-(`CF_PAGES_DEPLOY` and `CF_ACCOUNT_ID`); no product or corpus write token is held here.
-`./run.sh --deploy` runs the same verification and publish pipeline from a local
-checkout: it takes the export from `CORPUS_SOURCE`, `CORPUS_URL`, or the published
-address, then uploads the same three build trees to the same Cloudflare Pages projects.
+runs the sibling ktema checkout's export (`KTEMA_DIR`, default `../ktema`), verifies the export's
+digest, copies `corpus.json` and `index.json` into `demo/src/data/`, and regenerates Corpus Space's
+list, documents, and boards from that snapshot and this repository's documents under
+`demo/src/posts`. `CORPUS_SOURCE` names an export directory instead of running ktema's export.
+
+The committed files are the bytes every build reads, locally and in CI, so a preview and the
+deployed site are the same. A change to the documents under `demo/src/posts` needs no corpus sync
+and never runs a daemon. `npm run corpus:check` verifies the snapshot's digest and that the viewer's
+generated files match it.
+
+Nothing here checks out a product repository on a CI run, and there is no central corpus
+repository: `ktema` pushes its own corpus, and this repository pushes its own snapshot and build.
+
+## Publishing
+
+`.github/workflows/ci.yml` verifies the snapshot, builds the homepage, blog, corpus hub, and Corpus
+Space, and publishes the verified build trees to the `ktema-www`, `ktema-blog`, `ktema-corpus-hub`,
+and `ktema-corpus-viewer` Cloudflare Pages projects.
+
+The publish path needs the Cloudflare Pages credentials on this repository (`CF_PAGES_DEPLOY` and
+`CF_ACCOUNT_ID`); no product token is held here. `./run.sh --deploy` runs the same verification and
+publish pipeline from a local checkout.
 
 ## Layout
 
@@ -53,15 +63,16 @@ address, then uploads the same three build trees to the same Cloudflare Pages pr
 |---|---|
 | `home/` | the company site: pages, one component per section, `config.ts` |
 | `demo/` | the demonstration center: pages, `kinds/`, `posts/`, `data/` |
+| `corpus/` | Corpus Space: the read-only viewer (Delta's demo entry over the corpus board) |
 | `blog/` | the blog: Markdown posts under `src/posts/`, one list and one page |
 | `lib/` | the palette, the type stacks, and the bar and reader the hub and the blog share |
 | `packages/astro-llms/` | the text of every page, at `/llms.txt` and `<path>/index.md` |
-| `tools/demo.mjs` | the command that takes the export and runs the center beside a cockpit |
-| `.github/workflows/ci.yml` | the verification and publish pipeline for the homepage, blog, and corpus hub |
+| `tools/demo.mjs` | sync, check, build, and publish commands for the snapshot, hub, and viewer |
+| `.github/workflows/ci.yml` | the verification and publish pipeline for the four surfaces |
 
 Each site has its own `astro.config` and `public/`. Styles the sites share live in
-`lib/styles/`; the bar and the Markdown reader the hub and the blog share live in
-`lib/site/`. Anything one site's components share lives in its own sheet.
+`lib/styles/`; the bar and the Markdown reader the hub and the blog share live in `lib/site/`.
+Anything one site's components share lives in its own sheet.
 
 ## The center's documents
 
@@ -129,8 +140,8 @@ up in Cloudflare.
 
 ## Addresses
 
-`https://ktema.systems`, `https://hub.ktema.systems` and
-`https://blog.ktema.systems`, each declared in its own config. Every build writes a
-sitemap, a markdown version of each page at `<path>/index.md`, and an index at
-`/llms.txt`. The company site and the hub carry a social card, `og.png`, 1200 by
-630, captured from the built page at that viewport; the blog names the company's.
+`https://ktema.systems`, `https://hub.ktema.systems`, `https://space.ktema.systems`, and
+`https://blog.ktema.systems`, each declared in its own config. Every build writes a sitemap, a
+markdown version of each page at `<path>/index.md`, and an index at `/llms.txt`. The company site
+and the hub carry a social card, `og.png`, 1200 by 630, captured from the built page at that
+viewport; the blog names the company's.

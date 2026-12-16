@@ -1,0 +1,346 @@
+{
+  "id": "pump",
+  "resources": [
+    {
+      "kind": "abilities",
+      "at": [
+        "console"
+      ]
+    },
+    {
+      "kind": "channel",
+      "at": "sim"
+    },
+    {
+      "kind": "kinds",
+      "at": {
+        "pump": [
+          "reads",
+          "writes"
+        ],
+        "sensor": [
+          "reads",
+          "emits"
+        ],
+        "machine": [
+          "reads",
+          "writes"
+        ],
+        "station": [
+          "reads",
+          "writes"
+        ],
+        "console": [
+          "reads",
+          "writes"
+        ],
+        "person": [
+          "person"
+        ]
+      }
+    },
+    {
+      "kind": "record",
+      "at": "projects/pump/pump.txt"
+    },
+    {
+      "kind": "clock",
+      "at": {
+        "record": "the week before",
+        "notice": "03:14, Tuesday",
+        "declare": "03:14, Tuesday",
+        "act": "03:14, Tuesday",
+        "resume": "04:00, Tuesday"
+      }
+    },
+    {
+      "kind": "status",
+      "at": "idle"
+    },
+    {
+      "kind": "place",
+      "at": {
+        "view": [
+          0,
+          0,
+          520,
+          176
+        ],
+        "sector": [
+          -35.72,
+          0
+        ],
+        "store": {
+          "label": "Blackboard"
+        },
+        "areas": [
+          {
+            "x": 18,
+            "y": 14,
+            "w": 484,
+            "h": 148,
+            "label": "the ward and the body, no network"
+          }
+        ],
+        "units": {
+          "insulin-pump-1": {
+            "icon": "pump",
+            "abilities": [
+              "dose-deliver",
+              "basal-schedule"
+            ],
+            "at": {
+              "record": [
+                62,
+                42
+              ]
+            }
+          },
+          "insulin-pump-2": {
+            "icon": "pump",
+            "abilities": [
+              "dose-deliver",
+              "basal-schedule"
+            ],
+            "at": {
+              "record": [
+                269,
+                48
+              ]
+            }
+          },
+          "insulin-pump-3": {
+            "icon": "pump",
+            "abilities": [
+              "dose-deliver",
+              "basal-schedule"
+            ],
+            "at": {
+              "record": [
+                453,
+                55
+              ]
+            }
+          },
+          "cgm-sensor-1": {
+            "icon": "sensor",
+            "abilities": [
+              "sample",
+              "threshold-set"
+            ],
+            "at": {
+              "record": [
+                68,
+                81
+              ]
+            }
+          },
+          "cgm-sensor-2": {
+            "icon": "sensor",
+            "abilities": [
+              "sample",
+              "threshold-set"
+            ],
+            "at": {
+              "record": [
+                254,
+                68
+              ]
+            }
+          },
+          "cgm-sensor-3": {
+            "icon": "sensor",
+            "abilities": [
+              "sample",
+              "threshold-set"
+            ],
+            "at": {
+              "record": [
+                440,
+                92
+              ]
+            }
+          },
+          "patch-sensor-4": {
+            "icon": "sensor",
+            "abilities": [
+              "sample",
+              "glucose-trend"
+            ],
+            "at": {
+              "record": [
+                79,
+                123
+              ]
+            }
+          },
+          "glucose-meter-5": {
+            "icon": "sensor",
+            "abilities": [
+              "sample",
+              "calibrate"
+            ],
+            "at": {
+              "record": [
+                370,
+                40
+              ]
+            }
+          },
+          "bedside-monitor-1": {
+            "icon": "sensor",
+            "abilities": [
+              "sample",
+              "threshold-set",
+              "alarm-acknowledge"
+            ],
+            "at": {
+              "record": [
+                160,
+                42
+              ]
+            }
+          },
+          "bedside-monitor-2": {
+            "icon": "sensor",
+            "abilities": [
+              "sample",
+              "threshold-set",
+              "alarm-acknowledge"
+            ],
+            "at": {
+              "record": [
+                360,
+                68
+              ]
+            }
+          },
+          "syringe-driver-1": {
+            "icon": "pump",
+            "abilities": [
+              "dose-deliver",
+              "basal-schedule",
+              "fault-stop"
+            ],
+            "at": {
+              "record": [
+                150,
+                110
+              ]
+            }
+          },
+          "syringe-driver-2": {
+            "icon": "pump",
+            "abilities": [
+              "dose-deliver",
+              "basal-schedule",
+              "fault-stop"
+            ],
+            "at": {
+              "record": [
+                360,
+                112
+              ]
+            }
+          },
+          "ventilator-1": {
+            "icon": "machine",
+            "abilities": [
+              "rate-control",
+              "alarm-stop",
+              "run-log"
+            ],
+            "at": {
+              "record": [
+                480,
+                110
+              ]
+            }
+          },
+          "ward-gateway-1": {
+            "icon": "station",
+            "abilities": [
+              "collect",
+              "forward"
+            ],
+            "at": {
+              "record": [
+                333,
+                78
+              ]
+            }
+          },
+          "care-console-1": {
+            "icon": "console",
+            "abilities": [
+              "setpoint-write",
+              "alarm-acknowledge"
+            ],
+            "at": {
+              "record": [
+                260,
+                115
+              ]
+            }
+          },
+          "care-console-2": {
+            "icon": "console",
+            "abilities": [
+              "setpoint-write",
+              "alarm-acknowledge"
+            ],
+            "at": {
+              "record": [
+                444,
+                131
+              ]
+            }
+          },
+          "clinic-lead-1": {
+            "icon": "person",
+            "abilities": [
+              "approve",
+              "assign",
+              "acknowledge"
+            ],
+            "role": "admin",
+            "at": {
+              "record": [
+                234,
+                157
+              ]
+            }
+          },
+          "nurse-2": {
+            "icon": "person",
+            "abilities": [
+              "annotate",
+              "acknowledge"
+            ],
+            "role": "member",
+            "at": {
+              "record": [
+                327,
+                150
+              ]
+            }
+          },
+          "dietitian-3": {
+            "icon": "person",
+            "abilities": [
+              "annotate",
+              "acknowledge"
+            ],
+            "role": "member",
+            "at": {
+              "record": [
+                373,
+                158
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

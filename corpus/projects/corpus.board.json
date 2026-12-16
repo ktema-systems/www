@@ -1,0 +1,28 @@
+{
+  "note": "Ktema Systems Corpus: one cockpit over three blackboards, the demonstrations, the measurements, and the verification records, each a space of its own. Corpus Space is the cockpit in this mode.",
+  "brand": "Corpus Space",
+  "vocabulary": {
+    "member": {
+      "one": "subject",
+      "many": "subjects"
+    }
+  },
+  "deploy": {
+    "project": "ktema-corpus-viewer",
+    "url": "https://ktema-corpus-viewer.pages.dev",
+    "title": "Corpus Space",
+    "about": [
+      "Delta is a viewer project, and this board is Corpus Space: the records Ktema Systems published, drawn by Delta. Each entry is a record with the revision it was made on and an address it is read by.",
+      "The corpus board is where those records are published. This viewer reads that board and makes nothing up: every entry is a record somebody deposited.",
+      "The demonstrations, the measurements, and the verification records are three spaces here, because a demonstration shows what a product does, a measurement states what a run cost, and a verification record states what the tree publishes. They are separate blackboards in one envelope, so a later reader can join them.",
+      "Each demonstration opens the page that states its procedure and its footage at the corpus hub. A measurement opens its figures here, drawn from the records of its runs. A verification record opens the page that states the tree it was read from.",
+      "Every figure is the run's own. Nothing on this board is a demonstration of Delta itself: that is delta.demo.ktema.systems."
+    ]
+  },
+  "opens": "corpus-demo",
+  "order": [
+    "corpus-demo",
+    "corpus-verify",
+    "corpus-bench"
+  ]
+}

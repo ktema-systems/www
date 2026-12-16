@@ -1,0 +1,86 @@
+# Rescue Wing
+#
+# A search-and-rescue flight on bare metal: no operating system, no database, 256 KB of flash. At
+# 14:23:11 the link drops, so whatever the flight decides next is a decision nobody can talk it out of.
+#
+# Eighteen aircraft sweep the search area in two lines and three stations on the ground log what they
+# hear of the same link. Nine robots work the ground line under them and the team stands behind it.
+# The area is covered as a flight rather than as one aircraft, so losing one link loses one aircraft's
+# account and not the sweep's.
+#
+# When the link comes back the accounts are one record, and the operator finds a decision with its
+# reasons attached rather than a mystery to reconstruct.
+#
+#   ktema-sim apps/demo-sim/scenario/drone.txt /tmp/drone-volume --reset
+
+seed 5
+
+# The sweep: a reading a minute from every aircraft, and the stations' own log of the link.
+tick 0
+write 6 32 rescue-drone-1/reading 60
+write 6 32 rescue-drone-2/reading 60
+write 6 32 rescue-drone-3/reading 60
+write 6 32 rescue-drone-7/reading 60
+write 6 32 scout-drone-4/reading 60
+write 6 32 scout-drone-5/reading 60
+write 6 32 scout-drone-6/reading 60
+write 6 32 thermal-drone-8/reading 60
+write 6 32 thermal-drone-9/reading 60
+write 6 32 relay-drone-10/reading 60
+write 6 32 relay-drone-11/reading 60
+write 6 32 relay-drone-12/reading 60
+write 6 32 survey-drone-13/reading 60
+write 6 32 survey-drone-14/reading 60
+write 6 32 survey-drone-15/reading 60
+write 6 32 photo-drone-16/reading 60
+write 6 32 photo-drone-17/reading 60
+write 6 32 photo-drone-18/reading 60
+count 108
+
+write 6 24 ground-station-1/link 60
+write 6 24 ground-station-2/link 60
+write 6 24 ground-station-3/link 60
+count 126
+
+# The ground line: the rovers work under the sweep and the crawlers probe the structures they pass,
+# while the rest of the line stands parked.
+write 6 40 rover-1/track 60
+write 6 40 rover-2/track 60
+write 6 40 crawler-4/probe 60
+write 6 40 crawler-5/probe 60
+write 6 40 hauler-7/track 60
+write 6 40 hauler-8/track 60
+count 162
+
+tick 5400
+fact gas-spike 48 rescue-drone-7/gas
+fact wind-vector 48 rescue-drone-7/wind
+count 164
+
+# What bounded the judgement: the zone it will not fly into, and where the safe point is.
+hint keepout-bounds zone=ignition,return=last-safe
+
+# The declaration the drone makes and takes itself. A device with no link has nobody to ask, and
+# the record is what shows that it declared the work rather than simply leaving.
+intent turn-back gas-spike return-to-last-safe
+claim turn-back rescue-drone-7
+fact safe-point 48 rescue-drone-7/position
+count 165
+conclude turn-back landed-safe
+count 166
+
+# The flight declares more than the return: the relay line it wants held while the sweep resumes,
+# which one of the relays has taken, and the grid nobody has walked yet.
+intent relay-hold wind-vector hold-the-relay-line
+claim relay-hold relay-drone-10
+intent survey-grid gas-spike sweep-the-grid-again
+
+flush
+
+# The link comes back. The operator finds a decision with its reasons attached, rather than a
+# mystery that has to be reconstructed.
+tick 2040
+fact link-up 48 rescue-drone-7/link
+count 167
+
+query 0 15540 * 167

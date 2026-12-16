@@ -1,0 +1,334 @@
+{
+  "format": "project/1",
+  "id": "corpus-verify",
+  "resources": [
+    {
+      "kind": "kinds",
+      "at": {
+        "workspace": [
+          "holds"
+        ]
+      }
+    },
+    {
+      "kind": "sources",
+      "at": [
+        {
+          "member": "c6",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "bare-metal 261209:6586d1d+"
+            },
+            {
+              "name": "bare-metal 261209:6586d1d+ #2"
+            },
+            {
+              "name": "bare-metal 261209:b7db932"
+            },
+            {
+              "name": "bare-metal 261210:1e5d23e+"
+            },
+            {
+              "name": "bare-metal 261210:27e2ac3"
+            },
+            {
+              "name": "bare-metal 261210:a2f4018"
+            },
+            {
+              "name": "bare-metal 261210:882b2fa"
+            },
+            {
+              "name": "bare-metal 261210:5882c18+"
+            },
+            {
+              "name": "bare-metal 261210:307f469+"
+            }
+          ]
+        },
+        {
+          "member": "c6-cut",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "bare-metal 261210:2713a16"
+            },
+            {
+              "name": "bare-metal 261210:a2f4018+"
+            },
+            {
+              "name": "bare-metal 261210:882b2fa+"
+            },
+            {
+              "name": "bare-metal 261210:5882c18+"
+            },
+            {
+              "name": "bare-metal 261210:307f469+"
+            }
+          ]
+        },
+        {
+          "member": "coverage",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "host 261130:3e1d97a+"
+            },
+            {
+              "name": "host 261130:3e1d97a+ #2"
+            },
+            {
+              "name": "host 261201:fd78071+"
+            },
+            {
+              "name": "host 261209:6586d1d+"
+            },
+            {
+              "name": "host 261209:e7e18e7+"
+            },
+            {
+              "name": "host 261209:e0707fd+"
+            },
+            {
+              "name": "host 261209:75149c6+"
+            },
+            {
+              "name": "host 261210:1e5d23e+"
+            },
+            {
+              "name": "host 261210:27e2ac3+"
+            },
+            {
+              "name": "host 261210:f4c21aa+"
+            },
+            {
+              "name": "host 261210:e10192e+"
+            },
+            {
+              "name": "host 261210:2713a16+"
+            },
+            {
+              "name": "host 261210:2713a16+ #2"
+            },
+            {
+              "name": "host 261210:a2f4018+"
+            },
+            {
+              "name": "host 261210:5882c18+"
+            },
+            {
+              "name": "host 261210:307f469+"
+            }
+          ]
+        },
+        {
+          "member": "nrf52840",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "bare-metal 261214:0d9ae96+"
+            }
+          ]
+        },
+        {
+          "member": "pkg",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "host 261209:e7e18e7+"
+            },
+            {
+              "name": "host 261209:75149c6"
+            }
+          ]
+        },
+        {
+          "member": "shape",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "host 261128:0cdab34"
+            },
+            {
+              "name": "host 261128:fbc32ca"
+            }
+          ]
+        },
+        {
+          "member": "spindle",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "host 261209:e0707fd+"
+            },
+            {
+              "name": "host 261209:e0707fd+ #2"
+            },
+            {
+              "name": "host 261209:e0707fd+ #3"
+            },
+            {
+              "name": "host 261209:75149c6"
+            },
+            {
+              "name": "host 261209:75149c6 #2"
+            },
+            {
+              "name": "host 261209:75149c6 #3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "record",
+      "at": "projects/corpus-verify/corpus-verify.txt"
+    },
+    {
+      "kind": "channel",
+      "at": "sim"
+    },
+    {
+      "kind": "status",
+      "at": "running"
+    },
+    {
+      "kind": "views",
+      "at": {
+        "on": [
+          "shell",
+          "graph",
+          "records",
+          "docs"
+        ],
+        "main": "shell"
+      }
+    },
+    {
+      "kind": "place",
+      "at": {
+        "view": [
+          0,
+          0,
+          760,
+          560
+        ],
+        "sector": [
+          180,
+          8
+        ],
+        "ground": false,
+        "mark": "verify",
+        "recordPanel": "corpus",
+        "memberPanel": "corpus",
+        "store": {
+          "label": "Verification"
+        },
+        "units": {
+          "c6": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                296,
+                34
+              ]
+            },
+            "views": [
+              {
+                "id": "c6-take",
+                "kind": "media",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-c6/20261210-023430.mp4",
+                "medium": "video",
+                "cells": [
+                  1.2,
+                  0.75
+                ],
+                "poster": "https://hub.ktema.systems/proofs/c6.png"
+              }
+            ]
+          },
+          "c6-cut": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                465,
+                34
+              ]
+            },
+            "views": [
+              {
+                "id": "c6-cut-take",
+                "kind": "media",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-c6-cut/20261210-024728.mp4",
+                "medium": "video",
+                "cells": [
+                  1.2,
+                  0.75
+                ],
+                "poster": "https://hub.ktema.systems/proofs/c6-cut.png"
+              }
+            ]
+          },
+          "coverage": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                296,
+                140
+              ]
+            }
+          },
+          "nrf52840": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                465,
+                140
+              ]
+            },
+            "views": [
+              {
+                "id": "nrf52840-take",
+                "kind": "media",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-nrf52840/20261216-015532.mp4",
+                "medium": "video",
+                "cells": [
+                  1.2,
+                  0.75
+                ],
+                "poster": "https://hub.ktema.systems/proofs/nrf52840.png"
+              }
+            ]
+          },
+          "pkg": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                296,
+                420
+              ]
+            }
+          },
+          "shape": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                465,
+                420
+              ]
+            }
+          },
+          "spindle": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                296,
+                526
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

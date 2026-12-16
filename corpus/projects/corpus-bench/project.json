@@ -1,0 +1,179 @@
+{
+  "format": "project/1",
+  "id": "corpus-bench",
+  "resources": [
+    {
+      "kind": "kinds",
+      "at": {
+        "workspace": [
+          "holds"
+        ]
+      }
+    },
+    {
+      "kind": "sources",
+      "at": [
+        {
+          "member": "peer-baselines",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "host 261121:8f7da4a+"
+            }
+          ]
+        },
+        {
+          "member": "read-contract",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "host 261122:d95a751+"
+            },
+            {
+              "name": "host 261201:e75ef78"
+            },
+            {
+              "name": "host 261215:b710b02"
+            }
+          ]
+        },
+        {
+          "member": "volume-sweep",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "host 261022:9630d41"
+            },
+            {
+              "name": "host 261022:0d8fc17"
+            },
+            {
+              "name": "host 261026:f42bf9b+"
+            },
+            {
+              "name": "host 261106:661c1bf"
+            },
+            {
+              "name": "host 261106:661c1bf+"
+            },
+            {
+              "name": "host 261106:aa025b0+"
+            },
+            {
+              "name": "host 261106:aa025b0+ #2"
+            },
+            {
+              "name": "host 261106:aa025b0+ #3"
+            },
+            {
+              "name": "host 261106:660bb5d+"
+            },
+            {
+              "name": "host 261106:660bb5d+ #2"
+            },
+            {
+              "name": "host 261106:19be5aa+"
+            },
+            {
+              "name": "host 261120:a5a3563"
+            },
+            {
+              "name": "host 261120:59d1615"
+            },
+            {
+              "name": "host 261120:e5becad"
+            },
+            {
+              "name": "host 261121:8b5e3a3+"
+            },
+            {
+              "name": "host 261121:8b5e3a3+ #2"
+            },
+            {
+              "name": "host 261201:e75ef78"
+            },
+            {
+              "name": "host 261215:b710b02"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "record",
+      "at": "projects/corpus-bench/corpus-bench.txt"
+    },
+    {
+      "kind": "channel",
+      "at": "sim"
+    },
+    {
+      "kind": "status",
+      "at": "running"
+    },
+    {
+      "kind": "views",
+      "at": {
+        "on": [
+          "shell",
+          "figures",
+          "graph",
+          "records",
+          "docs"
+        ],
+        "main": "figures"
+      }
+    },
+    {
+      "kind": "place",
+      "at": {
+        "view": [
+          0,
+          0,
+          760,
+          560
+        ],
+        "sector": [
+          90,
+          -8
+        ],
+        "ground": false,
+        "mark": "bench",
+        "recordPanel": "corpus",
+        "memberPanel": "corpus",
+        "store": {
+          "label": "Measurements"
+        },
+        "units": {
+          "peer-baselines": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                296,
+                140
+              ]
+            }
+          },
+          "read-contract": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                465,
+                140
+              ]
+            }
+          },
+          "volume-sweep": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                380,
+                420
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

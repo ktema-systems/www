@@ -1,0 +1,390 @@
+{
+  "format": "corpus/0.2",
+  "generated": "tools/corpus.mjs from the export",
+  "claims": {
+    "record-on-the-machine": [
+      "esp32s3_fpga-litewing_icesugarpro-witness",
+      "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record"
+    ],
+    "medium-survives-the-cut": [
+      "esp32s3_fpga-litewing_icesugarpro-witness",
+      "c6-cut",
+      "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record"
+    ],
+    "second-reader": [
+      "esp32s3_fpga-litewing_icesugarpro-witness",
+      "fpga-icesugarpro-audit",
+      "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record"
+    ],
+    "cost-stays-flat": [
+      "volume-sweep"
+    ],
+    "record-crosses-the-link": [
+      "mcu-nrf52840_esp32c6-radio"
+    ]
+  },
+  "subjects": [
+    {
+      "id": "aarch64",
+      "activity": "demo",
+      "category": "demonstration",
+      "claim": "on an aarch64 Linux host, the record engine initializes a volume, writes a fact, and reads it back at the address the write computed",
+      "revision": "01f5f48",
+      "created": "2026-12-02T09:00:00Z",
+      "class": "exhaustive",
+      "records": [
+        "demo/01f5f48/host/aarch64/2026-12-02T09:00:00Z"
+      ],
+      "planned": false
+    },
+    {
+      "id": "c-abi",
+      "activity": "demo",
+      "category": "demonstration",
+      "claim": "The same C test body linked from C and run under QEMU on a Cortex-M4 and a RISC-V core, with the same fifteen measurements on both.",
+      "revision": "91aff9d",
+      "created": "2026-11-12T18:40:23Z",
+      "class": "partial",
+      "records": [
+        "demo/91aff9d/bare-metal/c-abi/2026-11-12T18:40:23Z"
+      ],
+      "planned": false,
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-c-abi/20261201-233400.mp4",
+        "bytes": 439689,
+        "digest": "sha256:083c8987ed3723758f9408ab35d78f44fea4e99cc9ee4f70ad7338cb7ebe7750"
+      }
+    },
+    {
+      "id": "c6",
+      "activity": "verify",
+      "category": "demonstration",
+      "claim": "the spindle scenario on a physical ESP32-C6 (die ac:eb:e6:d2:8a:68) writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
+      "revision": "307f469+",
+      "created": "2026-12-10T01:16:22Z",
+      "class": "exhaustive",
+      "records": [
+        "verify/6586d1d+/bare-metal/c6/2026-12-09T23:23:17Z",
+        "verify/6586d1d+/bare-metal/c6/2026-12-09T23:24:54Z",
+        "verify/b7db932/bare-metal/c6/2026-12-09T23:40:22Z",
+        "verify/1e5d23e+/bare-metal/c6/2026-12-10T00:11:45Z",
+        "verify/27e2ac3/bare-metal/c6/2026-12-10T00:13:41Z",
+        "verify/a2f4018/bare-metal/c6/2026-12-10T00:50:51Z",
+        "verify/882b2fa/bare-metal/c6/2026-12-10T01:11:45Z",
+        "verify/5882c18+/bare-metal/c6/2026-12-10T01:14:02Z",
+        "verify/307f469+/bare-metal/c6/2026-12-10T01:16:22Z"
+      ],
+      "planned": false
+    },
+    {
+      "id": "c6-cut",
+      "activity": "verify",
+      "category": "demonstration",
+      "claim": "a volume on a physical ESP32-C6 (die ac:eb:e6:d2:8a:68) whose power is switched off mid-write opens on the next boot with 73 records, folding to 0x206a7e7b44491ec2, and every one of the 30 the reader saw named is among them",
+      "revision": "307f469+",
+      "created": "2026-12-10T01:17:17Z",
+      "class": "partial",
+      "records": [
+        "verify/2713a16/bare-metal/c6-cut/2026-12-10T00:49:02Z",
+        "verify/a2f4018+/bare-metal/c6-cut/2026-12-10T00:52:02Z",
+        "verify/882b2fa+/bare-metal/c6-cut/2026-12-10T01:12:42Z",
+        "verify/5882c18+/bare-metal/c6-cut/2026-12-10T01:15:15Z",
+        "verify/307f469+/bare-metal/c6-cut/2026-12-10T01:17:17Z"
+      ],
+      "planned": false
+    },
+    {
+      "id": "coverage",
+      "activity": "verify",
+      "category": "demonstration",
+      "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
+      "revision": "307f469+",
+      "created": "2026-12-10T01:17:23Z",
+      "class": "exhaustive",
+      "records": [
+        "verify/3e1d97a+/host/coverage/2026-11-30T12:47:21Z",
+        "verify/3e1d97a+/host/coverage/2026-11-30T12:47:47Z",
+        "verify/fd78071+/host/coverage/2026-12-01T21:45:52Z",
+        "verify/6586d1d+/host/coverage/2026-12-09T23:23:59Z",
+        "verify/e7e18e7+/host/coverage/2026-12-09T23:35:24Z",
+        "verify/e0707fd+/host/coverage/2026-12-09T23:38:49Z",
+        "verify/75149c6+/host/coverage/2026-12-09T23:41:22Z",
+        "verify/1e5d23e+/host/coverage/2026-12-10T00:12:08Z",
+        "verify/27e2ac3+/host/coverage/2026-12-10T00:13:45Z",
+        "verify/f4c21aa+/host/coverage/2026-12-10T00:46:05Z",
+        "verify/e10192e+/host/coverage/2026-12-10T00:47:21Z",
+        "verify/2713a16+/host/coverage/2026-12-10T00:49:07Z",
+        "verify/2713a16+/host/coverage/2026-12-10T00:49:39Z",
+        "verify/a2f4018+/host/coverage/2026-12-10T00:52:10Z",
+        "verify/5882c18+/host/coverage/2026-12-10T01:15:25Z",
+        "verify/307f469+/host/coverage/2026-12-10T01:17:23Z"
+      ],
+      "planned": false
+    },
+    {
+      "id": "device",
+      "activity": "demo",
+      "category": "demonstration",
+      "claim": "A RISC-V device tier and the host write the same volume, byte for byte: 0x299bd5d0e1821fab on both.",
+      "revision": "91aff9d",
+      "created": "2026-11-12T18:40:22Z",
+      "class": "partial",
+      "records": [
+        "demo/91aff9d/bare-metal/device/2026-11-12T18:40:22Z"
+      ],
+      "planned": false,
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-device/20261201-233400.mp4",
+        "bytes": 1319902,
+        "digest": "sha256:6d859dac294cf64541b57af3fd165704d29de47b78bc6fa20f5fa5eb1e69c80d"
+      }
+    },
+    {
+      "id": "esp32s3_fpga-litewing_icesugarpro-witness",
+      "activity": "demo",
+      "category": "demonstration",
+      "claim": "the engine on the machine that wrote the record: the part keeps seventy-two records across a power cut, and a die that shares nothing with it but the identifiers recomputes them",
+      "revision": "978be27",
+      "created": "2026-11-17T13:20:19Z",
+      "class": "exhaustive",
+      "records": [
+        "demo/978be27/bare-metal/esp32s3_fpga-litewing_icesugarpro-witness/2026-11-17T13:20:19Z"
+      ],
+      "planned": false,
+      "object": {
+        "path": "corpus/out/demo/esp32s3_fpga-litewing_icesugarpro-witness/20261117-132019/final.mp4",
+        "bytes": 49581105,
+        "digest": "sha256:892bb600e2dacd7dfd2fb546e35e77a5756294e7a93705d85a7461c8c7e3b10c"
+      }
+    },
+    {
+      "id": "faults",
+      "activity": "demo",
+      "category": "demonstration",
+      "claim": "A medium that refuses a write, a worn medium, and a channel that holds a write past the end of the run.",
+      "revision": "91aff9d",
+      "created": "2026-11-12T18:41:29Z",
+      "class": "partial",
+      "records": [
+        "demo/91aff9d/host/faults/2026-11-12T18:41:29Z"
+      ],
+      "planned": false,
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-faults/20261123-011024.mp4",
+        "bytes": 28723,
+        "digest": "sha256:3235315f6081a910591ef265b5103959d56ca1c8a785cc6abcc9efc4958207e6"
+      }
+    },
+    {
+      "id": "fpga-icesugarpro-audit",
+      "activity": "demo",
+      "category": "demonstration",
+      "claim": "the record layer's shape under an audit: the limit, the intent, and the fact at one address, read six months later with no network, with the die refusing a changed set",
+      "revision": "d821994",
+      "created": "2026-11-15T08:35:00Z",
+      "class": "exhaustive",
+      "records": [
+        "demo/d821994/fpga/fpga-icesugarpro-audit/2026-11-15T08:35:00Z"
+      ],
+      "planned": false,
+      "object": {
+        "path": "corpus/out/demo/fpga-icesugarpro-audit/20261115-083500/final.mp4",
+        "bytes": 32157723,
+        "digest": "sha256:c820ff834e0e8308928dfb39881424912d9f36abc60a0f8057767aecc7b936ae"
+      }
+    },
+    {
+      "id": "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record",
+      "activity": "demo",
+      "category": "demonstration",
+      "claim": "A record written on an STM32F7 survives a power cut and is read at the same addresses by an\nESP32-C6 and an ESP32-S3, while an ECP5 that runs none of the engine recomputes the value behind\nevery identifier the writer printed.",
+      "revision": "8a21c1e",
+      "created": "2026-12-13T21:06:58Z",
+      "class": "exhaustive",
+      "records": [
+        "demo/7e6c87f/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-11T23:39:01Z",
+        "demo/383443a/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T13:54:23Z",
+        "demo/8a21c1e/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T21:06:58Z"
+      ],
+      "planned": false,
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/20261213-210658.mp4",
+        "bytes": 34920129,
+        "digest": "sha256:f84f9821a7fe6fcd486c96db0dcefa4aa1d7a343b2ffc3c9505b37997dba112b"
+      }
+    },
+    {
+      "id": "mcu-nrf52840_esp32c6-radio",
+      "activity": "demo",
+      "category": "demonstration",
+      "claim": "A volume of six records held in an nRF52840 XIAO's own flash is served over an IEEE 802.15.4\nradio link bridged by an ESP32-C6, and the host reads the same six records and folds the same\ndigest with no filesystem, index, or server in the path.",
+      "revision": "0ac01a0",
+      "created": "2026-12-16T00:13:20Z",
+      "class": "exhaustive",
+      "records": [
+        "demo/c725c11/bare-metal/mcu-nrf52840_esp32c6-radio/2026-12-14T16:42:59Z",
+        "demo/0ac01a0/bare-metal/mcu-nrf52840_esp32c6-radio/2026-12-16T00:13:20Z"
+      ],
+      "planned": false,
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840_esp32c6-radio/20261216-001320.mp4",
+        "bytes": 30567683,
+        "digest": "sha256:dddc8bd1545f3f27ea1b505d799a4fd46862a1ee001fca917ca1fe5c208516be"
+      }
+    },
+    {
+      "id": "nrf52840",
+      "activity": "verify",
+      "category": "demonstration",
+      "claim": "the spindle scenario on a physical STM32F7 (uid 003900383335511334323931) writes 6 records in 18 steps with 0 failures into its own flash, and a physical nRF52840 XIAO reads all 6 at the same addresses and folds to 0x1a0dc56456e0d569, with no scenario run on the reader",
+      "revision": "0d9ae96+",
+      "created": "2026-12-14T13:01:27Z",
+      "class": "partial",
+      "records": [
+        "verify/0d9ae96+/bare-metal/nrf52840/2026-12-14T13:01:27Z"
+      ],
+      "planned": false
+    },
+    {
+      "id": "peer-baselines",
+      "activity": "bench",
+      "category": "bench",
+      "claim": "appending one record at 100000 records costs 1.71us in an append log and 12.75us in SQLite",
+      "revision": "8f7da4a+",
+      "created": "2026-11-21T10:56:43Z",
+      "class": "partial",
+      "records": [
+        "bench/8f7da4a+/host/peer-baselines/2026-11-21T10:56:43Z"
+      ],
+      "planned": false
+    },
+    {
+      "id": "pkg",
+      "activity": "verify",
+      "category": "demonstration",
+      "claim": "the C package builds for 3 of 4 available targets; no artifact for xtensa-esp32s3-none-elf",
+      "revision": "75149c6",
+      "created": "2026-12-09T23:41:14Z",
+      "class": "exhaustive",
+      "records": [
+        "verify/e7e18e7+/host/pkg/2026-12-09T23:35:16Z",
+        "verify/75149c6/host/pkg/2026-12-09T23:41:14Z"
+      ],
+      "planned": false
+    },
+    {
+      "id": "read-contract",
+      "activity": "bench",
+      "category": "bench",
+      "claim": "one point read asks the medium for 1 framing and 3 fact reads at 64 records and at 11172; a listing asks for 0",
+      "revision": "b710b02",
+      "created": "2026-12-15T09:51:45Z",
+      "class": "partial",
+      "records": [
+        "bench/d95a751+/host/read-contract/2026-11-22T11:59:48Z",
+        "bench/e75ef78/host/read-contract/2026-12-01T23:38:27Z",
+        "bench/b710b02/host/read-contract/2026-12-15T09:51:45Z"
+      ],
+      "planned": false
+    },
+    {
+      "id": "region",
+      "activity": "demo",
+      "category": "demonstration",
+      "claim": "The log is cut at each byte of its last record and every sixty-fourth byte after it. Every run opens, and none finds a record that was not there.",
+      "revision": "91aff9d",
+      "created": "2026-11-12T18:40:22Z",
+      "class": "partial",
+      "records": [
+        "demo/91aff9d/host/region/2026-11-12T18:40:22Z"
+      ],
+      "planned": false,
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-region/20261123-011024.mp4",
+        "bytes": 86229,
+        "digest": "sha256:0b7f3ea9c300bf2d335266aa07d6083d902813605c3ddc9a54201563575277ba"
+      }
+    },
+    {
+      "id": "shape",
+      "activity": "verify",
+      "category": "demonstration",
+      "claim": "the tree at fbc32ca publishes abi 7, format 0.1, 33 entry points, 20 crates, and 259 declared cases",
+      "revision": "fbc32ca",
+      "created": "2026-11-28T20:13:28Z",
+      "class": "exhaustive",
+      "records": [
+        "verify/0cdab34/host/shape/2026-11-28T20:11:11Z",
+        "verify/fbc32ca/host/shape/2026-11-28T20:13:28Z"
+      ],
+      "planned": false
+    },
+    {
+      "id": "smoke",
+      "activity": "demo",
+      "category": "demonstration",
+      "claim": "Thirteen steps, eight records, one digest: the same run the device tier converges on.",
+      "revision": "91aff9d",
+      "created": "2026-11-12T18:40:22Z",
+      "class": "partial",
+      "records": [
+        "demo/91aff9d/host/smoke/2026-11-12T18:40:22Z"
+      ],
+      "planned": false,
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-smoke/20261123-011024.mp4",
+        "bytes": 41014,
+        "digest": "sha256:93e7a7d2e997c1712fc5870b23dd4aac3e7446d95a742cbc5100be1504c26621"
+      }
+    },
+    {
+      "id": "spindle",
+      "activity": "verify",
+      "category": "demonstration",
+      "claim": "the spindle scenario in a Linux x86-64 container under emulation writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
+      "revision": "75149c6",
+      "created": "2026-12-09T23:40:55Z",
+      "class": "exhaustive",
+      "records": [
+        "verify/e0707fd+/host/spindle/2026-12-09T23:38:26Z",
+        "verify/e0707fd+/host/spindle/2026-12-09T23:38:35Z",
+        "verify/e0707fd+/host/spindle/2026-12-09T23:38:43Z",
+        "verify/75149c6/host/spindle/2026-12-09T23:40:43Z",
+        "verify/75149c6/host/spindle/2026-12-09T23:40:50Z",
+        "verify/75149c6/host/spindle/2026-12-09T23:40:55Z"
+      ],
+      "planned": false
+    },
+    {
+      "id": "volume-sweep",
+      "activity": "bench",
+      "category": "bench",
+      "claim": "a point read costs 1.29us at 1000 records and 1.21us at 10000",
+      "revision": "b710b02",
+      "created": "2026-12-15T09:51:09Z",
+      "class": "partial",
+      "records": [
+        "bench/9630d41/host/volume-sweep/2026-10-22T18:24:03Z",
+        "bench/0d8fc17/host/volume-sweep/2026-10-22T18:26:37Z",
+        "bench/f42bf9b+/host/volume-sweep/2026-10-26T10:51:36Z",
+        "bench/661c1bf/host/volume-sweep/2026-11-06T04:30:15Z",
+        "bench/661c1bf+/host/volume-sweep/2026-11-06T04:32:25Z",
+        "bench/aa025b0+/host/volume-sweep/2026-11-06T16:54:29Z",
+        "bench/aa025b0+/host/volume-sweep/2026-11-06T16:55:07Z",
+        "bench/aa025b0+/host/volume-sweep/2026-11-06T16:55:43Z",
+        "bench/660bb5d+/host/volume-sweep/2026-11-06T18:27:26Z",
+        "bench/660bb5d+/host/volume-sweep/2026-11-06T18:28:09Z",
+        "bench/19be5aa+/host/volume-sweep/2026-11-06T20:44:24Z",
+        "bench/a5a3563/host/volume-sweep/2026-11-20T07:28:02Z",
+        "bench/59d1615/host/volume-sweep/2026-11-20T07:42:59Z",
+        "bench/e5becad/host/volume-sweep/2026-11-20T09:34:05Z",
+        "bench/8b5e3a3+/host/volume-sweep/2026-11-21T10:51:53Z",
+        "bench/8b5e3a3+/host/volume-sweep/2026-11-21T10:53:53Z",
+        "bench/e75ef78/host/volume-sweep/2026-12-01T23:37:54Z",
+        "bench/b710b02/host/volume-sweep/2026-12-15T09:51:09Z"
+      ],
+      "planned": false
+    }
+  ],
+  "plans": []
+}

@@ -1,0 +1,195 @@
+{
+  "id": "digital",
+  "resources": [
+    {
+      "kind": "abilities",
+      "at": [
+        "console"
+      ]
+    },
+    {
+      "kind": "channel",
+      "at": "stack"
+    },
+    {
+      "kind": "kinds",
+      "at": {
+        "workspace": [
+          "reads",
+          "writes",
+          "holds"
+        ]
+      }
+    },
+    {
+      "kind": "record",
+      "at": "projects/digital/digital.txt"
+    },
+    {
+      "kind": "layout",
+      "at": {
+        "console": true
+      }
+    },
+    {
+      "kind": "clock",
+      "at": {
+        "record": "the day",
+        "notice": "09:00",
+        "declare": "09:00",
+        "act": "later that day",
+        "resume": "09:00"
+      }
+    },
+    {
+      "kind": "status",
+      "at": "running"
+    },
+    {
+      "kind": "place",
+      "at": {
+        "view": [
+          0,
+          0,
+          520,
+          176
+        ],
+        "sector": [
+          48,
+          48
+        ],
+        "store": {
+          "label": "Blackboard"
+        },
+        "areas": [
+          {
+            "x": 18,
+            "y": 14,
+            "w": 484,
+            "h": 148,
+            "label": "one node per folder"
+          }
+        ],
+        "units": {
+          "delta-cockpit": {
+            "icon": "workspace",
+            "abilities": [
+              "read-file",
+              "write-file",
+              "search"
+            ],
+            "holdsAt": "kletos/apps/delta",
+            "at": {
+              "record": [
+                72,
+                40
+              ]
+            }
+          },
+          "kletos-client": {
+            "icon": "workspace",
+            "abilities": [
+              "read-file",
+              "run-command",
+              "search"
+            ],
+            "holdsAt": "kletos/client",
+            "at": {
+              "record": [
+                188,
+                40
+              ]
+            }
+          },
+          "actus": {
+            "icon": "workspace",
+            "abilities": [
+              "read-file",
+              "write-file",
+              "run-command"
+            ],
+            "holdsAt": "actus",
+            "at": {
+              "record": [
+                304,
+                40
+              ]
+            }
+          },
+          "ktema": {
+            "icon": "workspace",
+            "abilities": [
+              "read-file",
+              "write-file",
+              "run-command"
+            ],
+            "holdsAt": "ktema",
+            "at": {
+              "record": [
+                420,
+                40
+              ]
+            }
+          },
+          "zedhl": {
+            "icon": "workspace",
+            "abilities": [
+              "read-file",
+              "run-command",
+              "open-thread"
+            ],
+            "holdsAt": "zedhl",
+            "at": {
+              "record": [
+                72,
+                112
+              ]
+            }
+          },
+          "krisis": {
+            "icon": "workspace",
+            "abilities": [
+              "read-file",
+              "write-file",
+              "open-thread"
+            ],
+            "holdsAt": "krisis",
+            "at": {
+              "record": [
+                188,
+                112
+              ]
+            }
+          },
+          "nexus": {
+            "icon": "workspace",
+            "abilities": [
+              "read-file",
+              "run-command"
+            ],
+            "holdsAt": "ssccs-nexus",
+            "at": {
+              "record": [
+                304,
+                112
+              ]
+            }
+          },
+          "chton": {
+            "icon": "workspace",
+            "abilities": [
+              "read-file",
+              "run-command"
+            ],
+            "at": {
+              "record": [
+                420,
+                112
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

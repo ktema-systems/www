@@ -1,0 +1,266 @@
+{
+  "id": "field",
+  "resources": [
+    {
+      "kind": "abilities",
+      "at": [
+        "console"
+      ]
+    },
+    {
+      "kind": "channel",
+      "at": "sim"
+    },
+    {
+      "kind": "kinds",
+      "at": {
+        "sensor": [
+          "reads",
+          "emits"
+        ],
+        "pump": [
+          "reads",
+          "writes"
+        ],
+        "station": [
+          "reads",
+          "writes"
+        ],
+        "person": [
+          "person"
+        ]
+      }
+    },
+    {
+      "kind": "record",
+      "at": "projects/field/field.txt"
+    },
+    {
+      "kind": "clock",
+      "at": {
+        "record": "six weeks, one reading an hour",
+        "notice": "the sixth week",
+        "declare": "the sixth week",
+        "act": "the next morning",
+        "resume": "the next morning"
+      }
+    },
+    {
+      "kind": "status",
+      "at": "idle"
+    },
+    {
+      "kind": "place",
+      "at": {
+        "view": [
+          0,
+          0,
+          520,
+          176
+        ],
+        "sector": [
+          0,
+          -35.97
+        ],
+        "store": {
+          "label": "Blackboard"
+        },
+        "areas": [
+          {
+            "x": 18,
+            "y": 14,
+            "w": 484,
+            "h": 98,
+            "label": "the field, off the grid"
+          },
+          {
+            "x": 18,
+            "y": 116,
+            "w": 200,
+            "h": 52,
+            "label": "the farm"
+          }
+        ],
+        "units": {
+          "soil-sensor-5": {
+            "icon": "sensor",
+            "abilities": [
+              "sample",
+              "threshold-set"
+            ],
+            "at": {
+              "record": [
+                74,
+                32
+              ]
+            }
+          },
+          "soil-sensor-6": {
+            "icon": "sensor",
+            "abilities": [
+              "sample",
+              "threshold-set"
+            ],
+            "at": {
+              "record": [
+                206,
+                32
+              ]
+            }
+          },
+          "soil-sensor-7": {
+            "icon": "sensor",
+            "abilities": [
+              "sample",
+              "threshold-set"
+            ],
+            "at": {
+              "record": [
+                319,
+                47
+              ]
+            }
+          },
+          "soil-sensor-8": {
+            "icon": "sensor",
+            "abilities": [
+              "sample",
+              "threshold-set"
+            ],
+            "at": {
+              "record": [
+                448,
+                39
+              ]
+            }
+          },
+          "irrigation-pump-1": {
+            "icon": "pump",
+            "abilities": [
+              "dose-deliver",
+              "basal-schedule"
+            ],
+            "at": {
+              "record": [
+                133,
+                94
+              ]
+            }
+          },
+          "irrigation-pump-2": {
+            "icon": "pump",
+            "abilities": [
+              "dose-deliver",
+              "basal-schedule"
+            ],
+            "at": {
+              "record": [
+                298,
+                82
+              ]
+            }
+          },
+          "weather-station-1": {
+            "icon": "station",
+            "abilities": [
+              "sample",
+              "forecast"
+            ],
+            "at": {
+              "record": [
+                449,
+                85
+              ]
+            }
+          },
+          "irrigation-pump-3": {
+            "icon": "pump",
+            "abilities": [
+              "dose-deliver",
+              "basal-schedule"
+            ],
+            "at": {
+              "record": [
+                72,
+                122
+              ]
+            }
+          },
+          "farmer-2": {
+            "icon": "person",
+            "abilities": [
+              "take-work",
+              "work-log",
+              "acknowledge"
+            ],
+            "at": {
+              "record": [
+                187,
+                162
+              ],
+              "notice": [
+                187,
+                162
+              ],
+              "declare": [
+                187,
+                162
+              ],
+              "act": [
+                417,
+                112
+              ],
+              "resume": [
+                187,
+                162
+              ]
+            }
+          },
+          "co-op-lead-1": {
+            "icon": "person",
+            "abilities": [
+              "approve",
+              "assign",
+              "acknowledge"
+            ],
+            "role": "admin",
+            "at": {
+              "record": [
+                256,
+                168
+              ]
+            }
+          },
+          "agronomist-2": {
+            "icon": "person",
+            "abilities": [
+              "annotate",
+              "acknowledge"
+            ],
+            "role": "member",
+            "at": {
+              "record": [
+                302,
+                148
+              ]
+            }
+          },
+          "field-hand-3": {
+            "icon": "person",
+            "abilities": [
+              "annotate",
+              "acknowledge"
+            ],
+            "role": "member",
+            "at": {
+              "record": [
+                392,
+                154
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

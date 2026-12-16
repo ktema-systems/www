@@ -33,15 +33,11 @@ blog-dist/
 # Local Wrangler state, written by `wrangler pages deploy`
 .wrangler/
 
-# The corpus an export was fetched into, which CI fetches and a run replaces.
-.corpus/
-# The measurements and the records a page draws, taken from the export by `corpus:take`. A build without them has no
-# corpus to render, so the take is what makes them, and CI runs it before anything reads them.
+# Old projections that no page reads.
 demo/src/data/corpus-bench.json
 demo/src/data/corpus-values.json
-demo/src/data/corpus.json
 demo/src/data/corpus-digest.txt
 
-# The hub's artifact index, taken from the export by `corpus:take`. It is the hub's publication manifest, so the take
-# writes it and this repository does not carry a copy.
-demo/src/data/hub-index.json
+# The viewer builds beside its project and is not committed.
+dist-demo/
+*.tsbuildinfo

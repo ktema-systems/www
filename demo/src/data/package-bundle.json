@@ -3,15 +3,25 @@
   "version": "0.1.0",
   "abi": "7",
   "format": "0.1",
-  "entryPoints": "32",
-  "revision": "0059678+",
-  "assembled": "2026-11-18T17:02:05+01:00",
-  "host": "aarch64-apple-darwin",
+  "entryPoints": "37",
+  "revision": "0970db6+",
+  "assembled": "2026-12-11T23:39:05+01:00",
+  "host": null,
   "served": false,
   "built": [
     "riscv32imac-unknown-none-elf",
     "thumbv7em-none-eabihf",
-    "aarch64-apple-darwin"
+    "thumbv8m.main-none-eabihf",
+    "thumbv7m-none-eabi",
+    "armv7r-none-eabihf",
+    "aarch64-unknown-none",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-unknown-linux-musl",
+    "aarch64-unknown-linux-musl",
+    "armv7-unknown-linux-gnueabihf",
+    "riscv64gc-unknown-linux-gnu",
+    "aarch64-linux-android"
   ],
   "absent": [
     "xtensa-esp32s3-none-elf"
@@ -19,47 +29,97 @@
   "targets": [
     {
       "target": "riscv32imac-unknown-none-elf",
-      "bytes": 1764895,
+      "bytes": 1031805,
       "href": null
     },
     {
       "target": "thumbv7em-none-eabihf",
-      "bytes": 1633300,
+      "bytes": 1020233,
       "href": null
     },
     {
-      "target": "aarch64-apple-darwin",
-      "bytes": 1736369,
+      "target": "thumbv8m.main-none-eabihf",
+      "bytes": 1020997,
+      "href": null
+    },
+    {
+      "target": "thumbv7m-none-eabi",
+      "bytes": 1009887,
+      "href": null
+    },
+    {
+      "target": "armv7r-none-eabihf",
+      "bytes": 1016041,
+      "href": null
+    },
+    {
+      "target": "aarch64-unknown-none",
+      "bytes": 932362,
+      "href": null
+    },
+    {
+      "target": "x86_64-unknown-linux-gnu",
+      "bytes": 1322748,
+      "href": null
+    },
+    {
+      "target": "aarch64-unknown-linux-gnu",
+      "bytes": 1257212,
+      "href": null
+    },
+    {
+      "target": "x86_64-unknown-linux-musl",
+      "bytes": 963999,
+      "href": null
+    },
+    {
+      "target": "aarch64-unknown-linux-musl",
+      "bytes": 931076,
+      "href": null
+    },
+    {
+      "target": "armv7-unknown-linux-gnueabihf",
+      "bytes": 1407823,
+      "href": null
+    },
+    {
+      "target": "riscv64gc-unknown-linux-gnu",
+      "bytes": 1395010,
+      "href": null
+    },
+    {
+      "target": "aarch64-linux-android",
+      "bytes": 1237444,
       "href": null
     }
   ],
   "documents": [
     {
       "label": "README",
-      "bytes": 1747,
+      "bytes": 3233,
       "href": null
     },
     {
       "label": "CHANGELOG",
-      "bytes": 1742,
+      "bytes": 2032,
       "href": null
     },
     {
       "label": "The format",
-      "bytes": 12450,
+      "bytes": 13912,
       "href": null
     },
     {
       "label": "The medium contract",
-      "bytes": 5692,
+      "bytes": 8873,
       "href": null
     },
     {
       "label": "Digests",
-      "bytes": 2382,
+      "bytes": 11687,
       "href": null
     }
   ],
-  "readme": "# Ktema C surface, 0.1.0\n\nThe engine that keeps state on a device that has no operating system, as a static library\nand a header. The source of the engine is not in this package; what is here is the\ncontract, an implementation of it for each target named below, and the specification the\nimplementation writes.\n\nRead `RELEASE` for what this build is and what it was built from. Read\n`targets/<target>/LINKING` before you link: it states what the library provides, the two\nhooks you supply, and what moves the ABI number.\n\n## Five minutes\n\nOn a machine with a C compiler and an operating system, the package for your host runs:\n\n```sh\ncd targets/aarch64-apple-darwin\ncc -I include example.c lib/libktema_capi.a -o example && ./example\necho $?     # 0 is four records written and walked\n```\n\nOn a device, replace the medium in `example.c` with your own read, write, list, and delete,\nsupply `ktma_enter_critical` and `ktma_exit_critical`, and link the object for your target.\nThe header states what the engine expects of that medium; `example.c` is one written out.\n\n## What is in here\n\n    RELEASE                  version, abi, format, revision, targets, digests\n    CHANGELOG.md             what each ABI number means, and when it moved\n    spec/                    the format the artifact writes, and the medium contract\n    targets/<target>/        include/ktema.h, lib/libktema_capi.a, example.c, VERSION, LINKING\n    targets/<target>.tar.gz  the same directory, archived\n    SHA256SUMS               every file above\n\n## Targets in this release\n\nBuilt:\n\n    riscv32imac-unknown-none-elf\n    thumbv7em-none-eabihf\n    aarch64-apple-darwin\n\nNot built on the host that assembled this release, and not claimed by it:\n\n    xtensa-esp32s3-none-elf\n",
-  "changelog": "# The C surface's ABI\n\n`KTMA_ABI_VERSION` numbers the C surface: the signatures, the constants, and the contract\nin `include/ktema.h`. It is not the format version. The format version says what a volume\nholds and moves independently; this says what a caller must have compiled against.\n\nThe number moves when a change would break a caller compiled against the previous header:\na removed entry point, a renamed one, a changed signature, a changed constant that a caller\nbranches on, or a changed obligation on the caller. An entry point added to a later build\nkeeps the number, so a build that adds one stays compatible with every caller that does not\nuse it.\n\nA release states its number in `RELEASE`, in each `targets/<target>/VERSION`, and in the\nartifact's file name. `ktma_abi_version()` reports it at run time and `KTMA_ABI_VERSION`\nstates it at compile time, so one comparison at startup catches a header and a library from\ndifferent builds.\n\n`crates/capi/release.sh` refuses to assemble a release whose ABI has no row below. A new\nnumber cannot ship before someone has written what it means.\n\n| ABI | Set on | What it means |\n|---|---|---|\n| 7 | 2026-11-18 | The first number a distributed artifact carries. The surface is `ktma_*` throughout, the header declares 32 entry points, and the two integrator hooks are `ktma_enter_critical` and `ktma_exit_critical`. |\n| 6 | 2026-10-03 | Set while the surface was `ktema_*`. The prefix moved to `ktma_*` on 2026-10-26 and the number did not move with it, so a caller compiled against six before that date cannot link a library built after it: every symbol it names is gone. No artifact of that era was distributed. Seven exists so that a number handed to an outside team means one thing. |\n"
+  "readme": "# Ktema C surface, 0.1.0\n\nThe engine that keeps state without an operating system under it: a static library a device\nlinks into its own image, and, for a target that has an operating system, a shared object a\nprogram loads. The source of the engine is not in this package; what is here is the contract,\nan implementation of it for each target named below, and the specification the implementation\nwrites.\n\nRead `RELEASE` for what this build is and what it was built from. Read `LICENSE` for the\nterms it is issued under, and `targets/<target>/LINKING` before you link: it states what the\nlibrary provides, the two hooks you supply, and what moves the ABI number.\n\n## Five minutes\n\nOn a machine with a C compiler and an operating system, the package for your machine runs.\nUse `x86_64-unknown-linux-gnu` on a workstation, `aarch64-unknown-linux-gnu` on a\nsingle-board computer such as a Raspberry Pi, `armv7-unknown-linux-gnueabihf` on a 32-bit\nARM board, `riscv64gc-unknown-linux-gnu` on a RISC-V machine, and the `-musl` packages\nwhere the target's C library is musl:\n\n```sh\ncd targets/x86_64-unknown-linux-gnu     # or aarch64-..., armv7-..., riscv64gc-..., *-musl\ncc -I include example.c lib/libktema_capi.a -o example && ./example\necho $?     # 0 is four records written and walked\n```\n\nOn a device, replace the medium in `example.c` with your own read, write, list, and delete,\nsupply `ktma_enter_critical` and `ktma_exit_critical`, and link the object for your target.\nThe header states what the engine expects of that medium; `example.c` is one written out.\n\nA target with an operating system and a dynamic loader carries a shared object and a binding\nas well, and neither asks for a compiler:\n\n```sh\ncd targets/x86_64-unknown-linux-gnu     # or aarch64-..., armv7-..., riscv64gc-...\npython3 binding/python/ktema.py --lib lib/libktema_capi.so\n```\n\nThe module is one file and reaches nothing outside the standard library. Read\n`targets/<target>/LINKING` for what a hosted build does differently: it defines\nthe two hooks itself, and it allocates from the C library rather than from the arena.\n\n## What is in here\n\n    RELEASE                  version, abi, format, revision, targets, digests\n    LICENSE                  the terms each target artifact is issued under\n    CHANGELOG.md             what each ABI number means, and when it moved\n    spec/                    the format the artifact writes, and the medium contract\n    targets/<target>/        include/ktema.h, lib/, example.c, VERSION, LINKING, LICENSE\n                             a target with an operating system also carries binding/python/\n    targets/<target>.tar.gz  the same directory, archived\n    SHA256SUMS               every file above\n\n## Targets in this release\n\nBuilt:\n\n    riscv32imac-unknown-none-elf\n    thumbv7em-none-eabihf\n    thumbv8m.main-none-eabihf\n    thumbv7m-none-eabi\n    armv7r-none-eabihf\n    aarch64-unknown-none\n    x86_64-unknown-linux-gnu\n    aarch64-unknown-linux-gnu\n    x86_64-unknown-linux-musl\n    aarch64-unknown-linux-musl\n    armv7-unknown-linux-gnueabihf\n    riscv64gc-unknown-linux-gnu\n    aarch64-linux-android\n\nNot built on the host that assembled this release, and not claimed by it:\n\n    xtensa-esp32s3-none-elf\n",
+  "changelog": "# The C surface's ABI\n\n`KTMA_ABI_VERSION` numbers the C surface: the signatures, the constants, and the contract\nin `include/ktema.h`. It is not the format version. The format version says what a volume\nholds and moves independently; this says what a caller must have compiled against.\n\nThe number moves when a change would break a caller compiled against the previous header:\na removed entry point, a renamed one, a changed signature, a changed constant that a caller\nbranches on, or a changed obligation on the caller. An entry point added to a later build\nkeeps the number, so a build that adds one stays compatible with every caller that does not\nuse it.\n\nA release states its number in `RELEASE`, in each `targets/<target>/VERSION`, and in the\nartifact's file name. `ktma_abi_version()` reports it at run time and `KTMA_ABI_VERSION`\nstates it at compile time, so one comparison at startup catches a header and a library from\ndifferent builds.\n\nThe release step refuses to assemble a release whose ABI has no row below. A new\nnumber cannot ship before someone has written what it means.\n\n| ABI | Set on | What it means |\n|---|---|---|\n| 7 | 2026-11-18 | The first number a distributed artifact carries. The surface is `ktma_*` throughout, the header declares 32 entry points, and the two integrator hooks are `ktma_enter_critical` and `ktma_exit_critical`. |\n| 6 | 2026-10-03 | Set while the surface was `ktema_*`. The prefix moved to `ktma_*` on 2026-10-26 and the number did not move with it, so a caller compiled against six before that date cannot link a library built after it: every symbol it names is gone. No artifact of that era was distributed. Seven exists so that a number handed to an outside team means one thing. |\n\n`ktma_verify` and `ktma_open_over_part` were added to 7 after the number was set, which is the\ncase the paragraph above allows. The row states the surface as it stood when the number was set; a caller compiled against\nthe header as shipped links every symbol it names and gains one it may ignore.\n"
 }

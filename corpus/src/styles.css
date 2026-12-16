@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+/* The frame's palette. This deployment takes the default ink and overrides --mark, the one token a product owns. */
+@import '@ssccsorg/skene-frame/tokens.css';
+
+/* The mark is the signal green, the ink a control answers with when a pointer is on it, so the board's own mark is read
+   at a glance rather than as the palette's quiet mark ink. */
+:root {
+  --mark: var(--working);
+}
+
+/* The frame's own source is scanned beside this application's, so a class the frame writes is a class Tailwind kept.
+   Both paths name the installed package, so a checkout under another directory or a published version reads the same. */
+@source '../node_modules/@ssccsorg/skene-ui/src';
+@source '../node_modules/@ssccsorg/skene-frame/src';
+@source '../node_modules/@ssccsorg/skene-view-media/src';
+@source '../node_modules/@ssccsorg/skene-view-map/src';
+@source '../node_modules/@ssccsorg/skene-view-shell/src';
+@source '../node_modules/@ssccsorg/skene-view-graph/src';
+@source './';
+

@@ -1,0 +1,634 @@
+{
+  "id": "game",
+  "resources": [
+    {
+      "kind": "abilities",
+      "at": [
+        "console"
+      ]
+    },
+    {
+      "kind": "channel",
+      "at": "sim"
+    },
+    {
+      "kind": "kinds",
+      "at": {
+        "wheel": [
+          "reads",
+          "writes",
+          "shows"
+        ],
+        "spider": [
+          "reads",
+          "writes",
+          "emits",
+          "holds",
+          "shows"
+        ],
+        "drone": [
+          "reads",
+          "writes",
+          "emits",
+          "shows"
+        ],
+        "station": [
+          "reads",
+          "emits"
+        ],
+        "console": [
+          "reads",
+          "writes"
+        ],
+        "camera": [
+          "reads",
+          "emits"
+        ],
+        "person": [
+          "person"
+        ]
+      }
+    },
+    {
+      "kind": "record",
+      "at": "projects/game/game.txt"
+    },
+    {
+      "kind": "layout",
+      "at": {
+        "hex": true,
+        "outside": true
+      }
+    },
+    {
+      "kind": "sims",
+      "at": {
+        "wheel": {
+          "parts": {
+            "wheel": [
+              "hub",
+              "motor",
+              "bearing"
+            ]
+          },
+          "stride": 50,
+          "commands": [
+            {
+              "tool": "move",
+              "label": "drive where it was told",
+              "words": [
+                "move",
+                "go",
+                "forward",
+                "head",
+                "send",
+                "travel",
+                "proceed",
+                "toward"
+              ],
+              "part": "wheel",
+              "motion": {
+                "call": "Move",
+                "mode": 2,
+                "direction": 0,
+                "rotation": 0,
+                "speed": 80,
+                "cycles": 40
+              }
+            },
+            {
+              "tool": "wheel-drive",
+              "label": "turn the hub",
+              "words": [
+                "drive",
+                "turn",
+                "roll",
+                "run"
+              ],
+              "part": "wheel",
+              "motion": {
+                "call": "Move",
+                "mode": 2,
+                "direction": 0,
+                "rotation": 0,
+                "speed": 80,
+                "cycles": 40
+              }
+            },
+            {
+              "tool": "lane-run",
+              "label": "drive the service lane",
+              "words": [
+                "lane",
+                "service",
+                "patrol",
+                "far"
+              ],
+              "part": "wheel",
+              "motion": {
+                "call": "Move",
+                "mode": 2,
+                "direction": 0,
+                "rotation": 0,
+                "speed": 80,
+                "cycles": 200
+              }
+            },
+            {
+              "tool": "wheel-stop",
+              "label": "hold the hub",
+              "words": [
+                "stop",
+                "halt",
+                "brake",
+                "hold"
+              ],
+              "part": "wheel"
+            },
+            {
+              "tool": "battery-read",
+              "label": "read the pack",
+              "words": [
+                "battery",
+                "charge",
+                "level"
+              ],
+              "part": "wheel"
+            }
+          ],
+          "tells": [
+            {
+              "when": "wheel-drive",
+              "to": "station",
+              "says": "read the tag the rover left at the barrier"
+            }
+          ]
+        },
+        "spider": {
+          "parts": {
+            "joint": [
+              "hip",
+              "knee",
+              "foot"
+            ]
+          },
+          "stride": 50,
+          "commands": [
+            {
+              "tool": "move",
+              "label": "walk where it was told",
+              "words": [
+                "move",
+                "go",
+                "forward",
+                "head",
+                "send",
+                "travel",
+                "proceed",
+                "toward"
+              ],
+              "part": "joint",
+              "motion": {
+                "call": "Move",
+                "mode": 2,
+                "direction": 0,
+                "rotation": 0,
+                "speed": 80,
+                "cycles": 40
+              }
+            },
+            {
+              "tool": "joint-move",
+              "label": "move a joint",
+              "words": [
+                "joint",
+                "step",
+                "reach",
+                "plant"
+              ],
+              "part": "joint"
+            },
+            {
+              "tool": "gait-run",
+              "label": "walk the round",
+              "words": [
+                "gait",
+                "walk",
+                "cross"
+              ],
+              "part": "joint",
+              "motion": {
+                "call": "RunAction",
+                "action": "go_forward_middle",
+                "times": 1
+              }
+            },
+            {
+              "tool": "array-walk",
+              "label": "walk the array",
+              "words": [
+                "array",
+                "patrol",
+                "far"
+              ],
+              "part": "joint",
+              "motion": {
+                "call": "Move",
+                "mode": 2,
+                "direction": 0,
+                "rotation": 0,
+                "speed": 80,
+                "cycles": 100
+              }
+            },
+            {
+              "tool": "sonar-read",
+              "label": "sound the yard",
+              "words": [
+                "sonar",
+                "range",
+                "distance"
+              ],
+              "part": "joint"
+            }
+          ],
+          "tells": [
+            {
+              "when": "gait-run",
+              "to": "camera",
+              "says": "take a frame of the line the hexapod walked"
+            }
+          ]
+        },
+        "drone": {
+          "parts": {
+            "rotor": [
+              "blade",
+              "mast"
+            ]
+          },
+          "commands": [
+            {
+              "tool": "move",
+              "label": "fly where it was told",
+              "words": [
+                "move",
+                "fly",
+                "go",
+                "drive",
+                "head",
+                "send",
+                "travel",
+                "proceed",
+                "toward"
+              ],
+              "part": "rotor",
+              "moves": [
+                30,
+                0
+              ]
+            },
+            {
+              "tool": "rotor-spin",
+              "label": "spin the rotors",
+              "words": [
+                "spin",
+                "hover",
+                "lift"
+              ],
+              "part": "rotor",
+              "moves": [
+                10,
+                -6
+              ]
+            },
+            {
+              "tool": "yard-map",
+              "label": "map the yard from above",
+              "words": [
+                "map",
+                "scan",
+                "survey"
+              ],
+              "part": "rotor"
+            }
+          ],
+          "tells": [
+            {
+              "when": "yard-map",
+              "to": "console",
+              "says": "write the score of the yard the drone mapped"
+            }
+          ]
+        },
+        "station": {
+          "parts": {
+            "tag": [
+              "barrier",
+              "reader"
+            ]
+          },
+          "commands": [
+            {
+              "tool": "gate-open",
+              "label": "raise the barrier",
+              "words": [
+                "open",
+                "gate",
+                "raise"
+              ],
+              "part": "tag"
+            },
+            {
+              "tool": "tag-read",
+              "label": "read the tag",
+              "words": [
+                "tag",
+                "read",
+                "scan"
+              ],
+              "part": "tag"
+            }
+          ],
+          "tells": [
+            {
+              "when": "tag-read",
+              "to": "console",
+              "says": "write the score the gate called"
+            }
+          ]
+        },
+        "console": {
+          "parts": {
+            "score": [
+              "round",
+              "clock"
+            ]
+          },
+          "commands": [
+            {
+              "tool": "score-write",
+              "label": "write the score",
+              "words": [
+                "score",
+                "write",
+                "count"
+              ],
+              "part": "score"
+            },
+            {
+              "tool": "clock-read",
+              "label": "read the clock",
+              "words": [
+                "clock",
+                "time",
+                "minute"
+              ],
+              "part": "score"
+            }
+          ],
+          "tells": [
+            {
+              "when": "score-write",
+              "to": "camera",
+              "says": "take a frame of the board the round is kept on"
+            }
+          ]
+        },
+        "camera": {
+          "parts": {
+            "frame": [
+              "lens",
+              "mount"
+            ]
+          },
+          "commands": [
+            {
+              "tool": "frame-capture",
+              "label": "take a frame",
+              "words": [
+                "frame",
+                "picture",
+                "capture",
+                "shoot"
+              ],
+              "part": "frame"
+            },
+            {
+              "tool": "face-detect",
+              "label": "look for a face",
+              "words": [
+                "face",
+                "person",
+                "greet"
+              ],
+              "part": "frame"
+            }
+          ],
+          "tells": []
+        }
+      }
+    },
+    {
+      "kind": "clock",
+      "at": {
+        "record": "the first round",
+        "notice": "the eighth minute",
+        "declare": "the eighth minute",
+        "act": "the ninth minute",
+        "resume": "the tenth"
+      }
+    },
+    {
+      "kind": "status",
+      "at": "running"
+    },
+    {
+      "kind": "place",
+      "at": {
+        "view": [
+          0,
+          0,
+          520,
+          176
+        ],
+        "geo": {
+          "bounds": [
+            -114.99964,
+            35.78215,
+            -114.99364,
+            35.78665
+          ]
+        },
+        "sector": [
+          -70,
+          0
+        ],
+        "store": {
+          "label": "Blackboard"
+        },
+        "areas": [
+          {
+            "x": 18,
+            "y": 14,
+            "w": 484,
+            "h": 92,
+            "label": "the array"
+          },
+          {
+            "x": 18,
+            "y": 116,
+            "w": 290,
+            "h": 52,
+            "label": "the service lane"
+          }
+        ],
+        "units": {
+          "rover-1": {
+            "icon": "wheel",
+            "abilities": [
+              "move",
+              "wheel-drive",
+              "lane-run",
+              "wheel-stop",
+              "battery-read"
+            ],
+            "at": {
+              "record": [
+                70,
+                44
+              ]
+            }
+          },
+          "hexapod-1": {
+            "icon": "spider",
+            "abilities": [
+              "move",
+              "joint-move",
+              "gait-run",
+              "array-walk",
+              "sonar-read"
+            ],
+            "at": {
+              "record": [
+                175,
+                30
+              ],
+              "act": [
+                300,
+                60
+              ]
+            }
+          },
+          "drone-2": {
+            "icon": "drone",
+            "abilities": [
+              "move",
+              "rotor-spin",
+              "yard-map"
+            ],
+            "views": [
+              {
+                "id": "array-map",
+                "kind": "map",
+                "scope": "place",
+                "cells": [
+                  1.5,
+                  0.94
+                ]
+              }
+            ],
+            "at": {
+              "record": [
+                284,
+                22
+              ]
+            }
+          },
+          "gate-1": {
+            "icon": "station",
+            "abilities": [
+              "gate-open",
+              "tag-read"
+            ],
+            "at": {
+              "record": [
+                470,
+                40
+              ]
+            }
+          },
+          "board-1": {
+            "icon": "console",
+            "abilities": [
+              "score-write",
+              "clock-read"
+            ],
+            "at": {
+              "record": [
+                356,
+                80
+              ]
+            }
+          },
+          "camera-1": {
+            "icon": "camera",
+            "abilities": [
+              "frame-capture",
+              "face-detect"
+            ],
+            "at": {
+              "record": [
+                90,
+                62
+              ]
+            }
+          },
+          "referee-1": {
+            "icon": "person",
+            "abilities": [
+              "round-start",
+              "round-stop",
+              "call-write"
+            ],
+            "role": "admin",
+            "at": {
+              "record": [
+                200,
+                150
+              ]
+            }
+          },
+          "coach-2": {
+            "icon": "person",
+            "abilities": [
+              "round-watch",
+              "team-assign"
+            ],
+            "role": "member",
+            "at": {
+              "record": [
+                300,
+                144
+              ]
+            }
+          },
+          "anchor-3": {
+            "icon": "person",
+            "abilities": [
+              "round-watch",
+              "line-walk"
+            ],
+            "role": "member",
+            "at": {
+              "record": [
+                430,
+                152
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "format": "project/1",
+  "id": "claims",
+  "resources": [
+    {
+      "kind": "kinds",
+      "at": {
+        "workspace": [
+          "reads",
+          "writes"
+        ]
+      }
+    },
+    {
+      "kind": "record",
+      "at": "projects/claims/claims.txt"
+    },
+    {
+      "kind": "channel",
+      "at": "sim"
+    },
+    {
+      "kind": "status",
+      "at": "running"
+    },
+    {
+      "kind": "place",
+      "at": {
+        "view": [
+          0,
+          0,
+          520,
+          176
+        ],
+        "sector": [
+          0,
+          0
+        ],
+        "store": {
+          "label": "The claim register"
+        },
+        "units": {
+          "record-on-the-machine": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                78,
+                40
+              ]
+            }
+          },
+          "medium-survives-the-cut": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                222,
+                40
+              ]
+            }
+          },
+          "second-reader": {
+            "icon": "workspace",
+            "views": [
+              {
+                "id": "witness",
+                "kind": "media",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/esp32s3_fpga-litewing_icesugarpro-witness/20261117-132019.mp4",
+                "medium": "video",
+                "cells": [
+                  1.6,
+                  1.0
+                ]
+              },
+              {
+                "id": "fpga-light",
+                "kind": "media",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/fpga-icesugarpro-audit/20261115-083500-v3.mp4",
+                "medium": "video",
+                "cells": [
+                  1.6,
+                  1.0
+                ]
+              }
+            ],
+            "at": {
+              "record": [
+                366,
+                40
+              ]
+            }
+          },
+          "cost-stays-flat": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                78,
+                124
+              ]
+            }
+          },
+          "attaches-to-what-a-team-ships": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                222,
+                124
+              ]
+            }
+          },
+          "cockpit-over-the-record": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                366,
+                124
+              ]
+            }
+          },
+          "unplaced": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                478,
+                124
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

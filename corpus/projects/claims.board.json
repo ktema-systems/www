@@ -1,0 +1,8 @@
+{
+  "note": "The claim register as one space: a claim is a unit, a recorded page is a fact on it, and a page with no artifact is an intent nobody concluded. The exhibition board is about what happens in a cell; this one is about what the center states, so the two are separate rooms over the same application.",
+  "opens": "claims",
+  "order": [
+    "claims",
+    "demo"
+  ]
+}

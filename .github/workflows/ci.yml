@@ -1,26 +1,18 @@
 name: CI
 
-# One pipeline for the sites this repository publishes. The verify job takes the public corpus
-# export, runs the package and demo tests, checks and builds the homepage, the blog and the
-# corpus hub, and keeps the built trees as an artifact. The publish jobs upload those exact
-# artifacts to their Cloudflare Pages projects, so what passed verification is what ships.
-# This repository is a view: it checks out no product, runs no daemon, and records no corpus.
-# A push to main or a pull request takes the published export; the central corpus dispatches
-# this workflow with the export URL after it publishes a new projection.
+# One pipeline for the sites this repository publishes. The verify job checks the committed corpus
+# snapshot, runs the package, demo, and viewer tests, and builds the homepage, blog, corpus hub,
+# and Corpus Space. The publish jobs upload those exact artifacts to their Cloudflare Pages
+# projects, so what passed verification is what ships.
+# This repository is a view: it checks out no product, runs no daemon, and records no corpus. The
+# corpus snapshot is committed, so CI and a local build read the same bytes.
 
 on:
   push:
     branches: ["main"]
   pull_request:
     branches: ["main"]
-  repository_dispatch:
-    types: [corpus]
   workflow_dispatch:
-    inputs:
-      corpus_url:
-        description: A published export to take; empty uses the default public export
-        required: false
-        default: ""
 
 permissions:
   contents: read
@@ -56,19 +48,8 @@ jobs:
       - name: Test the shared packages
         run: npm run test:packages
 
-      - name: Resolve the corpus export
-        env:
-          NAMED_URL: ${{ github.event.client_payload.corpus_url || inputs.corpus_url }}
-        run: |
-          url="$NAMED_URL"
-          if [ -z "$url" ]; then
-            url="https://raw.githubusercontent.com/ktema-systems/corpus/main/export"
-          fi
-          echo "CORPUS_URL=${url}" >> "$GITHUB_ENV"
-          echo "the corpus export is ${url}"
-
-      - name: Take the corpus
-        run: npm run corpus:take
+      - name: Check the committed corpus snapshot
+        run: npm run corpus:check
 
       - name: Check and build the homepage
         run: |
@@ -97,9 +78,6 @@ jobs:
       - name: Check types for the hub
         run: npx astro check --root demo
 
-      - name: Assert the hub is the export
-        run: npm run corpus:check
-
       - name: Build the hub
         run: npm run build:demo
 
@@ -111,6 +89,36 @@ jobs:
 
       - name: Test the coverage page and the build
         run: npm run test:demo
+
+      - name: Clone the skene frame the viewer resolves
+        run: git clone --depth 1 --branch main https://github.com/ssccsorg/skene.git "$GITHUB_WORKSPACE/../skene"
+
+      - name: Cache the viewer's node_modules
+        id: cache-viewer
+        uses: actions/cache@v5
+        with:
+          path: corpus/node_modules
+          key: ${{ runner.os }}-node-viewer-${{ hashFiles('corpus/package-lock.json') }}
+
+      - name: Install the viewer's dependencies
+        if: steps.cache-viewer.outputs.cache-hit != 'true'
+        run: npm --prefix corpus ci --ignore-scripts
+
+      - name: Build the viewer
+        run: npm run viewer:build
+
+      - name: Assert the viewer build
+        run: |
+          for file in corpus/dist-demo/index.html corpus/dist-demo/_redirects; do
+            test -s "$file" || { echo "$file is missing or empty"; exit 1; }
+          done
+          test -f corpus/dist-demo/projects/corpus.json || {
+            echo "the viewer build has no corpus board"
+            exit 1
+          }
+
+      - name: Test the viewer
+        run: npm run viewer:test
 
       - name: Report the corpus digest
         run: |
@@ -126,7 +134,7 @@ jobs:
             dist
             blog-dist
             demo-dist
-            demo/src/data/corpus.json
+            corpus/dist-demo
           retention-days: 1
           if-no-files-found: error
 
@@ -148,6 +156,9 @@ jobs:
           - name: corpus hub
             dist: demo-dist
             project: ktema-corpus-hub
+          - name: corpus space
+            dist: corpus/dist-demo
+            project: ktema-corpus-viewer
     steps:
       - uses: actions/checkout@v6
 

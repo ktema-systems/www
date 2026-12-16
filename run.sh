@@ -1,40 +1,26 @@
 #!/usr/bin/env sh
 #
-# Bring up the surfaces this repository serves on this machine, take the public corpus export,
-# or run the release pipeline from this checkout.
+# Bring up the surfaces this repository serves on this machine, sync the corpus snapshot from the
+# ktema checkout, or run the release pipeline from this checkout.
 #
 #   homepage      this package's own site                       HOME_PORT   (4321)
 #   corpus hub    demo/, the pages the corpus renders            CENTER_PORT (4322)
-#   delta demo    Delta shown as Delta, the exhibition board  DEMO_PORT   (5276)
-#   corpus        Ktema Systems' records, `--board corpus`     VIEW_PORT   (5277)
+#   Corpus Space  corpus/, the corpus as a read-only board      VIEW_PORT   (5277)
 #   blog          blog/, the writing                              BLOG_PORT   (4323)
 #
 # This repository is a view. It owns its documents under demo/src, its blog, and the page
-# templates. It takes the public corpus export and renders it; it never checks out a product
-# repository, runs a daemon, or collects evidence. The central corpus repository publishes the
-# export, and the site deploys from what it published.
-#
-# A plain run takes the export, and serves the local surfaces. `--sync` takes the export, builds
-# the hub, and exits without starting servers. `--deploy` runs the same verification and publish
-# pipeline as `.github/workflows/ci.yml`, from this checkout.
-#
-# The builds are the cockpit's dist-demo, because that is the build the hub names in its links;
-# --rebuild rebuilds them first, and a checkout without one is built on the first run.
-# A host that already serves one can be named with DELTA_URL, and then none is started here.
-# Ctrl-C stops the servers this run started.
+# templates. The corpus snapshot under demo/src/data is committed, so a local build and the CI
+# deploy read the same bytes. `--sync` is the one step that reaches outside: it runs the sibling
+# ktema checkout's export, copies the export into the snapshot, and regenerates the viewer.
 #
 # Environment, all optional:
 #   NODE          the interpreter to run the servers with, chosen automatically when unset
-#   HOME_PORT     the homepage's port
-#   CENTER_PORT   the corpus hub's port
-#   DEMO_PORT     the delta demo's port
-#   VIEW_PORT     the Corpus app's port
-#   BLOG_PORT     the blog's port
-#   DELTA_DIR     a cockpit checkout, relative to this repository (../kletos/apps/delta)
-#   DELTA_URL     a cockpit this host is not serving; none is started here
-#   CORPUS_URL    the published export; a sibling ../corpus/export is used when it exists and this is unset
-#   CORPUS_SOURCE an export beside this checkout, which overrides CORPUS_URL
-#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID  credentials for `--deploy`; a Wrangler login works too
+#   KTEMA_DIR     the ktema checkout a sync reads (../ktema)
+#   CORPUS_SOURCE an export directory to copy instead of running ktema's export
+#   HOME_PORT, CENTER_PORT, VIEW_PORT, BLOG_PORT  the ports a local run serves on
+#   HOME_PAGES_PROJECT, BLOG_PAGES_PROJECT, CENTER_PAGES_PROJECT, DELTA_PAGES_PROJECT
+#                 the Cloudflare Pages projects --deploy uploads to
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID  credentials for --deploy; a Wrangler login works too
 
 set -eu
 
@@ -43,50 +29,25 @@ cd "$ROOT"
 
 HOME_PORT=${HOME_PORT:-4321}
 CENTER_PORT=${CENTER_PORT:-4322}
-DEMO_PORT=${DEMO_PORT:-5276}
 VIEW_PORT=${VIEW_PORT:-5277}
 BLOG_PORT=${BLOG_PORT:-4323}
-DELTA_DIR=${DELTA_DIR:-../kletos/apps/delta}
 
 say() { printf 'run: %s\n' "$*"; }
 die() { printf 'run: %s\n' "$*" >&2; exit 1; }
 
 usage() {
   cat <<'USAGE'
-run.sh: the surfaces this repository serves locally, the corpus take, and the CI release
-pipeline.
+run.sh: serve the sites locally, sync the corpus snapshot, or publish from this checkout.
 
-  ./run.sh                     take the corpus export and serve the local surfaces
-  ./run.sh --sync              take the corpus export and build the hub, no servers
-  ./run.sh --deploy            take the corpus export, verify, and publish the sites
-  ./run.sh --sync --deploy     the same as --deploy
-  ./run.sh --home / --blog     serve one surface only
-  ./run.sh --rebuild           rebuild the cockpits before serving
-  ./run.sh --board NAME        serve that board instead of the exhibition, through the cockpit's launcher
-  ./run.sh --brand NAME        the name the board's cockpit goes by
-  ./run.sh --help              this text
+  ./run.sh                 verify the snapshot and serve the sites
+  ./run.sh --sync          run the ktema export into the committed snapshot and regenerate the viewer
+  ./run.sh --deploy        verify, build, and publish all four surfaces
+  ./run.sh --home / --blog serve one surface only
+  ./run.sh --rebuild       rebuild the viewer before serving
+  ./run.sh --help          this text
 
---delta and --web belong to the cockpit's own launcher, and this one points there.
-
-Publishing is `.github/workflows/ci.yml`. A pull request runs the verification; a push to main, a
-manual dispatch, or a repository_dispatch of type corpus from the central corpus takes the export,
-builds the homepage, blog, and corpus hub from the verified trees, and publishes all three.
-`--deploy` runs the same verification and publish pipeline from this checkout. Neither a run nor
---sync publishes anything.
-
-Environment, all optional:
-  NODE           the interpreter to run the servers with, chosen automatically when unset
-  CORPUS_URL     the published export; a sibling ../corpus/export is used when unset
-  CORPUS_SOURCE  an export beside this checkout, which overrides CORPUS_URL
-  DELTA_DIR      a cockpit checkout, relative to this repository (../kletos/apps/delta)
-  DELTA_URL      a cockpit this host is not serving; none is started here
-  HOME_PAGES_PROJECT (ktema-www), BLOG_PAGES_PROJECT (ktema-blog),
-  CENTER_PAGES_PROJECT (ktema-corpus-hub) name the Cloudflare Pages projects --deploy uploads to
-  HOME_PORT (4321), CENTER_PORT (4322), DEMO_PORT (5276), VIEW_PORT (5277),
-  BLOG_PORT (4323) name the ports a local run serves on.
-
-A run stops every process on a port it needs, clears the Astro dev state, and then
-starts: a server an earlier run left is never the one served.
+Publishing is `.github/workflows/ci.yml`, which runs the same checks and publishes from the same
+committed snapshot. `--deploy` runs that pipeline from this checkout.
 USAGE
 }
 
@@ -95,8 +56,6 @@ deploy=0
 sync=0
 home_only=0
 blog_only=0
-board=
-brand=
 while [ $# -gt 0 ]; do
   case "$1" in
     --rebuild) rebuild=1 ;;
@@ -104,52 +63,20 @@ while [ $# -gt 0 ]; do
     --sync) sync=1 ;;
     --home) home_only=1 ;;
     --blog) blog_only=1 ;;
-    # The viewer is what this launcher already serves, and the board is how another one is drawn here. Naming the
-    # viewer's own launcher in this one is a command for the other tree, and it is answered where it can be followed.
-    --delta | --web)
-      die "--delta and --web are the viewer's own launcher: (cd $(dirname "$(dirname "$DELTA_DIR")") && ./run.sh --delta --web); here, --board NAME draws a board"
-      ;;
-    --board)
-      [ $# -ge 2 ] || die '--board wants a name: --board corpus'
-      board=$2
-      shift
-      ;;
-    --brand)
-      [ $# -ge 2 ] || die '--brand wants a name: --brand Acme'
-      brand=$2
-      shift
-      ;;
     -h | --help) usage; exit 0 ;;
     *) printf 'run: unknown argument %s\n' "$1" >&2; usage >&2; exit 2 ;;
   esac
   shift
 done
 
-# --home and --blog are the smallest runs there are, so each refuses the modes that would do more
-# than serve one surface. Checked here before any corpus work or port is touched.
 if [ "$home_only" -eq 1 ] && [ "$blog_only" -eq 1 ]; then
   die '--home serves the homepage and --blog serves the blog; pick one'
 fi
-if [ "$home_only" -eq 1 ]; then
-  [ "$deploy" -eq 0 ] || die '--home serves the homepage; --deploy is its own run'
-  [ "$sync" -eq 0 ] || die '--home serves the homepage; --sync is its own run'
-  [ -z "$board" ] || die '--home serves the homepage; --board needs the cockpit at its side'
-  [ -z "$brand" ] || die '--home serves the homepage; --brand names the cockpit'
-fi
-if [ "$blog_only" -eq 1 ]; then
-  [ "$deploy" -eq 0 ] || die '--blog serves the blog; --deploy is its own run'
-  [ "$sync" -eq 0 ] || die '--blog serves the blog; --sync is its own run'
-  [ -z "$board" ] || die '--blog serves the blog; --board needs the cockpit at its side'
-  [ -z "$brand" ] || die '--blog serves the blog; --brand names the cockpit'
-fi
-if [ "$sync" -eq 1 ]; then
-  [ -z "$board" ] || die '--sync syncs the corpus itself; a board is what a local run draws with --board'
-  [ -z "$brand" ] || die '--sync syncs the corpus itself; --brand names a viewer a local run starts'
+if [ "$home_only" -eq 1 ] || [ "$blog_only" -eq 1 ]; then
+  [ "$deploy" -eq 0 ] || die '--deploy publishes every surface'
+  [ "$sync" -eq 0 ] || die '--sync is its own run'
 fi
 
-# Astro refuses to start below the Node floor this package declares, and an unchecked run
-# repeats that refusal once per surface. The interpreter is resolved here, once, and every
-# child inherits it through PATH, so the whole run agrees on one version.
 node_floor=$(sed -n 's/.*"node": *">=\([0-9][0-9.]*\)".*/\1/p' package.json | head -1)
 [ -n "$node_floor" ] || die "package.json declares no engines.node floor to check against"
 
@@ -164,12 +91,10 @@ meets_floor() {
   " >/dev/null 2>&1
 }
 
-# PATH first, then where a version manager or a package manager leaves one; NODE overrides
-# both and is refused rather than silently replaced.
 node_bin=
 if [ -n "${NODE:-}" ]; then
   [ -x "$NODE" ] || die "NODE=$NODE is not executable"
-  meets_floor "$NODE" || die "NODE=$NODE is $("$NODE" -v 2>/dev/null), below the $node_floor this package requires"
+  meets_floor "$NODE" || die "NODE=$NODE is below the $node_floor this package requires"
   node_bin=$NODE
 else
   for candidate in "$(command -v node 2>/dev/null || true)" \
@@ -185,8 +110,6 @@ fi
 [ -n "$node_bin" ] || die "no node at or above $node_floor was found: install one, or set NODE to its path"
 PATH=$(dirname "$node_bin"):$PATH
 export PATH
-# The update check writes .astro/settings.json at startup; the dev watcher reads that write
-# as a config change and restarts in place, which can leave the content layer unloaded.
 ASTRO_DISABLE_UPDATE_CHECK=true
 export ASTRO_DISABLE_UPDATE_CHECK
 say "node $("$node_bin" -v) at $node_bin"
@@ -194,49 +117,19 @@ say "node $("$node_bin" -v) at $node_bin"
 astro=$ROOT/node_modules/.bin/astro
 [ -x "$astro" ] || die "this package is not installed: run npm install"
 
-# The public corpus export. A sibling central corpus checkout is used locally when it has
-# one; otherwise the published repository address is the source.
-if [ -n "${CORPUS_URL:-}" ]; then
-  published=$CORPUS_URL
-elif [ -f "$ROOT/../corpus/export/corpus.json" ]; then
-  published=$(cd "$ROOT/../corpus/export" && pwd)
-else
-  published=https://raw.githubusercontent.com/ktema-systems/corpus/main/export
+if [ "$sync" -eq 1 ]; then
+  npm run corpus:sync || die 'the corpus did not sync'
+  exit 0
 fi
 
-# Take the export into both renderings. The export carries records; documents and plans are
-# this repository's own content under demo/src.
-take_corpus() {
-  corpus_at=${CORPUS_SOURCE:-$published}
-  say "taking the corpus from $corpus_at"
-  CORPUS_URL="$corpus_at" node tools/demo.mjs take || die 'the corpus could not be taken into both renderings'
-}
-
-# The local corpus work shared by a plain run and --sync: take the export, then build the hub.
-sync_local() {
-  take_corpus
-  say "building the hub"
-  npm run build:demo || die "the hub did not build"
-  digest=$(node -e 'const fs=require("node:fs");const d=JSON.parse(fs.readFileSync(process.argv[1],"utf8")).digest ?? "";process.stdout.write(String(d))' demo/src/data/corpus.json) ||
-    die "could not read the digest from demo/src/data/corpus.json"
-  [ -n "$digest" ] || die "the export states no digest"
-  say "corpus digest $digest"
-  say "synced the corpus from $corpus_at"
-}
-
-# --deploy runs the verification and publish steps of `.github/workflows/ci.yml` from this
-# checkout. Every step matches the workflow's verify job in order, and the uploads match its
-# three publish jobs. --sync --deploy is the same as --deploy.
 deploy_all() {
-  [ -z "$board" ] || die '--deploy publishes every surface; a board is what a local run draws with --board'
-  [ -z "$brand" ] || die '--deploy publishes every surface; --brand names a viewer a local run starts'
-
-  rm -rf dist blog-dist demo-dist
+  rm -rf dist blog-dist demo-dist corpus/dist-demo
 
   say 'testing the shared packages'
   npm run test:packages || die 'the packages tests failed'
 
-  take_corpus
+  say 'checking the committed corpus snapshot'
+  npm run corpus:check || die 'the snapshot or the viewer is not consistent'
 
   say 'checking and building the homepage'
   "$astro" check || die 'the homepage check failed'
@@ -256,9 +149,6 @@ deploy_all() {
   say 'checking types for the hub'
   "$astro" check --root demo || die 'the hub check failed'
 
-  say 'checking the hub is the export'
-  npm run corpus:check || die 'the hub is not the corpus'
-
   say 'building the hub'
   npm run build:demo || die 'the hub did not build'
   for file in demo-dist/index.html demo-dist/llms.txt demo-dist/index.md demo-dist/pages.json; do
@@ -268,9 +158,15 @@ deploy_all() {
   say 'testing the coverage page and the build'
   npm run test:demo || die 'the hub build tests failed'
 
-  digest=$(node -p "require('./demo/src/data/corpus.json').digest ?? ''") ||
-    die 'could not read the corpus digest from demo/src/data/corpus.json'
-  say "the site serves the corpus $digest"
+  [ -x "$ROOT/corpus/node_modules/.bin/vite" ] || die 'the viewer is not installed: run npm --prefix corpus install'
+  say 'testing the viewer'
+  npm run viewer:test || die 'the viewer tests failed'
+
+  say 'building the viewer'
+  npm run viewer:build || die 'the viewer did not build'
+  for file in corpus/dist-demo/index.html corpus/dist-demo/_redirects; do
+    [ -s "$file" ] || die "the viewer build has no $file"
+  done
 
   npx --yes wrangler@4 whoami >/dev/null 2>&1 ||
     die 'Wrangler is not logged in: run `npx wrangler@4 login`, or set CLOUDFLARE_API_TOKEN'
@@ -278,6 +174,7 @@ deploy_all() {
   home_project=${HOME_PAGES_PROJECT:-ktema-www}
   blog_project=${BLOG_PAGES_PROJECT:-ktema-blog}
   hub_project=${CENTER_PAGES_PROJECT:-ktema-corpus-hub}
+  viewer_project=${DELTA_PAGES_PROJECT:-ktema-corpus-viewer}
 
   say "publishing the homepage to Cloudflare Pages ($home_project)"
   npx --yes wrangler@4 pages deploy dist --project-name="$home_project" --commit-dirty=true ||
@@ -288,18 +185,15 @@ deploy_all() {
   say "publishing the corpus hub to Cloudflare Pages ($hub_project)"
   npx --yes wrangler@4 pages deploy demo-dist --project-name="$hub_project" --commit-dirty=true ||
     die 'the corpus hub did not publish'
+  say "publishing Corpus Space to Cloudflare Pages ($viewer_project)"
+  (cd corpus && npx --yes wrangler@4 pages deploy dist-demo --project-name="$viewer_project" --commit-dirty=true) ||
+    die 'Corpus Space did not publish'
 
-  say 'published the homepage, blog, and corpus hub'
+  say 'published the homepage, blog, corpus hub, and Corpus Space'
 }
 
 if [ "$deploy" -eq 1 ]; then
   deploy_all
-  exit 0
-fi
-
-# --sync is local-only: take, build, then exit. No publish, no servers.
-if [ "$sync" -eq 1 ]; then
-  sync_local
   exit 0
 fi
 
@@ -312,10 +206,6 @@ stop() {
 trap 'stop' EXIT
 trap 'exit 130' INT TERM
 
-# A bound socket tells the truth a file check cannot: another checkout of this site
-# holding 4321 is the common case, and it is the one that would be served instead.
-# lsof is asked first because a listener on ::1 is invisible to a socket bound to 127.0.0.1,
-# and astro dev listens on localhost, which resolves to ::1 on this platform.
 port_free() {
   if command -v lsof >/dev/null 2>&1; then
     [ -z "$(lsof -ti "tcp:$1" -sTCP:LISTEN 2>/dev/null)" ]
@@ -324,8 +214,6 @@ port_free() {
   node -e 'const s=require("net").createServer();s.once("error",()=>process.exit(1));s.listen(Number(process.argv[1]),"127.0.0.1",()=>s.close(()=>process.exit(0)))' "$1" 2>/dev/null
 }
 
-# A port another checkout holds is a person's work in progress, and a run still takes it: the
-# servers it starts must be the ones it made, not the last run's.
 take_port() {
   port_free "$1" && return 0
   for pid in $(lsof -ti "tcp:$1" -sTCP:LISTEN 2>/dev/null || true); do
@@ -344,9 +232,6 @@ take_port() {
   port_free "$1" || die "port $1 is still held: $2"
 }
 
-# astro keeps one dev server per checkout and records it in .astro/dev.json. A record left by a
-# run that died blocks the next one with a message about a server that is not there, so a dead
-# pid is cleared here; a live one is stopped with the rest.
 astro_lock() {
   lock=$ROOT/.astro/dev.json
   [ -f "$lock" ] || return 0
@@ -361,10 +246,8 @@ astro_lock() {
   return 0
 }
 
-# A run clears what an earlier run left: every listener on the ports this run uses, the Astro dev
-# record this checkout wrote, and the dev caches that would otherwise be read as this run's.
 clear_state() {
-  for spec in "$HOME_PORT:HOME_PORT" "$CENTER_PORT:CENTER_PORT" "$DEMO_PORT:DEMO_PORT" \
+  for spec in "$HOME_PORT:HOME_PORT" "$CENTER_PORT:CENTER_PORT" \
               "$VIEW_PORT:VIEW_PORT" "$BLOG_PORT:BLOG_PORT"; do
     take_port "${spec%%:*}" "${spec#*:}"
   done
@@ -374,8 +257,6 @@ clear_state() {
   done
 }
 
-# A preview server answers in under a second; a cockpit's dev server starts a sim beside it and can take a minute on a
-# cold cache. The wait is long enough for that and ends in a message rather than in a run that looks like it started.
 wait_for() {
   command -v curl >/dev/null 2>&1 || return 0
   tries=0
@@ -387,8 +268,6 @@ wait_for() {
   die "$1 did not answer after 120s: its log above says why"
 }
 
-# The homepage alone: one surface, no cockpit checkout, no corpus take, and no other port. It
-# is what a person asks for while another tree is being built or deployed next to this one.
 if [ "$home_only" -eq 1 ]; then
   take_port "$HOME_PORT" HOME_PORT
   astro_lock
@@ -396,21 +275,17 @@ if [ "$home_only" -eq 1 ]; then
   "$astro" dev --port "$HOME_PORT" &
   pids="$pids $!"
   wait_for "http://localhost:$HOME_PORT/"
-
   cat <<SUMMARY
 
   homepage       http://localhost:$HOME_PORT
 
-  Ctrl-C stops the server this run started. ./run.sh without --home adds the corpus hub,
-  the blog, the demo and the Corpus app.
+  Ctrl-C stops the server this run started.
 
 SUMMARY
   wait
   exit 0
 fi
 
-# The blog alone: one surface, no cockpit checkout, no corpus take, and no other port. It is the
-# fastest way to read the writing beside the hub's shared chrome and sheets.
 if [ "$blog_only" -eq 1 ]; then
   take_port "$BLOG_PORT" BLOG_PORT
   astro_lock
@@ -418,71 +293,33 @@ if [ "$blog_only" -eq 1 ]; then
   "$astro" dev --root blog --port "$BLOG_PORT" &
   pids="$pids $!"
   wait_for "http://localhost:$BLOG_PORT/"
-
   cat <<SUMMARY
 
   blog           http://localhost:$BLOG_PORT
 
-  Ctrl-C stops the server this run started. ./run.sh without --blog adds the homepage,
-  the corpus hub, the demo and the Corpus app.
+  Ctrl-C stops the server this run started.
 
 SUMMARY
   wait
   exit 0
 fi
 
-
-
-# The full run clears what an earlier run left before it takes the corpus, so the ports and the
-# dev state are this run's rather than the last one's.
 clear_state
 
-delta_url=${DELTA_URL:-}
-demo_url=
-own_delta=0
+say 'checking the committed corpus snapshot'
+npm run corpus:check || die 'the snapshot or the viewer is not consistent'
 
-# The take runs before anything is served, so a page is never drawn from the copy an earlier
-# take left behind.
-take_corpus
+[ -x "$ROOT/corpus/node_modules/.bin/vite" ] || die 'the viewer is not installed: run npm --prefix corpus install'
 
-# Both cockpits come from one checkout, so the build is made once and served twice: the demo on the exhibition board
-# and the Corpus app on the corpus board. The board and the record it reads are files the cockpit's own launcher serves
-# and a demonstration build does not carry, so the corpus board is started there rather than here.
-if [ -n "$delta_url" ]; then
-  delta_url=$(printf '%s' "$delta_url" | sed 's#/*$##')
-  demo_url=$delta_url
-else
-  [ -x "$DELTA_DIR/node_modules/.bin/vite" ] ||
-    die "no cockpit at $DELTA_DIR: run npm install there, or set DELTA_DIR or DELTA_URL"
-
-  if [ "$rebuild" -eq 1 ] || [ ! -f "$DELTA_DIR/dist-demo/index.html" ]; then
-    say "building the cockpit"
-    (cd "$DELTA_DIR" && npm run build:demo) || die "the cockpit did not build"
-  fi
-
-  take_port "$DEMO_PORT" DEMO_PORT
-  demo_url="http://localhost:$DEMO_PORT"
-  (cd "$DELTA_DIR" && DELTA_DEMO=1 exec ./node_modules/.bin/vite preview --port "$DEMO_PORT" --strictPort) &
-  pids="$pids $!"
-  own_delta=1
+if [ "$rebuild" -eq 1 ] || [ ! -f "$ROOT/corpus/dist-demo/index.html" ]; then
+  say 'building the viewer'
+  npm run viewer:build || die 'the viewer did not build'
 fi
 
-# The Corpus app is the same build under the corpus board. A board that is not the corpus is what `--board` names, and
-# it is served here in its place: a run draws one board, so the two are never confused about which corpus is on screen.
-view_board=${board:-corpus}
-launcher=$(cd "$DELTA_DIR/../.." && pwd)
-if [ -x "$launcher/run.sh" ]; then
-  take_port "$VIEW_PORT" VIEW_PORT
-  set -- --delta --web --board "$view_board"
-  [ -n "$brand" ] && set -- "$@" --brand "$brand"
-  say "the Corpus app draws the $view_board board, on http://localhost:$VIEW_PORT"
-  (cd "$launcher" && KLET_WEB_PORT="$VIEW_PORT" DELTA_SITE="http://localhost:$CENTER_PORT" exec ./run.sh "$@") &
-  pids="$pids $!"
-else
-  say "no cockpit launcher at $launcher: $view_board is not served here"
-fi
-
-[ "$own_delta" -eq 1 ] && wait_for "$demo_url"
+take_port "$VIEW_PORT" VIEW_PORT
+(cd corpus && DELTA_DEMO=1 exec ./node_modules/.bin/vite preview --port "$VIEW_PORT" --strictPort) &
+pids="$pids $!"
+wait_for "http://localhost:$VIEW_PORT/"
 
 take_port "$HOME_PORT" HOME_PORT
 astro_lock
@@ -504,11 +341,10 @@ cat <<SUMMARY
 
   homepage       http://localhost:$HOME_PORT
   corpus hub     http://localhost:$CENTER_PORT
-  delta demo     ${demo_url:-not served: DELTA_URL names one}
-  corpus         http://localhost:$VIEW_PORT  (board: $view_board)
+  corpus space   http://localhost:$VIEW_PORT
   blog           http://localhost:$BLOG_PORT
 
-  Ctrl-C stops the servers this run started. Publishing runs in CI, not here.
+  Ctrl-C stops the servers this run started. `./run.sh --sync` refreshes the snapshot from ktema.
 
 SUMMARY
 

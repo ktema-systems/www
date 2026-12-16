@@ -1,0 +1,4443 @@
+{
+  "format": "ktema-corpus/0.4",
+  "revision": "c37260c",
+  "digest": "sha256:312ee63ed8a181bf16b667b67f156237ee82f0815ce77b7f38aca6bd9fc85124",
+  "properties": [
+    {
+      "id": "record-on-the-machine",
+      "title": "The record lives on the machine",
+      "states": "A part with no operating system over it writes its record into its own flash, and the boot after it reads every record back by the address it was written at, with no host in the loop.",
+      "subjects": [
+        "esp32s3_fpga-litewing_icesugarpro-witness",
+        "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record"
+      ]
+    },
+    {
+      "id": "medium-survives-the-cut",
+      "title": "The medium survives the cut",
+      "states": "The rail is cut in the middle of a write and the volume opens; nothing appears at an address the writer did not put there, and a reader who never held the device answers from the bytes it left.",
+      "subjects": [
+        "esp32s3_fpga-litewing_icesugarpro-witness",
+        "c6-cut",
+        "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record"
+      ]
+    },
+    {
+      "id": "record-crosses-the-link",
+      "title": "The record crosses the link",
+      "states": "A host asks a device for its records over a radio link bridged by a second part, and reads the same bytes and digest with no filesystem, index, or server in the path.",
+      "subjects": [
+        "mcu-nrf52840_esp32c6-radio"
+      ]
+    },
+    {
+      "id": "second-reader",
+      "title": "The set is proved by a second reader",
+      "states": "A party holding only what the machine printed recomputes every value by another arithmetic, and refuses a set whose total cannot tell one file from another.",
+      "subjects": [
+        "esp32s3_fpga-litewing_icesugarpro-witness",
+        "fpga-icesugarpro-audit",
+        "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record"
+      ]
+    },
+    {
+      "id": "cost-stays-flat",
+      "title": "Cost stays flat as the volume grows",
+      "states": "The read follows the depth of the coordinate rather than the size of the volume, measured from a thousand records to a million.",
+      "subjects": [
+        "volume-sweep"
+      ]
+    },
+    {
+      "id": "attaches-to-what-a-team-ships",
+      "title": "The layer attaches to what a team ships",
+      "states": "The record layer arrives as a header and one partition. The drivers, the scheduler and the certificate of the platform stay where they are, and the layer takes none of them.",
+      "subjects": []
+    },
+    {
+      "id": "cockpit-over-the-record",
+      "title": "The cockpit over the record",
+      "states": "A fleet, a cell and the people running them are read in one space, and every step, reading and reach resolves at one address.",
+      "subjects": []
+    },
+    {
+      "id": "the-assembly-is-the-check",
+      "title": "The assembly is the check",
+      "states": "Every artifact in a build passes the check its own tool runs, and the assembled device can still make no sense. What holds is one invariant every layer answers, read back from the part.",
+      "subjects": []
+    }
+  ],
+  "collections": [
+    {
+      "id": "runs",
+      "title": "Headless runs",
+      "summary": "Most of what we build is infrastructure, with no front end to open. The demonstration is the execution itself, recorded in a terminal: a device and the host writing the same bytes, a power cut at every byte, and one C surface on two architectures.",
+      "order": 6,
+      "poster": "/proofs/device-tile.png",
+      "posterAlt": "A terminal still from the device check: the device converged on 0x299bd5d0e1821fab and the host tier wrote the same volume, under a footprint of 1136 live bytes and a 3504-byte peak."
+    }
+  ],
+  "benchModel": {
+    "roles": {
+      "engine": "volume-sweep",
+      "peers": "peer-baselines",
+      "reads": "read-contract"
+    },
+    "labels": {
+      "engine": "The engine's own sweep",
+      "peers": "The two baselines",
+      "reads": "The read contract's probe"
+    },
+    "rung": 1000000,
+    "engine_index_bytes": 362496,
+    "offset_bits": 32,
+    "sqlite_pragmas": "WAL, synchronous=NORMAL, cache_size=8 MB"
+  },
+  "claims": {
+    "record-on-the-machine": [
+      "esp32s3_fpga-litewing_icesugarpro-witness",
+      "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record"
+    ],
+    "medium-survives-the-cut": [
+      "esp32s3_fpga-litewing_icesugarpro-witness",
+      "c6-cut",
+      "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record"
+    ],
+    "second-reader": [
+      "esp32s3_fpga-litewing_icesugarpro-witness",
+      "fpga-icesugarpro-audit",
+      "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record"
+    ],
+    "cost-stays-flat": [
+      "volume-sweep"
+    ],
+    "record-crosses-the-link": [
+      "mcu-nrf52840_esp32c6-radio"
+    ]
+  },
+  "records": [
+    {
+      "key": "bench/9630d41/host/volume-sweep/2026-10-22T18:24:03Z",
+      "activity": "bench",
+      "subject": "volume-sweep",
+      "platform": "host",
+      "revision": "9630d41",
+      "created": "2026-10-22T18:24:03Z",
+      "class": "partial",
+      "claim": "one volume was measured",
+      "content_hash": "sha256:98019fa5be60cf56bd3f2341b20d9b279ae2a0ac4cc35759734806362cbffb28"
+    },
+    {
+      "key": "bench/0d8fc17/host/volume-sweep/2026-10-22T18:26:37Z",
+      "activity": "bench",
+      "subject": "volume-sweep",
+      "platform": "host",
+      "revision": "0d8fc17",
+      "created": "2026-10-22T18:26:37Z",
+      "class": "partial",
+      "claim": "a point read costs 1.04us at 1000 records and 1.67us at 10000",
+      "content_hash": "sha256:1a3a45d9a72dc39f7cc5c891260d2484817aa57ecb19208821d86528e9b72507"
+    },
+    {
+      "key": "bench/f42bf9b+/host/volume-sweep/2026-10-26T10:51:36Z",
+      "activity": "bench",
+      "subject": "volume-sweep",
+      "platform": "host",
+      "revision": "f42bf9b+",
+      "created": "2026-10-26T10:51:36Z",
+      "class": "partial",
+      "claim": "one volume was measured",
+      "content_hash": "sha256:073691be9541f8f7c5c4f8d5e250a87710a533c1a850e9c9f09d3f6441c99630"
+    },
+    {
+      "key": "bench/661c1bf/host/volume-sweep/2026-11-06T04:30:15Z",
+      "activity": "bench",
+      "subject": "volume-sweep",
+      "platform": "host",
+      "revision": "661c1bf",
+      "created": "2026-11-06T04:30:15Z",
+      "class": "partial",
+      "claim": "a point read costs 2.54us at 1000 records and 3.42us at 10000",
+      "content_hash": "sha256:f2b9f76a86084a28bf1e1bec25552b16c8a73e83c083f1cf8b908c92836752f2"
+    },
+    {
+      "key": "bench/661c1bf+/host/volume-sweep/2026-11-06T04:32:25Z",
+      "activity": "bench",
+      "subject": "volume-sweep",
+      "platform": "host",
+      "revision": "661c1bf+",
+      "created": "2026-11-06T04:32:25Z",
+      "class": "partial",
+      "claim": "a point read costs 1.08us at 1000 records and 1.63us at 10000",
+      "content_hash": "sha256:6995bcd9ca0044324383eda87ab6dc82bbea627d70ab3f933c377813e8178d35"
+    },
+    {
+      "key": "bench/aa025b0+/host/volume-sweep/2026-11-06T16:54:29Z",
+      "activity": "bench",
+      "subject": "volume-sweep",
+      "platform": "host",
+      "revision": "aa025b0+",
+      "created": "2026-11-06T16:54:29Z",
+      "class": "partial",
+      "claim": "a point read costs 1.75us at 1000 records and 1.58us at 10000",
+      "content_hash": "sha256:8c1744dceca0b039e4a0fac804a1a7c50becbe3e798474f07e2cafcd3e567822"
+    },
+    {
+      "key": "bench/aa025b0+/host/volume-sweep/2026-11-06T16:55:07Z",
+      "activity": "bench",
+      "subject": "volume-sweep",
+      "platform": "host",
+      "revision": "aa025b0+",
+      "created": "2026-11-06T16:55:07Z",
+      "class": "partial",
+      "claim": "a point read costs 1.75us at 1000 records and 1.63us at 10000",
+      "content_hash": "sha256:8acba4a301627ee7e8fdabac32bc4e5b26e4b6f28fdd07db147a2384db5cbafd"
+    },
+    {
+      "key": "bench/aa025b0+/host/volume-sweep/2026-11-06T16:55:43Z",
+      "activity": "bench",
+      "subject": "volume-sweep",
+      "platform": "host",
+      "revision": "aa025b0+",
+      "created": "2026-11-06T16:55:43Z",
+      "class": "partial",
+      "claim": "a point read costs 1.71us at 10000 records and 1.13us at 1000",
+      "content_hash": "sha256:aef9b8357ec20a23c6b3800dd5fdd2d6770d76f2b7c87b33e7491a0e67398b8b"
+    },
+    {
+      "key": "bench/660bb5d+/host/volume-sweep/2026-11-06T18:27:26Z",
+      "activity": "bench",
+      "subject": "volume-sweep",
+      "platform": "host",
+      "revision": "660bb5d+",
+      "created": "2026-11-06T18:27:26Z",
+      "class": "partial",
+      "claim": "a point read costs 1.58us at 10000 records and 1.08us at 1000",
+      "content_hash": "sha256:61893e8b593b99dd3c17da43735de7c92511b015e91a18ca0927dc3e3d16e46e"
+    },
+    {
+      "key": "bench/660bb5d+/host/volume-sweep/2026-11-06T18:28:09Z",
+      "activity": "bench",
+      "subject": "volume-sweep",
+      "platform": "host",
+      "revision": "660bb5d+",
+      "created": "2026-11-06T18:28:09Z",
+      "class": "partial",
+      "claim": "a point read costs 1.08us at 1000 records and 1.58us at 10000",
+      "content_hash": "sha256:0f5ede0e70e990798d80840bbd338384ebaa653b33dfd25c9ae3f0d63af6506f"
+    },
+    {
+      "key": "bench/19be5aa+/host/volume-sweep/2026-11-06T20:44:24Z",
+      "activity": "bench",
+      "subject": "volume-sweep",
+      "platform": "host",
+      "revision": "19be5aa+",
+      "created": "2026-11-06T20:44:24Z",
+      "class": "partial",
+      "claim": "a point read costs 1.08us at 1000 records and 4.58us at 100000",
+      "content_hash": "sha256:9124eda75c9e25a4b7407c2528eda4aaab29384cb6045d71f02ccf97a3444887"
+    },
+    {
+      "key": "demo/91aff9d/host/smoke/2026-11-12T18:40:22Z",
+      "activity": "demo",
+      "subject": "smoke",
+      "platform": "host",
+      "revision": "91aff9d",
+      "created": "2026-11-12T18:40:22Z",
+      "class": "partial",
+      "claim": "Thirteen steps, eight records, one digest: the same run the device tier converges on.",
+      "content_hash": "sha256:8af6dbaf2247cddf25ebee67e44cf5a7d60bfd6226d792a200a4e4caa7bc1501",
+      "kind": "fact",
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-smoke/20261123-011024.mp4",
+        "bytes": 41014,
+        "digest": "sha256:93e7a7d2e997c1712fc5870b23dd4aac3e7446d95a742cbc5100be1504c26621"
+      }
+    },
+    {
+      "key": "demo/91aff9d/bare-metal/device/2026-11-12T18:40:22Z",
+      "activity": "demo",
+      "subject": "device",
+      "platform": "bare-metal",
+      "revision": "91aff9d",
+      "created": "2026-11-12T18:40:22Z",
+      "class": "partial",
+      "claim": "A RISC-V device tier and the host write the same volume, byte for byte: 0x299bd5d0e1821fab on both.",
+      "content_hash": "sha256:e9c0394931ce798ed95a5de3c0b8714f025826a4d0f80e3e442073edf2725cd2",
+      "kind": "fact",
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-device/20261201-233400.mp4",
+        "bytes": 1319902,
+        "digest": "sha256:6d859dac294cf64541b57af3fd165704d29de47b78bc6fa20f5fa5eb1e69c80d"
+      }
+    },
+    {
+      "key": "demo/91aff9d/host/region/2026-11-12T18:40:22Z",
+      "activity": "demo",
+      "subject": "region",
+      "platform": "host",
+      "revision": "91aff9d",
+      "created": "2026-11-12T18:40:22Z",
+      "class": "partial",
+      "claim": "The log is cut at each byte of its last record and every sixty-fourth byte after it. Every run opens, and none finds a record that was not there.",
+      "content_hash": "sha256:f5c656bad8dbb81c5ace26876de38a32813bcdd5ee74ccef84e563eb0c4bb5bd",
+      "kind": "fact",
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-region/20261123-011024.mp4",
+        "bytes": 86229,
+        "digest": "sha256:0b7f3ea9c300bf2d335266aa07d6083d902813605c3ddc9a54201563575277ba"
+      }
+    },
+    {
+      "key": "demo/91aff9d/bare-metal/c-abi/2026-11-12T18:40:23Z",
+      "activity": "demo",
+      "subject": "c-abi",
+      "platform": "bare-metal",
+      "revision": "91aff9d",
+      "created": "2026-11-12T18:40:23Z",
+      "class": "partial",
+      "claim": "The same C test body linked from C and run under QEMU on a Cortex-M4 and a RISC-V core, with the same fifteen measurements on both.",
+      "content_hash": "sha256:8b2ac00d76dd7af4a727393ea695d30a2e5291bc63a18cf6eee78a0e21ecfbfe",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-c6",
+          "cell": "emu"
+        },
+        {
+          "part": "nrf52840",
+          "cell": "emu"
+        },
+        {
+          "part": "stm32f4",
+          "cell": "emu"
+        }
+      ],
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-c-abi/20261201-233400.mp4",
+        "bytes": 439689,
+        "digest": "sha256:083c8987ed3723758f9408ab35d78f44fea4e99cc9ee4f70ad7338cb7ebe7750"
+      }
+    },
+    {
+      "key": "demo/91aff9d/host/faults/2026-11-12T18:41:29Z",
+      "activity": "demo",
+      "subject": "faults",
+      "platform": "host",
+      "revision": "91aff9d",
+      "created": "2026-11-12T18:41:29Z",
+      "class": "partial",
+      "claim": "A medium that refuses a write, a worn medium, and a channel that holds a write past the end of the run.",
+      "content_hash": "sha256:e28a8c8e8d60621b80ef9da8e9a8d8791aa62759294f1759fbc748e802fd50ec",
+      "kind": "fact",
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-faults/20261123-011024.mp4",
+        "bytes": 28723,
+        "digest": "sha256:3235315f6081a910591ef265b5103959d56ca1c8a785cc6abcc9efc4958207e6"
+      }
+    },
+    {
+      "key": "demo/d821994/fpga/fpga-icesugarpro-audit/2026-11-15T08:35:00Z",
+      "activity": "demo",
+      "subject": "fpga-icesugarpro-audit",
+      "platform": "fpga",
+      "revision": "d821994",
+      "created": "2026-11-15T08:35:00Z",
+      "class": "exhaustive",
+      "claim": "the record layer's shape under an audit: the limit, the intent, and the fact at one address, read six months later with no network, with the die refusing a changed set",
+      "content_hash": "sha256:06904caf76ae5f4488ca29b3dd3398dd3982da0a907d097181d792808719f0e9",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "ecp5",
+          "cell": "hw"
+        }
+      ],
+      "object": {
+        "path": "corpus/out/demo/fpga-icesugarpro-audit/20261115-083500/final.mp4",
+        "bytes": 32157723,
+        "digest": "sha256:c820ff834e0e8308928dfb39881424912d9f36abc60a0f8057767aecc7b936ae"
+      }
+    },
+    {
+      "key": "demo/978be27/bare-metal/esp32s3_fpga-litewing_icesugarpro-witness/2026-11-17T13:20:19Z",
+      "activity": "demo",
+      "subject": "esp32s3_fpga-litewing_icesugarpro-witness",
+      "platform": "bare-metal",
+      "revision": "978be27",
+      "created": "2026-11-17T13:20:19Z",
+      "class": "exhaustive",
+      "claim": "the engine on the machine that wrote the record: the part keeps seventy-two records across a power cut, and a die that shares nothing with it but the identifiers recomputes them",
+      "content_hash": "sha256:3106216ba3f8e4c45745b581b52d3c3a63d02fe60b4790b0ff1b202c0ccfc570",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-s3",
+          "cell": "hw"
+        }
+      ],
+      "object": {
+        "path": "corpus/out/demo/esp32s3_fpga-litewing_icesugarpro-witness/20261117-132019/final.mp4",
+        "bytes": 49581105,
+        "digest": "sha256:892bb600e2dacd7dfd2fb546e35e77a5756294e7a93705d85a7461c8c7e3b10c"
+      }
+    },
+    {
+      "key": "bench/a5a3563/host/volume-sweep/2026-11-20T07:28:02Z",
+      "activity": "bench",
+      "subject": "volume-sweep",
+      "platform": "host",
+      "revision": "a5a3563",
+      "created": "2026-11-20T07:28:02Z",
+      "class": "partial",
+      "claim": "a point read costs 1.04us at 1000 records and 1.92us at 1000000",
+      "content_hash": "sha256:d2f679fe89651560564b148a1918b30c351da7133ba15c631452459cb90f0c2d"
+    },
+    {
+      "key": "bench/59d1615/host/volume-sweep/2026-11-20T07:42:59Z",
+      "activity": "bench",
+      "subject": "volume-sweep",
+      "platform": "host",
+      "revision": "59d1615",
+      "created": "2026-11-20T07:42:59Z",
+      "class": "partial",
+      "claim": "a point read costs 1us at 1000 records and 1.88us at 1000000",
+      "content_hash": "sha256:abda9301b13ea81babb99e95ba406e6f917efc2c4139da6de373db4319ee0271"
+    },
+    {
+      "key": "bench/e5becad/host/volume-sweep/2026-11-20T09:34:05Z",
+      "activity": "bench",
+      "subject": "volume-sweep",
+      "platform": "host",
+      "revision": "e5becad",
+      "created": "2026-11-20T09:34:05Z",
+      "class": "partial",
+      "claim": "a point read costs 0.92us at 1000 records and 1.83us at 1000000",
+      "content_hash": "sha256:d296dda3e76119e0fc8d944087d7b486f4e23302e275160309ccdee0136b82f0"
+    },
+    {
+      "key": "bench/8b5e3a3+/host/volume-sweep/2026-11-21T10:51:53Z",
+      "activity": "bench",
+      "subject": "volume-sweep",
+      "platform": "host",
+      "revision": "8b5e3a3+",
+      "created": "2026-11-21T10:51:53Z",
+      "class": "partial",
+      "claim": "a point read costs 0.92us at 1000 records and 1.25us at 10000",
+      "content_hash": "sha256:f4718c09c492e16dc9e6ddfa44d02ec2ece8719b333da638f8605a0fd3983155"
+    },
+    {
+      "key": "bench/8b5e3a3+/host/volume-sweep/2026-11-21T10:53:53Z",
+      "activity": "bench",
+      "subject": "volume-sweep",
+      "platform": "host",
+      "revision": "8b5e3a3+",
+      "created": "2026-11-21T10:53:53Z",
+      "class": "partial",
+      "claim": "a point read costs 0.96us at 1000 records and 1.79us at 1000000",
+      "content_hash": "sha256:8f6d69f3686eb38472de0ef1961e94a5d41db9e2d31834a92ed043c1d4bbc3ae"
+    },
+    {
+      "key": "bench/8f7da4a+/host/peer-baselines/2026-11-21T10:56:43Z",
+      "activity": "bench",
+      "subject": "peer-baselines",
+      "platform": "host",
+      "revision": "8f7da4a+",
+      "created": "2026-11-21T10:56:43Z",
+      "class": "partial",
+      "claim": "appending one record at 100000 records costs 1.71us in an append log and 12.75us in SQLite",
+      "content_hash": "sha256:cc8740df84894fb3d0c9bd3f20330531603323d45b2bf48d9dbe914420c3d13d"
+    },
+    {
+      "key": "bench/d95a751+/host/read-contract/2026-11-22T11:59:48Z",
+      "activity": "bench",
+      "subject": "read-contract",
+      "platform": "host",
+      "revision": "d95a751+",
+      "created": "2026-11-22T11:59:48Z",
+      "class": "partial",
+      "claim": "one point read asks the medium for 1 framing and 3 fact reads at 64 records and at 11172; a listing asks for 0",
+      "content_hash": "sha256:713a2fb0ea406d1773f14f156ebd6abb73a68355e30c5c7f54bfbe91ab9333ca",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/0cdab34/host/shape/2026-11-28T20:11:11Z",
+      "activity": "verify",
+      "subject": "shape",
+      "platform": "host",
+      "revision": "0cdab34",
+      "created": "2026-11-28T20:11:11Z",
+      "class": "partial",
+      "claim": "the tree at 0cdab34 publishes abi 7, format 0.1, 33 entry points, 20 crates, and 259 declared cases",
+      "content_hash": "sha256:f7a24833b298af30427d5647276d71d62504df8abc3378ab9c26ec5a6b7472e2",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/fbc32ca/host/shape/2026-11-28T20:13:28Z",
+      "activity": "verify",
+      "subject": "shape",
+      "platform": "host",
+      "revision": "fbc32ca",
+      "created": "2026-11-28T20:13:28Z",
+      "class": "exhaustive",
+      "claim": "the tree at fbc32ca publishes abi 7, format 0.1, 33 entry points, 20 crates, and 259 declared cases",
+      "content_hash": "sha256:7b6fcb0c64ac98164396d2d5f0d17477a6cdd314bb2a3af5a7eb744701c1df45",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/3e1d97a+/host/coverage/2026-11-30T12:47:21Z",
+      "activity": "verify",
+      "subject": "coverage",
+      "platform": "host",
+      "revision": "3e1d97a+",
+      "created": "2026-11-30T12:47:21Z",
+      "class": "exhaustive",
+      "claim": "the build declares 11 parts over 8 targets: 12 cells stated as established, 8 impossible, and 57 reachable with no record yet",
+      "content_hash": "sha256:c770905bcbc0f006bbea50797c6fc65de201551b659c241c2b21b6ed150d52ae",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/3e1d97a+/host/coverage/2026-11-30T12:47:47Z",
+      "activity": "verify",
+      "subject": "coverage",
+      "platform": "host",
+      "revision": "3e1d97a+",
+      "created": "2026-11-30T12:47:47Z",
+      "class": "exhaustive",
+      "claim": "the build declares 11 parts over 8 targets: 12 cells stated as established, 8 impossible, and 57 reachable with no record yet",
+      "content_hash": "sha256:c770905bcbc0f006bbea50797c6fc65de201551b659c241c2b21b6ed150d52ae",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/fd78071+/host/coverage/2026-12-01T21:45:52Z",
+      "activity": "verify",
+      "subject": "coverage",
+      "platform": "host",
+      "revision": "fd78071+",
+      "created": "2026-12-01T21:45:52Z",
+      "class": "exhaustive",
+      "claim": "the build declares 12 parts over 8 targets: 13 cells stated as established, 12 impossible, and 59 reachable with no record yet",
+      "content_hash": "sha256:2bbb2fcf8584b10be83eb39cb058c35fca5529e27393d3f2dc3703d39dd84b1f",
+      "kind": "fact"
+    },
+    {
+      "key": "bench/e75ef78/host/volume-sweep/2026-12-01T23:37:54Z",
+      "activity": "bench",
+      "subject": "volume-sweep",
+      "platform": "host",
+      "revision": "e75ef78",
+      "created": "2026-12-01T23:37:54Z",
+      "class": "partial",
+      "claim": "a point read costs 1.46us at 1000 records and 1.13us at 10000",
+      "content_hash": "sha256:17686b8274758aca7ead6568b5c09cdb45c05ff638aee0df6bc29c0e350d6542",
+      "kind": "fact"
+    },
+    {
+      "key": "bench/e75ef78/host/read-contract/2026-12-01T23:38:27Z",
+      "activity": "bench",
+      "subject": "read-contract",
+      "platform": "host",
+      "revision": "e75ef78",
+      "created": "2026-12-01T23:38:27Z",
+      "class": "partial",
+      "claim": "one point read asks the medium for 1 framing and 3 fact reads at 64 records and at 11172; a listing asks for 0",
+      "content_hash": "sha256:713a2fb0ea406d1773f14f156ebd6abb73a68355e30c5c7f54bfbe91ab9333ca",
+      "kind": "fact"
+    },
+    {
+      "key": "demo/01f5f48/host/aarch64/2026-12-02T09:00:00Z",
+      "activity": "demo",
+      "subject": "aarch64",
+      "platform": "host",
+      "revision": "01f5f48",
+      "created": "2026-12-02T09:00:00Z",
+      "class": "exhaustive",
+      "claim": "on an aarch64 Linux host, the record engine initializes a volume, writes a fact, and reads it back at the address the write computed",
+      "content_hash": "sha256:9ae20614d18fc4723a38db4f9a3953e541d8cd75b14910085a0c10d724d256ea",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "aarch64",
+          "cell": "hw"
+        }
+      ]
+    },
+    {
+      "key": "verify/6586d1d+/bare-metal/c6/2026-12-09T23:23:17Z",
+      "activity": "verify",
+      "subject": "c6",
+      "platform": "bare-metal",
+      "revision": "6586d1d+",
+      "created": "2026-12-09T23:23:17Z",
+      "class": "exhaustive",
+      "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures, folding to 0x1a0dc56456e0d569, over a 65536-byte region with 9514 used",
+      "content_hash": "sha256:239c483cd2c1b18ec96a7d713b1020ac8a1e81e132082159d69723c35385d4aa",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-c6",
+          "cell": "hw"
+        }
+      ]
+    },
+    {
+      "key": "verify/6586d1d+/host/coverage/2026-12-09T23:23:59Z",
+      "activity": "verify",
+      "subject": "coverage",
+      "platform": "host",
+      "revision": "6586d1d+",
+      "created": "2026-12-09T23:23:59Z",
+      "class": "exhaustive",
+      "claim": "the build declares 11 parts over 8 targets: 13 cells stated as established, 8 impossible, and 56 reachable with no record yet",
+      "content_hash": "sha256:08656209997dadab09b08441c555e5ebddf3969699d1815d0648dfcd36a2183d",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/6586d1d+/bare-metal/c6/2026-12-09T23:24:54Z",
+      "activity": "verify",
+      "subject": "c6",
+      "platform": "bare-metal",
+      "revision": "6586d1d+",
+      "created": "2026-12-09T23:24:54Z",
+      "class": "exhaustive",
+      "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures, folding to 0x1a0dc56456e0d569, over a 65536-byte region with 9514 used",
+      "content_hash": "sha256:f2726b2617bfd20802771782aa1e0fec3cc6a80556067ed9d8345ef36949d184",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-c6",
+          "cell": "hw"
+        }
+      ]
+    },
+    {
+      "key": "verify/e7e18e7+/host/pkg/2026-12-09T23:35:16Z",
+      "activity": "verify",
+      "subject": "pkg",
+      "platform": "host",
+      "revision": "e7e18e7+",
+      "created": "2026-12-09T23:35:16Z",
+      "class": "exhaustive",
+      "claim": "the C package builds for 3 of 4 available targets; no artifact for xtensa-esp32s3-none-elf",
+      "content_hash": "sha256:ca8c7405b4d77e5828ded5e7abdc57dd7eb28cefee62d667d0ded76b8d2afa67",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-c6",
+          "cell": "pkg"
+        },
+        {
+          "part": "x86-64",
+          "cell": "pkg"
+        },
+        {
+          "part": "aarch64",
+          "cell": "pkg"
+        }
+      ]
+    },
+    {
+      "key": "verify/e7e18e7+/host/coverage/2026-12-09T23:35:24Z",
+      "activity": "verify",
+      "subject": "coverage",
+      "platform": "host",
+      "revision": "e7e18e7+",
+      "created": "2026-12-09T23:35:24Z",
+      "class": "exhaustive",
+      "claim": "the build declares 11 parts over 8 targets: 13 cells stated as established, 8 impossible, and 56 reachable with no record yet",
+      "content_hash": "sha256:7be54903fae3d43a0d30606b7b02cfb367914b53ea58f8e49c58e975c8887932",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/e0707fd+/host/spindle/2026-12-09T23:38:26Z",
+      "activity": "verify",
+      "subject": "spindle",
+      "platform": "host",
+      "revision": "e0707fd+",
+      "created": "2026-12-09T23:38:26Z",
+      "class": "exhaustive",
+      "claim": "the spindle scenario on the host writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
+      "content_hash": "sha256:340b9f68be1040fc47325ec1fc9bd484d2cff8a4abb6077f506c7152a6551dc7",
+      "target": "aarch64-apple-darwin",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/e0707fd+/host/spindle/2026-12-09T23:38:35Z",
+      "activity": "verify",
+      "subject": "spindle",
+      "platform": "host",
+      "revision": "e0707fd+",
+      "created": "2026-12-09T23:38:35Z",
+      "class": "exhaustive",
+      "claim": "the spindle scenario in a Linux aarch64 container writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
+      "content_hash": "sha256:340b9f68be1040fc47325ec1fc9bd484d2cff8a4abb6077f506c7152a6551dc7",
+      "target": "aarch64-unknown-linux-gnu",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "aarch64",
+          "cell": "hw"
+        }
+      ]
+    },
+    {
+      "key": "verify/e0707fd+/host/spindle/2026-12-09T23:38:43Z",
+      "activity": "verify",
+      "subject": "spindle",
+      "platform": "host",
+      "revision": "e0707fd+",
+      "created": "2026-12-09T23:38:43Z",
+      "class": "exhaustive",
+      "claim": "the spindle scenario in a Linux x86-64 container under emulation writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
+      "content_hash": "sha256:340b9f68be1040fc47325ec1fc9bd484d2cff8a4abb6077f506c7152a6551dc7",
+      "target": "x86_64-unknown-linux-gnu",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "x86-64",
+          "cell": "emu"
+        }
+      ]
+    },
+    {
+      "key": "verify/e0707fd+/host/coverage/2026-12-09T23:38:49Z",
+      "activity": "verify",
+      "subject": "coverage",
+      "platform": "host",
+      "revision": "e0707fd+",
+      "created": "2026-12-09T23:38:49Z",
+      "class": "exhaustive",
+      "claim": "the build declares 11 parts over 8 targets: 13 cells stated as established, 8 impossible, and 56 reachable with no record yet",
+      "content_hash": "sha256:8fab9beed64dc572b100a1a77f867a8632f6562569848882ce7b8e7aca7079c0",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/b7db932/bare-metal/c6/2026-12-09T23:40:22Z",
+      "activity": "verify",
+      "subject": "c6",
+      "platform": "bare-metal",
+      "revision": "b7db932",
+      "created": "2026-12-09T23:40:22Z",
+      "class": "exhaustive",
+      "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures, folding to 0x1a0dc56456e0d569, over a 65536-byte region with 9514 used",
+      "content_hash": "sha256:f2726b2617bfd20802771782aa1e0fec3cc6a80556067ed9d8345ef36949d184",
+      "target": "riscv32imac-unknown-none-elf",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-c6",
+          "cell": "hw"
+        }
+      ]
+    },
+    {
+      "key": "verify/75149c6/host/spindle/2026-12-09T23:40:43Z",
+      "activity": "verify",
+      "subject": "spindle",
+      "platform": "host",
+      "revision": "75149c6",
+      "created": "2026-12-09T23:40:43Z",
+      "class": "exhaustive",
+      "claim": "the spindle scenario on the host writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
+      "content_hash": "sha256:340b9f68be1040fc47325ec1fc9bd484d2cff8a4abb6077f506c7152a6551dc7",
+      "target": "aarch64-apple-darwin",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/75149c6/host/spindle/2026-12-09T23:40:50Z",
+      "activity": "verify",
+      "subject": "spindle",
+      "platform": "host",
+      "revision": "75149c6",
+      "created": "2026-12-09T23:40:50Z",
+      "class": "exhaustive",
+      "claim": "the spindle scenario in a Linux aarch64 container writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
+      "content_hash": "sha256:340b9f68be1040fc47325ec1fc9bd484d2cff8a4abb6077f506c7152a6551dc7",
+      "target": "aarch64-unknown-linux-gnu",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "aarch64",
+          "cell": "hw"
+        }
+      ]
+    },
+    {
+      "key": "verify/75149c6/host/spindle/2026-12-09T23:40:55Z",
+      "activity": "verify",
+      "subject": "spindle",
+      "platform": "host",
+      "revision": "75149c6",
+      "created": "2026-12-09T23:40:55Z",
+      "class": "exhaustive",
+      "claim": "the spindle scenario in a Linux x86-64 container under emulation writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
+      "content_hash": "sha256:340b9f68be1040fc47325ec1fc9bd484d2cff8a4abb6077f506c7152a6551dc7",
+      "target": "x86_64-unknown-linux-gnu",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "x86-64",
+          "cell": "emu"
+        }
+      ]
+    },
+    {
+      "key": "verify/75149c6/host/pkg/2026-12-09T23:41:14Z",
+      "activity": "verify",
+      "subject": "pkg",
+      "platform": "host",
+      "revision": "75149c6",
+      "created": "2026-12-09T23:41:14Z",
+      "class": "exhaustive",
+      "claim": "the C package builds for 3 of 4 available targets; no artifact for xtensa-esp32s3-none-elf",
+      "content_hash": "sha256:611b9cce8b81b483416bd142baea48fbcb8a98199626f74adf5bbb076c5ff04b",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-c6",
+          "cell": "pkg"
+        },
+        {
+          "part": "x86-64",
+          "cell": "pkg"
+        },
+        {
+          "part": "aarch64",
+          "cell": "pkg"
+        }
+      ]
+    },
+    {
+      "key": "verify/75149c6+/host/coverage/2026-12-09T23:41:22Z",
+      "activity": "verify",
+      "subject": "coverage",
+      "platform": "host",
+      "revision": "75149c6+",
+      "created": "2026-12-09T23:41:22Z",
+      "class": "exhaustive",
+      "claim": "the build declares 11 parts over 8 targets: 13 cells stated as established, 8 impossible, and 56 reachable with no record yet",
+      "content_hash": "sha256:cd34e0740d9a630b6cbb8b4507006974a039d36aa2d239b2ce622ec016bb8e84",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/1e5d23e+/bare-metal/c6/2026-12-10T00:11:45Z",
+      "activity": "verify",
+      "subject": "c6",
+      "platform": "bare-metal",
+      "revision": "1e5d23e+",
+      "created": "2026-12-10T00:11:45Z",
+      "class": "exhaustive",
+      "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
+      "content_hash": "sha256:e45acfb8e87914b3197d46704ce38282411b9c5d9725ccf4a7ee1ac18456ecd6",
+      "target": "riscv32imac-unknown-none-elf",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-c6",
+          "cell": "hw"
+        },
+        {
+          "part": "esp32-c6",
+          "cell": "nor"
+        }
+      ]
+    },
+    {
+      "key": "verify/1e5d23e+/host/coverage/2026-12-10T00:12:08Z",
+      "activity": "verify",
+      "subject": "coverage",
+      "platform": "host",
+      "revision": "1e5d23e+",
+      "created": "2026-12-10T00:12:08Z",
+      "class": "exhaustive",
+      "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
+      "content_hash": "sha256:8cdaa8c0da77a1a50168945cca65ea929c1633a02b2d703a8e554dc74811c7c1",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/27e2ac3/bare-metal/c6/2026-12-10T00:13:41Z",
+      "activity": "verify",
+      "subject": "c6",
+      "platform": "bare-metal",
+      "revision": "27e2ac3",
+      "created": "2026-12-10T00:13:41Z",
+      "class": "exhaustive",
+      "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
+      "content_hash": "sha256:e45acfb8e87914b3197d46704ce38282411b9c5d9725ccf4a7ee1ac18456ecd6",
+      "target": "riscv32imac-unknown-none-elf",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-c6",
+          "cell": "hw"
+        },
+        {
+          "part": "esp32-c6",
+          "cell": "nor"
+        }
+      ]
+    },
+    {
+      "key": "verify/27e2ac3+/host/coverage/2026-12-10T00:13:45Z",
+      "activity": "verify",
+      "subject": "coverage",
+      "platform": "host",
+      "revision": "27e2ac3+",
+      "created": "2026-12-10T00:13:45Z",
+      "class": "exhaustive",
+      "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
+      "content_hash": "sha256:1f000f3a2262c01b794dc94902d85606429ace0b8642914d937a5080ba4edcfb",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/f4c21aa+/host/coverage/2026-12-10T00:46:05Z",
+      "activity": "verify",
+      "subject": "coverage",
+      "platform": "host",
+      "revision": "f4c21aa+",
+      "created": "2026-12-10T00:46:05Z",
+      "class": "exhaustive",
+      "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
+      "content_hash": "sha256:aecf6a62e2d0bca367311b16d223a9ea124b55ebef0d4dacdcce34749059aa1a",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/e10192e+/host/coverage/2026-12-10T00:47:21Z",
+      "activity": "verify",
+      "subject": "coverage",
+      "platform": "host",
+      "revision": "e10192e+",
+      "created": "2026-12-10T00:47:21Z",
+      "class": "exhaustive",
+      "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
+      "content_hash": "sha256:f1696b6c3643cb877ca404e7f094bd6f531a666f4c5158e18a3a55d50d8fe88d",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/2713a16/bare-metal/c6-cut/2026-12-10T00:49:02Z",
+      "activity": "verify",
+      "subject": "c6-cut",
+      "platform": "bare-metal",
+      "revision": "2713a16",
+      "created": "2026-12-10T00:49:02Z",
+      "class": "partial",
+      "claim": "a volume on an ESP32-C6 whose power is switched off mid-write opens on the next boot with 73 records, folding to 0x206a7e7b44491ec2, and every one of the 30 the reader saw named is among them",
+      "content_hash": "sha256:cde1cdea517d3f427dd99bc6763c8869bd729cf692892a03b81853eee1980381",
+      "target": "riscv32imac-unknown-none-elf",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-c6",
+          "cell": "nor"
+        },
+        {
+          "part": "esp32-c6",
+          "cell": "hw"
+        }
+      ]
+    },
+    {
+      "key": "verify/2713a16+/host/coverage/2026-12-10T00:49:07Z",
+      "activity": "verify",
+      "subject": "coverage",
+      "platform": "host",
+      "revision": "2713a16+",
+      "created": "2026-12-10T00:49:07Z",
+      "class": "exhaustive",
+      "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
+      "content_hash": "sha256:5a7a0a44b055635b24f2197bab307014405c0505a0efe26d13bde6f8e9742ca3",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/2713a16+/host/coverage/2026-12-10T00:49:39Z",
+      "activity": "verify",
+      "subject": "coverage",
+      "platform": "host",
+      "revision": "2713a16+",
+      "created": "2026-12-10T00:49:39Z",
+      "class": "exhaustive",
+      "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
+      "content_hash": "sha256:87a1b17e93860462096f34f331169819c1678730f12d08c83020d61b856a9f08",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/a2f4018/bare-metal/c6/2026-12-10T00:50:51Z",
+      "activity": "verify",
+      "subject": "c6",
+      "platform": "bare-metal",
+      "revision": "a2f4018",
+      "created": "2026-12-10T00:50:51Z",
+      "class": "exhaustive",
+      "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
+      "content_hash": "sha256:df76d0f88582f68460e4d86f6f1d22f9b1268e99a3a51b07942e3900a4ec9565",
+      "target": "riscv32imac-unknown-none-elf",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-c6",
+          "cell": "hw"
+        }
+      ]
+    },
+    {
+      "key": "verify/a2f4018+/bare-metal/c6-cut/2026-12-10T00:52:02Z",
+      "activity": "verify",
+      "subject": "c6-cut",
+      "platform": "bare-metal",
+      "revision": "a2f4018+",
+      "created": "2026-12-10T00:52:02Z",
+      "class": "partial",
+      "claim": "a volume on an ESP32-C6 whose power is switched off mid-write opens on the next boot with 73 records, folding to 0x206a7e7b44491ec2, and every one of the 30 the reader saw named is among them",
+      "content_hash": "sha256:978d9a5bbb2b604ad6fb71f0050e7817e71e81bf0a26a88543deb1e7772554cf",
+      "target": "riscv32imac-unknown-none-elf",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-c6",
+          "cell": "nor"
+        }
+      ]
+    },
+    {
+      "key": "verify/a2f4018+/host/coverage/2026-12-10T00:52:10Z",
+      "activity": "verify",
+      "subject": "coverage",
+      "platform": "host",
+      "revision": "a2f4018+",
+      "created": "2026-12-10T00:52:10Z",
+      "class": "exhaustive",
+      "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
+      "content_hash": "sha256:79fff89e7819cae10ff332d79d4336fede27b61eb767ca10a81bdd4efadc402c",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/882b2fa/bare-metal/c6/2026-12-10T01:11:45Z",
+      "activity": "verify",
+      "subject": "c6",
+      "platform": "bare-metal",
+      "revision": "882b2fa",
+      "created": "2026-12-10T01:11:45Z",
+      "class": "exhaustive",
+      "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
+      "content_hash": "sha256:e3cde71cd5e9dc89900f84bd0ad5299e22019c01c0fb20bf1a7540157f3530ec",
+      "target": "riscv32imac-unknown-none-elf",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-c6",
+          "cell": "hw"
+        }
+      ]
+    },
+    {
+      "key": "verify/882b2fa+/bare-metal/c6-cut/2026-12-10T01:12:42Z",
+      "activity": "verify",
+      "subject": "c6-cut",
+      "platform": "bare-metal",
+      "revision": "882b2fa+",
+      "created": "2026-12-10T01:12:42Z",
+      "class": "partial",
+      "claim": "a volume on an ESP32-C6 whose power is switched off mid-write opens on the next boot with 73 records, folding to 0x206a7e7b44491ec2, and every one of the 30 the reader saw named is among them",
+      "content_hash": "sha256:e32845184bc80d47a77854593be7a212249497d3f2b5f9658248b6e3f2e07f4f",
+      "target": "riscv32imac-unknown-none-elf",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-c6",
+          "cell": "nor"
+        }
+      ]
+    },
+    {
+      "key": "verify/5882c18+/bare-metal/c6/2026-12-10T01:14:02Z",
+      "activity": "verify",
+      "subject": "c6",
+      "platform": "bare-metal",
+      "revision": "5882c18+",
+      "created": "2026-12-10T01:14:02Z",
+      "class": "exhaustive",
+      "claim": "the spindle scenario on a physical ESP32-C6 (part esp32c6 mac ac:eb:e6:d2:8a:68) writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
+      "content_hash": "sha256:e3cde71cd5e9dc89900f84bd0ad5299e22019c01c0fb20bf1a7540157f3530ec",
+      "target": "riscv32imac-unknown-none-elf",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-c6",
+          "cell": "hw"
+        }
+      ]
+    },
+    {
+      "key": "verify/5882c18+/bare-metal/c6-cut/2026-12-10T01:15:15Z",
+      "activity": "verify",
+      "subject": "c6-cut",
+      "platform": "bare-metal",
+      "revision": "5882c18+",
+      "created": "2026-12-10T01:15:15Z",
+      "class": "partial",
+      "claim": "a volume on a physical ESP32-C6 (part esp32c6 mac ac:eb:e6:d2:8a:68) whose power is switched off mid-write opens on the next boot with 73 records, folding to 0x206a7e7b44491ec2, and every one of the 30 the reader saw named is among them",
+      "content_hash": "sha256:62e48c4db26f03177e07397c010838d587f879d50b2d297181f13adda27c40cc",
+      "target": "riscv32imac-unknown-none-elf",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-c6",
+          "cell": "nor"
+        }
+      ]
+    },
+    {
+      "key": "verify/5882c18+/host/coverage/2026-12-10T01:15:25Z",
+      "activity": "verify",
+      "subject": "coverage",
+      "platform": "host",
+      "revision": "5882c18+",
+      "created": "2026-12-10T01:15:25Z",
+      "class": "exhaustive",
+      "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
+      "content_hash": "sha256:548cf971db38c2b96d3c98aa2d16f7ae3537eea88e063c8a208044da51a0bc6f",
+      "kind": "fact"
+    },
+    {
+      "key": "verify/307f469+/bare-metal/c6/2026-12-10T01:16:22Z",
+      "activity": "verify",
+      "subject": "c6",
+      "platform": "bare-metal",
+      "revision": "307f469+",
+      "created": "2026-12-10T01:16:22Z",
+      "class": "exhaustive",
+      "claim": "the spindle scenario on a physical ESP32-C6 (die ac:eb:e6:d2:8a:68) writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
+      "content_hash": "sha256:e3cde71cd5e9dc89900f84bd0ad5299e22019c01c0fb20bf1a7540157f3530ec",
+      "target": "riscv32imac-unknown-none-elf",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-c6",
+          "cell": "hw"
+        }
+      ]
+    },
+    {
+      "key": "verify/307f469+/bare-metal/c6-cut/2026-12-10T01:17:17Z",
+      "activity": "verify",
+      "subject": "c6-cut",
+      "platform": "bare-metal",
+      "revision": "307f469+",
+      "created": "2026-12-10T01:17:17Z",
+      "class": "partial",
+      "claim": "a volume on a physical ESP32-C6 (die ac:eb:e6:d2:8a:68) whose power is switched off mid-write opens on the next boot with 73 records, folding to 0x206a7e7b44491ec2, and every one of the 30 the reader saw named is among them",
+      "content_hash": "sha256:62e48c4db26f03177e07397c010838d587f879d50b2d297181f13adda27c40cc",
+      "target": "riscv32imac-unknown-none-elf",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-c6",
+          "cell": "nor"
+        }
+      ]
+    },
+    {
+      "key": "verify/307f469+/host/coverage/2026-12-10T01:17:23Z",
+      "activity": "verify",
+      "subject": "coverage",
+      "platform": "host",
+      "revision": "307f469+",
+      "created": "2026-12-10T01:17:23Z",
+      "class": "exhaustive",
+      "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
+      "content_hash": "sha256:dc990934df4f20b7091ad599009ecf8edf0440eb818c5ac45e1d5229fad8265a",
+      "kind": "fact"
+    },
+    {
+      "key": "demo/7e6c87f/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-11T23:39:01Z",
+      "activity": "demo",
+      "subject": "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record",
+      "platform": "bare-metal",
+      "revision": "7e6c87f",
+      "created": "2026-12-11T23:39:01Z",
+      "class": "exhaustive",
+      "claim": "A record written on an STM32F7 survives a power cut and is read at the same addresses by an\nESP32-C6 and an ESP32-S3, while an ECP5 that runs none of the engine recomputes the value behind\nevery identifier the writer printed.",
+      "content_hash": "sha256:841cc34b2934d652e3adfd246d21e6b6de972099a0dacf030445b3e8558d5aad",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "stm32f7",
+          "cell": "hw"
+        },
+        {
+          "part": "esp32-c6",
+          "cell": "hw"
+        },
+        {
+          "part": "esp32-s3",
+          "cell": "hw"
+        },
+        {
+          "part": "ecp5",
+          "cell": "hw"
+        }
+      ],
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/20261211-233901.mp4",
+        "bytes": 61424097,
+        "digest": "sha256:7d3737803c39e369f758993bac401745d739ca91f8597ec7704879b3f3dc376c"
+      }
+    },
+    {
+      "key": "demo/383443a/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T13:54:23Z",
+      "activity": "demo",
+      "subject": "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record",
+      "platform": "bare-metal",
+      "revision": "383443a",
+      "created": "2026-12-13T13:54:23Z",
+      "class": "exhaustive",
+      "claim": "A record written on an STM32F7 survives a power cut and is read at the same addresses by an\nESP32-C6 and an ESP32-S3, while an ECP5 that runs none of the engine recomputes the value behind\nevery identifier the writer printed.",
+      "content_hash": "sha256:2cf583a10fb44d59ae336c940f78f072a83adf541a26f5bc597f3e3f994ea4e6",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "stm32f7",
+          "cell": "hw"
+        },
+        {
+          "part": "esp32-c6",
+          "cell": "hw"
+        },
+        {
+          "part": "esp32-s3",
+          "cell": "hw"
+        },
+        {
+          "part": "ecp5",
+          "cell": "hw"
+        }
+      ],
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/20261213-135423.mp4",
+        "bytes": 35712080,
+        "digest": "sha256:928fb0b1c3241cc0e587acf720cd98ce7c3cf737bb46acf6d541fc09efd369da"
+      }
+    },
+    {
+      "key": "demo/8a21c1e/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T21:06:58Z",
+      "activity": "demo",
+      "subject": "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record",
+      "platform": "bare-metal",
+      "revision": "8a21c1e",
+      "created": "2026-12-13T21:06:58Z",
+      "class": "exhaustive",
+      "claim": "A record written on an STM32F7 survives a power cut and is read at the same addresses by an\nESP32-C6 and an ESP32-S3, while an ECP5 that runs none of the engine recomputes the value behind\nevery identifier the writer printed.",
+      "content_hash": "sha256:c404a1255d758a0d47398db0a03863c89eaf1ab09833cca45b79f050a403b896",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "stm32f7",
+          "cell": "hw"
+        },
+        {
+          "part": "esp32-c6",
+          "cell": "hw"
+        },
+        {
+          "part": "esp32-s3",
+          "cell": "hw"
+        },
+        {
+          "part": "ecp5",
+          "cell": "hw"
+        }
+      ],
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/20261213-210658.mp4",
+        "bytes": 34920129,
+        "digest": "sha256:f84f9821a7fe6fcd486c96db0dcefa4aa1d7a343b2ffc3c9505b37997dba112b"
+      }
+    },
+    {
+      "key": "verify/0d9ae96+/bare-metal/nrf52840/2026-12-14T13:01:27Z",
+      "activity": "verify",
+      "subject": "nrf52840",
+      "platform": "bare-metal",
+      "revision": "0d9ae96+",
+      "created": "2026-12-14T13:01:27Z",
+      "class": "partial",
+      "claim": "the spindle scenario on a physical STM32F7 (uid 003900383335511334323931) writes 6 records in 18 steps with 0 failures into its own flash, and a physical nRF52840 XIAO reads all 6 at the same addresses and folds to 0x1a0dc56456e0d569, with no scenario run on the reader",
+      "content_hash": "sha256:d106d97d1f7e6cde162969ee84d6aaa07b22462ca79d5a426d548c6668e2779c",
+      "target": "thumbv7em-none-eabihf",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "nrf52840",
+          "cell": "hw"
+        }
+      ]
+    },
+    {
+      "key": "demo/c725c11/bare-metal/mcu-nrf52840_esp32c6-radio/2026-12-14T16:42:59Z",
+      "activity": "demo",
+      "subject": "mcu-nrf52840_esp32c6-radio",
+      "platform": "bare-metal",
+      "revision": "c725c11",
+      "created": "2026-12-14T16:42:59Z",
+      "class": "exhaustive",
+      "claim": "A volume of six records held in an nRF52840 XIAO's own flash is served over an IEEE 802.15.4\nradio link bridged by an ESP32-C6, and the host reads the same six records and folds the same\ndigest with no filesystem, index, or server in the path.",
+      "content_hash": "sha256:867e271a17f3cbf9bce01c5ed84da49f136301c7022170f81b559f5088ca5054",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "nrf52840",
+          "cell": "rf"
+        },
+        {
+          "part": "esp32-c6",
+          "cell": "rf"
+        }
+      ],
+      "object": {
+        "path": "corpus/out/demo/mcu-nrf52840_esp32c6-radio/20261214-164259/demo.mp4",
+        "bytes": 8388825,
+        "digest": "sha256:1543c09c473bb2dbfe9db03dc854e55bb69d1f9b0f7ebf1fba9e09b2f29735fc"
+      }
+    },
+    {
+      "key": "bench/b710b02/host/volume-sweep/2026-12-15T09:51:09Z",
+      "activity": "bench",
+      "subject": "volume-sweep",
+      "platform": "host",
+      "revision": "b710b02",
+      "created": "2026-12-15T09:51:09Z",
+      "class": "partial",
+      "claim": "a point read costs 1.29us at 1000 records and 1.21us at 10000",
+      "content_hash": "sha256:25fd4fd84354ee80041f7376c53e9a3806fa0c4c3a2127e7ee24955611cbeede",
+      "kind": "fact"
+    },
+    {
+      "key": "bench/b710b02/host/read-contract/2026-12-15T09:51:45Z",
+      "activity": "bench",
+      "subject": "read-contract",
+      "platform": "host",
+      "revision": "b710b02",
+      "created": "2026-12-15T09:51:45Z",
+      "class": "partial",
+      "claim": "one point read asks the medium for 1 framing and 3 fact reads at 64 records and at 11172; a listing asks for 0",
+      "content_hash": "sha256:713a2fb0ea406d1773f14f156ebd6abb73a68355e30c5c7f54bfbe91ab9333ca",
+      "kind": "fact"
+    },
+    {
+      "key": "demo/0ac01a0/bare-metal/mcu-nrf52840_esp32c6-radio/2026-12-16T00:13:20Z",
+      "activity": "demo",
+      "subject": "mcu-nrf52840_esp32c6-radio",
+      "platform": "bare-metal",
+      "revision": "0ac01a0",
+      "created": "2026-12-16T00:13:20Z",
+      "class": "exhaustive",
+      "claim": "A volume of six records held in an nRF52840 XIAO's own flash is served over an IEEE 802.15.4\nradio link bridged by an ESP32-C6, and the host reads the same six records and folds the same\ndigest with no filesystem, index, or server in the path.",
+      "content_hash": "sha256:e996d4a26d1a982daac145936ecaf1f66428367b602c97cc7362dd7e9a61a69d",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "nrf52840",
+          "cell": "hw"
+        },
+        {
+          "part": "nrf52840",
+          "cell": "rf"
+        },
+        {
+          "part": "esp32-c6",
+          "cell": "hw"
+        },
+        {
+          "part": "esp32-c6",
+          "cell": "rf"
+        }
+      ],
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840_esp32c6-radio/20261216-001320.mp4",
+        "bytes": 30567683,
+        "digest": "sha256:dddc8bd1545f3f27ea1b505d799a4fd46862a1ee001fca917ca1fe5c208516be"
+      }
+    }
+  ],
+  "bench": [
+    {
+      "key": "bench/8f7da4a+/host/peer-baselines/2026-11-21T10:56:43Z",
+      "subject": "peer-baselines",
+      "revision": "8f7da4a+",
+      "platform": "host",
+      "created": "2026-11-21T10:56:43Z",
+      "class": "partial",
+      "claim": "appending one record at 100000 records costs 1.71us in an append log and 12.75us in SQLite",
+      "content_hash": "sha256:cc8740df84894fb3d0c9bd3f20330531603323d45b2bf48d9dbe914420c3d13d",
+      "parameters": {
+        "sizes": [
+          1000,
+          10000,
+          100000,
+          1000000,
+          5000000
+        ],
+        "samples": 51,
+        "sqlite": "3.43.2",
+        "host": "Darwin arm64",
+        "peers_of": "volume-sweep"
+      },
+      "payload": {
+        "append_log": [
+          {
+            "map_bytes": 65536,
+            "open_us": 50.083,
+            "point_read_us": 0.042,
+            "range_answers": 100,
+            "range_us": 5.25,
+            "records": 1000,
+            "volume_bytes": 253890,
+            "write_bytes": 255,
+            "write_us": 2.167
+          },
+          {
+            "map_bytes": 524288,
+            "open_us": 515,
+            "point_read_us": 0.042,
+            "range_answers": 1000,
+            "range_us": 41.167,
+            "records": 10000,
+            "volume_bytes": 2548890,
+            "write_bytes": 256,
+            "write_us": 1.667
+          },
+          {
+            "map_bytes": 4194304,
+            "open_us": 7711.208,
+            "point_read_us": 0.042,
+            "range_answers": 10000,
+            "range_us": 494.583,
+            "records": 100000,
+            "volume_bytes": 25588890,
+            "write_bytes": 257,
+            "write_us": 1.708
+          },
+          {
+            "map_bytes": 67108864,
+            "open_us": 120768.958,
+            "point_read_us": 0.042,
+            "range_answers": 100000,
+            "range_us": 5313.375,
+            "records": 1000000,
+            "volume_bytes": 256888890,
+            "write_bytes": 258,
+            "write_us": 5.75
+          },
+          {
+            "map_bytes": 268435456,
+            "open_us": 611490.083,
+            "point_read_us": 0.042,
+            "range_answers": 500000,
+            "range_us": 26683.875,
+            "records": 5000000,
+            "volume_bytes": 1288888890,
+            "write_bytes": 258,
+            "write_us": 1.625
+          }
+        ],
+        "host": "Darwin arm64",
+        "samples": 51,
+        "sqlite": "3.43.2",
+        "sqlite_rows": [
+          {
+            "box_answers": 1051,
+            "box_index_build_us": 493.875,
+            "box_index_bytes": 82400,
+            "box_indexed_medium_bytes": 389120,
+            "box_indexed_us": 282.042,
+            "box_scan_medium_bytes": 311296,
+            "box_scan_us": 205.917,
+            "cache_bytes": 53504,
+            "open_us": 257.458,
+            "page_size": 4096,
+            "point_read_medium_bytes": 12288,
+            "point_read_us": 2.5,
+            "range_answers": 100,
+            "range_medium_bytes": 40960,
+            "range_us": 7.708,
+            "records": 1000,
+            "volume_bytes": 303104,
+            "write_bytes": 16480,
+            "write_us": 10.792
+          },
+          {
+            "box_answers": 10051,
+            "box_index_build_us": 3990.875,
+            "box_index_bytes": 729240,
+            "box_indexed_medium_bytes": 3665920,
+            "box_indexed_us": 3502.708,
+            "box_scan_medium_bytes": 2945024,
+            "box_scan_us": 1970.042,
+            "cache_bytes": 336384,
+            "open_us": 220.875,
+            "page_size": 4096,
+            "point_read_medium_bytes": 16384,
+            "point_read_us": 2.5,
+            "range_answers": 1000,
+            "range_medium_bytes": 307200,
+            "range_us": 59.042,
+            "records": 10000,
+            "volume_bytes": 2936832,
+            "write_bytes": 16480,
+            "write_us": 11.542
+          },
+          {
+            "box_answers": 23832,
+            "box_index_build_us": 50313.875,
+            "box_index_bytes": 14213656,
+            "box_indexed_medium_bytes": 8675328,
+            "box_indexed_us": 11384.083,
+            "box_scan_medium_bytes": 29278208,
+            "box_scan_us": 24350.25,
+            "cache_bytes": 3143424,
+            "open_us": 225.625,
+            "page_size": 4096,
+            "point_read_medium_bytes": 20480,
+            "point_read_us": 2.5,
+            "range_answers": 10000,
+            "range_medium_bytes": 2949120,
+            "range_us": 587.083,
+            "records": 100000,
+            "volume_bytes": 29270016,
+            "write_bytes": 16480,
+            "write_us": 12.75
+          },
+          {
+            "box_answers": 119160,
+            "box_index_build_us": 502133.083,
+            "box_index_bytes": 141832784,
+            "box_indexed_medium_bytes": 43372544,
+            "box_indexed_us": 70162,
+            "box_scan_medium_bytes": 292597760,
+            "box_scan_us": 235551.375,
+            "cache_bytes": 8753152,
+            "open_us": 227.417,
+            "page_size": 4096,
+            "point_read_medium_bytes": 24576,
+            "point_read_us": 2.625,
+            "range_answers": 100000,
+            "range_medium_bytes": 29278208,
+            "range_us": 11916.542,
+            "records": 1000000,
+            "volume_bytes": 292589568,
+            "write_bytes": 16480,
+            "write_us": 10.792
+          },
+          {
+            "box_answers": 500472,
+            "box_index_build_us": 2628151.5,
+            "box_index_bytes": 708975048,
+            "box_indexed_medium_bytes": 182153216,
+            "box_indexed_us": 428531.25,
+            "box_scan_medium_bytes": 1462882304,
+            "box_scan_us": 1186559.25,
+            "cache_bytes": 8753152,
+            "open_us": 213.375,
+            "page_size": 4096,
+            "point_read_medium_bytes": 24576,
+            "point_read_us": 2.542,
+            "range_answers": 500000,
+            "range_medium_bytes": 146309120,
+            "range_us": 56895.708,
+            "records": 5000000,
+            "volume_bytes": 1462878208,
+            "write_bytes": 4120,
+            "write_us": 9.292
+          }
+        ],
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        }
+      }
+    },
+    {
+      "key": "bench/b710b02/host/read-contract/2026-12-15T09:51:45Z",
+      "subject": "read-contract",
+      "revision": "b710b02",
+      "platform": "host",
+      "created": "2026-12-15T09:51:45Z",
+      "class": "partial",
+      "claim": "one point read asks the medium for 1 framing and 3 fact reads at 64 records and at 11172; a listing asks for 0",
+      "content_hash": "sha256:713a2fb0ea406d1773f14f156ebd6abb73a68355e30c5c7f54bfbe91ab9333ca",
+      "parameters": {
+        "sizes": [
+          64,
+          11172
+        ],
+        "medium_from": "verify/reads/check.sh"
+      },
+      "payload": {
+        "rows": [
+          {
+            "records": 64,
+            "framing": 1,
+            "fact": 3,
+            "listing": 0
+          },
+          {
+            "records": 11172,
+            "framing": 1,
+            "fact": 3,
+            "listing": 0
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/8b5e3a3+/host/volume-sweep/2026-11-21T10:53:53Z",
+      "subject": "volume-sweep",
+      "revision": "8b5e3a3+",
+      "platform": "host",
+      "created": "2026-11-21T10:53:53Z",
+      "class": "partial",
+      "claim": "a point read costs 0.96us at 1000 records and 1.79us at 1000000",
+      "content_hash": "sha256:8f6d69f3686eb38472de0ef1961e94a5d41db9e2d31834a92ed043c1d4bbc3ae",
+      "parameters": {
+        "sizes": [
+          1000,
+          10000,
+          100000,
+          1000000
+        ],
+        "profile": "release",
+        "samples": 51,
+        "medium_from": "verify/region/check.sh"
+      },
+      "payload": {
+        "commit": "8b5e3a3",
+        "dirty": true,
+        "profile": "release",
+        "samples": 51,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1795258433,
+        "volumes": [
+          {
+            "open_us": 0.25,
+            "point_read_accesses": 25,
+            "point_read_medium_bytes": 2785,
+            "point_read_us": 0.9590000000000001,
+            "query_answers": 101,
+            "query_medium_bytes": 577701,
+            "query_us": 106.792,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "scattered_answers": 1000,
+            "scattered_medium_bytes": 577701,
+            "scattered_us": 118.458,
+            "volume_bytes": 485019,
+            "write_medium_bytes": 482,
+            "write_us": 4.458
+          },
+          {
+            "open_us": 0.5419999999999999,
+            "point_read_accesses": 75,
+            "point_read_medium_bytes": 7079,
+            "point_read_us": 1.125,
+            "query_answers": 1001,
+            "query_medium_bytes": 8317376,
+            "query_us": 1421.25,
+            "records": 10000,
+            "region_bytes": 11874304,
+            "scattered_answers": 10000,
+            "scattered_medium_bytes": 8317376,
+            "scattered_us": 1591.541,
+            "volume_bytes": 4931941,
+            "write_medium_bytes": 483,
+            "write_us": 4.583
+          },
+          {
+            "open_us": 0.792,
+            "point_read_accesses": 97,
+            "point_read_medium_bytes": 10990,
+            "point_read_us": 1.333,
+            "query_answers": 10008,
+            "query_medium_bytes": 109628159,
+            "query_us": 23944.625,
+            "records": 100000,
+            "region_bytes": 80994304,
+            "scattered_answers": 22344,
+            "scattered_medium_bytes": 109628159,
+            "scattered_us": 24803.5,
+            "volume_bytes": 49275418,
+            "write_medium_bytes": 484,
+            "write_us": 5
+          },
+          {
+            "open_us": 1.5,
+            "point_read_accesses": 179,
+            "point_read_medium_bytes": 20393,
+            "point_read_us": 1.792,
+            "query_answers": 98968,
+            "query_medium_bytes": 1623966552,
+            "query_us": 322745.33300000004,
+            "records": 1000000,
+            "region_bytes": 772194304,
+            "scattered_answers": 111720,
+            "scattered_medium_bytes": 1623966552,
+            "scattered_us": 323557.834,
+            "volume_bytes": 495261336,
+            "write_medium_bytes": 485,
+            "write_us": 7.459
+          }
+        ]
+      }
+    }
+  ],
+  "runs": [
+    {
+      "key": "bench/b710b02/host/read-contract/2026-12-15T09:51:45Z",
+      "subject": "read-contract",
+      "revision": "b710b02",
+      "platform": "host",
+      "created": "2026-12-15T09:51:45Z",
+      "class": "partial",
+      "claim": "one point read asks the medium for 1 framing and 3 fact reads at 64 records and at 11172; a listing asks for 0",
+      "content_hash": "sha256:713a2fb0ea406d1773f14f156ebd6abb73a68355e30c5c7f54bfbe91ab9333ca",
+      "parameters": {
+        "sizes": [
+          64,
+          11172
+        ],
+        "medium_from": "verify/reads/check.sh"
+      },
+      "payload": {
+        "rows": [
+          {
+            "records": 64,
+            "framing": 1,
+            "fact": 3,
+            "listing": 0
+          },
+          {
+            "records": 11172,
+            "framing": 1,
+            "fact": 3,
+            "listing": 0
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/b710b02/host/volume-sweep/2026-12-15T09:51:09Z",
+      "subject": "volume-sweep",
+      "revision": "b710b02",
+      "platform": "host",
+      "created": "2026-12-15T09:51:09Z",
+      "class": "partial",
+      "claim": "a point read costs 1.29us at 1000 records and 1.21us at 10000",
+      "content_hash": "sha256:25fd4fd84354ee80041f7376c53e9a3806fa0c4c3a2127e7ee24955611cbeede",
+      "parameters": {
+        "sizes": [
+          1000,
+          10000
+        ],
+        "profile": "release",
+        "samples": 51,
+        "medium_from": "verify/region/check.sh"
+      },
+      "payload": {
+        "commit": "b710b02",
+        "dirty": true,
+        "profile": "release",
+        "samples": 51,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1797328269,
+        "volumes": [
+          {
+            "open_us": 0.375,
+            "point_read_accesses": 25,
+            "point_read_medium_bytes": 2785,
+            "point_read_us": 1.291,
+            "query_answers": 101,
+            "query_medium_bytes": 577701,
+            "query_us": 142.334,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "scattered_answers": 1000,
+            "scattered_medium_bytes": 577701,
+            "scattered_us": 120.416,
+            "volume_bytes": 485019,
+            "write_medium_bytes": 482,
+            "write_us": 4.25
+          },
+          {
+            "open_us": 0.5419999999999999,
+            "point_read_accesses": 75,
+            "point_read_medium_bytes": 7079,
+            "point_read_us": 1.208,
+            "query_answers": 1001,
+            "query_medium_bytes": 8317376,
+            "query_us": 1366.792,
+            "records": 10000,
+            "region_bytes": 11874304,
+            "scattered_answers": 10000,
+            "scattered_medium_bytes": 8317376,
+            "scattered_us": 1463.5,
+            "volume_bytes": 4931941,
+            "write_medium_bytes": 483,
+            "write_us": 4.541
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/e75ef78/host/read-contract/2026-12-01T23:38:27Z",
+      "subject": "read-contract",
+      "revision": "e75ef78",
+      "platform": "host",
+      "created": "2026-12-01T23:38:27Z",
+      "class": "partial",
+      "claim": "one point read asks the medium for 1 framing and 3 fact reads at 64 records and at 11172; a listing asks for 0",
+      "content_hash": "sha256:713a2fb0ea406d1773f14f156ebd6abb73a68355e30c5c7f54bfbe91ab9333ca",
+      "parameters": {
+        "sizes": [
+          64,
+          11172
+        ],
+        "medium_from": "verify/reads/check.sh"
+      },
+      "payload": {
+        "rows": [
+          {
+            "records": 64,
+            "framing": 1,
+            "fact": 3,
+            "listing": 0
+          },
+          {
+            "records": 11172,
+            "framing": 1,
+            "fact": 3,
+            "listing": 0
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/e75ef78/host/volume-sweep/2026-12-01T23:37:54Z",
+      "subject": "volume-sweep",
+      "revision": "e75ef78",
+      "platform": "host",
+      "created": "2026-12-01T23:37:54Z",
+      "class": "partial",
+      "claim": "a point read costs 1.46us at 1000 records and 1.13us at 10000",
+      "content_hash": "sha256:17686b8274758aca7ead6568b5c09cdb45c05ff638aee0df6bc29c0e350d6542",
+      "parameters": {
+        "sizes": [
+          1000,
+          10000
+        ],
+        "profile": "release",
+        "samples": 51,
+        "medium_from": "verify/region/check.sh"
+      },
+      "payload": {
+        "commit": "e75ef78",
+        "dirty": false,
+        "profile": "release",
+        "samples": 51,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1796168274,
+        "volumes": [
+          {
+            "open_us": 0.375,
+            "point_read_accesses": 25,
+            "point_read_medium_bytes": 2785,
+            "point_read_us": 1.458,
+            "query_answers": 101,
+            "query_medium_bytes": 577701,
+            "query_us": 179.958,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "scattered_answers": 1000,
+            "scattered_medium_bytes": 577701,
+            "scattered_us": 225.375,
+            "volume_bytes": 485019,
+            "write_medium_bytes": 482,
+            "write_us": 7.707999999999999
+          },
+          {
+            "open_us": 0.5419999999999999,
+            "point_read_accesses": 75,
+            "point_read_medium_bytes": 7079,
+            "point_read_us": 1.125,
+            "query_answers": 1001,
+            "query_medium_bytes": 8317376,
+            "query_us": 1332.833,
+            "records": 10000,
+            "region_bytes": 11874304,
+            "scattered_answers": 10000,
+            "scattered_medium_bytes": 8317376,
+            "scattered_us": 1433.25,
+            "volume_bytes": 4931941,
+            "write_medium_bytes": 483,
+            "write_us": 4.459
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/d95a751+/host/read-contract/2026-11-22T11:59:48Z",
+      "subject": "read-contract",
+      "revision": "d95a751+",
+      "platform": "host",
+      "created": "2026-11-22T11:59:48Z",
+      "class": "partial",
+      "claim": "one point read asks the medium for 1 framing and 3 fact reads at 64 records and at 11172; a listing asks for 0",
+      "content_hash": "sha256:713a2fb0ea406d1773f14f156ebd6abb73a68355e30c5c7f54bfbe91ab9333ca",
+      "parameters": {
+        "sizes": [
+          64,
+          11172
+        ],
+        "medium_from": "verify/reads/check.sh"
+      },
+      "payload": {
+        "rows": [
+          {
+            "records": 64,
+            "framing": 1,
+            "fact": 3,
+            "listing": 0
+          },
+          {
+            "records": 11172,
+            "framing": 1,
+            "fact": 3,
+            "listing": 0
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/8f7da4a+/host/peer-baselines/2026-11-21T10:56:43Z",
+      "subject": "peer-baselines",
+      "revision": "8f7da4a+",
+      "platform": "host",
+      "created": "2026-11-21T10:56:43Z",
+      "class": "partial",
+      "claim": "appending one record at 100000 records costs 1.71us in an append log and 12.75us in SQLite",
+      "content_hash": "sha256:cc8740df84894fb3d0c9bd3f20330531603323d45b2bf48d9dbe914420c3d13d",
+      "parameters": {
+        "sizes": [
+          1000,
+          10000,
+          100000,
+          1000000,
+          5000000
+        ],
+        "samples": 51,
+        "sqlite": "3.43.2",
+        "host": "Darwin arm64",
+        "peers_of": "volume-sweep"
+      },
+      "payload": {
+        "append_log": [
+          {
+            "map_bytes": 65536,
+            "open_us": 50.083,
+            "point_read_us": 0.042,
+            "range_answers": 100,
+            "range_us": 5.25,
+            "records": 1000,
+            "volume_bytes": 253890,
+            "write_bytes": 255,
+            "write_us": 2.167
+          },
+          {
+            "map_bytes": 524288,
+            "open_us": 515,
+            "point_read_us": 0.042,
+            "range_answers": 1000,
+            "range_us": 41.167,
+            "records": 10000,
+            "volume_bytes": 2548890,
+            "write_bytes": 256,
+            "write_us": 1.667
+          },
+          {
+            "map_bytes": 4194304,
+            "open_us": 7711.208,
+            "point_read_us": 0.042,
+            "range_answers": 10000,
+            "range_us": 494.583,
+            "records": 100000,
+            "volume_bytes": 25588890,
+            "write_bytes": 257,
+            "write_us": 1.708
+          },
+          {
+            "map_bytes": 67108864,
+            "open_us": 120768.958,
+            "point_read_us": 0.042,
+            "range_answers": 100000,
+            "range_us": 5313.375,
+            "records": 1000000,
+            "volume_bytes": 256888890,
+            "write_bytes": 258,
+            "write_us": 5.75
+          },
+          {
+            "map_bytes": 268435456,
+            "open_us": 611490.083,
+            "point_read_us": 0.042,
+            "range_answers": 500000,
+            "range_us": 26683.875,
+            "records": 5000000,
+            "volume_bytes": 1288888890,
+            "write_bytes": 258,
+            "write_us": 1.625
+          }
+        ],
+        "host": "Darwin arm64",
+        "samples": 51,
+        "sqlite": "3.43.2",
+        "sqlite_rows": [
+          {
+            "box_answers": 1051,
+            "box_index_build_us": 493.875,
+            "box_index_bytes": 82400,
+            "box_indexed_medium_bytes": 389120,
+            "box_indexed_us": 282.042,
+            "box_scan_medium_bytes": 311296,
+            "box_scan_us": 205.917,
+            "cache_bytes": 53504,
+            "open_us": 257.458,
+            "page_size": 4096,
+            "point_read_medium_bytes": 12288,
+            "point_read_us": 2.5,
+            "range_answers": 100,
+            "range_medium_bytes": 40960,
+            "range_us": 7.708,
+            "records": 1000,
+            "volume_bytes": 303104,
+            "write_bytes": 16480,
+            "write_us": 10.792
+          },
+          {
+            "box_answers": 10051,
+            "box_index_build_us": 3990.875,
+            "box_index_bytes": 729240,
+            "box_indexed_medium_bytes": 3665920,
+            "box_indexed_us": 3502.708,
+            "box_scan_medium_bytes": 2945024,
+            "box_scan_us": 1970.042,
+            "cache_bytes": 336384,
+            "open_us": 220.875,
+            "page_size": 4096,
+            "point_read_medium_bytes": 16384,
+            "point_read_us": 2.5,
+            "range_answers": 1000,
+            "range_medium_bytes": 307200,
+            "range_us": 59.042,
+            "records": 10000,
+            "volume_bytes": 2936832,
+            "write_bytes": 16480,
+            "write_us": 11.542
+          },
+          {
+            "box_answers": 23832,
+            "box_index_build_us": 50313.875,
+            "box_index_bytes": 14213656,
+            "box_indexed_medium_bytes": 8675328,
+            "box_indexed_us": 11384.083,
+            "box_scan_medium_bytes": 29278208,
+            "box_scan_us": 24350.25,
+            "cache_bytes": 3143424,
+            "open_us": 225.625,
+            "page_size": 4096,
+            "point_read_medium_bytes": 20480,
+            "point_read_us": 2.5,
+            "range_answers": 10000,
+            "range_medium_bytes": 2949120,
+            "range_us": 587.083,
+            "records": 100000,
+            "volume_bytes": 29270016,
+            "write_bytes": 16480,
+            "write_us": 12.75
+          },
+          {
+            "box_answers": 119160,
+            "box_index_build_us": 502133.083,
+            "box_index_bytes": 141832784,
+            "box_indexed_medium_bytes": 43372544,
+            "box_indexed_us": 70162,
+            "box_scan_medium_bytes": 292597760,
+            "box_scan_us": 235551.375,
+            "cache_bytes": 8753152,
+            "open_us": 227.417,
+            "page_size": 4096,
+            "point_read_medium_bytes": 24576,
+            "point_read_us": 2.625,
+            "range_answers": 100000,
+            "range_medium_bytes": 29278208,
+            "range_us": 11916.542,
+            "records": 1000000,
+            "volume_bytes": 292589568,
+            "write_bytes": 16480,
+            "write_us": 10.792
+          },
+          {
+            "box_answers": 500472,
+            "box_index_build_us": 2628151.5,
+            "box_index_bytes": 708975048,
+            "box_indexed_medium_bytes": 182153216,
+            "box_indexed_us": 428531.25,
+            "box_scan_medium_bytes": 1462882304,
+            "box_scan_us": 1186559.25,
+            "cache_bytes": 8753152,
+            "open_us": 213.375,
+            "page_size": 4096,
+            "point_read_medium_bytes": 24576,
+            "point_read_us": 2.542,
+            "range_answers": 500000,
+            "range_medium_bytes": 146309120,
+            "range_us": 56895.708,
+            "records": 5000000,
+            "volume_bytes": 1462878208,
+            "write_bytes": 4120,
+            "write_us": 9.292
+          }
+        ],
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        }
+      }
+    },
+    {
+      "key": "bench/8b5e3a3+/host/volume-sweep/2026-11-21T10:53:53Z",
+      "subject": "volume-sweep",
+      "revision": "8b5e3a3+",
+      "platform": "host",
+      "created": "2026-11-21T10:53:53Z",
+      "class": "partial",
+      "claim": "a point read costs 0.96us at 1000 records and 1.79us at 1000000",
+      "content_hash": "sha256:8f6d69f3686eb38472de0ef1961e94a5d41db9e2d31834a92ed043c1d4bbc3ae",
+      "parameters": {
+        "sizes": [
+          1000,
+          10000,
+          100000,
+          1000000
+        ],
+        "profile": "release",
+        "samples": 51,
+        "medium_from": "verify/region/check.sh"
+      },
+      "payload": {
+        "commit": "8b5e3a3",
+        "dirty": true,
+        "profile": "release",
+        "samples": 51,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1795258433,
+        "volumes": [
+          {
+            "open_us": 0.25,
+            "point_read_accesses": 25,
+            "point_read_medium_bytes": 2785,
+            "point_read_us": 0.9590000000000001,
+            "query_answers": 101,
+            "query_medium_bytes": 577701,
+            "query_us": 106.792,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "scattered_answers": 1000,
+            "scattered_medium_bytes": 577701,
+            "scattered_us": 118.458,
+            "volume_bytes": 485019,
+            "write_medium_bytes": 482,
+            "write_us": 4.458
+          },
+          {
+            "open_us": 0.5419999999999999,
+            "point_read_accesses": 75,
+            "point_read_medium_bytes": 7079,
+            "point_read_us": 1.125,
+            "query_answers": 1001,
+            "query_medium_bytes": 8317376,
+            "query_us": 1421.25,
+            "records": 10000,
+            "region_bytes": 11874304,
+            "scattered_answers": 10000,
+            "scattered_medium_bytes": 8317376,
+            "scattered_us": 1591.541,
+            "volume_bytes": 4931941,
+            "write_medium_bytes": 483,
+            "write_us": 4.583
+          },
+          {
+            "open_us": 0.792,
+            "point_read_accesses": 97,
+            "point_read_medium_bytes": 10990,
+            "point_read_us": 1.333,
+            "query_answers": 10008,
+            "query_medium_bytes": 109628159,
+            "query_us": 23944.625,
+            "records": 100000,
+            "region_bytes": 80994304,
+            "scattered_answers": 22344,
+            "scattered_medium_bytes": 109628159,
+            "scattered_us": 24803.5,
+            "volume_bytes": 49275418,
+            "write_medium_bytes": 484,
+            "write_us": 5
+          },
+          {
+            "open_us": 1.5,
+            "point_read_accesses": 179,
+            "point_read_medium_bytes": 20393,
+            "point_read_us": 1.792,
+            "query_answers": 98968,
+            "query_medium_bytes": 1623966552,
+            "query_us": 322745.33300000004,
+            "records": 1000000,
+            "region_bytes": 772194304,
+            "scattered_answers": 111720,
+            "scattered_medium_bytes": 1623966552,
+            "scattered_us": 323557.834,
+            "volume_bytes": 495261336,
+            "write_medium_bytes": 485,
+            "write_us": 7.459
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/8b5e3a3+/host/volume-sweep/2026-11-21T10:51:53Z",
+      "subject": "volume-sweep",
+      "revision": "8b5e3a3+",
+      "platform": "host",
+      "created": "2026-11-21T10:51:53Z",
+      "class": "partial",
+      "claim": "a point read costs 0.92us at 1000 records and 1.25us at 10000",
+      "content_hash": "sha256:f4718c09c492e16dc9e6ddfa44d02ec2ece8719b333da638f8605a0fd3983155",
+      "parameters": {
+        "sizes": [
+          1000,
+          10000
+        ],
+        "profile": "release",
+        "samples": 51,
+        "medium_from": "verify/region/check.sh"
+      },
+      "payload": {
+        "commit": "8b5e3a3",
+        "dirty": true,
+        "profile": "release",
+        "samples": 51,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1795258313,
+        "volumes": [
+          {
+            "open_us": 0.25,
+            "point_read_accesses": 25,
+            "point_read_medium_bytes": 2785,
+            "point_read_us": 0.9169999999999999,
+            "query_answers": 101,
+            "query_medium_bytes": 577701,
+            "query_us": 102.167,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "scattered_answers": 1000,
+            "scattered_medium_bytes": 577701,
+            "scattered_us": 114.125,
+            "volume_bytes": 485019,
+            "write_medium_bytes": 482,
+            "write_us": 4.292
+          },
+          {
+            "open_us": 0.5840000000000001,
+            "point_read_accesses": 75,
+            "point_read_medium_bytes": 7079,
+            "point_read_us": 1.25,
+            "query_answers": 1001,
+            "query_medium_bytes": 8317376,
+            "query_us": 1423.0829999999999,
+            "records": 10000,
+            "region_bytes": 11874304,
+            "scattered_answers": 10000,
+            "scattered_medium_bytes": 8317376,
+            "scattered_us": 1583.708,
+            "volume_bytes": 4931941,
+            "write_medium_bytes": 483,
+            "write_us": 4.75
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/e5becad/host/volume-sweep/2026-11-20T09:34:05Z",
+      "subject": "volume-sweep",
+      "revision": "e5becad",
+      "platform": "host",
+      "created": "2026-11-20T09:34:05Z",
+      "class": "partial",
+      "claim": "a point read costs 0.92us at 1000 records and 1.83us at 1000000",
+      "content_hash": "sha256:d296dda3e76119e0fc8d944087d7b486f4e23302e275160309ccdee0136b82f0",
+      "parameters": {
+        "sizes": [
+          1000,
+          10000,
+          100000,
+          1000000
+        ],
+        "profile": "release",
+        "samples": 51
+      },
+      "payload": {
+        "commit": "e5becad",
+        "dirty": false,
+        "profile": "release",
+        "samples": 51,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1795167245,
+        "volumes": [
+          {
+            "open_us": 0.25,
+            "point_read_accesses": 25,
+            "point_read_medium_bytes": 2785,
+            "point_read_us": 0.9169999999999999,
+            "query_answers": 101,
+            "query_medium_bytes": 577701,
+            "query_us": 100.25,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "scattered_answers": 1000,
+            "scattered_medium_bytes": 577701,
+            "scattered_us": 110.792,
+            "volume_bytes": 485019,
+            "write_medium_bytes": 482,
+            "write_us": 4.458
+          },
+          {
+            "open_us": 0.5419999999999999,
+            "point_read_accesses": 75,
+            "point_read_medium_bytes": 7079,
+            "point_read_us": 1.125,
+            "query_answers": 1001,
+            "query_medium_bytes": 8317376,
+            "query_us": 1424.75,
+            "records": 10000,
+            "region_bytes": 11874304,
+            "scattered_answers": 10000,
+            "scattered_medium_bytes": 8317376,
+            "scattered_us": 1624.4160000000002,
+            "volume_bytes": 4931941,
+            "write_medium_bytes": 483,
+            "write_us": 4.625
+          },
+          {
+            "open_us": 0.792,
+            "point_read_accesses": 97,
+            "point_read_medium_bytes": 10990,
+            "point_read_us": 1.25,
+            "query_answers": 10008,
+            "query_medium_bytes": 109628159,
+            "query_us": 24074.417,
+            "records": 100000,
+            "region_bytes": 80994304,
+            "scattered_answers": 22344,
+            "scattered_medium_bytes": 109628159,
+            "scattered_us": 24660.375,
+            "volume_bytes": 49275418,
+            "write_medium_bytes": 484,
+            "write_us": 4.958
+          },
+          {
+            "open_us": 1.542,
+            "point_read_accesses": 179,
+            "point_read_medium_bytes": 20393,
+            "point_read_us": 1.8339999999999999,
+            "query_answers": 98968,
+            "query_medium_bytes": 1623966552,
+            "query_us": 314402.333,
+            "records": 1000000,
+            "region_bytes": 772194304,
+            "scattered_answers": 111720,
+            "scattered_medium_bytes": 1623966552,
+            "scattered_us": 318724.833,
+            "volume_bytes": 495261336,
+            "write_medium_bytes": 485,
+            "write_us": 7.583
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/59d1615/host/volume-sweep/2026-11-20T07:42:59Z",
+      "subject": "volume-sweep",
+      "revision": "59d1615",
+      "platform": "host",
+      "created": "2026-11-20T07:42:59Z",
+      "class": "partial",
+      "claim": "a point read costs 1us at 1000 records and 1.88us at 1000000",
+      "content_hash": "sha256:abda9301b13ea81babb99e95ba406e6f917efc2c4139da6de373db4319ee0271",
+      "parameters": {
+        "sizes": [
+          1000,
+          10000,
+          100000,
+          1000000
+        ],
+        "profile": "release",
+        "samples": 51
+      },
+      "payload": {
+        "commit": "59d1615",
+        "dirty": false,
+        "profile": "release",
+        "samples": 51,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1795160579,
+        "volumes": [
+          {
+            "open_us": 458.5,
+            "point_read_accesses": 14,
+            "point_read_medium_bytes": 3195,
+            "point_read_us": 1,
+            "query_answers": 101,
+            "query_medium_bytes": 570229,
+            "query_us": 102.542,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "scattered_answers": 1000,
+            "scattered_medium_bytes": 570229,
+            "scattered_us": 115.791,
+            "volume_bytes": 485019,
+            "write_medium_bytes": 482,
+            "write_us": 5.292000000000001
+          },
+          {
+            "open_us": 430.042,
+            "point_read_accesses": 65,
+            "point_read_medium_bytes": 7458,
+            "point_read_us": 1.208,
+            "query_answers": 1001,
+            "query_medium_bytes": 8301253,
+            "query_us": 1525.792,
+            "records": 10000,
+            "region_bytes": 11874304,
+            "scattered_answers": 10000,
+            "scattered_medium_bytes": 8301253,
+            "scattered_us": 1844.791,
+            "volume_bytes": 4931941,
+            "write_medium_bytes": 483,
+            "write_us": 5.708
+          },
+          {
+            "open_us": 12124.042,
+            "point_read_accesses": 81,
+            "point_read_medium_bytes": 11149,
+            "point_read_us": 1.375,
+            "query_answers": 10008,
+            "query_medium_bytes": 109249032,
+            "query_us": 23428.167,
+            "records": 100000,
+            "region_bytes": 80994304,
+            "scattered_answers": 22344,
+            "scattered_medium_bytes": 109249032,
+            "scattered_us": 24067.167,
+            "volume_bytes": 49275418,
+            "write_medium_bytes": 484,
+            "write_us": 12.625
+          },
+          {
+            "open_us": 43009.792,
+            "point_read_accesses": 161,
+            "point_read_medium_bytes": 20544,
+            "point_read_us": 1.875,
+            "query_answers": 98968,
+            "query_medium_bytes": 1620901604,
+            "query_us": 318424.208,
+            "records": 1000000,
+            "region_bytes": 772194304,
+            "scattered_answers": 111720,
+            "scattered_medium_bytes": 1620901604,
+            "scattered_us": 320804.75,
+            "volume_bytes": 495261336,
+            "write_medium_bytes": 485,
+            "write_us": 28.958
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/a5a3563/host/volume-sweep/2026-11-20T07:28:02Z",
+      "subject": "volume-sweep",
+      "revision": "a5a3563",
+      "platform": "host",
+      "created": "2026-11-20T07:28:02Z",
+      "class": "partial",
+      "claim": "a point read costs 1.04us at 1000 records and 1.92us at 1000000",
+      "content_hash": "sha256:d2f679fe89651560564b148a1918b30c351da7133ba15c631452459cb90f0c2d",
+      "parameters": {
+        "sizes": [
+          1000,
+          10000,
+          100000,
+          1000000
+        ],
+        "profile": "release",
+        "samples": 51
+      },
+      "payload": {
+        "commit": "a5a3563",
+        "dirty": false,
+        "profile": "release",
+        "samples": 51,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1795159682,
+        "volumes": [
+          {
+            "open_us": 442.70799999999997,
+            "point_read_accesses": 14,
+            "point_read_medium_bytes": 3195,
+            "point_read_us": 1.042,
+            "query_answers": 101,
+            "query_medium_bytes": 567577,
+            "query_us": 97.667,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "scattered_answers": 1000,
+            "scattered_medium_bytes": 567577,
+            "scattered_us": 107.375,
+            "volume_bytes": 485019,
+            "write_medium_bytes": 482,
+            "write_us": 4.667000000000001
+          },
+          {
+            "open_us": 414.375,
+            "point_read_accesses": 65,
+            "point_read_medium_bytes": 7458,
+            "point_read_us": 1.167,
+            "query_answers": 1001,
+            "query_medium_bytes": 8290652,
+            "query_us": 1459.3329999999999,
+            "records": 10000,
+            "region_bytes": 11874304,
+            "scattered_answers": 10000,
+            "scattered_medium_bytes": 8290652,
+            "scattered_us": 1485.5,
+            "volume_bytes": 4931941,
+            "write_medium_bytes": 483,
+            "write_us": 4.958
+          },
+          {
+            "open_us": 12443.707999999999,
+            "point_read_accesses": 81,
+            "point_read_medium_bytes": 11149,
+            "point_read_us": 1.375,
+            "query_answers": 10008,
+            "query_medium_bytes": 109232615,
+            "query_us": 22844.958,
+            "records": 100000,
+            "region_bytes": 80994304,
+            "scattered_answers": 22344,
+            "scattered_medium_bytes": 109232615,
+            "scattered_us": 23593.540999999997,
+            "volume_bytes": 49275418,
+            "write_medium_bytes": 484,
+            "write_us": 13.834
+          },
+          {
+            "open_us": 43869.833,
+            "point_read_accesses": 161,
+            "point_read_medium_bytes": 20544,
+            "point_read_us": 1.916,
+            "query_answers": 98968,
+            "query_medium_bytes": 1620870132,
+            "query_us": 315835.75,
+            "records": 1000000,
+            "region_bytes": 772194304,
+            "scattered_answers": 111720,
+            "scattered_medium_bytes": 1620870132,
+            "scattered_us": 318178.167,
+            "volume_bytes": 495261336,
+            "write_medium_bytes": 485,
+            "write_us": 28.792
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/19be5aa+/host/volume-sweep/2026-11-06T20:44:24Z",
+      "subject": "volume-sweep",
+      "revision": "19be5aa+",
+      "platform": "host",
+      "created": "2026-11-06T20:44:24Z",
+      "class": "partial",
+      "claim": "a point read costs 1.08us at 1000 records and 4.58us at 100000",
+      "content_hash": "sha256:9124eda75c9e25a4b7407c2528eda4aaab29384cb6045d71f02ccf97a3444887",
+      "parameters": {
+        "sizes": [
+          1000,
+          10000,
+          100000
+        ],
+        "profile": "release",
+        "samples": 51
+      },
+      "payload": {
+        "commit": "19be5aa",
+        "dirty": true,
+        "profile": "release",
+        "samples": 51,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1793997864,
+        "volumes": [
+          {
+            "open_us": 17.042,
+            "point_read_accesses": 51,
+            "point_read_medium_bytes": 5799,
+            "point_read_us": 1.083,
+            "query_answers": 101,
+            "query_medium_bytes": 751735,
+            "query_us": 129.167,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "volume_bytes": 496776,
+            "write_medium_bytes": 482,
+            "write_us": 4.3340000000000005
+          },
+          {
+            "open_us": 67.791,
+            "point_read_accesses": 170,
+            "point_read_medium_bytes": 16537,
+            "point_read_us": 1.583,
+            "query_answers": 1001,
+            "query_medium_bytes": 15324827,
+            "query_us": 2475.333,
+            "records": 10000,
+            "region_bytes": 11874304,
+            "volume_bytes": 4942075,
+            "write_medium_bytes": 483,
+            "write_us": 5.375
+          },
+          {
+            "open_us": 179.625,
+            "point_read_accesses": 638,
+            "point_read_medium_bytes": 65942,
+            "point_read_us": 4.584,
+            "query_answers": 10008,
+            "query_medium_bytes": 470931292,
+            "query_us": 116888.417,
+            "records": 100000,
+            "region_bytes": 80994304,
+            "volume_bytes": 49495101,
+            "write_medium_bytes": 484,
+            "write_us": 13.208
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/660bb5d+/host/volume-sweep/2026-11-06T18:28:09Z",
+      "subject": "volume-sweep",
+      "revision": "660bb5d+",
+      "platform": "host",
+      "created": "2026-11-06T18:28:09Z",
+      "class": "partial",
+      "claim": "a point read costs 1.08us at 1000 records and 1.58us at 10000",
+      "content_hash": "sha256:0f5ede0e70e990798d80840bbd338384ebaa653b33dfd25c9ae3f0d63af6506f",
+      "parameters": {
+        "sizes": [
+          1000,
+          10000
+        ],
+        "profile": "release",
+        "samples": 51
+      },
+      "payload": {
+        "commit": "660bb5d",
+        "dirty": true,
+        "profile": "release",
+        "samples": 51,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1793989689,
+        "volumes": [
+          {
+            "open_us": 16.791,
+            "point_read_accesses": 51,
+            "point_read_medium_bytes": 5799,
+            "point_read_us": 1.083,
+            "query_answers": 101,
+            "query_medium_bytes": 751735,
+            "query_us": 127.79100000000001,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "volume_bytes": 496776,
+            "write_medium_bytes": 482,
+            "write_us": 4.292
+          },
+          {
+            "open_us": 68.708,
+            "point_read_accesses": 170,
+            "point_read_medium_bytes": 16537,
+            "point_read_us": 1.583,
+            "query_answers": 1001,
+            "query_medium_bytes": 15324827,
+            "query_us": 2583.4579999999996,
+            "records": 10000,
+            "region_bytes": 11874304,
+            "volume_bytes": 4942075,
+            "write_medium_bytes": 483,
+            "write_us": 5.3340000000000005
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/660bb5d+/host/volume-sweep/2026-11-06T18:27:26Z",
+      "subject": "volume-sweep",
+      "revision": "660bb5d+",
+      "platform": "host",
+      "created": "2026-11-06T18:27:26Z",
+      "class": "partial",
+      "claim": "a point read costs 1.58us at 10000 records and 1.08us at 1000",
+      "content_hash": "sha256:61893e8b593b99dd3c17da43735de7c92511b015e91a18ca0927dc3e3d16e46e",
+      "parameters": {
+        "sizes": [
+          10000,
+          1000
+        ],
+        "profile": "release",
+        "samples": 51
+      },
+      "payload": {
+        "commit": "660bb5d",
+        "dirty": true,
+        "profile": "release",
+        "samples": 51,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1793989646,
+        "volumes": [
+          {
+            "open_us": 68.5,
+            "point_read_accesses": 170,
+            "point_read_medium_bytes": 16537,
+            "point_read_us": 1.584,
+            "query_answers": 1001,
+            "query_medium_bytes": 15324827,
+            "query_us": 2629.083,
+            "records": 10000,
+            "region_bytes": 11874304,
+            "volume_bytes": 4942075,
+            "write_medium_bytes": 483,
+            "write_us": 5.375
+          },
+          {
+            "open_us": 16.583000000000002,
+            "point_read_accesses": 51,
+            "point_read_medium_bytes": 5799,
+            "point_read_us": 1.083,
+            "query_answers": 101,
+            "query_medium_bytes": 751735,
+            "query_us": 127.458,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "volume_bytes": 496776,
+            "write_medium_bytes": 482,
+            "write_us": 4.209
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/aa025b0+/host/volume-sweep/2026-11-06T16:55:43Z",
+      "subject": "volume-sweep",
+      "revision": "aa025b0+",
+      "platform": "host",
+      "created": "2026-11-06T16:55:43Z",
+      "class": "partial",
+      "claim": "a point read costs 1.71us at 10000 records and 1.13us at 1000",
+      "content_hash": "sha256:aef9b8357ec20a23c6b3800dd5fdd2d6770d76f2b7c87b33e7491a0e67398b8b",
+      "parameters": {
+        "sizes": [
+          10000,
+          1000
+        ],
+        "profile": "release",
+        "samples": 51
+      },
+      "payload": {
+        "commit": "aa025b0",
+        "dirty": true,
+        "profile": "release",
+        "samples": 51,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1793984143,
+        "volumes": [
+          {
+            "open_us": 71.25,
+            "point_read_accesses": 170,
+            "point_read_medium_bytes": 16537,
+            "point_read_us": 1.709,
+            "query_answers": 1001,
+            "query_medium_bytes": 15324827,
+            "query_us": 2587.7909999999997,
+            "records": 10000,
+            "region_bytes": 11874304,
+            "volume_bytes": 4942075,
+            "write_medium_bytes": 483,
+            "write_us": 5.417
+          },
+          {
+            "open_us": 16.959000000000003,
+            "point_read_accesses": 51,
+            "point_read_medium_bytes": 5799,
+            "point_read_us": 1.125,
+            "query_answers": 101,
+            "query_medium_bytes": 751735,
+            "query_us": 132.583,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "volume_bytes": 496776,
+            "write_medium_bytes": 482,
+            "write_us": 4.291
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/aa025b0+/host/volume-sweep/2026-11-06T16:55:07Z",
+      "subject": "volume-sweep",
+      "revision": "aa025b0+",
+      "platform": "host",
+      "created": "2026-11-06T16:55:07Z",
+      "class": "partial",
+      "claim": "a point read costs 1.75us at 1000 records and 1.63us at 10000",
+      "content_hash": "sha256:8acba4a301627ee7e8fdabac32bc4e5b26e4b6f28fdd07db147a2384db5cbafd",
+      "parameters": {
+        "sizes": [
+          1000,
+          10000
+        ],
+        "profile": "release",
+        "samples": 51
+      },
+      "payload": {
+        "commit": "aa025b0",
+        "dirty": true,
+        "profile": "release",
+        "samples": 51,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1793984107,
+        "volumes": [
+          {
+            "open_us": 26.459,
+            "point_read_accesses": 51,
+            "point_read_medium_bytes": 5799,
+            "point_read_us": 1.75,
+            "query_answers": 101,
+            "query_medium_bytes": 751735,
+            "query_us": 180.375,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "volume_bytes": 496776,
+            "write_medium_bytes": 482,
+            "write_us": 6.042
+          },
+          {
+            "open_us": 66.541,
+            "point_read_accesses": 170,
+            "point_read_medium_bytes": 16537,
+            "point_read_us": 1.625,
+            "query_answers": 1001,
+            "query_medium_bytes": 15324827,
+            "query_us": 2422.25,
+            "records": 10000,
+            "region_bytes": 11874304,
+            "volume_bytes": 4942075,
+            "write_medium_bytes": 483,
+            "write_us": 5.25
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/aa025b0+/host/volume-sweep/2026-11-06T16:54:29Z",
+      "subject": "volume-sweep",
+      "revision": "aa025b0+",
+      "platform": "host",
+      "created": "2026-11-06T16:54:29Z",
+      "class": "partial",
+      "claim": "a point read costs 1.75us at 1000 records and 1.58us at 10000",
+      "content_hash": "sha256:8c1744dceca0b039e4a0fac804a1a7c50becbe3e798474f07e2cafcd3e567822",
+      "parameters": {
+        "sizes": [
+          1000,
+          10000
+        ],
+        "profile": "release",
+        "samples": 51
+      },
+      "payload": {
+        "commit": "aa025b0",
+        "dirty": true,
+        "profile": "release",
+        "samples": 51,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1793984069,
+        "volumes": [
+          {
+            "open_us": 26.458,
+            "point_read_accesses": 51,
+            "point_read_medium_bytes": 5799,
+            "point_read_us": 1.75,
+            "query_answers": 101,
+            "query_medium_bytes": 751735,
+            "query_us": 201.042,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "volume_bytes": 496776,
+            "write_medium_bytes": 482,
+            "write_us": 6
+          },
+          {
+            "open_us": 66.542,
+            "point_read_accesses": 170,
+            "point_read_medium_bytes": 16537,
+            "point_read_us": 1.584,
+            "query_answers": 1001,
+            "query_medium_bytes": 15324827,
+            "query_us": 2418.958,
+            "records": 10000,
+            "region_bytes": 11874304,
+            "volume_bytes": 4942075,
+            "write_medium_bytes": 483,
+            "write_us": 5.208
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/661c1bf+/host/volume-sweep/2026-11-06T04:32:25Z",
+      "subject": "volume-sweep",
+      "revision": "661c1bf+",
+      "platform": "host",
+      "created": "2026-11-06T04:32:25Z",
+      "class": "partial",
+      "claim": "a point read costs 1.08us at 1000 records and 1.63us at 10000",
+      "content_hash": "sha256:6995bcd9ca0044324383eda87ab6dc82bbea627d70ab3f933c377813e8178d35",
+      "parameters": {
+        "sizes": [
+          1000,
+          10000
+        ],
+        "profile": "release",
+        "samples": 51
+      },
+      "payload": {
+        "commit": "661c1bf",
+        "dirty": true,
+        "profile": "release",
+        "samples": 51,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1793939545,
+        "volumes": [
+          {
+            "open_us": 16.709,
+            "point_read_accesses": 51,
+            "point_read_medium_bytes": 5799,
+            "point_read_us": 1.0839999999999999,
+            "query_answers": 101,
+            "query_medium_bytes": 751735,
+            "query_us": 127.209,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "volume_bytes": 496776,
+            "write_medium_bytes": 482,
+            "write_us": 4.209
+          },
+          {
+            "open_us": 67.958,
+            "point_read_accesses": 170,
+            "point_read_medium_bytes": 16537,
+            "point_read_us": 1.625,
+            "query_answers": 1001,
+            "query_medium_bytes": 15324827,
+            "query_us": 2637.75,
+            "records": 10000,
+            "region_bytes": 11874304,
+            "volume_bytes": 4942075,
+            "write_medium_bytes": 483,
+            "write_us": 5.208
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/661c1bf/host/volume-sweep/2026-11-06T04:30:15Z",
+      "subject": "volume-sweep",
+      "revision": "661c1bf",
+      "platform": "host",
+      "created": "2026-11-06T04:30:15Z",
+      "class": "partial",
+      "claim": "a point read costs 2.54us at 1000 records and 3.42us at 10000",
+      "content_hash": "sha256:f2b9f76a86084a28bf1e1bec25552b16c8a73e83c083f1cf8b908c92836752f2",
+      "parameters": {
+        "sizes": [
+          1000,
+          10000
+        ],
+        "profile": "release",
+        "samples": 51
+      },
+      "payload": {
+        "commit": "661c1bf",
+        "dirty": false,
+        "profile": "release",
+        "samples": 51,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1793939415,
+        "volumes": [
+          {
+            "open_us": 17.416999999999998,
+            "point_read_accesses": 51,
+            "point_read_medium_bytes": 6566,
+            "point_read_us": 2.542,
+            "query_answers": 10,
+            "query_medium_bytes": 779109,
+            "query_us": 141.875,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "volume_bytes": 496776,
+            "write_medium_bytes": 482,
+            "write_us": 5.8340000000000005
+          },
+          {
+            "open_us": 70.834,
+            "point_read_accesses": 168,
+            "point_read_medium_bytes": 19772,
+            "point_read_us": 3.4170000000000003,
+            "query_answers": 589,
+            "query_medium_bytes": 16861547,
+            "query_us": 3908.458,
+            "records": 10000,
+            "region_bytes": 11874304,
+            "volume_bytes": 4942075,
+            "write_medium_bytes": 483,
+            "write_us": 9.25
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/f42bf9b+/host/volume-sweep/2026-10-26T10:51:36Z",
+      "subject": "volume-sweep",
+      "revision": "f42bf9b+",
+      "platform": "host",
+      "created": "2026-10-26T10:51:36Z",
+      "class": "partial",
+      "claim": "one volume was measured",
+      "content_hash": "sha256:073691be9541f8f7c5c4f8d5e250a87710a533c1a850e9c9f09d3f6441c99630",
+      "parameters": {
+        "sizes": [
+          1000
+        ],
+        "profile": "release",
+        "samples": 51
+      },
+      "payload": {
+        "commit": "f42bf9b",
+        "dirty": true,
+        "profile": "release",
+        "samples": 51,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1793011896,
+        "volumes": [
+          {
+            "open_us": 16.208000000000002,
+            "point_read_accesses": 51,
+            "point_read_medium_bytes": 5799,
+            "point_read_us": 0.9590000000000001,
+            "query_answers": 101,
+            "query_medium_bytes": 751735,
+            "query_us": 140.416,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "volume_bytes": 496776,
+            "write_medium_bytes": 482,
+            "write_us": 4.041
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/0d8fc17/host/volume-sweep/2026-10-22T18:26:37Z",
+      "subject": "volume-sweep",
+      "revision": "0d8fc17",
+      "platform": "host",
+      "created": "2026-10-22T18:26:37Z",
+      "class": "partial",
+      "claim": "a point read costs 1.04us at 1000 records and 1.67us at 10000",
+      "content_hash": "sha256:1a3a45d9a72dc39f7cc5c891260d2484817aa57ecb19208821d86528e9b72507",
+      "parameters": {
+        "sizes": [
+          1000,
+          10000
+        ],
+        "profile": "release",
+        "samples": 51
+      },
+      "payload": {
+        "commit": "0d8fc17",
+        "dirty": false,
+        "profile": "release",
+        "samples": 51,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1792693597,
+        "volumes": [
+          {
+            "open_us": 33.875,
+            "point_read_accesses": 51,
+            "point_read_medium_bytes": 5799,
+            "point_read_us": 1.042,
+            "query_answers": 101,
+            "query_medium_bytes": 751735,
+            "query_us": 148.333,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "volume_bytes": 496776,
+            "write_medium_bytes": 482,
+            "write_us": 4.292
+          },
+          {
+            "open_us": 123.334,
+            "point_read_accesses": 170,
+            "point_read_medium_bytes": 16537,
+            "point_read_us": 1.667,
+            "query_answers": 1001,
+            "query_medium_bytes": 15324827,
+            "query_us": 2958.5420000000004,
+            "records": 10000,
+            "region_bytes": 11874304,
+            "volume_bytes": 4942075,
+            "write_medium_bytes": 483,
+            "write_us": 5.5
+          }
+        ]
+      }
+    },
+    {
+      "key": "bench/9630d41/host/volume-sweep/2026-10-22T18:24:03Z",
+      "subject": "volume-sweep",
+      "revision": "9630d41",
+      "platform": "host",
+      "created": "2026-10-22T18:24:03Z",
+      "class": "partial",
+      "claim": "one volume was measured",
+      "content_hash": "sha256:98019fa5be60cf56bd3f2341b20d9b279ae2a0ac4cc35759734806362cbffb28",
+      "parameters": {
+        "sizes": [
+          1000
+        ],
+        "profile": "release",
+        "samples": 21
+      },
+      "payload": {
+        "commit": "9630d41",
+        "profile": "release",
+        "samples": 21,
+        "units": {
+          "medium": "bytes",
+          "time": "microseconds"
+        },
+        "unix_seconds": 1792693443,
+        "volumes": [
+          {
+            "open_us": 18.583000000000002,
+            "point_read_accesses": 51,
+            "point_read_medium_bytes": 5799,
+            "point_read_us": 1.0839999999999999,
+            "query_answers": 101,
+            "query_medium_bytes": 751735,
+            "query_us": 153.70800000000003,
+            "records": 1000,
+            "region_bytes": 4962304,
+            "volume_bytes": 496776,
+            "write_medium_bytes": 482,
+            "write_us": 4.292
+          }
+        ]
+      }
+    }
+  ],
+  "values": {
+    "bench": {
+      "bytes_ktema": "495",
+      "bytes_log": "257",
+      "bytes_sqlite": "293",
+      "index_ktema": "354 kB, optional; not built in this run",
+      "index_log": "64 MB, one entry per record",
+      "index_sqlite": "8.3 MB, page cache",
+      "append_ktema": "5.0 µs",
+      "append_log": "1.7 µs",
+      "append_sqlite": "12.8 µs",
+      "open_ktema": "0.79 µs",
+      "open_log": "7.71 ms",
+      "open_sqlite": "225.63 µs",
+      "point_ktema": "1.33 µs, reading 11 kB",
+      "point_log": "0.04 µs",
+      "point_sqlite": "2.50 µs, reading 20 kB",
+      "tenth_ktema": "24 ms, reading 2.2 times the volume",
+      "tenth_log": "0.49 ms",
+      "tenth_sqlite": "0.59 ms, reading 2.8 MB",
+      "ceiling_records": "8,676,701",
+      "volume_multiple": "2.2",
+      "box_bytes_ratio": "10.0",
+      "box_time_ratio": "19.8",
+      "box_index": "135.3 MB",
+      "box_volume": "279.0 MB",
+      "box_bytes": "1.5 GB",
+      "box_kb_engine": "16.0",
+      "box_kb_sqlite": "0.3",
+      "read_framing": "1",
+      "read_fact": "3",
+      "read_multiple": "174",
+      "point_kb_small": "2.7 kB",
+      "point_kb_large": "19.9 kB"
+    }
+  },
+  "coverage": {
+    "kinds": [
+      {
+        "key": "pkg",
+        "label": "Pkg",
+        "name": "Package",
+        "why": "a package a recipient can build for the part's target"
+      },
+      {
+        "key": "hw",
+        "label": "HW",
+        "name": "Hardware",
+        "why": "a run recorded on the part"
+      },
+      {
+        "key": "emu",
+        "label": "Emu",
+        "name": "Emulation",
+        "why": "a run under an emulator that models the part's core"
+      },
+      {
+        "key": "rf",
+        "label": "RF",
+        "name": "Radio",
+        "why": "a run whose medium is a radio link"
+      },
+      {
+        "key": "bus",
+        "label": "Bus",
+        "name": "Bus",
+        "why": "a run whose medium is CAN, CAN FD, or Ethernet"
+      },
+      {
+        "key": "blk",
+        "label": "Blk",
+        "name": "Block storage",
+        "why": "a run whose medium is a block device behind a translation layer"
+      },
+      {
+        "key": "nor",
+        "label": "NOR",
+        "name": "External flash",
+        "why": "a run whose medium is external SPI or QSPI flash"
+      }
+    ],
+    "counts": {
+      "established": 28,
+      "absent": 90,
+      "impossible": 8
+    },
+    "targets": [
+      {
+        "id": "x86_64-unknown-linux-gnu",
+        "class": "hosted",
+        "package": {
+          "state": "available",
+          "provisional": true
+        },
+        "ships": [
+          "Header",
+          "static library",
+          "example",
+          "shared object",
+          "Binding",
+          "daemon"
+        ],
+        "parts": [
+          "x86-64"
+        ],
+        "established": [
+          "pkg",
+          "hw",
+          "emu"
+        ]
+      },
+      {
+        "id": "aarch64-unknown-linux-gnu",
+        "class": "hosted",
+        "package": {
+          "state": "available",
+          "provisional": true
+        },
+        "ships": [
+          "Header",
+          "static library",
+          "example",
+          "shared object",
+          "Binding",
+          "daemon"
+        ],
+        "parts": [
+          "aarch64",
+          "jetson"
+        ],
+        "established": [
+          "pkg",
+          "hw"
+        ]
+      },
+      {
+        "id": "xtensa-esp32s3-none-elf",
+        "class": "bare metal",
+        "package": {
+          "state": "available",
+          "provisional": true
+        },
+        "ships": [
+          "Header",
+          "static library",
+          "example"
+        ],
+        "parts": [
+          "esp32-s3"
+        ],
+        "established": [
+          "pkg",
+          "hw"
+        ]
+      },
+      {
+        "id": "riscv32imac-unknown-none-elf",
+        "class": "bare metal",
+        "package": {
+          "state": "available",
+          "provisional": true
+        },
+        "ships": [
+          "Header",
+          "static library",
+          "example"
+        ],
+        "parts": [
+          "esp32-c6"
+        ],
+        "established": [
+          "pkg",
+          "hw",
+          "emu",
+          "rf",
+          "nor"
+        ]
+      },
+      {
+        "id": "thumbv7em-none-eabihf",
+        "class": "bare metal",
+        "package": {
+          "state": "available",
+          "provisional": true
+        },
+        "ships": [
+          "Header",
+          "static library",
+          "example"
+        ],
+        "parts": [
+          "nrf52840",
+          "stm32f4",
+          "stm32f7"
+        ],
+        "established": [
+          "pkg",
+          "hw",
+          "emu",
+          "rf"
+        ]
+      },
+      {
+        "id": "thumbv8m.main-none-eabihf",
+        "class": "bare metal",
+        "package": {
+          "state": "available",
+          "provisional": true
+        },
+        "ships": [
+          "Header",
+          "static library",
+          "example"
+        ],
+        "parts": [
+          "stm32h5"
+        ],
+        "established": [
+          "pkg"
+        ]
+      },
+      {
+        "id": "riscv64gc-unknown-linux-gnu",
+        "class": "hosted",
+        "package": {
+          "state": "available",
+          "provisional": true
+        },
+        "ships": [
+          "Header",
+          "static library",
+          "example",
+          "shared object",
+          "Binding",
+          "daemon"
+        ],
+        "parts": [
+          "riscv64"
+        ],
+        "established": [
+          "pkg"
+        ]
+      },
+      {
+        "id": "armv7-unknown-linux-gnueabihf",
+        "class": "hosted",
+        "package": {
+          "state": "available",
+          "provisional": true
+        },
+        "ships": [
+          "Header",
+          "static library",
+          "example",
+          "shared object",
+          "Binding",
+          "daemon"
+        ],
+        "parts": [
+          "armv7"
+        ],
+        "established": [
+          "pkg"
+        ]
+      },
+      {
+        "id": "aarch64-unknown-linux-musl",
+        "class": "static",
+        "package": {
+          "state": "available",
+          "provisional": true
+        },
+        "ships": [
+          "Header",
+          "static library",
+          "example"
+        ],
+        "parts": [],
+        "established": []
+      },
+      {
+        "id": "x86_64-unknown-linux-musl",
+        "class": "static",
+        "package": {
+          "state": "available",
+          "provisional": true
+        },
+        "ships": [
+          "Header",
+          "static library",
+          "example"
+        ],
+        "parts": [],
+        "established": []
+      },
+      {
+        "id": "aarch64-linux-android",
+        "class": "hosted",
+        "package": {
+          "state": "available",
+          "provisional": true
+        },
+        "ships": [
+          "Header",
+          "static library",
+          "example",
+          "shared object",
+          "Binding",
+          "daemon"
+        ],
+        "parts": [],
+        "established": []
+      },
+      {
+        "id": "thumbv7m-none-eabi",
+        "class": "bare metal",
+        "package": {
+          "state": "available",
+          "provisional": true
+        },
+        "ships": [
+          "Header",
+          "static library",
+          "example"
+        ],
+        "parts": [
+          "stm32f103"
+        ],
+        "established": [
+          "pkg"
+        ]
+      },
+      {
+        "id": "armv7r-none-eabihf",
+        "class": "bare metal",
+        "package": {
+          "state": "available",
+          "provisional": true
+        },
+        "ships": [
+          "Header",
+          "static library",
+          "example"
+        ],
+        "parts": [
+          "am64x"
+        ],
+        "established": [
+          "pkg"
+        ]
+      },
+      {
+        "id": "aarch64-unknown-none",
+        "class": "bare metal",
+        "package": {
+          "state": "available",
+          "provisional": true
+        },
+        "ships": [
+          "Header",
+          "static library",
+          "example"
+        ],
+        "parts": [
+          "cortex-a"
+        ],
+        "established": [
+          "pkg"
+        ]
+      },
+      {
+        "id": "thumbv6m-none-eabi",
+        "class": "bare metal",
+        "package": {
+          "state": "unavailable",
+          "provisional": false
+        },
+        "ships": [
+          "Header",
+          "static library",
+          "example"
+        ],
+        "parts": [
+          "rp2040"
+        ],
+        "established": []
+      },
+      {
+        "id": "thumbv8m.base-none-eabi",
+        "class": "bare metal",
+        "package": {
+          "state": "unavailable",
+          "provisional": false
+        },
+        "ships": [
+          "Header",
+          "static library",
+          "example"
+        ],
+        "parts": [
+          "m23"
+        ],
+        "established": []
+      },
+      {
+        "id": "riscv32imc-unknown-none-elf",
+        "class": "bare metal",
+        "package": {
+          "state": "unavailable",
+          "provisional": false
+        },
+        "ships": [
+          "Header",
+          "static library",
+          "example"
+        ],
+        "parts": [
+          "esp32-c3"
+        ],
+        "established": []
+      }
+    ],
+    "parts": [
+      {
+        "id": "esp32-s3",
+        "name": "ESP32-S3",
+        "note": "LiteWing, the flight controller",
+        "class": "bare metal",
+        "target": "xtensa-esp32s3-none-elf",
+        "cells": [
+          {
+            "kind": "pkg",
+            "state": "established",
+            "provisional": true,
+            "records": []
+          },
+          {
+            "kind": "hw",
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "demo/383443a/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T13:54:23Z",
+              "demo/8a21c1e/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T21:06:58Z",
+              "demo/978be27/bare-metal/esp32s3_fpga-litewing_icesugarpro-witness/2026-11-17T13:20:19Z",
+              "demo/7e6c87f/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-11T23:39:01Z"
+            ]
+          },
+          {
+            "kind": "emu",
+            "state": "impossible"
+          },
+          {
+            "kind": "rf",
+            "state": "absent"
+          },
+          {
+            "kind": "bus",
+            "state": "absent"
+          },
+          {
+            "kind": "blk",
+            "state": "impossible"
+          },
+          {
+            "kind": "nor",
+            "state": "absent"
+          }
+        ]
+      },
+      {
+        "id": "esp32-c6",
+        "name": "ESP32-C6",
+        "note": "ESP32-C6-DevKitC-1",
+        "class": "bare metal",
+        "target": "riscv32imac-unknown-none-elf",
+        "cells": [
+          {
+            "kind": "pkg",
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "verify/e7e18e7+/host/pkg/2026-12-09T23:35:16Z",
+              "verify/75149c6/host/pkg/2026-12-09T23:41:14Z"
+            ]
+          },
+          {
+            "kind": "hw",
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "demo/383443a/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T13:54:23Z",
+              "verify/5882c18+/bare-metal/c6/2026-12-10T01:14:02Z",
+              "demo/8a21c1e/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T21:06:58Z",
+              "verify/a2f4018/bare-metal/c6/2026-12-10T00:50:51Z",
+              "verify/27e2ac3/bare-metal/c6/2026-12-10T00:13:41Z",
+              "verify/1e5d23e+/bare-metal/c6/2026-12-10T00:11:45Z",
+              "verify/307f469+/bare-metal/c6/2026-12-10T01:16:22Z",
+              "verify/2713a16/bare-metal/c6-cut/2026-12-10T00:49:02Z",
+              "verify/882b2fa/bare-metal/c6/2026-12-10T01:11:45Z",
+              "verify/6586d1d+/bare-metal/c6/2026-12-09T23:23:17Z",
+              "demo/7e6c87f/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-11T23:39:01Z",
+              "demo/0ac01a0/bare-metal/mcu-nrf52840_esp32c6-radio/2026-12-16T00:13:20Z",
+              "verify/6586d1d+/bare-metal/c6/2026-12-09T23:24:54Z",
+              "verify/b7db932/bare-metal/c6/2026-12-09T23:40:22Z"
+            ]
+          },
+          {
+            "kind": "emu",
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "demo/91aff9d/bare-metal/c-abi/2026-11-12T18:40:23Z"
+            ]
+          },
+          {
+            "kind": "rf",
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "demo/c725c11/bare-metal/mcu-nrf52840_esp32c6-radio/2026-12-14T16:42:59Z",
+              "demo/0ac01a0/bare-metal/mcu-nrf52840_esp32c6-radio/2026-12-16T00:13:20Z"
+            ]
+          },
+          {
+            "kind": "bus",
+            "state": "absent"
+          },
+          {
+            "kind": "blk",
+            "state": "impossible"
+          },
+          {
+            "kind": "nor",
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "verify/882b2fa+/bare-metal/c6-cut/2026-12-10T01:12:42Z",
+              "verify/5882c18+/bare-metal/c6-cut/2026-12-10T01:15:15Z",
+              "verify/27e2ac3/bare-metal/c6/2026-12-10T00:13:41Z",
+              "verify/307f469+/bare-metal/c6-cut/2026-12-10T01:17:17Z",
+              "verify/1e5d23e+/bare-metal/c6/2026-12-10T00:11:45Z",
+              "verify/2713a16/bare-metal/c6-cut/2026-12-10T00:49:02Z",
+              "verify/a2f4018+/bare-metal/c6-cut/2026-12-10T00:52:02Z"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nrf52840",
+        "name": "nRF52840",
+        "note": "XIAO nRF52840",
+        "class": "bare metal",
+        "target": "thumbv7em-none-eabihf",
+        "cells": [
+          {
+            "kind": "pkg",
+            "state": "established",
+            "provisional": true,
+            "records": []
+          },
+          {
+            "kind": "hw",
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "verify/0d9ae96+/bare-metal/nrf52840/2026-12-14T13:01:27Z",
+              "demo/0ac01a0/bare-metal/mcu-nrf52840_esp32c6-radio/2026-12-16T00:13:20Z"
+            ]
+          },
+          {
+            "kind": "emu",
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "demo/91aff9d/bare-metal/c-abi/2026-11-12T18:40:23Z"
+            ]
+          },
+          {
+            "kind": "rf",
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "demo/c725c11/bare-metal/mcu-nrf52840_esp32c6-radio/2026-12-14T16:42:59Z",
+              "demo/0ac01a0/bare-metal/mcu-nrf52840_esp32c6-radio/2026-12-16T00:13:20Z"
+            ]
+          },
+          {
+            "kind": "bus",
+            "state": "absent"
+          },
+          {
+            "kind": "blk",
+            "state": "impossible"
+          },
+          {
+            "kind": "nor",
+            "state": "absent"
+          }
+        ]
+      },
+      {
+        "id": "stm32f4",
+        "name": "STM32F4",
+        "note": "QEMU, the emulated part",
+        "class": "bare metal",
+        "target": "thumbv7em-none-eabihf",
+        "cells": [
+          {
+            "kind": "pkg",
+            "state": "established",
+            "provisional": true,
+            "records": []
+          },
+          {
+            "kind": "hw",
+            "state": "absent"
+          },
+          {
+            "kind": "emu",
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "demo/91aff9d/bare-metal/c-abi/2026-11-12T18:40:23Z"
+            ]
+          },
+          {
+            "kind": "rf",
+            "state": "absent"
+          },
+          {
+            "kind": "bus",
+            "state": "absent"
+          },
+          {
+            "kind": "blk",
+            "state": "absent"
+          },
+          {
+            "kind": "nor",
+            "state": "absent"
+          }
+        ]
+      },
+      {
+        "id": "stm32f7",
+        "name": "STM32F7 and H7",
+        "note": "NUCLEO-F767ZI",
+        "class": "bare metal",
+        "target": "thumbv7em-none-eabihf",
+        "cells": [
+          {
+            "kind": "pkg",
+            "state": "established",
+            "provisional": true,
+            "records": []
+          },
+          {
+            "kind": "hw",
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "demo/383443a/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T13:54:23Z",
+              "demo/8a21c1e/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T21:06:58Z",
+              "demo/7e6c87f/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-11T23:39:01Z"
+            ]
+          },
+          {
+            "kind": "emu",
+            "state": "absent"
+          },
+          {
+            "kind": "rf",
+            "state": "absent"
+          },
+          {
+            "kind": "bus",
+            "state": "absent"
+          },
+          {
+            "kind": "blk",
+            "state": "absent"
+          },
+          {
+            "kind": "nor",
+            "state": "absent"
+          }
+        ]
+      },
+      {
+        "id": "stm32h5",
+        "name": "STM32H5",
+        "note": "NUCLEO-H563ZI",
+        "class": "bare metal",
+        "target": "thumbv8m.main-none-eabihf",
+        "cells": [
+          {
+            "kind": "pkg",
+            "state": "established",
+            "provisional": true,
+            "records": []
+          },
+          {
+            "kind": "hw",
+            "state": "absent"
+          },
+          {
+            "kind": "emu",
+            "state": "absent"
+          },
+          {
+            "kind": "rf",
+            "state": "absent"
+          },
+          {
+            "kind": "bus",
+            "state": "absent"
+          },
+          {
+            "kind": "blk",
+            "state": "absent"
+          },
+          {
+            "kind": "nor",
+            "state": "absent"
+          }
+        ]
+      },
+      {
+        "id": "stm32f103",
+        "name": "STM32F103",
+        "note": "Blue Pill, the Cortex-M3 node",
+        "class": "bare metal",
+        "target": "thumbv7m-none-eabi",
+        "cells": [
+          {
+            "kind": "pkg",
+            "state": "established",
+            "provisional": true,
+            "records": []
+          },
+          {
+            "kind": "hw",
+            "state": "absent"
+          },
+          {
+            "kind": "emu",
+            "state": "absent"
+          },
+          {
+            "kind": "rf",
+            "state": "absent"
+          },
+          {
+            "kind": "bus",
+            "state": "absent"
+          },
+          {
+            "kind": "blk",
+            "state": "absent"
+          },
+          {
+            "kind": "nor",
+            "state": "absent"
+          }
+        ]
+      },
+      {
+        "id": "rp2040",
+        "name": "RP2040",
+        "note": "Pico, the Cortex-M0+ node",
+        "class": "bare metal",
+        "target": "thumbv6m-none-eabi",
+        "cells": [
+          {
+            "kind": "pkg",
+            "state": "absent"
+          },
+          {
+            "kind": "hw",
+            "state": "absent"
+          },
+          {
+            "kind": "emu",
+            "state": "absent"
+          },
+          {
+            "kind": "rf",
+            "state": "absent"
+          },
+          {
+            "kind": "bus",
+            "state": "absent"
+          },
+          {
+            "kind": "blk",
+            "state": "absent"
+          },
+          {
+            "kind": "nor",
+            "state": "absent"
+          }
+        ]
+      },
+      {
+        "id": "m23",
+        "name": "Cortex-M23",
+        "note": "the secure entry core",
+        "class": "bare metal",
+        "target": "thumbv8m.base-none-eabi",
+        "cells": [
+          {
+            "kind": "pkg",
+            "state": "absent"
+          },
+          {
+            "kind": "hw",
+            "state": "absent"
+          },
+          {
+            "kind": "emu",
+            "state": "absent"
+          },
+          {
+            "kind": "rf",
+            "state": "absent"
+          },
+          {
+            "kind": "bus",
+            "state": "absent"
+          },
+          {
+            "kind": "blk",
+            "state": "absent"
+          },
+          {
+            "kind": "nor",
+            "state": "absent"
+          }
+        ]
+      },
+      {
+        "id": "esp32-c3",
+        "name": "ESP32-C3",
+        "note": "the RV32IMC node",
+        "class": "bare metal",
+        "target": "riscv32imc-unknown-none-elf",
+        "cells": [
+          {
+            "kind": "pkg",
+            "state": "absent"
+          },
+          {
+            "kind": "hw",
+            "state": "absent"
+          },
+          {
+            "kind": "emu",
+            "state": "absent"
+          },
+          {
+            "kind": "rf",
+            "state": "absent"
+          },
+          {
+            "kind": "bus",
+            "state": "absent"
+          },
+          {
+            "kind": "blk",
+            "state": "absent"
+          },
+          {
+            "kind": "nor",
+            "state": "absent"
+          }
+        ]
+      },
+      {
+        "id": "am64x",
+        "name": "AM64x / RM57L",
+        "note": "Cortex-R5F, the safety controller",
+        "class": "bare metal",
+        "target": "armv7r-none-eabihf",
+        "cells": [
+          {
+            "kind": "pkg",
+            "state": "established",
+            "provisional": true,
+            "records": []
+          },
+          {
+            "kind": "hw",
+            "state": "absent"
+          },
+          {
+            "kind": "emu",
+            "state": "absent"
+          },
+          {
+            "kind": "rf",
+            "state": "absent"
+          },
+          {
+            "kind": "bus",
+            "state": "absent"
+          },
+          {
+            "kind": "blk",
+            "state": "absent"
+          },
+          {
+            "kind": "nor",
+            "state": "absent"
+          }
+        ]
+      },
+      {
+        "id": "cortex-a",
+        "name": "Cortex-A, bare metal",
+        "note": "the non-hosted ARM core",
+        "class": "bare metal",
+        "target": "aarch64-unknown-none",
+        "cells": [
+          {
+            "kind": "pkg",
+            "state": "established",
+            "provisional": true,
+            "records": []
+          },
+          {
+            "kind": "hw",
+            "state": "absent"
+          },
+          {
+            "kind": "emu",
+            "state": "absent"
+          },
+          {
+            "kind": "rf",
+            "state": "absent"
+          },
+          {
+            "kind": "bus",
+            "state": "absent"
+          },
+          {
+            "kind": "blk",
+            "state": "absent"
+          },
+          {
+            "kind": "nor",
+            "state": "absent"
+          }
+        ]
+      },
+      {
+        "id": "ecp5",
+        "name": "ECP5-25F",
+        "note": "iCESugar-Pro, the second reader",
+        "class": "bare metal",
+        "target": null,
+        "cells": [
+          {
+            "kind": "pkg",
+            "state": "impossible"
+          },
+          {
+            "kind": "hw",
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "demo/383443a/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T13:54:23Z",
+              "demo/d821994/fpga/fpga-icesugarpro-audit/2026-11-15T08:35:00Z",
+              "demo/8a21c1e/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T21:06:58Z",
+              "demo/7e6c87f/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-11T23:39:01Z"
+            ]
+          },
+          {
+            "kind": "emu",
+            "state": "impossible"
+          },
+          {
+            "kind": "rf",
+            "state": "impossible"
+          },
+          {
+            "kind": "bus",
+            "state": "absent"
+          },
+          {
+            "kind": "blk",
+            "state": "impossible"
+          },
+          {
+            "kind": "nor",
+            "state": "absent"
+          }
+        ]
+      },
+      {
+        "id": "x86-64",
+        "name": "x86_64 Linux",
+        "note": null,
+        "class": "hosted",
+        "target": "x86_64-unknown-linux-gnu",
+        "cells": [
+          {
+            "kind": "pkg",
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "verify/e7e18e7+/host/pkg/2026-12-09T23:35:16Z",
+              "verify/75149c6/host/pkg/2026-12-09T23:41:14Z"
+            ]
+          },
+          {
+            "kind": "hw",
+            "state": "established",
+            "provisional": true,
+            "records": []
+          },
+          {
+            "kind": "emu",
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "verify/75149c6/host/spindle/2026-12-09T23:40:55Z",
+              "verify/e0707fd+/host/spindle/2026-12-09T23:38:43Z"
+            ]
+          },
+          {
+            "kind": "rf",
+            "state": "absent"
+          },
+          {
+            "kind": "bus",
+            "state": "absent"
+          },
+          {
+            "kind": "blk",
+            "state": "absent"
+          },
+          {
+            "kind": "nor",
+            "state": "absent"
+          }
+        ]
+      },
+      {
+        "id": "aarch64",
+        "name": "aarch64 Linux",
+        "note": "Raspberry Pi 5",
+        "class": "hosted",
+        "target": "aarch64-unknown-linux-gnu",
+        "cells": [
+          {
+            "kind": "pkg",
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "verify/e7e18e7+/host/pkg/2026-12-09T23:35:16Z",
+              "verify/75149c6/host/pkg/2026-12-09T23:41:14Z"
+            ]
+          },
+          {
+            "kind": "hw",
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "verify/e0707fd+/host/spindle/2026-12-09T23:38:35Z",
+              "verify/75149c6/host/spindle/2026-12-09T23:40:50Z",
+              "demo/01f5f48/host/aarch64/2026-12-02T09:00:00Z"
+            ]
+          },
+          {
+            "kind": "emu",
+            "state": "absent"
+          },
+          {
+            "kind": "rf",
+            "state": "absent"
+          },
+          {
+            "kind": "bus",
+            "state": "absent"
+          },
+          {
+            "kind": "blk",
+            "state": "absent"
+          },
+          {
+            "kind": "nor",
+            "state": "absent"
+          }
+        ]
+      },
+      {
+        "id": "riscv64",
+        "name": "riscv64 Linux",
+        "note": "VisionFive 2 / Milk-V Mars",
+        "class": "hosted",
+        "target": "riscv64gc-unknown-linux-gnu",
+        "cells": [
+          {
+            "kind": "pkg",
+            "state": "established",
+            "provisional": true,
+            "records": []
+          },
+          {
+            "kind": "hw",
+            "state": "absent"
+          },
+          {
+            "kind": "emu",
+            "state": "absent"
+          },
+          {
+            "kind": "rf",
+            "state": "absent"
+          },
+          {
+            "kind": "bus",
+            "state": "absent"
+          },
+          {
+            "kind": "blk",
+            "state": "absent"
+          },
+          {
+            "kind": "nor",
+            "state": "absent"
+          }
+        ]
+      },
+      {
+        "id": "armv7",
+        "name": "armv7 Linux",
+        "note": null,
+        "class": "hosted",
+        "target": "armv7-unknown-linux-gnueabihf",
+        "cells": [
+          {
+            "kind": "pkg",
+            "state": "established",
+            "provisional": true,
+            "records": []
+          },
+          {
+            "kind": "hw",
+            "state": "absent"
+          },
+          {
+            "kind": "emu",
+            "state": "absent"
+          },
+          {
+            "kind": "rf",
+            "state": "absent"
+          },
+          {
+            "kind": "bus",
+            "state": "absent"
+          },
+          {
+            "kind": "blk",
+            "state": "absent"
+          },
+          {
+            "kind": "nor",
+            "state": "absent"
+          }
+        ]
+      },
+      {
+        "id": "jetson",
+        "name": "Jetson Orin / RK3588",
+        "note": "the GPU/NPU edge node",
+        "class": "hosted",
+        "target": "aarch64-unknown-linux-gnu",
+        "cells": [
+          {
+            "kind": "pkg",
+            "state": "established",
+            "provisional": true,
+            "records": []
+          },
+          {
+            "kind": "hw",
+            "state": "absent"
+          },
+          {
+            "kind": "emu",
+            "state": "absent"
+          },
+          {
+            "kind": "rf",
+            "state": "absent"
+          },
+          {
+            "kind": "bus",
+            "state": "absent"
+          },
+          {
+            "kind": "blk",
+            "state": "absent"
+          },
+          {
+            "kind": "nor",
+            "state": "absent"
+          }
+        ]
+      }
+    ]
+  }
+}

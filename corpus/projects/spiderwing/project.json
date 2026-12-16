@@ -1,0 +1,456 @@
+{
+  "id": "spiderwing",
+  "resources": [
+    {
+      "kind": "abilities",
+      "at": [
+        "console"
+      ]
+    },
+    {
+      "kind": "channel",
+      "at": "sim"
+    },
+    {
+      "kind": "kinds",
+      "at": {
+        "spider": [
+          "reads",
+          "writes",
+          "emits",
+          "holds",
+          "shows"
+        ],
+        "drone": [
+          "reads",
+          "writes",
+          "emits",
+          "shows"
+        ],
+        "console": [
+          "reads",
+          "writes"
+        ]
+      }
+    },
+    {
+      "kind": "sims",
+      "at": {
+        "spider": {
+          "parts": [
+            "legs",
+            "sonar"
+          ],
+          "commands": [
+            {
+              "tool": "walk-to-gate",
+              "label": "walk the gate line",
+              "words": [
+                "walk",
+                "array",
+                "gate",
+                "move",
+                "go"
+              ],
+              "part": "legs",
+              "moves": [
+                100,
+                -20
+              ]
+            },
+            {
+              "tool": "report",
+              "label": "report the gate",
+              "words": [
+                "report",
+                "read",
+                "distance",
+                "check"
+              ],
+              "part": "sonar"
+            }
+          ]
+        },
+        "drone": {
+          "parts": [
+            "rotor"
+          ],
+          "commands": [
+            {
+              "tool": "map",
+              "label": "map the gate from above",
+              "words": [
+                "map",
+                "survey",
+                "scan"
+              ],
+              "part": "rotor",
+              "moves": [
+                -200,
+                -40
+              ]
+            },
+            {
+              "tool": "return-home",
+              "label": "return to the pad",
+              "words": [
+                "return",
+                "home",
+                "back"
+              ],
+              "part": "rotor",
+              "moves": [
+                200,
+                40
+              ]
+            }
+          ]
+        },
+        "console": {
+          "parts": [
+            "note"
+          ],
+          "commands": [
+            {
+              "tool": "declare",
+              "label": "declare the work",
+              "words": [
+                "declare",
+                "ask",
+                "send"
+              ],
+              "part": "note"
+            },
+            {
+              "tool": "record",
+              "label": "record the report",
+              "words": [
+                "record",
+                "write",
+                "say"
+              ],
+              "part": "note"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "policy",
+      "at": {
+        "spider": {
+          "maxStep": 120
+        },
+        "drone": {
+          "maxStep": 220,
+          "bounds": [
+            40,
+            20,
+            500,
+            170
+          ]
+        },
+        "console": {
+          "maxStep": 0
+        }
+      }
+    },
+    {
+      "kind": "record",
+      "at": "projects/spiderwing/spiderwing.txt"
+    },
+    {
+      "kind": "campaigns",
+      "at": [
+        {
+          "id": "night-patrol",
+          "title": "Night patrol",
+          "record": "projects/spiderwing/spiderwing-patrol.txt",
+          "start": {
+            "fact": "shift-open"
+          },
+          "end": {
+            "fact": "patrol-closed"
+          },
+          "objectives": [
+            {
+              "id": "gate-checked",
+              "title": "the gate is checked",
+              "when": {
+                "fact": "gate-check"
+              }
+            },
+            {
+              "id": "thermal-scanned",
+              "title": "the thermal pass runs",
+              "when": {
+                "fact": "thermal-anomaly"
+              }
+            },
+            {
+              "id": "closed",
+              "title": "the patrol closes",
+              "when": {
+                "fact": "patrol-closed"
+              }
+            }
+          ]
+        },
+        {
+          "id": "forty-seven-seconds",
+          "title": "47 seconds",
+          "start": {
+            "fact": "thermal-anomaly"
+          },
+          "end": {
+            "fact": "incident-closed"
+          },
+          "objectives": [
+            {
+              "id": "risk-flagged",
+              "title": "the risk is flagged",
+              "when": {
+                "hint": "fire-risk-zone"
+              }
+            },
+            {
+              "id": "return-declared",
+              "title": "the drone turns back",
+              "when": {
+                "intent": "return-to-base"
+              }
+            },
+            {
+              "id": "path-crossed",
+              "title": "the spider crosses",
+              "when": {
+                "fact": "path-crossed"
+              }
+            },
+            {
+              "id": "evaded",
+              "title": "the collision is avoided",
+              "when": {
+                "fact": "emergency-evasion"
+              },
+              "within": 20
+            },
+            {
+              "id": "breach-identified",
+              "title": "the gate was breached",
+              "when": {
+                "hint": "unauthorized-vehicle"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "clock",
+      "at": {
+        "record": "03:47:01, the replay opens",
+        "notice": "the thermal reading",
+        "declare": "the drone turns back",
+        "act": "the forklift comes through",
+        "resume": "the 47th second"
+      }
+    },
+    {
+      "kind": "status",
+      "at": "running"
+    },
+    {
+      "kind": "place",
+      "at": {
+        "view": [
+          0,
+          0,
+          520,
+          176
+        ],
+        "geo": {
+          "bounds": [
+            7.0674,
+            43.615,
+            7.070155,
+            43.615706
+          ]
+        },
+        "sector": [
+          90,
+          0
+        ],
+        "store": {
+          "label": "Blackboard"
+        },
+        "areas": [
+          {
+            "x": 18,
+            "y": 14,
+            "w": 484,
+            "h": 92,
+            "label": "the yard"
+          },
+          {
+            "x": 18,
+            "y": 116,
+            "w": 220,
+            "h": 52,
+            "label": "the south gate"
+          },
+          {
+            "x": 320,
+            "y": 116,
+            "w": 182,
+            "h": 52,
+            "label": "the pad"
+          }
+        ],
+        "units": {
+          "spiderpi": {
+            "icon": "spider",
+            "model": "hexapod",
+            "attributes": {
+              "battery": 87
+            },
+            "abilities": [
+              "report",
+              "walk-to-gate"
+            ],
+            "at": {
+              "record": [
+                100,
+                130
+              ],
+              "notice": [
+                100,
+                130
+              ],
+              "declare": [
+                100,
+                130
+              ],
+              "act": [
+                170,
+                118
+              ],
+              "resume": [
+                200,
+                110
+              ]
+            }
+          },
+          "litewing": {
+            "icon": "drone",
+            "model": "drone",
+            "abilities": [
+              "map",
+              "return-home"
+            ],
+            "at": {
+              "record": [
+                420,
+                140
+              ],
+              "notice": [
+                420,
+                140
+              ],
+              "declare": [
+                420,
+                140
+              ],
+              "act": [
+                220,
+                100
+              ],
+              "resume": [
+                420,
+                140
+              ]
+            }
+          },
+          "kletos": {
+            "icon": "console",
+            "abilities": [
+              "declare",
+              "record"
+            ],
+            "at": {
+              "record": [
+                260,
+                88
+              ],
+              "notice": [
+                260,
+                88
+              ],
+              "declare": [
+                260,
+                88
+              ],
+              "act": [
+                260,
+                88
+              ],
+              "resume": [
+                260,
+                88
+              ]
+            }
+          },
+          "forklift-1": {
+            "icon": "machine",
+            "at": {
+              "record": [
+                470,
+                140
+              ]
+            }
+          },
+          "operator-1": {
+            "icon": "person",
+            "role": "admin",
+            "abilities": [
+              "approve",
+              "assign"
+            ],
+            "at": {
+              "record": [
+                260,
+                150
+              ]
+            }
+          },
+          "operator-2": {
+            "icon": "person",
+            "role": "member",
+            "abilities": [
+              "acknowledge"
+            ],
+            "at": {
+              "record": [
+                300,
+                150
+              ]
+            }
+          },
+          "operator-3": {
+            "icon": "person",
+            "role": "member",
+            "abilities": [
+              "acknowledge"
+            ],
+            "at": {
+              "record": [
+                340,
+                150
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

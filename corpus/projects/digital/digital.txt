@@ -1,0 +1,33 @@
+# Kletos Workspace
+#
+# The work that happens in a folder: a repository is read, a file is written, a command is run, and what is
+# left afterwards is the record of it. Nothing here is a machine and nothing is a sensor, and the space draws
+# it the same way because a folder is an entity too: what it holds is its payload, and where it stands is what
+# the place declares.
+#
+# This is the one project that does not speak the sim. Its channel is the stack itself, declared by the
+# project rather than chosen by the console, so the room in the console is a real actus and the threads in it
+# are the ones zedhl ran. Until that stack is up the room says so, which is a reading of the run and not a
+# broken frame.
+#
+#   ktema-sim apps/delta/scenario/digital.txt /tmp/digital-volume --reset
+
+seed 1
+
+tick 0
+
+write 5 32 delta-cockpit/read 1
+count 5
+
+write 3 24 kletos-client/read 1
+count 8
+
+write 3 24 actus/read 1
+count 11
+
+fact review 48 ktema/read
+count 12
+
+flush
+
+query 0 12 * 12
