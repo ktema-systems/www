@@ -17,19 +17,18 @@ on:
   workflow_dispatch:
     inputs:
       corpus_url:
-        description: The published export, as a directory URL
+        description: The published export, as a directory URL; empty resolves corpus-board main at its commit
         required: false
-        default: https://raw.githubusercontent.com/ktema-systems/corpus-board/main/export
+        default: ""
 
 permissions:
   contents: read
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  CORPUS_URL: ${{ github.event.client_payload.corpus_url || github.event.inputs.corpus_url || 'https://raw.githubusercontent.com/ktema-systems/corpus-board/main/export' }}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
   cancel-in-progress: false
 
 jobs:
@@ -55,6 +54,21 @@ jobs:
 
       - name: Test the shared packages
         run: npm run test:packages
+
+      # A dispatch carries the corpus-board commit the producer recorded. A push resolves the
+      # current corpus-board commit here, so a branch URL cannot serve a cached older export.
+      - name: Resolve the corpus export
+        env:
+          NAMED_CORPUS_URL: ${{ github.event.client_payload.corpus_url || github.event.inputs.corpus_url }}
+        run: |
+          url="$NAMED_CORPUS_URL"
+          if [ -z "$url" ]; then
+            sha=$(git ls-remote https://github.com/ktema-systems/corpus-board.git refs/heads/main | cut -f1)
+            [ -n "$sha" ] || { echo "corpus-board main did not resolve" >&2; exit 1; }
+            url="https://raw.githubusercontent.com/ktema-systems/corpus-board/${sha}/export"
+          fi
+          echo "CORPUS_URL=${url}" >> "$GITHUB_ENV"
+          echo "the corpus export is ${url}"
 
       - name: Take the corpus
         run: npm run corpus:take
