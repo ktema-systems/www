@@ -9,10 +9,11 @@ corpus), and `blog/` is the writing. Static output.
 ```
 npm install
 (cd corpus && npm install)
-npm run dev          # home
+npm run dev:home     # home
 npm run dev:demo     # corpus hub
 npm run dev:blog     # blog
-npm run build        # home into dist/
+npm run build:home   # home into dist/
+npm run check:home   # type-check the home
 npm run build:demo   # corpus hub into demo-dist/
 npm run build:blog   # blog into blog-dist/
 npm run check:blog   # type-check and build the blog
@@ -22,8 +23,9 @@ npm run viewer:test
 ```
 
 `./run.sh` verifies the committed corpus snapshot and serves the homepage, corpus hub, Corpus
-Space, and blog. `./run.sh --home` and `./run.sh --blog` serve one surface each. `./run.sh --deploy`
-runs the same checks and publishes all four surfaces from the committed snapshot.
+Space, and blog. `./run.sh --home` and `./run.sh --blog` serve one surface each. `./run.sh --verify`
+runs the full verification and builds all four surfaces; `./run.sh --deploy` runs that same gate and
+publishes all four surfaces from the committed snapshot.
 
 ## Corpus snapshot
 
@@ -63,11 +65,12 @@ publish pipeline from a local checkout.
 
 | path | what |
 |---|---|
-| `home/` | the company site: pages, one component per section, `config.ts` |
+| `home/` | the company site: `src/pages`, `src/components`, `src/config.ts`, `astro.config.ts`, `public/` |
 | `demo/` | the demonstration center: pages, `kinds/`, `posts/`, `data/` |
 | `corpus/` | Corpus Space: the read-only viewer (Delta's demo entry over the corpus board) |
 | `blog/` | the blog: Markdown posts under `src/posts/`, one list and one page |
 | `lib/` | the palette, the type stacks, and the bar and reader the hub and the blog share |
+| `tsconfig.base.json` | the shared strict TypeScript base each surface extends |
 | `packages/astro-llms/` | the text of every page, at `/llms.txt` and `<path>/index.md` |
 | `tools/demo.mjs` | sync, check, build, and publish commands for the snapshot, hub, and viewer |
 | `.github/workflows/ci.yml` | the verification and publish pipeline for the four surfaces |

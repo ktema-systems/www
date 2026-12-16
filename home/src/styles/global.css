@@ -1,5 +1,5 @@
-@import "../../lib/styles/fonts.css";
-@import "../../lib/styles/tokens.css";
+@import "../../../lib/styles/fonts.css";
+@import "../../../lib/styles/tokens.css";
 
 /* The cuts beyond the shared six: the latin-ext of each family, and two faces only the pitch pages use. A browser
    fetches one only when a glyph in its range is drawn. */

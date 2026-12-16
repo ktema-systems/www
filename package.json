@@ -7,9 +7,10 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
+    "dev:home": "astro dev --root home",
+    "check:home": "astro check --root home",
+    "build:home": "astro build --root home",
+    "preview:home": "astro preview --root home",
     "dev:demo": "astro dev --root demo",
     "prebuild:demo": "node tools/demo.mjs check",
     "build:demo": "astro build --root demo",
@@ -27,7 +28,6 @@
     "corpus:show": "node tools/demo.mjs show",
     "viewer:build": "node tools/demo.mjs viewer-build",
     "viewer:test": "npm --prefix corpus test",
-    "astro": "astro",
     "test:packages": "node --test packages/*/index.test.mjs",
     "test:demo": "node --test demo/test/*.test.mjs"
   },

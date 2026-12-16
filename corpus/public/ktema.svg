@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Ktema">
   <!-- The mark of the Ktema storage: the hexagon, the diamond inside it, and the six spokes that join
-       them. The same drawing as ktema_www/public/favicon.svg, copied here so the dashboard's own tab
+       them. The same drawing as ktema_www/home/public/favicon.svg, copied here so the dashboard's own tab
        shows the storage rather than a blank page. An SVG loaded as a favicon cannot read a CSS
        variable, so the stroke is the accent token's value written out: oklch(0.65 0.095 255). -->
   <g fill="none" stroke="#6792c8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">

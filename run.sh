@@ -41,22 +41,25 @@ run.sh: serve the sites locally, sync the corpus snapshot, or publish from this 
 
   ./run.sh                 verify the snapshot and serve the sites
   ./run.sh --sync          run the ktema export into the committed snapshot and regenerate the viewer
+  ./run.sh --verify        verify and build all four surfaces, and publish nothing
   ./run.sh --deploy        verify, build, and publish all four surfaces
   ./run.sh --home / --blog serve one surface only
   ./run.sh --help          this text
 
-Publishing is `.github/workflows/ci.yml`, which runs the same checks and publishes from the same
+Publishing is `.github/workflows/ci.yml`, which runs `./run.sh --verify` and publishes from the same
 committed snapshot. `--deploy` runs that pipeline from this checkout.
 USAGE
 }
 
 deploy=0
+verify=0
 sync=0
 home_only=0
 blog_only=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --deploy) deploy=1 ;;
+    --verify) verify=1 ;;
     --sync) sync=1 ;;
     --home) home_only=1 ;;
     --blog) blog_only=1 ;;
@@ -71,6 +74,11 @@ if [ "$home_only" -eq 1 ] && [ "$blog_only" -eq 1 ]; then
 fi
 if [ "$home_only" -eq 1 ] || [ "$blog_only" -eq 1 ]; then
   [ "$deploy" -eq 0 ] || die '--deploy publishes every surface'
+  [ "$verify" -eq 0 ] || die '--verify checks every surface'
+  [ "$sync" -eq 0 ] || die '--sync is its own run'
+fi
+if [ "$verify" -eq 1 ]; then
+  [ "$deploy" -eq 0 ] || die '--deploy runs --verify before publishing'
   [ "$sync" -eq 0 ] || die '--sync is its own run'
 fi
 
@@ -119,7 +127,7 @@ if [ "$sync" -eq 1 ]; then
   exit 0
 fi
 
-deploy_all() {
+verify_all() {
   rm -rf dist blog-dist demo-dist corpus/dist-demo
 
   say 'testing the shared packages'
@@ -129,8 +137,8 @@ deploy_all() {
   npm run corpus:check || die 'the snapshot or the viewer is not consistent'
 
   say 'checking and building the homepage'
-  "$astro" check || die 'the homepage check failed'
-  npm run build || die 'the homepage did not build'
+  "$astro" check --root home || die 'the homepage check failed'
+  npm run build:home || die 'the homepage did not build'
   for file in dist/index.html dist/llms.txt dist/index.md; do
     [ -s "$file" ] || die "the homepage build has no $file"
   done
@@ -161,9 +169,13 @@ deploy_all() {
 
   say 'building the viewer'
   npm run viewer:build || die 'the viewer did not build'
-  for file in corpus/dist-demo/index.html corpus/dist-demo/_redirects; do
+  for file in corpus/dist-demo/index.html corpus/dist-demo/_redirects corpus/dist-demo/projects/corpus.json; do
     [ -s "$file" ] || die "the viewer build has no $file"
   done
+}
+
+deploy_all() {
+  verify_all
 
   npx --yes wrangler@4 whoami >/dev/null 2>&1 ||
     die 'Wrangler is not logged in: run `npx wrangler@4 login`, or set CLOUDFLARE_API_TOKEN'
@@ -188,6 +200,11 @@ deploy_all() {
 
   say 'published the homepage, blog, corpus hub, and Corpus Space'
 }
+
+if [ "$verify" -eq 1 ]; then
+  verify_all
+  exit 0
+fi
 
 if [ "$deploy" -eq 1 ]; then
   deploy_all
@@ -230,7 +247,8 @@ take_port() {
 }
 
 astro_lock() {
-  lock=$ROOT/.astro/dev.json
+  dir=$1
+  lock=$dir/.astro/dev.json
   [ -f "$lock" ] || return 0
   pid=$(sed -n 's/.*"pid": *\([0-9][0-9]*\).*/\1/p' "$lock" | head -1)
   [ -n "$pid" ] || return 0
@@ -248,8 +266,8 @@ clear_state() {
               "$VIEW_PORT:VIEW_PORT" "$BLOG_PORT:BLOG_PORT"; do
     take_port "${spec%%:*}" "${spec#*:}"
   done
-  astro_lock
-  for dir in "$ROOT" "$ROOT/demo" "$ROOT/blog"; do
+  for dir in "$ROOT/home" "$ROOT/demo" "$ROOT/blog"; do
+    astro_lock "$dir"
     rm -rf "$dir/.astro"
   done
 }
@@ -267,9 +285,9 @@ wait_for() {
 
 if [ "$home_only" -eq 1 ]; then
   take_port "$HOME_PORT" HOME_PORT
-  astro_lock
+  astro_lock "$ROOT/home"
   say "the homepage is on http://localhost:$HOME_PORT"
-  "$astro" dev --port "$HOME_PORT" &
+  "$astro" dev --root home --port "$HOME_PORT" &
   pids="$pids $!"
   wait_for "http://localhost:$HOME_PORT/"
   cat <<SUMMARY
@@ -285,7 +303,7 @@ fi
 
 if [ "$blog_only" -eq 1 ]; then
   take_port "$BLOG_PORT" BLOG_PORT
-  astro_lock
+  astro_lock "$ROOT/blog"
   say "the blog is on http://localhost:$BLOG_PORT"
   "$astro" dev --root blog --port "$BLOG_PORT" &
   pids="$pids $!"
@@ -317,18 +335,20 @@ pids="$pids $!"
 wait_for "http://localhost:$VIEW_PORT/"
 
 take_port "$HOME_PORT" HOME_PORT
-astro_lock
-"$astro" dev --port "$HOME_PORT" &
+astro_lock "$ROOT/home"
+"$astro" dev --root home --port "$HOME_PORT" &
 pids="$pids $!"
 wait_for "http://localhost:$HOME_PORT/"
 
 take_port "$CENTER_PORT" CENTER_PORT
+astro_lock "$ROOT/demo"
 PUBLIC_DELTA_URL="http://localhost:$VIEW_PORT/" PUBLIC_CENTER_URL="http://localhost:$VIEW_PORT/" CORPUS_SYNCED=1 \
   "$astro" dev --root demo --port "$CENTER_PORT" &
 pids="$pids $!"
 wait_for "http://localhost:$CENTER_PORT/"
 
 take_port "$BLOG_PORT" BLOG_PORT
+astro_lock "$ROOT/blog"
 "$astro" dev --root blog --port "$BLOG_PORT" &
 pids="$pids $!"
 wait_for "http://localhost:$BLOG_PORT/"
