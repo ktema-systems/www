@@ -7,24 +7,24 @@
     <style>
       .pair__photo {
         position: absolute;
-        top: 206px;
-        width: 548px;
-        height: 308px;
+        top: 0;
+        width: 640px;
+        height: 720px;
         background-repeat: no-repeat;
         background-size: cover;
         background-position: center;
       }
       .pair__photo--sender {
-        left: 24px;
+        left: 0;
         background-image: url('src/radio-xiao.jpg');
       }
       .pair__photo--receiver {
-        left: 708px;
+        left: 640px;
         background-image: url('src/radio-c6.jpg');
       }
       .pair__label {
         position: absolute;
-        top: 218px;
+        top: 24px;
         font-family: "IBM Plex Mono", ui-monospace, monospace;
         font-size: 18px;
         letter-spacing: 1px;
@@ -33,17 +33,17 @@
         padding: 6px 10px;
       }
       .pair__label--sender {
-        left: 36px;
+        left: 24px;
       }
       .pair__label--receiver {
-        left: 720px;
+        left: 664px;
       }
       .pair__arrow {
         position: absolute;
-        left: 592px;
-        top: 324px;
-        width: 96px;
-        height: 72px;
+        left: 588px;
+        top: 308px;
+        width: 104px;
+        height: 104px;
       }
     </style>
   </head>
@@ -53,10 +53,11 @@
       <div class="pair__label pair__label--sender">SENDER: XIAO nRF52840</div>
       <div class="pair__photo pair__photo--receiver"></div>
       <div class="pair__label pair__label--receiver">RECEIVER: ESP32-C6</div>
-      <svg class="pair__arrow" viewBox="0 0 96 72" aria-hidden="true">
-        <path d="M28 8 L4 36 L28 64 Z" fill="#8aa0cf" />
-        <rect x="26" y="32" width="44" height="8" fill="#8aa0cf" />
-        <path d="M68 8 L92 36 L68 64 Z" fill="#8aa0cf" />
+      <svg class="pair__arrow" viewBox="0 0 104 104" aria-hidden="true">
+        <circle cx="52" cy="52" r="44" fill="#000" opacity="0.72" />
+        <path d="M36 28 L16 52 L36 76 Z" fill="#8aa0cf" />
+        <rect x="34" y="48" width="36" height="8" fill="#8aa0cf" />
+        <path d="M68 28 L88 52 L68 76 Z" fill="#8aa0cf" />
       </svg>
     </div>
   </body>

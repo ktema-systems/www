@@ -88,21 +88,12 @@ const anchorOf = (key: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')}`;
 
-// A part observed more than once cites the same cell from every observation. The newest observation is
-// the one a cell names and the one the list draws, so a subject stands once and the older keys stay in
-// the corpus rather than in the page.
-const newestPerSubject = (keys: string[]) => {
-  const best = new Map<string, CorpusRecord>();
-  for (const key of keys) {
-    const record = records.get(key);
-    if (!record) continue;
-    const held = best.get(record.subject);
-    if (!held || record.created > held.created) best.set(record.subject, record);
-  }
-  return [...best.values()];
-};
+// Every record the volume cites is a case: a cell counts all of them and the list draws every one,
+// including an older run of a subject that a newer run replaced.
+const recordsOf = (keys: string[]) =>
+  keys.map((key) => records.get(key)).filter((record): record is CorpusRecord => record !== undefined);
 
-/** The cases that state one cell, one per subject and the newest run of each. */
+/** The cases that state one cell, every citing record. */
 const sphereData = {
   kinds: kinds.map((kind) => ({ label: kind.label, name: kind.name })),
   rays: ordered.map((part) => ({
@@ -110,25 +101,25 @@ const sphereData = {
     target: part.target ?? 'synthesized',
     note: part.note,
     states: cellsOf(part).map((cell) => cell.state),
-    counts: cellsOf(part).map((cell) => newestPerSubject(cell.records ?? []).length),
+    counts: cellsOf(part).map((cell) => recordsOf(cell.records ?? []).length),
   })),
 };
 
 const casesOf = (part: Part, kindKey: string) => {
   const cell = part.cells.find((entry) => entry.kind === kindKey);
-  return newestPerSubject(cell?.records ?? []);
+  return recordsOf(cell?.records ?? []);
 };
 
 const cited = parts.flatMap((part) =>
   part.cells.flatMap((cell) =>
-    newestPerSubject(cell.records ?? []).map((record) => ({ part, cell, record })),
+    recordsOf(cell.records ?? []).map((record) => ({ part, cell, record })),
   ),
 );
 
 const citedRecords = [...new Map(cited.map((entry) => [entry.record.key, entry.record])).values()];
 
-// The cells a record is cited for, which is narrower than the cells it declares: a cell names the
-// newest run of a subject, so an older run of the same subject is cited by another cell only.
+// The cells a record is cited for, which is narrower than the cells it declares: only the pairs the
+// coverage export states as established.
 const citedCells = new Map<string, string[]>();
 for (const entry of cited) {
   const pair = `${entry.part.id}:${entry.cell.kind}`;
@@ -267,7 +258,7 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
                   const cell =
                     part.cells.find((entry) => entry.kind === kind.key) ??
                     ({ kind: kind.key, state: 'absent' } as Cell);
-                  const key = newestPerSubject(cell.records ?? [])[0]?.key;
+                  const key = recordsOf(cell.records ?? [])[0]?.key;
                   const declared = declarations.get(`${part.id}:${kind.key}`);
                   const count = casesOf(part, kind.key).length;
                   // A single case opens its page. More than one filters the case list to this cell's
