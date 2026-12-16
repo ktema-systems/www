@@ -120,7 +120,7 @@ demo/tools/record/record.sh --upload device
 ```
 
 This records, writes the still and the cast, puts the video in the bucket, uploads the cast, and
-prints both addresses. Replace that proof's `video` and `href` in `corpus/docs/runs/<name>.md`
+prints both addresses. Replace that proof's `video` and `href` in `demo/src/posts/runs/<name>.md`
 with them, then commit the still, the cast, and the document together.
 
 The engine checkout is `../ktema` by default. `KTEMA_DIR` points at another one. `ffmpeg` renders
@@ -140,7 +140,7 @@ a new script.
 
 | What | Where it is stated |
 |---|---|
-| the command a reader repeats | `command` in `corpus/docs/runs/<name>.md` |
+| the command a reader repeats | `command` in `demo/src/posts/runs/<name>.md` |
 | the cast | `href` there, the `asciinema.org` address `record.sh --upload` prints |
 | the video | `video` there, the bucket address `record.sh --upload` prints |
 | the still | `poster` and `posterAlt` there, the file this script writes |

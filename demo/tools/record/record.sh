@@ -6,7 +6,7 @@
 # Usage: demo/tools/record/record.sh [--upload] [name ...]
 #
 # With no names every proof is recorded. --upload (or UPLOAD=1) puts each video in the R2
-# bucket and prints the URL that replaces the proof's `video` in corpus/docs/runs/<name>.md.
+# bucket and prints the URL that replaces the proof's `video` in demo/src/posts/runs/<name>.md.
 # KTEMA_DIR points at the engine checkout; the default is the sibling ../ktema of this
 # repository.
 set -euo pipefail

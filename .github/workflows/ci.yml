@@ -1,12 +1,12 @@
 name: CI
 
-# One pipeline for the sites this repository publishes. The verify job vacuums the corpus
-# sources, records the export in corpus-board, runs the package and demo tests, checks and
-# builds the homepage, the blog and the corpus hub, and keeps the built trees as an artifact.
-# The publish jobs upload those exact artifacts to their Cloudflare Pages projects, so what
-# passed verification is what ships. Pull requests verify the last published corpus export;
-# a push to main, a manual dispatch, and a corpus dispatch vacuum and record the source commit
-# and publish all three projects.
+# One pipeline for the sites this repository publishes. The verify job takes the public corpus
+# export, runs the package and demo tests, checks and builds the homepage, the blog and the
+# corpus hub, and keeps the built trees as an artifact. The publish jobs upload those exact
+# artifacts to their Cloudflare Pages projects, so what passed verification is what ships.
+# This repository is a view: it checks out no product, runs no daemon, and records no corpus.
+# A push to main or a pull request takes the published export; the central corpus dispatches
+# this workflow with the export URL after it publishes a new projection.
 
 on:
   push:
@@ -17,12 +17,8 @@ on:
     types: [corpus]
   workflow_dispatch:
     inputs:
-      ktema_sha:
-        description: The ktema commit to vacuum; empty uses main
-        required: false
-        default: ""
       corpus_url:
-        description: A published export to take instead of vacuuming; empty vacuums the sources
+        description: A published export to take; empty uses the default public export
         required: false
         default: ""
 
@@ -60,76 +56,18 @@ jobs:
       - name: Test the shared packages
         run: npm run test:packages
 
-      # Pull requests and a named published export do not touch the private sources. Every other
-      # run vacuums the ktema checkout and records the export before building.
-      - name: Decide where the corpus comes from
-        id: corpus
-        env:
-          EVENT: ${{ github.event_name }}
-          NAMED_URL: ${{ github.event.client_payload.corpus_url || github.event.inputs.corpus_url }}
-          KTEMA_SHA: ${{ github.event.client_payload.ktema_sha || github.event.inputs.ktema_sha }}
-        run: |
-          vacuum=0
-          if [ "$EVENT" != "pull_request" ] && [ -z "$NAMED_URL" ]; then
-            vacuum=1
-          fi
-          echo "vacuum=${vacuum}" >> "$GITHUB_OUTPUT"
-          echo "ktema_sha=${KTEMA_SHA:-main}" >> "$GITHUB_OUTPUT"
-          echo "named_url=${NAMED_URL}" >> "$GITHUB_OUTPUT"
-
-      - name: Check the corpus read token
-        if: steps.corpus.outputs.vacuum == '1'
-        env:
-          TOKEN: ${{ secrets.CORPUS_READ_TOKEN || secrets.CORPUS_HUB_TOKEN || secrets.CORPUS_TOKEN }}
-        run: |
-          [ -n "$TOKEN" ] || {
-            echo "::error::set CORPUS_READ_TOKEN (read ktema and its releases) and CORPUS_HUB_TOKEN (write corpus-board)"
-            exit 1
-          }
-
-      - name: Check out the ktema source
-        if: steps.corpus.outputs.vacuum == '1'
-        uses: actions/checkout@v6
-        with:
-          repository: ktema-systems/ktema
-          ref: ${{ steps.corpus.outputs.ktema_sha }}
-          token: ${{ secrets.CORPUS_READ_TOKEN || secrets.CORPUS_HUB_TOKEN || secrets.CORPUS_TOKEN }}
-          path: sources/ktema
-          persist-credentials: false
-
-      - name: Install the corpus assembly tools
-        if: steps.corpus.outputs.vacuum == '1'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends jq xxd netcat-openbsd
-
-      - name: Vacuum the corpus and record it
-        if: steps.corpus.outputs.vacuum == '1'
-        env:
-          KTEMA_DIR: sources/ktema
-          CORPUS_READ_TOKEN: ${{ secrets.CORPUS_READ_TOKEN || secrets.CORPUS_HUB_TOKEN || secrets.CORPUS_TOKEN }}
-          CORPUS_HUB_TOKEN: ${{ secrets.CORPUS_HUB_TOKEN || secrets.CORPUS_READ_TOKEN || secrets.CORPUS_TOKEN }}
-          CORPUS_HUB: ktema-systems/corpus-board
-        run: node tools/corpus/vacuum.mjs --record
-
-      # A pull request or a named URL takes the published export. The branch is resolved to its
-      # commit so a branch URL cannot serve a cached older export.
       - name: Resolve the corpus export
-        if: steps.corpus.outputs.vacuum != '1'
         env:
-          NAMED_CORPUS_URL: ${{ steps.corpus.outputs.named_url }}
+          NAMED_URL: ${{ github.event.client_payload.corpus_url || inputs.corpus_url }}
         run: |
-          url="$NAMED_CORPUS_URL"
+          url="$NAMED_URL"
           if [ -z "$url" ]; then
-            sha=$(git ls-remote https://github.com/ktema-systems/corpus-board.git refs/heads/main | cut -f1)
-            [ -n "$sha" ] || { echo "corpus-board main did not resolve" >&2; exit 1; }
-            url="https://raw.githubusercontent.com/ktema-systems/corpus-board/${sha}/export"
+            url="https://raw.githubusercontent.com/ktema-systems/corpus/main/export"
           fi
           echo "CORPUS_URL=${url}" >> "$GITHUB_ENV"
           echo "the corpus export is ${url}"
 
       - name: Take the corpus
-        if: steps.corpus.outputs.vacuum != '1'
         run: npm run corpus:take
 
       - name: Check and build the homepage

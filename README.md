@@ -17,40 +17,35 @@ npm run check:blog   # type-check and build the blog
 npm run test:packages
 ```
 
-`./run.sh` vacuums the corpus locally from a sibling `ktema` checkout, serves all three
-sites, with the cockpit from a sibling `kletos` checkout. `./run.sh --sync` stops after
-the local vacuum and hub build. `./run.sh --home` and `./run.sh --blog` serve one surface
-each, with no cockpit and no corpus take. `npm run demo` starts the center beside a local
-cockpit and stops the preview with it. `DELTA_URL` points the center at a cockpit this
-host does not serve.
+`./run.sh` takes the public corpus export, serves all three sites, and runs the cockpit
+from a sibling `kletos` checkout when one is present. `./run.sh --sync` takes the export
+and builds the hub, without starting servers. `./run.sh --home` and `./run.sh --blog`
+serve one surface each, with no cockpit and no corpus take. `npm run demo` starts the
+center beside a local cockpit and stops the preview with it. `DELTA_URL` points the
+center at a cockpit this host does not serve.
 
-While the hub dev server runs, `demo/corpus-watch.mjs` watches the corpus sources in
-`KTEMA_DIR` and re-runs `tools/corpus/vacuum.mjs` on a change, then refreshes the content
-layer and reloads the page. Edits under `ktema/corpus/docs` therefore appear in the local
-hub without rerunning `run.sh`.
+The corpus export is read from `CORPUS_SOURCE` (a directory beside this checkout),
+`CORPUS_URL`, or the published export under `ktema-systems/corpus`. A sibling
+`../corpus/export` is used when it exists and neither variable is set. The export is one
+document (`corpus.json`) plus the hub's artifact index (`index.json`); its digest is
+checked before anything is written. Documents and plans are this repository's own
+content under `demo/src`, so editing a page never runs a collection.
 
-`tools/corpus/vacuum.mjs` is the single corpus vacuum. It resolves the volume daemon from a
-local build in the ktema checkout or from the `daemon` release asset in
-`ktema-systems/ktema` (verifying its digest), runs ktema's export, assembles the hub index,
-and records the export and index to `ktema-systems/corpus-board`. Without `--record` it
-takes the export locally; with `--record` it takes the export pinned to the commit it
-recorded.
+This repository is a view. It owns its content, blog, and page templates; it does not
+check out a product repository, run a daemon, or record evidence. The central corpus
+repository owns collection and publishes the export.
 
-Publishing runs in `.github/workflows/ci.yml`. A pull request verifies the site against the
-last published corpus-board export. A push to main, a manual dispatch, or a
-`repository_dispatch` of type `corpus` checks out the ktema source, vacuums and records it,
-builds the homepage, blog, and corpus hub, and publishes the verified build trees to the
-`ktema-www`, `ktema-blog`, and `ktema-corpus-hub` Cloudflare Pages projects.
+Publishing runs in `.github/workflows/ci.yml`. A pull request verifies the site against
+the public corpus export. A push to main, a manual dispatch, or a `repository_dispatch`
+of type `corpus` (which carries the export URL the central corpus just published) takes
+that export, builds the homepage, blog, and corpus hub, and publishes the verified build
+trees to the `ktema-www`, `ktema-blog`, and `ktema-corpus-hub` Cloudflare Pages projects.
 
-The publish path needs two repository secrets on this repository: `CORPUS_READ_TOKEN`
-(read `ktema-systems/ktema` and its release assets) and `CORPUS_HUB_TOKEN` (write
-`ktema-systems/corpus-board`). One token with both permissions may be used for either.
-
-The ktema workflow dispatches this one with the ktema commit after a corpus push or a daemon
-release. `./run.sh --deploy` runs the same vacuum, record, verification, and publish steps
-from a local checkout: with a ktema checkout it vacuums and records; without one it takes
-the published export (resolving corpus-board main at its commit unless `CORPUS_URL` names
-one), then uploads the same three build trees to the same Cloudflare Pages projects.
+The publish path needs the Cloudflare Pages credentials on this repository
+(`CF_PAGES_DEPLOY` and `CF_ACCOUNT_ID`); no product or corpus write token is held here.
+`./run.sh --deploy` runs the same verification and publish pipeline from a local
+checkout: it takes the export from `CORPUS_SOURCE`, `CORPUS_URL`, or the published
+address, then uploads the same three build trees to the same Cloudflare Pages projects.
 
 ## Layout
 
@@ -61,8 +56,7 @@ one), then uploads the same three build trees to the same Cloudflare Pages proje
 | `blog/` | the blog: Markdown posts under `src/posts/`, one list and one page |
 | `lib/` | the palette, the type stacks, and the bar and reader the hub and the blog share |
 | `packages/astro-llms/` | the text of every page, at `/llms.txt` and `<path>/index.md` |
-| `tools/demo.mjs` | the command that runs the center beside a cockpit |
-| `tools/corpus/vacuum.mjs` | the single corpus vacuum: daemon, export, hub record, and take |
+| `tools/demo.mjs` | the command that takes the export and runs the center beside a cockpit |
 | `.github/workflows/ci.yml` | the verification and publish pipeline for the homepage, blog, and corpus hub |
 
 Each site has its own `astro.config` and `public/`. Styles the sites share live in

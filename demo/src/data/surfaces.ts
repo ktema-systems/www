@@ -50,9 +50,8 @@ function surfaceOf(document: Document, order: number): Surface {
 /**
  * The planned surfaces, in the order the grid draws them.
  *
- * A plan is a page the center does not carry: it states no `kind`, which is how the corpus marks work that has no
- * record yet, and `migrate-plans.sh` writes a plan fact for every one of them. A page that states a kind is drawn by
- * that kind, so it is a delivery rather than a plan.
+ * A plan is a page the center does not carry: it states no `kind`, which is how the site marks work that has no
+ * record yet. A page that states a kind is drawn by that kind, so it is a delivery rather than a plan.
  */
 export function buildSurfaces(documents: Document[]): Surface[] {
   return pageDocuments(documents)

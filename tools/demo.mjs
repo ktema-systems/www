@@ -1,22 +1,19 @@
 // The corpus hub's commands.
 //
-//   npm run corpus:source  take the export a producer published, and check it against its digest
+//   npm run corpus:source  fetch the published export and check it against its digest
 //   npm run corpus:take    take it into this site and the board, and check both
 //   npm run corpus:build   build the site and the board from what was taken
-//   npm run corpus:flow    take and check, from what a producer published
+//   npm run corpus:flow    take and check, from what the corpus publishes
 //   npm run corpus:publish build and publish both to their Pages projects
 //   npm run demo           the site beside a cockpit, both started and stopped together
 //
-// Two pipelines share this file. One runs in a checkout with the producers beside it (a person's machine, where
-// KTEMA_DIR and DELTA_DIR name them): it exports the volume and builds everything from the sources. The other runs
-// where the producers are not (CI, where their repositories are private): it fetches the export they published, refuses
-// one that does not match its digest, and builds the site from it. `corpus:source`, `corpus:take` and `corpus:publish`
-// are the second; `corpus:flow` asks for an export and then builds it, which is the whole of the second.
+// This repository renders. It never runs a daemon, checks out a product, or collects evidence: the public export is the
+// one input and it arrives whole, with its digest checked before anything is written. The documents and plans are this
+// repository's own content under demo/src; the export carries the records, measurements, values, and coverage.
 //
 // Environment, all optional:
 //   CORPUS_SOURCE   an export beside this checkout, which is copied rather than fetched
 //   CORPUS_URL      the published export as a URL, which is what CI uses
-//   KTEMA_DIR       a ktema checkout, so a local run can take the export it builds here
 //   DELTA_DIR       a cockpit checkout, relative to this repository (../kletos/apps/delta)
 //   CENTER_PORT     the site's port on this host (4321)
 //   DELTA_PORT      the cockpit's port on this host (5276)
@@ -25,7 +22,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -156,69 +153,41 @@ async function run() {
  * `CORPUS_URL` or `CORPUS_SOURCE` says so rather than assembling from a directory that happens to exist.
  */
 function sourceOf() {
-  // An export fetched once is where this run reads it: `take` asks twice, for the site and for the board, and fetching
-  // the same twenty files twice is time spent on the network for an answer already in hand.
   if (fetched) return fetched;
   const named = process.env.CORPUS_SOURCE ?? process.env.CORPUS_URL;
   if (!named) {
     fail('no corpus: set CORPUS_URL to the published export, or CORPUS_SOURCE to one beside this checkout');
   }
-  // A path is a directory that is already there; anything else is an address to fetch from. `run.sh` passes a sibling
-  // checkout's build directory through the same variable, so the two are one answer to "where is the export".
-  // A local export is copied into the same place a fetched one is, so the board's check reads one directory whichever
-  // way this run got its corpus; a run that skipped the copy left `.corpus` a corpus behind and failed its own check.
+  const into = join(ROOT, '.corpus');
   if (existsSync(named)) {
     const local = resolve(ROOT, named);
-    const into = join(ROOT, '.corpus');
     if (local !== into) {
       rmSync(into, { recursive: true, force: true });
       cpSync(local, into, { recursive: true });
       say(`corpus: ${local} -> .corpus`);
-    }
-    // The hub's index sits beside the export rather than inside it, so a copy of the
-    // export alone would leave the artifacts page with nothing to read. A producer's
-    // run writes it one directory up; a fetched one arrives already placed.
-    const beside = join(local, '..', 'index.json');
-    if (existsSync(beside) && !existsSync(join(into, 'index.json'))) {
-      copyFileSync(beside, join(into, 'index.json'));
-      say('corpus: index.json -> .corpus/index.json');
     }
     return (fetched = into);
   }
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(named)) {
     fail(`${named} is not there: set CORPUS_URL to the published export, or CORPUS_SOURCE to a directory`);
   }
-  const url = named;
-  const into = join(ROOT, '.corpus');
+  const url = named.replace(/\/$/, '');
   rmSync(into, { recursive: true, force: true });
   mkdirSync(into, { recursive: true });
   say(`corpus: fetching ${url}`);
-  for (const name of ['corpus.json']) {
-    if (!fetchFile(`${url}/${name}`, join(into, name))) fail(`${url}/${name} did not answer`);
-  }
-  // The index sits at the repository root rather than under export/, and it is
-  // optional: a hub recorded before version 0.3 states no artifacts, and a build
-  // that insisted on one would refuse the corpus it already carries.
-  if (!fetchFile(`${url}/../index.json`, join(into, 'index.json'))) {
+  if (!fetchFile(`${url}/corpus.json`, join(into, 'corpus.json'))) fail(`${url}/corpus.json did not answer`);
+  if (!fetchFile(`${url}/index.json`, join(into, 'index.json'))) {
     say('corpus: no hub index beside the export, so no artifacts are listed');
-    writeFileSync(join(into, 'index.json'), JSON.stringify({ format: 'corpus-hub/0.2', artifacts: [] }));
-  }
-  say('corpus: fetching the documents');
-  for (const file of indexOf(url)) {
-    const target = join(into, 'docs', file);
-    mkdirSync(join(target, '..'), { recursive: true });
-    if (!fetchFile(`${url}/docs/${file}`, target)) fail(`${url}/docs/${file} did not answer`);
+    writeFileSync(join(into, 'index.json'), JSON.stringify({ format: 'corpus-hub/0.3', artifacts: [] }));
   }
   return (fetched = into);
 }
 
-/** One file, fetched into place, as whether it arrived. */
 /**
  * One file, fetched into place, as whether it arrived.
  *
- * A raw host answers a burst of documents unevenly: the export is some twenty files asked for one after another, and a
- * request the host declined in the middle of that burst is the host asking to be waited for rather than a file the
- * export does not carry. So a failed take is tried again, with a pause that grows, and only then reported.
+ * A raw host can decline a request while it is busy: a refusal is tried again with a pause that grows before it is
+ * reported as a file the export does not carry.
  */
 function fetchFile(url, into, tries = 4) {
   for (let attempt = 0; attempt < tries; attempt += 1) {
@@ -227,23 +196,6 @@ function fetchFile(url, into, tries = 4) {
     if (attempt + 1 < tries) spawnSync('sleep', [String(attempt + 1)], { stdio: 'ignore' });
   }
   return false;
-}
-
-/**
- * The documents an export publishes, read from the export itself.
- *
- * `documents.txt` states the names, including the ones under a directory, so a raw host answers it directly and no
- * listing call is made. A hub that holds the export as a git tree is read the same way a local checkout is.
- */
-function indexOf(url) {
-  const listing = join(ROOT, '.corpus', 'documents.txt');
-  if (!fetchFile(`${url}/documents.txt`, listing)) {
-    fail(`${url}/documents.txt did not answer: an export states the documents it carries`);
-  }
-  return readFileSync(listing, 'utf8')
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
 }
 
 /** The digest the document states, and the one its bytes give with that field blank. */
@@ -284,10 +236,8 @@ function source() {
 /**
  * The records this site draws, taken from the export.
  *
- * The site holds no measurement of its own: `bench.json` is the rows a page draws, `corpus.json` is every record with the
- * claim each one rests on, `values.json` is the strings a document's placeholders ask for, and `coverage.json` is the
- * lattice a build page reads. All of them are written by the producer's assembly, so publishing reads them rather than
- * restating them.
+ * The site holds no measurement of its own: the export is the records, measurements, values, and coverage, and the
+ * documents are this repository's own content under demo/src. Publishing reads the export rather than restating it.
  */
 function corpus() {
   source();
@@ -295,30 +245,18 @@ function corpus() {
   for (const [from, to] of pairs()) {
     const source = join(exported, from);
     if (!existsSync(source)) {
-      fail(`${source} is not there: run corpus/assembly/export.sh in the ktema checkout`);
+      fail(`${source} is not there: the public corpus export must carry corpus.json and index.json`);
     }
     copyFileSync(source, join(ROOT, to));
     say(`corpus: ${from} -> ${to}`);
   }
-
-  // The documents are the fact in the form a person reads, and they travel inside the document. The directory is
-  // replaced whole, so a document the corpus dropped stops being a page.
-  const document = JSON.parse(readFileSync(join(exported, 'corpus.json'), 'utf8'));
-  const posts = join(ROOT, 'demo/src/posts');
-  rmSync(posts, { recursive: true, force: true });
-  for (const entry of document.documents ?? []) {
-    const to = join(posts, entry.path);
-    mkdirSync(dirname(to), { recursive: true });
-    writeFileSync(to, entry.text);
-  }
-  say(`corpus: corpus.json -> demo/src/posts (${document.documents?.length ?? 0} document(s))`);
 }
 
 /**
  * The whole pipeline, from the volume to both consumers.
  *
- * The corpus is measured by its producers, exported once, and taken into the site and the board. Each consumer's own
- * check runs here, so a copy that is not the export stops the flow rather than being served.
+ * The public export is taken into the site and the board. Each consumer's own check runs here, so a copy that is
+ * not the export stops the flow rather than being served.
  */
 function take() {
   const exported = sourceOf();
@@ -359,10 +297,10 @@ function take() {
 }
 
 /**
- * The whole flow here: take what the producer published, build, and check.
+ * The whole flow here: take what the corpus published, build, and check.
  *
- * The export is the producer's. This command reads it, refuses it when it does not match its digest, and builds both
- * renderings from it, so the pipeline a CI job runs is the one a person runs.
+ * This command reads the export, refuses it when it does not match its digest, and builds both renderings from it, so
+ * the pipeline a CI job runs is the one a person runs.
  */
 function flow() {
   take();
@@ -378,9 +316,8 @@ function flow() {
 /**
  * The whole pipeline, from the volume to a served page.
  *
- * The corpus is taken first, which means running ktema's export against the volume already there and then copying what
- * it wrote. Nothing is measured: a preview reads what earlier runs left, which is the property the corpus exists to
- * give. The hub is built and served, and Control-C stops it.
+ * The corpus is taken first, from the export the corpus published. Nothing is measured: a preview reads what earlier
+ * runs left, which is the property the corpus exists to give. The hub is built and served, and Control-C stops it.
  */
 function show() {
   flow();
@@ -404,21 +341,13 @@ function show() {
  */
 function pairs() {
   return [
-    // The corpus is one document: the records, the measurements, the values a document asks for, the coverage
-    // lattice and the documents themselves. A renderer that reads it reads the same rows another renderer does.
+    // The corpus is one document: the records, the measurements, the values a document asks for, and the coverage
+    // lattice. A renderer that reads it reads the same rows another renderer does.
     ['corpus.json', 'demo/src/data/corpus.json'],
     // The hub's own index, which is where the artifacts it states by reference are
     // named. A page that lists them reads this rather than walking the repository.
     ['index.json', 'demo/src/data/hub-index.json'],
   ];
-}
-
-/** Every file under a directory, as relative paths, so two trees are compared whole. */
-function treeOf(directory) {
-  return readdirSync(directory, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => relative(directory, join(entry.parentPath ?? entry.path, entry.name)))
-    .sort();
 }
 
 /**
@@ -441,19 +370,6 @@ function check() {
   for (const [from, to] of wanted) {
     if (!existsSync(join(ROOT, to))) drift.push(`${to} is missing`);
     else if (!readFileSync(join(exported, from)).equals(readFileSync(join(ROOT, to)))) drift.push(`${to} is not ${from}`);
-  }
-  const document = JSON.parse(readFileSync(join(exported, 'corpus.json'), 'utf8'));
-  const posts = join(ROOT, 'demo/src/posts');
-  const expected = new Map((document.documents ?? []).map((entry) => [entry.path, entry.text]));
-  const right = existsSync(posts) ? treeOf(posts) : [];
-  for (const [file, text] of expected) {
-    if (!existsSync(join(posts, file))) drift.push(`demo/src/posts/${file} is missing`);
-    else if (readFileSync(join(posts, file), 'utf8') !== text) {
-      drift.push(`demo/src/posts/${file} is not the corpus document`);
-    }
-  }
-  for (const file of right) {
-    if (!expected.has(file)) drift.push(`demo/src/posts/${file} is not in the corpus`);
   }
   if (drift.length) {
     for (const line of drift) process.stderr.write(`demo: ${line}\n`);
