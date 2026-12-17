@@ -2,9 +2,9 @@
 title: "End-to-end proof survives the air link"
 description: >-
   A split-screen recording with a console on the left and two camera views stacked on the right,
-  one above the other: a drone on its own battery answers from its own flash over a radio link, a
-  second part carries the frames without reading the record, and the host verifies the same bytes
-  by coordinate.
+  one above the other: a field device with no connection to a host answers from its own flash over
+  its own radio link, a second part carries the frames without reading the record, and the host
+  verifies the same bytes by coordinate.
 ktma:
   id: "mcu-litewing_esp32c6-radio"
   line: "record-crosses-the-link"
