@@ -1,9 +1,9 @@
 ---
 title: "The record leaves the drone over the air"
 description: >-
-  A split-screen recording with a console on the left and two cameras on the right: a drone on its
-  own battery answers over a radio link bridged by a second part, and the host verifies the
-  returned bytes.
+  A split-screen recording with a console on the left and two camera views stacked on the right,
+  one above the other: a drone on its own battery answers over a radio link bridged by a second
+  part, and the host verifies the returned bytes.
 ktma:
   id: "mcu-litewing_esp32c6-radio"
   line: "record-crosses-the-link"
@@ -53,8 +53,8 @@ One take on a drone, a bridge, and a host, with a radio link in place of the wir
 4. **The host asks and checks.** The host asks for the identifiers, folds them to a digest, fetches
    the records by coordinate, compares the digest with the writer's report, and audits the same
    bytes with no board in the path.
-5. **The film shows both ends.** The console is on the left and the two camera views on the right,
-   with the drone above the bridge and an arrow drawn while an exchange is on the air.
+5. **The film shows both ends.** The console is on the left and the two camera views are stacked on
+   the right, with the drone above the bridge and an arrow drawn while an exchange is on the air.
 
 ## The two sides share almost nothing
 
