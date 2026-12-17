@@ -93,11 +93,10 @@ const recordsOf = (keys: string[]) =>
 
 // A record's page is the page that carries that record, not the page a cell now opens: a cell opens
 // the newest case that states it, and an older case still has its own page.
-const pageByRecord = new Map<string, string>();
-for (const item of items) {
-  if (item.record) pageByRecord.set(item.record.key, item.page);
-}
-const pageOf = (record: CorpusRecord) => pageByRecord.get(record.key) ?? null;
+const pageOf = (record: CorpusRecord) => {
+  const item = items.find((entry) => entry.record?.key === record.key);
+  return item?.page ?? null;
+};
 
 const allCited = parts.flatMap((part) =>
   part.cells.flatMap((cell) =>
@@ -109,14 +108,34 @@ const allCitedRecords = [
   ...new Map(allCited.map((entry) => [entry.record.key, entry.record])).values(),
 ];
 
-// A case is the record a run page carries. Older records of the same subject remain in the corpus
-// volume as history, and a record with no page is not a case in this list.
-const cited = allCited.filter((entry) => pageOf(entry.record) !== null);
-const citedRecords = allCitedRecords.filter((record) => pageOf(record) !== null);
+// One case per subject: the record its run page carries, otherwise the newest record. Older records
+// of the same subject remain in the corpus volume as history and are not drawn as separate cases.
+const keptBySubject = new Map<string, CorpusRecord>();
+for (const record of allCitedRecords) {
+  const current = keptBySubject.get(record.subject);
+  if (!current) {
+    keptBySubject.set(record.subject, record);
+    continue;
+  }
+  const page = pageOf(record);
+  const currentPage = pageOf(current);
+  if (page && !currentPage) keptBySubject.set(record.subject, record);
+  else if (!page && currentPage) continue;
+  else if (record.created > current.created) keptBySubject.set(record.subject, record);
+}
+
+const cited = allCited.filter(
+  (entry) => keptBySubject.get(entry.record.subject)?.key === entry.record.key,
+);
+const citedRecords = allCitedRecords.filter(
+  (record) => keptBySubject.get(record.subject)?.key === record.key,
+);
 
 const casesOf = (part: Part, kindKey: string) => {
   const cell = part.cells.find((entry) => entry.kind === kindKey);
-  return recordsOf(cell?.records ?? []).filter((record) => pageOf(record) !== null);
+  return recordsOf(cell?.records ?? []).filter(
+    (record) => keptBySubject.get(record.subject)?.key === record.key,
+  );
 };
 
 /** The cases that state one cell, one record per subject. */
