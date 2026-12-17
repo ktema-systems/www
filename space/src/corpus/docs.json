@@ -69,7 +69,7 @@
     },
     {
       "id": "record-over-radio",
-      "title": "The record leaves the drone over the air",
+      "title": "The record crosses the link over the air",
       "category": "demonstration"
     },
     {
@@ -109,7 +109,7 @@
     },
     {
       "id": "runs/nrf52840-radio",
-      "title": "The record answers over the XIAO radio",
+      "title": "The record answers over the radio",
       "category": "demonstration"
     },
     {

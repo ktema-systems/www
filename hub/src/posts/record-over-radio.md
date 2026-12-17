@@ -1,5 +1,5 @@
 ---
-title: "The record leaves the drone over the air"
+title: "The record crosses the link over the air"
 description: >-
   A split-screen recording with a console on the left and two camera views stacked on the right,
   one above the other: a drone on its own battery answers over a radio link bridged by a second
