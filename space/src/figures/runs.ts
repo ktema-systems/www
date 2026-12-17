@@ -22,6 +22,11 @@ export interface Run {
 /** `subject/store/platform@YYMMDDTHHMMSS@revision`, which is what the board files a run's numbers under. */
 const ORIGIN = /^([^/]+)\/([^/]+)\/([^@]+)@([^@]+)@(.+)$/;
 
+/** What a run's revision reads as: a tree with unstaged changes is labelled `dev`. */
+export function revisionLabel(revision: string): string {
+  return revision.replace(/(?:\+|[-.]dirty)$/i, '-dev');
+}
+
 /** Every run the room holds, newest first. */
 export function runsOf(entries: Measurement[]): Run[] {
   const runs = new Map<string, Run>();
@@ -39,7 +44,7 @@ export function runsOf(entries: Measurement[]): Run[] {
         platform,
         at,
         revision,
-        label: `${platform} ${at.slice(2, 8)}:${revision}`,
+        label: `${platform} ${at.slice(2, 8)}:${revisionLabel(revision)}`,
         measurements: [],
       } satisfies Run);
     runs.set(token, run);

@@ -47,10 +47,15 @@ function unitOf(field) {
  * is the form a reader scans: the day first, because that is how runs are found, and the revision after it, because that
  * is what a result is comparable across.
  */
+/** What a revision reads as in a label: a tree with unstaged changes is shown as `dev`. */
+function revisionLabel(revision) {
+  return revision.replace(/(?:\+|[-.]dirty)$/i, '-dev');
+}
+
 function leafOf(key) {
   const [, revision, platform, , created] = key.split('/');
   const day = (created ?? '').slice(2, 10).replace(/-/g, '');
-  return `${platform} ${day}:${revision}`;
+  return `${platform} ${day}:${revisionLabel(revision)}`;
 }
 
 /**

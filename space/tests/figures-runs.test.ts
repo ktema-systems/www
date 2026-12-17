@@ -32,6 +32,13 @@ test('a run is the platform, the day and the revision its origin names', () => {
   expect(runs[0].measurements.map((entry) => entry.origin)).toEqual(['volumes', 'volumes']);
 });
 
+test('a dirty revision is labelled dev while the token keeps the revision it addresses', () => {
+  const runs = runsOf([measure('volume-sweep/volumes/host@20261121T105353@8b5e3a3+', 'open_us@1000', 0.25)]);
+
+  expect(runs[0].label).toBe('host 261121:8b5e3a3-dev');
+  expect(runs[0].token).toBe('host@20261121T105353@8b5e3a3+');
+});
+
 test('the newest run of each subject is the one the reading draws', () => {
   const entries = [
     measure('volume-sweep/volumes/host@20261022T182403@9630d41', 'open_us@1000', 0.4),

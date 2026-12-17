@@ -15,7 +15,7 @@ import { cn } from '@ssccsorg/skene-ui';
 import { registerRecordPanel, type RecordPanelProps } from '@ssccsorg/skene-frame/lib/record-panels';
 import { useVolume } from '@ssccsorg/skene-frame/hooks/useVolume';
 import { FiguresPanel } from '../figures/panel';
-import { runsIn } from '../figures/runs';
+import { revisionLabel, runsIn } from '../figures/runs';
 
 /** The site that states a subject's page, which is where a record leads. */
 const SITE = 'https://hub.ktema.systems';
@@ -38,7 +38,7 @@ function runOf(token: string): string {
   const [platform = '', at = '', revision = ''] = token.split('@');
   if (!at) return token;
   // The day is what a reader scans first and the revision is what a result is compared across: `host 261022:9630d41`.
-  return `${platform} ${at.slice(2, 8)}:${revision}`;
+  return `${platform} ${at.slice(2, 8)}:${revisionLabel(revision)}`;
 }
 
 function Line({ name, children }: { name: string; children: ReactNode }) {

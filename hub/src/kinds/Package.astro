@@ -10,6 +10,7 @@
 // downloading 4.9 MB.
 import Markdown from '../components/Markdown.astro';
 import bundle from '../data/package-bundle.json';
+import { revisionLabel } from '../data/revision';
 
 const megabytes = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 const host = bundle.host ?? bundle.built[bundle.built.length - 1];
@@ -27,7 +28,7 @@ const values: Record<string, string> = {
   abi: bundle.abi,
   format: bundle.format,
   entry_points: bundle.entryPoints,
-  revision: bundle.revision.replace(/\+$/, ' and a working tree'),
+  revision: revisionLabel(bundle.revision),
   assembled: bundle.assembled,
   host_target: host ?? 'none',
   target_count: String(bundle.built.length),
