@@ -50,6 +50,9 @@ const sheetItems = items.filter((item) => !item.items);
   class:list={['masthead', openProducts && 'is-open']}
   data-open-products={openProducts ? 'true' : undefined}
 >
+  <span class="header-glass" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </span>
   <div class="wrap masthead__inner">
     <a class="brand" href="/">
       <span class="brand__mark" aria-hidden="true"></span>

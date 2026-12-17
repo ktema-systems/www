@@ -54,15 +54,15 @@ record crosses between them with no format translation.
 
 ## What your system gets
 
-- An operator reads the machine where it stands: the record answers from the device that wrote it,
-  with no enclosure to open and no service port to add.
-- The radio carries frames while the history stays on the machine: the bridge moves them without
-  interpreting the record, so another part can sit between the device and the operator without
-  becoming the place the record is defined.
-- The host verifies what it received: it reads the same records by coordinate, folds the same
+- **An operator reads the machine where it stands:** the record answers from the device that wrote
+  it, with no enclosure to open and no service port to add.
+- **The radio carries frames while the history stays on the machine:** the bridge moves them
+  without interpreting the record, so another part can sit between the device and the operator
+  without becoming the place the record is defined.
+- **The host verifies what it received:** it reads the same records by coordinate, folds the same
   digest as the writer, and audits the same bytes with no board in the path.
-- The path adds no filesystem, index, database, or server: there is nothing to mount, repair, or
-  restart between the incident and the answer.
+- **The path adds no filesystem, index, database, or server:** there is nothing to mount, repair,
+  or restart between the incident and the answer.
 
 ## What happens in the demo
 

@@ -1,6 +1,12 @@
 /* The two shapes a page of writing takes: the list a reader scans, and the column a reader reads. A note on the
    corpus hub and a post on the blog are drawn from these rules, so the two read as one publication. */
 
+/* A list lead or a question is stated at full ink; the body around it keeps the muted body ink. */
+strong {
+  font-weight: 600;
+  color: var(--fg);
+}
+
 .page__head {
   display: grid;
   justify-items: start;

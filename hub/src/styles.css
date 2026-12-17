@@ -6,12 +6,6 @@
 @import "../../lib/styles/reading.css";
 @import "../../lib/styles/board.css";
 
-/* A bold lead states the question or the step; the paragraph around it stays at the muted body ink. */
-strong {
-  font-weight: 600;
-  color: var(--fg);
-}
-
 /* The two axes a page states, in one row under its tags. */
 .relations {
   display: flex;
@@ -152,6 +146,14 @@ strong {
   color: var(--fg-2);
   font-size: 16px;
   line-height: 1.7;
+}
+
+/* A list body sits at the muted ink; a bold lead inside it is raised back to the page's full ink. */
+.run__body ol,
+.run__body ul,
+.bench__fit ol,
+.bench__fit ul {
+  color: var(--fg-2);
 }
 
 /* A transcript is one block on the page's raised surface, and it scrolls rather than widening the

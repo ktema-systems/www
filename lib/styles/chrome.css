@@ -4,6 +4,7 @@
 
 @import "./fonts.css";
 @import "./tokens.css";
+@import "./header.css";
 
 :root {
   --bar: 60px;
@@ -61,26 +62,18 @@ h2 {
 /* ── the bar ──────────────────────────────────────────────────────────── */
 
 .bar {
+  --header-blur: 11.5px;
+  --header-saturate: 120%;
   position: sticky;
   top: 0;
   z-index: 10;
   height: var(--bar);
-  border-bottom: 1px solid transparent;
-  background: transparent;
-  /* A row of labels that does not fit is clipped here rather than widening the page. The bar is the one element whose
-     contents change width while a reader watches, and a page that grows for a frame and shrinks back is a scrollbar
-     that appears and leaves. */
-  overflow: hidden;
-  backdrop-filter: blur(14px) saturate(120%);
-  transition:
-    background 260ms var(--ease),
-    border-color 260ms var(--ease);
 }
 
 /* A page whose scripts never run, and a browser without a scroll timeline, is drawn with the bar already settled: the
    glass is the resting state and the top of the page is the exception. */
 @supports (animation-timeline: scroll()) {
-  .bar {
+  .bar .header-glass > span:nth-child(3) {
     animation: bar-settle linear both;
     animation-timeline: scroll(root block);
     animation-range: 0 96px;
@@ -90,11 +83,9 @@ h2 {
 @keyframes bar-settle {
   from {
     background: transparent;
-    border-bottom-color: transparent;
   }
   to {
     background: color-mix(in srgb, var(--bg-2) 65%, transparent);
-    border-bottom-color: var(--line);
   }
 }
 
@@ -106,6 +97,10 @@ h2 {
   width: 100%;
   max-width: var(--page);
   height: 100%;
+  /* A row of labels that does not fit is clipped here rather than widening the page. The bar is the one element
+     whose contents change width while a reader watches, and a page that grows for a frame and shrinks back is a
+     scrollbar that appears and leaves. */
+  overflow: hidden;
   margin-inline: auto;
   padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px));
   /* The bar is the company's masthead, so it is set in the same face and the same case as the one it belongs to. The

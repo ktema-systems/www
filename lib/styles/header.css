@@ -1,0 +1,55 @@
+/* The header glass every site shares: three stacked blur layers share the same mask so the blur
+   radius tapers down instead of ending at a line, the tint rides the lightest layer, and the
+   header carries no bottom rule. The mask is anchored to the header's own height so a taller
+   mobile bar keeps the same fade below it. A site sets --header-blur, --header-saturate, and
+   --header-bg on its header. */
+.header-glass {
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--header-extra, 42px));
+  z-index: -1;
+  pointer-events: none;
+}
+
+.header-glass > span {
+  --layer-scale: 1;
+  --header-height: calc(100% - var(--header-extra, 42px));
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(calc(var(--header-blur, 11.5px) * var(--layer-scale)));
+  backdrop-filter: blur(calc(var(--header-blur, 11.5px) * var(--layer-scale)));
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 calc(var(--header-height) - var(--mask-lead)),
+    transparent calc(var(--header-height) + var(--mask-tail))
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 calc(var(--header-height) - var(--mask-lead)),
+    transparent calc(var(--header-height) + var(--mask-tail))
+  );
+}
+
+.header-glass > span:nth-child(1) {
+  --layer-scale: 0.85;
+  --mask-lead: 19px;
+  --mask-tail: 21px;
+  -webkit-backdrop-filter: saturate(var(--header-saturate, 120%))
+    blur(calc(var(--header-blur, 11.5px) * var(--layer-scale)));
+  backdrop-filter: saturate(var(--header-saturate, 120%))
+    blur(calc(var(--header-blur, 11.5px) * var(--layer-scale)));
+}
+
+.header-glass > span:nth-child(2) {
+  --layer-scale: 0.5;
+  --mask-lead: 15px;
+  --mask-tail: 34px;
+}
+
+.header-glass > span:nth-child(3) {
+  --layer-scale: 0.22;
+  --mask-lead: 11px;
+  --mask-tail: var(--header-extra, 42px);
+  background: var(--header-bg, transparent);
+}

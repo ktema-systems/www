@@ -30,6 +30,9 @@ const rest = actions.filter((action) => (action.tone ?? 'plain') !== 'main');
 ---
 
 <header class="bar">
+  <span class="header-glass" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </span>
   <div class="bar__inner">
     <a class="bar__brand" href={home}>
       <span class="bar__mark" aria-hidden="true"></span>

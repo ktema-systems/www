@@ -1,5 +1,6 @@
 @import "../../../lib/styles/fonts.css";
 @import "../../../lib/styles/tokens.css";
+@import "../../../lib/styles/header.css";
 
 /* The cuts beyond the shared six: the latin-ext of each family, and two faces only the pitch pages use. A browser
    fetches one only when a glyph in its range is drawn. */
@@ -380,11 +381,14 @@ svg {
      off the copy below for longer. The safe-area band is part of the box, so the
      surface reaches over the notch, while the negative margin hands back only the
      drawn bar and leaves the page below that band. */
+  --header-blur: calc(var(--masthead-progress) * 11.5px);
+  --header-saturate: calc(100% + var(--masthead-progress) * 80%);
+  --header-bg: color-mix(in srgb, var(--bg-2) calc(var(--masthead-progress) * 65%), transparent);
   padding-top: calc(var(--brand-lift) + var(--masthead-pad) + var(--safe-top));
   position: sticky;
   top: 0;
   z-index: 10;
-  margin-bottom: calc(-1 * (var(--masthead-h) + 1px + var(--brand-lift) + var(--masthead-pad)));
+  margin-bottom: calc(-1 * (var(--masthead-h) + var(--brand-lift) + var(--masthead-pad)));
   /* At the top of the page the bar is part of the page: it has no surface and no
      rule, and the saturation is scaled with the ramp rather than left at its full
      value, which would tint the page under a bar that is meant to be invisible.
@@ -393,11 +397,6 @@ svg {
      reads as a slab laid over the page instead of a pane the page moves behind.
      The value is set by what the links need over the brightest thing that can pass
      under them, which is white text: they keep roughly 5:1 in that case. */
-  background: color-mix(in srgb, var(--bg-2) calc(var(--masthead-progress) * 65%), transparent);
-  backdrop-filter: saturate(calc(100% + var(--masthead-progress) * 80%))
-    blur(calc(var(--masthead-progress) * 14px));
-  border-bottom: 1px solid
-    color-mix(in srgb, var(--line) calc(var(--masthead-progress) * 100%), transparent);
 }
 
 /* The top band carries a soft lift in the page colour, so the lockup and the menu read
@@ -440,10 +439,8 @@ svg {
    one is still composited against a backdrop, and the hero's field is directly
    behind it. An open panel is the exception, because it is a sheet that the bar
    has to meet. */
-:root.is-at-top .masthead:not(.is-open):not(.is-menu) {
-  background: none;
-  backdrop-filter: none;
-  border-bottom-color: transparent;
+:root.is-at-top .masthead:not(.is-open):not(.is-menu) .header-glass {
+  display: none;
 }
 
 /* On the company page the first figure owns the scroll. The lockup stays open and the
@@ -451,10 +448,15 @@ svg {
 :root[data-has-reach] .masthead:not(.is-settling) {
   transition:
     padding-top 700ms var(--ease),
-    margin-bottom 700ms var(--ease),
-    background-color 700ms var(--ease),
-    border-bottom-color 700ms var(--ease),
-    backdrop-filter 700ms var(--ease);
+    margin-bottom 700ms var(--ease);
+}
+
+:root[data-has-reach] .masthead .header-glass > span {
+  transition: backdrop-filter 700ms var(--ease);
+}
+
+:root[data-has-reach] .masthead .header-glass > span:nth-child(3) {
+  transition: background-color 700ms var(--ease);
 }
 
 :root[data-has-reach] .brand {
@@ -505,10 +507,8 @@ svg {
     --brand-top: clamp(18px, 3.6vw, 26px);
   }
 
-  :root.is-at-top .masthead.is-open:not(.is-menu) {
-    background: none;
-    backdrop-filter: none;
-    border-bottom-color: transparent;
+  :root.is-at-top .masthead.is-open:not(.is-menu) .header-glass {
+    display: none;
   }
 }
 

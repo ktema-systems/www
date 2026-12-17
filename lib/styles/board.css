@@ -79,15 +79,27 @@
   color: var(--fg);
 }
 
-/* The grid sizes itself from the container, so a catalogue grows by adding items rather than by editing columns. An
-   item that carries a thumbnail takes a wider bay, which is the emphasis the cockpit had when the grid was fixed. */
+/* The board is three tiles across at the page's measure for every site that draws it, stepping down on narrower
+   pages. */
 .bento {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin: clamp(44px, 6vw, 72px) 0 0;
   padding: 0;
   list-style: none;
+}
+
+@media (max-width: 900px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* The call closes the hero, so the grid that follows it starts closer than one that follows a
@@ -215,7 +227,7 @@
   font-family: var(--text);
   font-stretch: 115%;
   font-weight: 600;
-  font-size: clamp(1.35rem, 1.05rem + 1vw, 1.8rem);
+  font-size: clamp(1.2rem, 0.95rem + 0.9vw, 1.55rem);
   line-height: 1.12;
   letter-spacing: -0.02em;
 }
