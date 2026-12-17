@@ -14,7 +14,6 @@
 // ends at a million and the ceiling is stated rather than drawn.
 
 import corpus from './corpus.json';
-import { revisionLabel } from './revision';
 
 /**
  * One entry per subject: the record's own fields, and the payload as the run wrote it. The export declares no shape,
@@ -307,7 +306,7 @@ export const source = {
   recorded: measured.created.slice(0, 10),
   samples: measured.parameters.samples ?? 0,
   /** The key the engine's rows came from, and the command those rows name. */
-  engine: `ktema ${revisionLabel(measured.revision)}, ktema-bench ${volumeRows.map((row) => row.records).join(' ')}`,
+  engine: `ktema ${measured.revision}, ktema-bench ${volumeRows.map((row) => row.records).join(' ')}`,
   key: measured.key,
   peers: peers.key,
   sqlite: `${peers.parameters.sqlite ?? 'unknown'}, ${model.sqlite_pragmas}`,
@@ -339,9 +338,9 @@ const roleEntries = [
 
 export const runs: RunEntry[] = roleEntries.map(({ role, entry }) => ({
   subject: entry.subject,
-  label: `${revisionLabel(entry.revision)} on ${entry.created.slice(0, 10)}`,
+  label: `${entry.revision} on ${entry.created.slice(0, 10)}`,
   key: entry.key,
   created: entry.created,
-  revision: revisionLabel(entry.revision),
+  revision: entry.revision,
   heading: model.labels[role] ?? entry.subject,
 }));

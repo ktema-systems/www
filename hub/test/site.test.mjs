@@ -101,17 +101,6 @@ describe('proofs page', { skip }, () => {
     }
   });
 
-  test('a dirty revision is labelled dev', () => {
-    const revisions = [...html.matchAll(/<dt[^>]*>Revision<\/dt><dd[^>]*><code[^>]*>([^<]*)<\/code>/g)].map(
-      ([, value]) => value,
-    );
-    assert.ok(revisions.length > 0, 'the proofs page states no revision');
-    assert.ok(revisions.some((revision) => revision.endsWith('-dev')), 'no dirty revision is labelled dev');
-    for (const revision of revisions) {
-      assert.doesNotMatch(revision, /\+$|\bdirty\b/i, `${revision} still marks a dirty tree`);
-    }
-  });
-
   test('every cell link resolves in the build', () => {
     for (const cell of cells) {
       const { href } = cell;

@@ -1,6 +1,6 @@
 // What a press on a subject's record does: it opens that run's figures.
 //
-// A subject's rows are the runs it wrote, and a row's name is the label a reader scans, `host 261121:8b5e3a3-dev`. The
+// A subject's rows are the runs it wrote, and a row's name is the label a reader scans, `host 261121:8b5e3a3+`. The
 // figures reading keys a run by its token, `platform@YYMMDDTHHMMSS@revision`, so the two are joined through the runs the
 // open project actually holds rather than by reading the label apart: the label is a reading of the run, and the token is
 // what the run is addressed by.
