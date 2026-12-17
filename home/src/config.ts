@@ -10,7 +10,7 @@ export const site = {
   legalStatus: 'pre-incorporation',
   tagline: 'Every autonomous act, answerable.',
   description:
-    'Ktema Systems makes every autonomous act answerable: a portable record engine with memory that does not grow with the log, an execution layer that binds intent to work, a cockpit that replays the run, governance over what the work may do, and a key that proves who was in control.',
+    'Ktema Systems makes every autonomous act answerable: a portable record engine that stays small as history grows, an execution layer that turns intent into work, a cockpit that shows and steers the run, limits on what the work may do, and a key that proves who was in control.',
   github: 'https://github.com/ktema-systems',
   docs: 'https://docs.ktema.systems',
   // The address published on the documentation footer.
@@ -108,27 +108,3 @@ export const measurementsHref = new URL('bench/', corpusHub.href).href;
 
 // The proofs: the evidence recorded for every part and kind.
 export const proofsHref = new URL('proofs/', corpusHub.href).href;
-
-export const papers = [
-  {
-    title: 'Scheme–Segment Composition Computing System',
-    when: 'February 2026',
-    href: 'https://doi.org/10.5281/zenodo.18759106',
-  },
-  {
-    title: 'Tagma: Hashless coordinate primitive in the fixed 16-bit Unicode composition block',
-    when: 'July 2026',
-    href: 'https://doi.org/10.5281/zenodo.21302508',
-  },
-  {
-    title: "Coordinate-indexed addressing for ROOT TTree I/O overhead for CERN's HEP analytics",
-    when: 'August 2026',
-    href: 'https://doi.org/10.5281/zenodo.21888670',
-  },
-  {
-    title:
-      'neXus: Content-Addressed State Fabric for Heterogeneous Systems',
-    when: 'September 2026',
-    href: 'https://doi.org/10.5281/zenodo.22303887',
-  },
-] as const;

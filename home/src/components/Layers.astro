@@ -20,61 +20,56 @@ const parts = [
     name: 'Ktema',
     role: 'Record',
     href: '/ktema',
-    body: 'The engine that answers a question from its own record, with no index to maintain.',
+    body: 'The record engine: the machine keeps its own record and answers directly from it, with no database and no server in the path, and nothing to rebuild as history grows. One build runs on a chip with no operating system and on a server.',
     area: 'ktema',
-    // Ktema stands alone in the stack, so its cell carries the one thing a reader needs
-    // before the other parts mean anything: the same build runs on a part and on a host.
-    points: [
-      'One build runs on a part with no operating system and on a Linux host. A port is not a separate product line.',
-    ],
   },
   {
     name: 'Aether',
     role: 'Transport',
     href: '/aether',
-    body: 'Records moved over a physical link, from a device volume to a host.',
+    body: 'Carries records between a device and a server over any link, and they arrive unchanged at the same address, ready to answer.',
     area: 'aether',
   },
   {
     name: 'Kletos',
     role: 'Execution',
     href: '/kletos',
-    body: 'Work is requested, claimed, done, and accepted as one record.',
+    body: 'Turns operational intent into completed work across agents, hardware, and people, with request, action, and outcome in one record.',
     area: 'kletos',
   },
   {
     name: 'Delta',
     role: 'Operation',
     href: '/delta',
-    body: 'The cockpit where a run is seen and steered.',
+    body: 'The cockpit where a run is observed, steered, and replayed, across fleets, agents, and campaigns in one space.',
     area: 'delta',
   },
   {
     name: 'Telos',
     role: 'Continuity',
     href: '/telos',
-    body: 'An active run continues on another machine at the same record.',
+    body: 'An operator steps into a running job and continues it on another machine from the same record, without losing its place.',
     area: 'telos',
   },
   {
     name: 'Krisis',
     role: 'Judgment',
     href: '/krisis',
-    body: 'The rules the work runs inside: which model, at what cost, on whose authority.',
+    body: 'Sets the limits on what the work may do, what it may spend, and who may approve it, enforces them on the machine, and ties every decision to the record.',
     area: 'krisis',
   },
   {
     name: 'Kleis',
     role: 'Security',
     href: '/kleis',
-    body: 'The key that proves who was in control.',
+    body: 'The gate into the record: a holder presents a key, the room opens, and the presentation is written as proof of who entered.',
     area: 'kleis',
   },
   {
     name: 'Dokime',
     role: 'Assurance',
     href: '/dokime',
-    body: 'Real parts across media and faults, verified on independent hardware at the record address.',
+    body: 'Tests real parts under real faults, checks every run again on separate hardware, and proves the result at the record address.',
     area: 'dokime',
   },
 ];
@@ -84,7 +79,7 @@ const parts = [
   id={id}
   label={eyebrow}
   title="One format, through the stack."
-  lede="Ktema keeps the record and Aether carries it across the link. The products around it run the work, set the rules, show the run, continue it, and prove who was in control, all on the same record."
+  lede="Ktema keeps records and Aether carries them between machines. The layers around it run the work, set the rules, show the run, continue it, prove authority, and verify the result, all on the same format."
 >
   <ul class="stack">
     {
@@ -94,13 +89,7 @@ const parts = [
             <span class="stack__role">{part.role}</span>
             <span class="stack__name">{part.name}</span>
             <span class="stack__body">{part.body}</span>
-            {'points' in part && part.points && (
-              <ul class="stack__points">
-                {part.points.map((point) => (
-                  <li>{point}</li>
-                ))}
-              </ul>
-            )}
+
           </a>
         </li>
       ))
@@ -204,34 +193,6 @@ const parts = [
     text-wrap: pretty;
   }
 
-  /* Ktema's cell is the one that carries the engine's own account, so its point sits
-     under the sentence and above a rule, at the size the other cells use for their body. */
-  .stack__points {
-    margin: 14px 0 0;
-    padding: 14px 0 0;
-    list-style: none;
-    display: grid;
-    gap: 10px;
-  }
-
-  .stack__points li {
-    position: relative;
-    padding-left: 15px;
-    font-size: 13.5px;
-    line-height: 1.55;
-    color: var(--fg-3);
-    text-wrap: pretty;
-  }
-
-  .stack__points li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.62em;
-    width: 5px;
-    height: 1px;
-    background: var(--accent);
-  }
 
   /* The components carried beneath Ktema and Kletos are set a step down so the eye
      reads them with the product above rather than as peers. */

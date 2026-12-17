@@ -5,7 +5,7 @@ import Layers from '../components/Layers.astro';
 import Reach from '../components/Reach.astro';
 import Section from '../components/Section.astro';
 import Deck from '../components/Deck.astro';
-import { blog, releaseHref, proofsHref, demoCta, papers, productMenu, site, type NavItem } from '../config';
+import { blog, releaseHref, proofsHref, demoCta, productMenu, site, type NavItem } from '../config';
 
 const measurementsHref = 'https://hub.ktema.systems/bench/';
 
@@ -23,7 +23,6 @@ const homeSections = [
   { key: 'stack', label: 'Products', id: 'products' },
   { key: 'cases', label: 'Incidents', id: 'cases' },
   { key: 'fit', label: 'Compliance', id: 'partners' },
-  { key: 'open', label: 'Open', id: 'open' },
   { key: 'contact', label: 'Contact', id: 'contact' },
 ] as const;
 
@@ -68,26 +67,26 @@ const proofSlides = [
   {
     meta: '01',
     stamp: 'the device',
-    metrics: [{ value: 'No OS', unit: '' }],
-    body: 'Runs on a small chip with no operating system, and starts without rebuilding an index.',
+    metrics: [{ value: 'No operating system', unit: '' }],
+    body: 'Runs on a small chip with no operating system, and answers from the first moment with nothing to set up.',
     rows: [
-      { text: 'A part with no operating system writes a record and reads it back after a reboot.', rule: true },
+      { text: 'A chip with no operating system keeps its record across a restart.', rule: true },
     ],
   },
   {
     meta: '02',
     stamp: 'the server',
     metrics: [{ value: 'One format', unit: '' }],
-    body: 'Moves from a small device to a server with the same record and the same read.',
+    body: 'The same format serves a small device and a server, and gives the same answer on both.',
     rows: [
-      { text: 'The same record is read on the board and on the server.', rule: true },
+      { text: 'A record written on the board is answered the same way on the server.', rule: true },
     ],
   },
   {
     meta: '03',
     stamp: 'the comparison',
-    metrics: [{ value: 'No index', unit: '' }],
-    body: 'Answers questions across several dimensions without a database index to keep in memory.',
+    metrics: [{ value: 'Nothing to rebuild', unit: '' }],
+    body: 'Answers questions across many angles as the history grows, with nothing to build or maintain.',
     rows: [
       { text: 'The database keeps its transactions; the record answers the history.', rule: true },
     ],
@@ -95,9 +94,9 @@ const proofSlides = [
   {
     meta: '04',
     stamp: 'the agreement',
-    metrics: [{ value: '4', unit: 'parts' }],
-    body: 'A record written on an Arm chip came back at the same address on a RISC-V chip, an Xtensa chip, and a chip with no processor at all.',
-    rows: [{ text: 'Four toolchains, four erase units, one address.', rule: true }],
+    metrics: [{ value: '4', unit: 'chips' }],
+    body: 'A record written on an Arm chip came back the same on a RISC-V chip, an Xtensa chip, and a chip with no processor at all.',
+    rows: [{ text: 'Four very different chips, one record format, one address.', rule: true }],
     link: { label: 'How we measured it', href: 'https://blog.ktema.systems/four-chips-one-cut/' },
   },
 ];
@@ -128,14 +127,14 @@ const otherCases = [
   {
     meta: 'Vehicle',
     what: 'The system intervened.',
-    today: 'Two vendor logs and one model server, with no shared clock.',
+    today: 'Two vendor logs and one model server, with no shared timeline.',
     record: 'Both readings, the model output, and the rule that allowed the action.',
   },
   {
     meta: 'Workflow',
     what: 'The hand-off failed.',
     today: 'Each agent kept its own log, and nothing ties the hand-off.',
-    record: 'The intent, the claim, the tool call, and the record the next agent received.',
+    record: 'What was asked, who took it, what ran, and what the next agent received.',
   },
   {
     meta: 'Software agent',
@@ -148,9 +147,9 @@ const otherCases = [
 const fitSlides = [
   {
     kicker: 'Critical systems',
-    title: 'Where the record has to survive the audit',
+    title: 'Where records have to survive the audit',
     point: 'Long-lived systems where the operator stays accountable for what ran.',
-    body: 'Records must hold up across audits, safety reviews, and security requirements over the life of the system. The hardware outlives the release, and the record outlives the hardware.',
+    body: 'Records must hold up across audits, safety reviews, and security requirements over the life of the system. The hardware outlives the release, and records outlive the hardware.',
   },
   {
     kicker: 'Everyday',
@@ -161,8 +160,8 @@ const fitSlides = [
   {
     kicker: 'The boundary',
     title: 'Your systems stay yours.',
-    point: 'The record sits underneath your databases, cloud, and applications.',
-    body: 'The record is made where the work runs, and your databases, cloud, and applications keep working as they are.',
+    point: 'The record format sits underneath your databases, cloud, and applications.',
+    body: 'Records are made where the work runs, and your databases, cloud, and applications keep working as they are.',
   },
 ];
 
@@ -177,13 +176,13 @@ const assertNever = (value: never): never => {
   nav={companyNav}
   cta={demoCta}
 >
-  <Hero
-    eyebrow="Execution Accountability Infrastructure"
-    title="Every autonomous act, answerable."
-    subline="A booked shipment, an aborted drone, a held insulin dose. Weeks later, the situation is recovered from a reproducible spatiotemporal record, not from scattered text logs."
-    lede="One coordinate-based record holds the request, action, and governing rule. Recomputable and permissioned, it acts as a single format linking direct networks across any transport layer, rendering OS and databases optional. Built for unbounded scale beyond system boundaries."
-    fieldReveal="scroll"
-  >
+    <Hero
+      eyebrow="Verifiable Execution Infrastructure"
+      title="Every autonomous act, answerable."
+      subline="Halted surgical robot. Diverted autonomous vessel. Shed grid load. Blocked wire transfer. Unauthorized acts prevented before execution; every act verifiable on the spot."
+      lede="From OS-less chips to datacenters, rule-bound spatiotemporal state in a coordinate-based, recomputable, cryptographically keyed format. Local-first for direct multidimensional queries with no database or cloud required, and pluggable into existing stacks."
+      fieldReveal="scroll"
+    >
     <a class="btn btn--accent" href={demoCta.href} slot="actions" data-hero-cta>
       {demoCta.label}
     </a>
@@ -194,7 +193,7 @@ const assertNever = (value: never): never => {
     <div class="wrap">
       <Reach
         caption={{
-          lead: 'The same record, from a device to fleet scale.',
+          lead: 'The same format, from a device to fleet scale.',
           body: 'An agent, a service, or a machine keeps its own record, and anyone reads it the same way. One format across devices, cells, and product lines.',
         }}
       />
@@ -208,8 +207,8 @@ const assertNever = (value: never): never => {
           <Section
             id={section.id}
             label={section.label}
-            title="Running is easy. Answering afterward is hard."
-            lede="Especially when you must look deep inside hundreds of thousands of autonomous entities at once. We bridge that gap."
+            title="Written while it runs. Answered afterward."
+            lede="Each case is a machine acting under rules and authority, with its record written at the source. Running is easy. Answering afterward is hard, especially when you must look deep inside hundreds of thousands of autonomous entities at once. We bridge that gap."
           >
             <ul class="uses">
               {useCases.map((useCase) => (
@@ -223,24 +222,7 @@ const assertNever = (value: never): never => {
         );
       case 'stack':
         return <Layers id={section.id} eyebrow={section.label} />;
-      case 'open':
-        return (
-          <Section
-            id={section.id}
-            label={section.label}
-            title="Built on published research."
-            lede="The format and its specification are published under Apache 2.0 through the SSCCS Initiative. Anyone can check a record against the specification, not against a vendor."
-          >
-            <ul class="papers">
-              {papers.map((paper) => (
-                <li>
-                  <span class="papers__when">{paper.when}</span>
-                  <a href={paper.href}>{paper.title}</a>
-                </li>
-              ))}
-            </ul>
-          </Section>
-        );
+
       case 'cases':
         return (
           <Section
@@ -303,8 +285,8 @@ const assertNever = (value: never): never => {
           <Deck
             id={section.id}
             eyebrow={section.label}
-            title="Why verifiable records matter now."
-            lede="Security, safety, and high-risk system rules ask for records that outlive the product and show what a system did."
+            title="For compliance and audit teams."
+            lede="Security, safety, and high-risk system rules ask for verifiable records that outlive the product and show what a system did. The same record that runs the work answers the audit."
             slides={fitSlides}
             labels={['Critical', 'Everyday', 'Boundary']}
           />
@@ -315,7 +297,7 @@ const assertNever = (value: never): never => {
             id={section.id}
             label={section.label}
             title="The engine is ready to evaluate."
-            lede="One build for a chip with no operating system and for a Linux server. It needs no network and no account."
+            lede="One build for a chip with no operating system and for a server. It needs no network and no account."
             band
           >
             <p class="contact-actions">
@@ -367,41 +349,6 @@ const assertNever = (value: never): never => {
     text-wrap: pretty;
   }
 
-  .papers a {
-    color: var(--accent);
-    text-decoration: none;
-    border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-  }
-
-  .papers a:hover,
-  .papers a:focus-visible {
-    border-bottom-color: var(--accent);
-  }
-
-  .papers {
-    display: grid;
-    gap: 7px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .papers li {
-    display: flex;
-    gap: 10px;
-    align-items: baseline;
-    font-size: 13.5px;
-    line-height: 1.5;
-  }
-
-  .papers__when {
-    flex: 0 0 auto;
-    font-family: var(--mono);
-    font-size: 10.5px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--fg-3);
-  }
 
   .uses {
     display: grid;
