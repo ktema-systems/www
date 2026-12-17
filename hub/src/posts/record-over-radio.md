@@ -78,9 +78,8 @@ moves frames without interpreting them, and the host verifies what it received o
 - The link is one broadcast ESP-NOW channel on Wi-Fi channel 6 (2437 MHz), with no encryption and
   no multi-peer routing. The bridge is trusted as a transparent link: it moves frames and reports
   link metadata, and it carries no record content of its own.
-- The drone is a reader in this take: the records are staged in its flash, and the write path is
-  outside what this take tests. This package is the standalone Aether transport MVP, and the
-  permanent Aether layer will restate the claim and replace its small protocol.
+- This package is the standalone Aether transport MVP, and the permanent Aether layer will restate
+  the claim and replace its small protocol.
 - The cue and the prop pulses are a visual signal only: the host asks for the cue over the radio,
   the drone checks each prop and counts one to four, and all four hold while the host reads. They
   carry no record and are not part of the claim.
@@ -110,9 +109,6 @@ Not in this MVP. The link is one broadcast ESP-NOW channel on Wi-Fi channel 6, w
 and no multi-peer routing. Authentication and multi-peer transport belong to the permanent Aether
 layer.
 
-**Does the drone write the records in this take?**
-No. This take records the read path. The drone's records are staged in its flash, and the write
-path is tested separately.
 
 **What do the turning props mean?**
 They are the recording cue: the host asks for a cue over the radio, the drone checks each prop and
