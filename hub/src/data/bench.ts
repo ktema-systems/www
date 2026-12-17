@@ -4,9 +4,10 @@
 // origin, a 10-byte media type, and a payload of about 55 bytes. Each engine stores that
 // content in its own shape, so what the charts compare is the shape, not the workload.
 //
-// The engine's rows are not in this file. They are the corpus record the key below names, exported to
-// `corpus-bench.json` by `ktema/corpus/export.sh`, so the page draws what a run measured rather than
-// what someone typed here. A measurement is a run with a key, and the sentence under it is the run's own.
+// The engine's rows are not in this file. They are the corpus records `corpus.json` carries in its
+// `bench` and `runs` sections, exported by `ktema/corpus/assembly/export.sh`, so the page draws what a
+// run measured rather than what someone typed here. A measurement is a run with a key, and the
+// sentence under it is the run's own.
 //
 // A single volume stops at 4 GiB, because the format's offsets are 32 bits. At 495 bytes a
 // record that is about 8.7M records, so 10M is not a volume this engine can hold: the ladder

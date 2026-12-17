@@ -2,8 +2,8 @@
 //
 // Astro's dev watcher reloads the pages when the taken snapshot changes. This integration watches
 // the corpus declarations and volume under KTEMA_DIR, so a change runs export.sh and tools/site.mjs
-// take before the content layer and Vite reload the page. It runs only for the dev server; a build
-// reads the committed snapshot.
+// take, rebuilds the Space preview, and lets the content layer and Vite reload the page. It runs
+// only for the dev server; a build reads the committed snapshot.
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
@@ -17,9 +17,7 @@ const INPUTS = [
   'corpus/depends.json',
   'corpus/properties.json',
   'corpus/coverage.json',
-  'corpus/collections.json',
   'corpus/bench-model.json',
-  'corpus/artifacts.json',
 ];
 const DEBOUNCE_MS = 350;
 const LOCK = join(SITE, '.corpus-watch.lock');
@@ -138,6 +136,11 @@ export function corpusWatch() {
                 SITE,
                 { ...process.env, CORPUS_SOURCE: join(ktema, '.build/corpus/export') },
               );
+              try {
+                await run(process.execPath, [join(SITE, 'tools/site.mjs'), 'viewer-build'], SITE, process.env);
+              } catch (error) {
+                logger.error(`corpus-watch: Space did not rebuild: ${error instanceof Error ? error.message : String(error)}`);
+              }
               await refreshContent?.();
               reload();
               logger.info(`corpus-watch: synced in ${Date.now() - started} ms`);

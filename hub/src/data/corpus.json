@@ -1,7 +1,7 @@
 {
   "format": "ktema-corpus/0.4",
-  "revision": "6db600a",
-  "digest": "sha256:377e026ef338667aa068581d80f4a884a07e8a68911648dca52d0420cb7bce17",
+  "revision": "ee46d3c",
+  "digest": "sha256:e05a1e40ddd44ee09237a9a2dea9ec600cbaca65dd23c63f6dc132824a838ea0",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -65,16 +65,6 @@
       "title": "The assembly is the check",
       "states": "Every artifact in a build passes the check its own tool runs, and the assembled device can still make no sense. What holds is one invariant every layer answers, read back from the part.",
       "subjects": []
-    }
-  ],
-  "collections": [
-    {
-      "id": "runs",
-      "title": "Headless runs",
-      "summary": "Most of what we build is infrastructure, with no front end to open. The demonstration is the execution itself, recorded in a terminal: a device and the host writing the same bytes, a power cut at every byte, and one C surface on two architectures.",
-      "order": 6,
-      "poster": "/proofs/device-tile.png",
-      "posterAlt": "A terminal still from the device check: the device converged on 0x299bd5d0e1821fab and the host tier wrote the same volume, under a footprint of 1136 live bytes and a 3504-byte peak."
     }
   ],
   "benchModel": {

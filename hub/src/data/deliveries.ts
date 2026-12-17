@@ -2,15 +2,15 @@
 //
 // A corpus record states what a run measured; this states the files a run
 // produced, which do not belong in a git repository and are reached by url
-// instead. The build copies the hub's own `index.json` here, so a page lists what
-// the hub says it holds rather than what this repository happens to know.
+// instead. The list is this repository's own published manifest, refreshed by
+// `tools/published.sh` from the product checkout when media is published.
 //
 // An entry whose row states no signature is unsigned, and says so. A bundle is the
 // one kind that must carry one, and the hub refuses to publish a bundle without it,
 // so a bundle that reached this far was signed; a row with no signature is a video
 // or a log, and stating it as unsigned is the truth rather than a gap.
 
-import index from './hub-index.json';
+import published from './published.json';
 
 export type DeliveryKind = 'bundle' | 'demo' | 'bench';
 
@@ -72,10 +72,9 @@ function toDelivery(row: Row, at: number, source: string): Delivery {
  * name is still a corpus a page can draw.
  */
 export function getDeliveries(): Delivery[] {
-  const rows = (index as { artifacts?: unknown }).artifacts;
-  if (rows === undefined) return [];
-  if (!Array.isArray(rows)) throw new Error('hub-index.json: artifacts is not an array');
-  return rows.map((row: Row, at: number) => toDelivery(row, at, 'hub-index.json'));
+  const rows = published as unknown;
+  if (!Array.isArray(rows)) throw new Error('published.json: artifacts is not an array');
+  return rows.map((row: Row, at: number) => toDelivery(row, at, 'published.json'));
 }
 
 /** The rows of one kind, which is how a page groups them. */

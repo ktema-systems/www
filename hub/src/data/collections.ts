@@ -3,7 +3,7 @@
 import type { Artifact, CellTarget } from './artifacts';
 import { platformsCovered, type Platform } from './taxonomy';
 import { warn } from './warn';
-import corpus from './corpus.json';
+import declarations from './collections.json';
 
 export interface CollectionDecl {
   id: string;
@@ -25,7 +25,7 @@ export interface Collection extends CollectionDecl {
   cells: CellTarget[];
 }
 
-const declared: CollectionDecl[] = ((corpus as { collections?: CollectionDecl[] }).collections ?? []).map(
+const declared: CollectionDecl[] = ((declarations as { collections?: CollectionDecl[] }).collections ?? []).map(
   (collection) => ({
     ...collection,
     order: typeof collection.order === 'number' ? collection.order : Number.POSITIVE_INFINITY,

@@ -46,14 +46,17 @@ jobs:
         run: npm ci
 
       - name: Clone the skene frame Space resolves
-        run: git clone --depth 1 --branch main https://github.com/ssccsorg/skene.git "$GITHUB_WORKSPACE/../skene"
+        id: skene
+        run: |
+          git clone --depth 1 --branch main https://github.com/ssccsorg/skene.git "$GITHUB_WORKSPACE/../skene"
+          echo "rev=$(git -C "$GITHUB_WORKSPACE/../skene" rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Space's node_modules
         id: cache-viewer
         uses: actions/cache@v5
         with:
           path: space/node_modules
-          key: ${{ runner.os }}-node-space-${{ hashFiles('space/package-lock.json') }}
+          key: ${{ runner.os }}-node-space-${{ hashFiles('space/package-lock.json') }}-${{ steps.skene.outputs.rev }}
 
       - name: Install Space's dependencies
         if: steps.cache-viewer.outputs.cache-hit != 'true'
