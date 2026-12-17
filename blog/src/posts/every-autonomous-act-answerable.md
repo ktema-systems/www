@@ -197,11 +197,18 @@ Ktema and Aether are the core; the other layers are optional modules. The record
   <figcaption>Ktema is the record at the centre and Aether is the sphere around it. Kleis is the key gate into the record and Krisis is the governance shell: when a deployment sets them, neither can be skipped. Kletos runs outside with Delta and Telos, and Dokime verifies the result at the address. This is an approximate conceptual diagram, not a design specification; the exact boundaries and their order vary by deployment.</figcaption>
 </figure>
 
-Every module meets the same record. A request becomes an action only after the bounds are fixed: what the action may do, what it may spend, and who may authorize it. Those limits are written down before anything moves, so the record keeps why an action was allowed, held, or refused as well as what it produced.
+Each layer does one part of the run against the same record.
 
-The record is written where the event happened, at an address computed from its own fields, with no filesystem or index to rebuild. The history keeps what was asked, what ran, what allowed it, and who was in control, so the run resolves at one address rather than in a search through a log. A log and its index grow with the volume; this record layer keeps the oldest read as cheap as the newest, and working memory flat as the volume grows. The write path has its own budget. Because the address is derived and the bytes carry their own check, an independent reader can recompute the record's hash and verify its signature at that address. The verification is exercised on real hardware across degraded media and injected faults. A record can also leave the machine over a physical link with its address and payload intact, so the reader does not need the writer to stay alive, the cable to stay attached, or the original software to be trusted.
+- **Kletos (Execution):** A request becomes an action, and the record carries it from intent to outcome.
+- **Krisis (Judgment):** The bounds are fixed before anything moves: what the action may do, what it may spend, and who may authorize it. The record keeps why an action was allowed, held, or refused.
+- **Ktema (Record):** The record is written where the event happened, at an address computed from its own fields, with no filesystem or index to rebuild. The oldest read stays as cheap as the newest, and working memory stays flat as the volume grows.
+- **Aether (Transport):** A record can leave the machine over a physical link with its address and payload intact, so the reader does not need the writer to stay alive, the cable to stay attached, or the original software to be trusted.
+- **Kleis (Security):** Authority is anchored to a hardware key presented at the machine, a cryptographic seal over the record, and the machine's own account of which key was present and when, so a copy cannot pass as the original.
+- **Telos (Continuity):** When a machine fails, another continues the active run from the same record with its context, bounds, and history intact.
+- **Delta (Operation):** An operator can replay the sequence, compare it with a baseline, and see each decision beside the action it governed.
+- **Dokime (Assurance):** Because the address is derived and the bytes carry their own check, an independent reader can recompute the record's hash and verify its signature at that address; the check is exercised on real hardware across degraded media and injected faults.
 
-Authority is anchored to a hardware key presented at the machine, a cryptographic seal over the record, and the machine's own account of which key was present and when, so a copy cannot pass as the original. When a machine fails, another can continue the active run from the same record with its context, bounds, and history intact. Later, an operator can replay the sequence, compare it with a baseline, and see each decision beside the action it governed. The result is one history that holds from request to outcome and survives the machine that produced it.
+The result is one history that holds from request to outcome and survives the machine that produced it.
 
 ## What one address prints
 
