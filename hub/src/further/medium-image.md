@@ -16,14 +16,14 @@ ktma:
 
 ## Procedure
 
-1. Take the dump the cold-boot demonstration produces.
+1. Take the dump the side-by-side cut demonstration produces.
 2. Open it on a host with the audit tool and list the addresses it holds.
 3. Ask one address and print the origin, the creator, and the time the node stamped.
 4. Ask the same address on the device itself, and put the two answers side by side.
 
 ## Preconditions
 
-- The dump from the cold-boot demonstration.
+- The dump from the side-by-side cut demonstration.
 - The address list the audit tool prints, which a device log does not otherwise hand over.
 
 ## Deliverable

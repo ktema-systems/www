@@ -53,7 +53,7 @@ Outputs are `dist/` for home, `hub-dist/` for hub, `blog-dist/` for blog, and `s
 
 ## Corpus snapshot
 
-`ktema` owns the volume, assembly, and export. This repository owns the view and reads a committed snapshot. A sync runs `ktema`'s export, verifies its digest, copies `corpus.json` into `hub/src/data/`, and regenerates Space from that snapshot and the documents under `hub/src/`. Presentation declarations (`collections.json`), the release bundle snapshot (`package-bundle.json`), and the published media manifest (`published.json`) live here.
+`ktema` owns the volume, assembly, and export. This repository owns the view and reads a committed snapshot. A sync collects the intent inventory from the documents under `hub/src/further` into `ktema/corpus/intents.json`, runs `ktema`'s export, verifies its digest, copies `corpus.json` into `hub/src/data/`, and regenerates Space from that snapshot and the documents under `hub/src/`. Presentation declarations (`collections.json`), the release bundle snapshot (`package-bundle.json`), and the published media manifest (`published.json`) live here.
 
 `npm run corpus:check` verifies the committed snapshot and Space's generated files. Local builds and CI read those same bytes, and CI checks out no product repository. `npm run package:sync` refreshes the release bundle snapshot from `ktema/dist`, and `npm run published:sync` refreshes the media manifest from the product checkout's `corpus/out`; both run on their own so a sync never changes bytes that CI cannot reproduce.
 

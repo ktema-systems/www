@@ -138,6 +138,15 @@ function sync() {
   if (!process.env.CORPUS_SOURCE) {
     const exporter = join(ktema, 'corpus/assembly/export.sh');
     if (!existsSync(exporter)) fail(`no ktema checkout at ${ktema}: set KTEMA_DIR, or CORPUS_SOURCE to an export`);
+    say('collecting intents from the hub documents');
+    if (
+      exec(process.execPath, [join(ROOT, 'tools', 'intents.mjs'), '--out', join(ktema, 'corpus', 'intents.json')], {
+        cwd: ROOT,
+        stdio: 'inherit',
+      }) !== 0
+    ) {
+      fail('the intent inventory did not collect');
+    }
     say('exporting ktema');
     if (exec('bash', [exporter], { cwd: ktema, stdio: 'inherit' }) !== 0) fail('the ktema export did not finish');
   }

@@ -7,7 +7,7 @@ description: >-
 ktma:
   order: 19
   line: "the-assembly-is-the-check"
-  products: ["Ktema"]
+  products: ["Ktema", "Dokime"]
   platforms: ["host", "fpga"]
   shows: >-
     A device assembled from separately valid artifacts is only as sound as the invariant that crosses

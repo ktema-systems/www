@@ -1,5 +1,5 @@
 {
-  "format": "corpus/0.2",
+  "format": "corpus/0.3",
   "generated": "tools/corpus.mjs from the export",
   "claims": {
     "record-on-the-machine": [
@@ -35,8 +35,7 @@
       "class": "exhaustive",
       "records": [
         "demo/01f5f48/host/aarch64/2026-12-02T09:00:00Z"
-      ],
-      "planned": false
+      ]
     },
     {
       "id": "c-abi",
@@ -49,7 +48,6 @@
       "records": [
         "demo/91aff9d/bare-metal/c-abi/2026-11-12T18:40:23Z"
       ],
-      "planned": false,
       "object": {
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-c-abi/20261201-233400.mp4",
         "bytes": 439689,
@@ -74,8 +72,7 @@
         "verify/882b2fa/bare-metal/c6/2026-12-10T01:11:45Z",
         "verify/5882c18+/bare-metal/c6/2026-12-10T01:14:02Z",
         "verify/307f469+/bare-metal/c6/2026-12-10T01:16:22Z"
-      ],
-      "planned": false
+      ]
     },
     {
       "id": "c6-cut",
@@ -91,8 +88,7 @@
         "verify/882b2fa+/bare-metal/c6-cut/2026-12-10T01:12:42Z",
         "verify/5882c18+/bare-metal/c6-cut/2026-12-10T01:15:15Z",
         "verify/307f469+/bare-metal/c6-cut/2026-12-10T01:17:17Z"
-      ],
-      "planned": false
+      ]
     },
     {
       "id": "coverage",
@@ -119,8 +115,7 @@
         "verify/a2f4018+/host/coverage/2026-12-10T00:52:10Z",
         "verify/5882c18+/host/coverage/2026-12-10T01:15:25Z",
         "verify/307f469+/host/coverage/2026-12-10T01:17:23Z"
-      ],
-      "planned": false
+      ]
     },
     {
       "id": "device",
@@ -133,7 +128,6 @@
       "records": [
         "demo/91aff9d/bare-metal/device/2026-11-12T18:40:22Z"
       ],
-      "planned": false,
       "object": {
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-device/20261201-233400.mp4",
         "bytes": 1319902,
@@ -151,7 +145,6 @@
       "records": [
         "demo/978be27/bare-metal/esp32s3_fpga-litewing_icesugarpro-witness/2026-11-17T13:20:19Z"
       ],
-      "planned": false,
       "object": {
         "path": "corpus/out/demo/esp32s3_fpga-litewing_icesugarpro-witness/20261117-132019/final.mp4",
         "bytes": 49581105,
@@ -169,7 +162,6 @@
       "records": [
         "demo/91aff9d/host/faults/2026-11-12T18:41:29Z"
       ],
-      "planned": false,
       "object": {
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-faults/20261123-011024.mp4",
         "bytes": 28723,
@@ -187,7 +179,6 @@
       "records": [
         "demo/d821994/fpga/fpga-icesugarpro-audit/2026-11-15T08:35:00Z"
       ],
-      "planned": false,
       "object": {
         "path": "corpus/out/demo/fpga-icesugarpro-audit/20261115-083500/final.mp4",
         "bytes": 32157723,
@@ -207,7 +198,6 @@
         "demo/383443a/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T13:54:23Z",
         "demo/8a21c1e/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T21:06:58Z"
       ],
-      "planned": false,
       "object": {
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/20261213-210658.mp4",
         "bytes": 34920129,
@@ -227,7 +217,6 @@
         "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T16:20:33Z",
         "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T16:24:42Z"
       ],
-      "planned": false,
       "object": {
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-litewing_esp32c6-radio/20261217-162442.mp4",
         "bytes": 15446472,
@@ -246,7 +235,6 @@
         "demo/c725c11/bare-metal/mcu-nrf52840_esp32c6-radio/2026-12-14T16:42:59Z",
         "demo/0ac01a0/bare-metal/mcu-nrf52840_esp32c6-radio/2026-12-16T00:13:20Z"
       ],
-      "planned": false,
       "object": {
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840_esp32c6-radio/20261216-001320.mp4",
         "bytes": 30567683,
@@ -263,8 +251,7 @@
       "class": "partial",
       "records": [
         "verify/0d9ae96+/bare-metal/nrf52840/2026-12-14T13:01:27Z"
-      ],
-      "planned": false
+      ]
     },
     {
       "id": "peer-baselines",
@@ -276,8 +263,7 @@
       "class": "partial",
       "records": [
         "bench/8f7da4a+/host/peer-baselines/2026-11-21T10:56:43Z"
-      ],
-      "planned": false
+      ]
     },
     {
       "id": "pkg",
@@ -290,8 +276,7 @@
       "records": [
         "verify/e7e18e7+/host/pkg/2026-12-09T23:35:16Z",
         "verify/75149c6/host/pkg/2026-12-09T23:41:14Z"
-      ],
-      "planned": false
+      ]
     },
     {
       "id": "read-contract",
@@ -305,8 +290,7 @@
         "bench/d95a751+/host/read-contract/2026-11-22T11:59:48Z",
         "bench/e75ef78/host/read-contract/2026-12-01T23:38:27Z",
         "bench/b710b02/host/read-contract/2026-12-15T09:51:45Z"
-      ],
-      "planned": false
+      ]
     },
     {
       "id": "region",
@@ -319,7 +303,6 @@
       "records": [
         "demo/91aff9d/host/region/2026-11-12T18:40:22Z"
       ],
-      "planned": false,
       "object": {
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-region/20261123-011024.mp4",
         "bytes": 86229,
@@ -337,8 +320,7 @@
       "records": [
         "verify/0cdab34/host/shape/2026-11-28T20:11:11Z",
         "verify/fbc32ca/host/shape/2026-11-28T20:13:28Z"
-      ],
-      "planned": false
+      ]
     },
     {
       "id": "smoke",
@@ -351,7 +333,6 @@
       "records": [
         "demo/91aff9d/host/smoke/2026-11-12T18:40:22Z"
       ],
-      "planned": false,
       "object": {
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-smoke/20261123-011024.mp4",
         "bytes": 41014,
@@ -373,8 +354,7 @@
         "verify/75149c6/host/spindle/2026-12-09T23:40:43Z",
         "verify/75149c6/host/spindle/2026-12-09T23:40:50Z",
         "verify/75149c6/host/spindle/2026-12-09T23:40:55Z"
-      ],
-      "planned": false
+      ]
     },
     {
       "id": "volume-sweep",
@@ -403,9 +383,231 @@
         "bench/8b5e3a3+/host/volume-sweep/2026-11-21T10:53:53Z",
         "bench/e75ef78/host/volume-sweep/2026-12-01T23:37:54Z",
         "bench/b710b02/host/volume-sweep/2026-12-15T09:51:09Z"
-      ],
-      "planned": false
+      ]
     }
   ],
-  "plans": []
+  "intents": [
+    {
+      "id": "address-in-gates",
+      "title": "Address derivation in gates",
+      "claim": "A reader can confirm where a record belongs from the record itself, using hardware that shares no processor or software with the writer.",
+      "awaits": "address-in-gates",
+      "line": "second-reader",
+      "products": [
+        "Ktema",
+        "Dokime"
+      ],
+      "platforms": [
+        "fpga"
+      ]
+    },
+    {
+      "id": "archive",
+      "title": "The release that checks itself",
+      "claim": "A team can receive the record layer as one self-checking package rather than a source tree to integrate, and confirm it builds and runs on its own targets.",
+      "awaits": "archive",
+      "line": "attaches-to-what-a-team-ships",
+      "products": [
+        "Ktema"
+      ],
+      "platforms": [
+        "bare-metal",
+        "host"
+      ]
+    },
+    {
+      "id": "attaching-to-what-a-team-ships",
+      "title": "Attaching to what a team ships",
+      "claim": "A product team can attach the record layer to the operating system it already ships, through one module and one partition on an RTOS build or a written seam at a certified kernel boundary, and keep its drivers and certificate where they are.",
+      "awaits": "attaching-to-what-a-team-ships",
+      "line": "attaches-to-what-a-team-ships",
+      "products": [
+        "Ktema"
+      ],
+      "platforms": [
+        "rtos",
+        "microkernel"
+      ]
+    },
+    {
+      "id": "bound-an-agent-cannot-rewrite",
+      "title": "The bound an agent cannot rewrite",
+      "claim": "An agent's decision, the limit that governed it, the action it produced, and the physical outcome resolve at one address, and a witness separate from the actuator says the outcome happened.",
+      "awaits": "bound-an-agent-cannot-rewrite",
+      "line": "cockpit-over-the-record",
+      "products": [
+        "Ktema",
+        "Kletos",
+        "Delta",
+        "Krisis"
+      ],
+      "platforms": [
+        "host",
+        "bare-metal"
+      ]
+    },
+    {
+      "id": "continue-on-another-machine",
+      "title": "Continue the run on another machine",
+      "claim": "An operator can take over a job already in progress on another machine and continue it from the same record, with no replay, no lost position, and no second history.",
+      "awaits": "continue-on-another-machine",
+      "line": "cockpit-over-the-record",
+      "products": [
+        "Ktema",
+        "Kletos",
+        "Delta",
+        "Telos"
+      ],
+      "platforms": [
+        "host",
+        "bare-metal"
+      ]
+    },
+    {
+      "id": "full-volume",
+      "title": "Reclaiming a full volume",
+      "claim": "A history that fills its storage keeps recording by retiring its oldest records, and anyone reading it is told where the oldest record begins.",
+      "awaits": "full-volume",
+      "line": "record-on-the-machine",
+      "products": [
+        "Ktema"
+      ],
+      "platforms": [
+        "host"
+      ]
+    },
+    {
+      "id": "medium-image",
+      "title": "The medium read off the device",
+      "claim": "A history copied off a device can be read on another machine, and one address returns the record with the time the device wrote it.",
+      "awaits": "medium-image",
+      "line": "medium-survives-the-cut",
+      "products": [
+        "Ktema"
+      ],
+      "platforms": [
+        "host"
+      ]
+    },
+    {
+      "id": "one-bit-at-one-address",
+      "title": "One bit, named at one address",
+      "claim": "A reader catches a one-bit change to a stored record and names the coordinate where it was made, without a central audit server or a second copy of the history.",
+      "awaits": "one-bit-at-one-address",
+      "line": "second-reader",
+      "products": [
+        "Ktema",
+        "Dokime"
+      ],
+      "platforms": [
+        "bare-metal",
+        "host"
+      ]
+    },
+    {
+      "id": "phone-second-reader",
+      "title": "The phone as a second reader",
+      "claim": "A phone beside the machine reads the raw volume bytes several bare-metal parts keep over BLE, verifies every record on the phone, and names the part that disagrees, with no server or upload in the path.",
+      "awaits": "phone-second-reader",
+      "line": "second-reader",
+      "products": [
+        "Ktema",
+        "Aether",
+        "Kletos"
+      ],
+      "platforms": [
+        "bare-metal",
+        "host"
+      ]
+    },
+    {
+      "id": "query-on-a-coin-sized-part",
+      "title": "The range query on a coin-sized part",
+      "claim": "A microcontroller answers a range query over more than one axis of its stored history within a measured power budget, with no database, index server, or operating system under the records.",
+      "awaits": "query-on-a-coin-sized-part",
+      "line": "cost-stays-flat",
+      "products": [
+        "Ktema"
+      ],
+      "platforms": [
+        "bare-metal"
+      ]
+    },
+    {
+      "id": "side-by-side-through-the-cut",
+      "title": "Side by side through the cut",
+      "claim": "After a sudden power cut, an operator can get the history back without waiting for a filesystem or database to repair: a bare-metal controller records into its own flash from an empty start and answers by address on the next boot, while a conventional stack beside it must recover or lose the write in flight.",
+      "awaits": "side-by-side-through-the-cut",
+      "line": "medium-survives-the-cut",
+      "products": [
+        "Ktema",
+        "Dokime"
+      ],
+      "platforms": [
+        "bare-metal",
+        "host"
+      ]
+    },
+    {
+      "id": "state-crosses-without-a-parser",
+      "title": "The state crosses without a parser",
+      "claim": "A record written by one architecture is answered at the same coordinate by a different architecture with no format translation or parsing step in the path.",
+      "awaits": "state-crosses-without-a-parser",
+      "line": "second-reader",
+      "products": [
+        "Ktema",
+        "Aether"
+      ],
+      "platforms": [
+        "bare-metal",
+        "host"
+      ]
+    },
+    {
+      "id": "steer-and-replay-the-run",
+      "title": "Steer and replay the run",
+      "claim": "An operator can watch a run, steer it from the cockpit, and replay the same run elsewhere from its records, with every step and reading resolving at one address.",
+      "awaits": "steer-and-replay-the-run",
+      "line": "cockpit-over-the-record",
+      "products": [
+        "Ktema",
+        "Kletos",
+        "Delta"
+      ],
+      "platforms": [
+        "browser",
+        "host"
+      ]
+    },
+    {
+      "id": "the-key-opens-the-room",
+      "title": "The key opens the room",
+      "claim": "A holder presents a key, the room opens, and the proof of who entered is written at an address that a later reader verifies without trusting the gate.",
+      "awaits": "the-key-opens-the-room",
+      "line": "cockpit-over-the-record",
+      "products": [
+        "Ktema",
+        "Kleis"
+      ],
+      "platforms": [
+        "bare-metal",
+        "host"
+      ]
+    },
+    {
+      "id": "three-files-one-device",
+      "title": "Three files, one device",
+      "claim": "A device assembled from separately valid artifacts is only as sound as the invariant that crosses them, and the device has to answer that invariant in its own arithmetic.",
+      "awaits": "three-files-one-device",
+      "line": "the-assembly-is-the-check",
+      "products": [
+        "Ktema",
+        "Dokime"
+      ],
+      "platforms": [
+        "host",
+        "fpga"
+      ]
+    }
+  ]
 }

@@ -2,9 +2,9 @@
 // The corpus as Space reads it: what the volume holds, by subject.
 //
 // The viewer holds no measurement and names no subject of its own. It reads the site's committed export snapshot
-// (`hub/src/data/corpus.json`) and the site's own documents under `hub/src/posts` and `hub/src/further`, and writes
-// the list the corpus board draws. `CORPUS_SOURCE` names another export, a directory holding `corpus.json` or the
-// file itself.
+// (`hub/src/data/corpus.json`), which carries the records and the intent inventory, and the site's own documents under
+// `hub/src/posts` and `hub/src/further`, and writes the list the corpus board draws. `CORPUS_SOURCE` names another
+// export, a directory holding `corpus.json` or the file itself.
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -38,7 +38,7 @@ function categoryOfActivity(activity) {
   return activity === 'bench' ? 'bench' : 'demonstration';
 }
 
-/** The list the export declares, grouped by the subject a record is about. */
+/** The list the export declares: the recorded subjects and the intent inventory. */
 function assemble(exported) {
   const subjects = new Map();
   for (const record of exported.records ?? []) {
@@ -51,11 +51,9 @@ function assemble(exported) {
       created: record.created,
       class: record.class,
       records: [],
-      planned: true,
       ...(record.object ? { object: record.object } : {}),
     };
     held.records.push(record.key);
-    if (!record.ext?.planned) held.planned = false;
     if (record.created > held.created) {
       held.claim = record.claim;
       held.revision = record.revision;
@@ -68,22 +66,19 @@ function assemble(exported) {
   }
   return `${JSON.stringify(
     {
-      format: 'corpus/0.2',
+      format: 'corpus/0.3',
       generated: 'tools/corpus.mjs from the export',
       claims: exported.claims ?? {},
-      subjects: [...subjects.values()]
-        .filter((held) => !held.planned)
-        .sort((a, b) => a.id.localeCompare(b.id)),
-      plans: [...subjects.values()]
-        .filter((held) => held.planned)
-        .map((held) => ({
-          id: held.id,
-          claim: held.claim,
-          revision: held.revision,
-          created: held.created,
-          records: held.records,
-        }))
-        .sort((a, b) => a.id.localeCompare(b.id)),
+      subjects: [...subjects.values()].sort((a, b) => a.id.localeCompare(b.id)),
+      intents: (exported.intents ?? []).map((intent) => ({
+        id: intent.id,
+        title: intent.title ?? intent.id,
+        claim: intent.claim ?? '',
+        awaits: intent.awaits ?? intent.id,
+        ...(intent.line ? { line: intent.line } : {}),
+        products: intent.products ?? [],
+        platforms: intent.platforms ?? [],
+      })),
     },
     null,
     2,

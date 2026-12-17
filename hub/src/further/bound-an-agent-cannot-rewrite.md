@@ -6,7 +6,7 @@ description: >-
 ktma:
   order: 21
   line: "cockpit-over-the-record"
-  products: ["Ktema", "Kletos"]
+  products: ["Ktema", "Kletos", "Delta", "Krisis"]
   platforms: ["host", "bare-metal"]
   shows: >-
     An agent's decision, the limit that governed it, the action it produced, and the physical outcome

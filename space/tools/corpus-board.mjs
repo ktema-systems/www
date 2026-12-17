@@ -150,7 +150,7 @@ const BLACKBOARDS = {
     title: 'Verification',
     sector: [180, 8],
     // A verification record states what the tree publishes rather than what a run did, so it opens on the record and
-    // carries no figures and no plans.
+    // carries no figures and no intents.
     readings: { on: ['shell', 'graph', 'records', 'docs'], main: 'shell' },
   },
 };
@@ -279,8 +279,8 @@ const DEPLOY = {
 
 const index = JSON.parse(readFileSync(INDEX, 'utf8'));
 const subjects = index.subjects ?? [];
-// The subjects the export states a plan for. A plan is content and never a record, so this is empty for a normal export.
-const PLANNED = new Set((index.plans ?? []).map((plan) => plan.id));
+// The intent inventory the export declares. An intent is work declared and not a record.
+const INTENTS = index.intents ?? [];
 if (subjects.length === 0) throw new Error('corpus/index.json names no subject');
 
 const activities = [];
@@ -418,24 +418,14 @@ function mediaOf(subject) {
 }
 
 /**
- * The pages the corpus states and has not recorded.
+ * The intents the export declares and the volume has not recorded.
  *
- * A plan is a page the export states as one: nothing in the volume answers for it yet. It is declared as an intent
- * rather than drawn as a unit, because a unit says a run exists. A page with a record behind it is a document to fix.
+ * An intent is declared work rather than a fact: nothing in the volume answers for it yet, and it is written on the
+ * board as an intent instead of drawn as a unit. The provider decides which work is an intent; Space only loads the
+ * kind the export gives it.
  */
-function plansOf(subjects, planned) {
-  const delivered = new Set(subjects.filter((subject) => !planned.has(subject.id)).map((subject) => subject.id));
-  const plans = [];
-  for (const [id, fields] of pages) {
-    // A page states the subject it becomes by `ktma.id` where its file name is not the subject, so both are asked.
-    const subject = fields.id ?? id;
-    if (delivered.has(subject)) continue;
-    if (fields.demonstration) continue;
-    if (fields.kind !== 'planned' && fields.kind !== undefined && !planned.has(subject)) continue;
-    if (!fields.claim) continue;
-    plans.push({ id, subject, title: fields.title ?? id, claim: fields.claim });
-  }
-  return plans;
+function intentsOf(intents) {
+  return intents.map((intent) => ({ id: intent.id, awaits: intent.awaits ?? intent.id }));
 }
 
 const files = new Map();
@@ -543,16 +533,16 @@ for (const activity of activities) {
     for (const line of measuredLines(subject)) lines.push(line);
   });
 
-  // A plan is work declared and not delivered, and Kletos delivers an intent rather than a note. So the board states a
-  // plan where the frame reads work, which is the intents: the agent that picks it up is the one that runs the
+  // An intent is work declared and not delivered, and Kletos delivers an intent rather than a note. So the board
+  // states the intent inventory where the frame reads work: the agent that picks one up is the one that runs the
   // demonstration and writes the record that replaces it with a unit.
   //
-  // One blackboard carries them, because a plan is one piece of work and two boards are two spaces: the same intent on
-  // both would be the same work declared twice, and a reader closing it on one would leave it open on the other. The
-  // demonstrations hold it, because a plan is what a demonstration will prove.
+  // One blackboard carries them, because an intent is one piece of work and two boards are two spaces: the same
+  // intent on both would be the same work declared twice, and a reader closing it on one would leave it open on the
+  // other. The demonstrations hold it, because an intent is what a demonstration will prove.
   if (activity === PLANS_ON) {
-    for (const plan of plansOf(subjects, PLANNED)) {
-      lines.push(`intent ${plan.id} ${plan.id} ${plan.id}`);
+    for (const intent of intentsOf(INTENTS)) {
+      lines.push(`intent ${intent.id} ${intent.awaits} ${intent.id}`);
     }
   }
 

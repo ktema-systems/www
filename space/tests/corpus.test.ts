@@ -64,15 +64,16 @@ const list = JSON.parse(readFileSync(`${ROOT}corpus/index.json`, 'utf8')) as {
   format: string;
   claims: Record<string, string[]>;
   subjects: Subject[];
-  plans: { id: string; claim: string; records: string[] }[];
+  intents: { id: string; title: string; claim: string; awaits: string }[];
 };
 
 const exported = taken
   ? (JSON.parse(readFileSync(`${HELD}/corpus.json`, 'utf8')) as {
       claims: Record<string, string[]>;
       records: { key: string; subject: string }[];
+      intents?: { id: string }[];
     })
-  : { claims: {}, records: [] };
+  : { claims: {}, records: [], intents: [] };
 
 const projectOf = (activity: string) =>
   JSON.parse(readFileSync(`${ROOT}projects/${BLACKBOARDS[activity as 'demo' | 'bench']}/project.json`, 'utf8')) as {
@@ -93,18 +94,12 @@ test.skipIf(!taken)('the committed list is the one the export assembles', () => 
 
 test.skipIf(!taken)('every subject is one the export carries, and every record it lists is a key in the export', () => {
   const keys = new Set(exported.records.map((record) => record.key));
-  // A plan is a record about work rather than evidence of it, so the corpus keeps it in its own list: a subject is a
-  // name the place stands, and a plan is one the place does not stand yet.
-  const planned = new Set(list.plans.map((plan) => plan.id));
-  const subjects = new Set(
-    exported.records.map((record) => record.subject).filter((subject) => !planned.has(subject)),
-  );
+  const subjects = new Set(exported.records.map((record) => record.subject));
 
   expect(list.subjects.map((subject) => subject.id).sort()).toEqual([...subjects].sort());
-  expect(
-    [...planned].sort(),
-    'a plan is not a subject, so none of them is drawn in the space',
-  ).toEqual(list.plans.map((plan) => plan.id).sort());
+  for (const intent of list.intents) {
+    expect(subjects.has(intent.id), `${intent.id} is an intent, so it is not a subject`).toBe(false);
+  }
   for (const subject of list.subjects) {
     expect(subject.records.length, `${subject.id} lists at least one record`).toBeGreaterThan(0);
     for (const key of subject.records) {
@@ -115,7 +110,7 @@ test.skipIf(!taken)('every subject is one the export carries, and every record i
 
 test.skipIf(!taken)('the claim a record rests on is carried through, so a view can tell an unbacked claim apart', () => {
   expect(list.claims).toEqual(exported.claims);
-  expect(list.format).toBe('corpus/0.2');
+  expect(list.format).toBe('corpus/0.3');
 });
 
 test.skipIf(!taken)('the projects and their board are what the index says', () => {
@@ -342,9 +337,7 @@ test.skipIf(!taken)('a planned page is not a unit, and an intent is a thing the 
   const docs = JSON.parse(readFileSync(`${ROOT}src/corpus/docs.json`, 'utf8')) as {
     documents: { id: string; category: string }[];
   };
-  const recorded = new Set(
-    JSON.parse(readFileSync(`${ROOT}corpus/index.json`, 'utf8')).subjects.map((s: { id: string }) => s.id),
-  );
+  const recorded = new Set(list.subjects.map((subject) => subject.id));
   const planned = docs.documents.filter((doc) => doc.category === 'planned' && !doc.id.startsWith('runs/'));
   const board = readFileSync(
     `${ROOT}projects/${BLACKBOARDS.demo}/${BLACKBOARDS.demo}.txt`,
@@ -356,15 +349,17 @@ test.skipIf(!taken)('a planned page is not a unit, and an intent is a thing the 
       .filter((line) => line.startsWith('intent '))
       .map((line) => line.split(' ')[1]),
   );
+  const exportedIntents = list.intents.map((intent) => intent.id).sort();
 
   for (const plan of planned) {
     expect(recorded.has(plan.id), `${plan.id} is planned and has no record`).toBe(false);
     expect(Object.keys(unitsOf('demo')), `${plan.id} is a plan, so it is not a unit`).not.toContain(plan.id);
   }
 
-  for (const intent of intents) {
-    expect(planned.map((plan) => plan.id), `the board declares ${intent}`).toContain(intent);
-  }
+  expect(exportedIntents, 'the export declares the intent inventory').toEqual(
+    planned.map((plan) => plan.id).sort(),
+  );
+  expect([...intents].sort(), 'the board declares every intent the export states').toEqual(exportedIntents);
 
   for (const activity of Object.keys(BLACKBOARDS)) {
     for (const id of Object.keys(unitsOf(activity))) {

@@ -35,8 +35,10 @@ Each step reads what the step before it wrote, so the order is fixed.
 
 3. Write the hub article at `hub/src/posts/<slug>.md`. A planned demonstration lives at
    `hub/src/further/<slug>.md`; recording the take moves the document into `hub/src/posts`, and the
-   file name keeps the same address. The reference article is `hub/src/posts/record-outlives-part.md`;
-   a new case is written to that level. The frontmatter holds the machine-readable case:
+   file name keeps the same address. The next sync collects `hub/src/further` into the corpus
+   intent inventory, so moving the document removes the intent and adds the record. The reference
+   article is `hub/src/posts/record-outlives-part.md`; a new case is written to that level. The
+   frontmatter holds the machine-readable case:
 
    | Field | Holds |
    |---|---|

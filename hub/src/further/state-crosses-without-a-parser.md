@@ -7,7 +7,7 @@ description: >-
 ktma:
   order: 24
   line: "second-reader"
-  products: ["Ktema"]
+  products: ["Ktema", "Aether"]
   platforms: ["bare-metal", "host"]
   shows: >-
     A record written by one architecture is answered at the same coordinate by a different

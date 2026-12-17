@@ -6,7 +6,7 @@ description: >-
 ktma:
   order: 14
   line: "second-reader"
-  products: ["Ktema"]
+  products: ["Ktema", "Dokime"]
   platforms: ["fpga"]
   shows: >-
     A reader can confirm where a record belongs from the record itself, using hardware that shares

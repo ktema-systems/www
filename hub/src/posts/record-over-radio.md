@@ -1,5 +1,5 @@
 ---
-title: "The record crosses the link over the air"
+title: "End-to-end proof survives the air link"
 description: >-
   A split-screen recording with a console on the left and two camera views stacked on the right,
   one above the other: a drone on its own battery answers from its own flash over a radio link, a
