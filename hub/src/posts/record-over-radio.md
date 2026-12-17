@@ -83,6 +83,8 @@ moves frames without interpreting them, and the host verifies what it received o
 - The cue and the prop pulses are a visual signal only: the host asks for the cue over the radio,
   the drone checks each prop and counts one to four, and all four hold while the host reads. They
   carry no record and are not part of the claim.
+- The XIAO nRF52840 take over IEEE 802.15.4, recorded headless with its console:
+  [The record answers over the XIAO radio](/runs/nrf52840-radio/).
 - The earlier wired take with a power cut and four parts:
   [The record outlives the chip](https://hub.ktema.systems/record-outlives-part/).
 - The transport product: [Aether](https://ktema.systems/aether/).

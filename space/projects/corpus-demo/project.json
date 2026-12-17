@@ -364,12 +364,13 @@
               {
                 "id": "mcu-nrf52840_esp32c6-radio-take",
                 "kind": "media",
-                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840_esp32c6-radio/20261216-001320.mp4",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-nrf52840-radio/20261217-172812.mp4",
                 "medium": "video",
                 "cells": [
                   1.2,
                   0.75
-                ]
+                ],
+                "poster": "https://hub.ktema.systems/proofs/nrf52840-radio.png"
               }
             ]
           },

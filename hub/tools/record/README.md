@@ -104,6 +104,7 @@ The terminal proofs are recordings of real runs of the engine.
 | `smoke` | A thirteen-step record round trip, hashed to one digest | `ktema-sim` over `verify/scenarios/smoke.txt` |
 | `c-abi` | The same C test body on a Cortex-M4 and a RISC-V core, with the same measurements | `proof-capi-arch.sh` in this directory |
 | `faults` | A refused write, a worn medium, and a buffered write past the end of a run | `verify/faults/check.sh` |
+| `nrf52840-radio` | The XIAO nRF52840 answers over IEEE 802.15.4 through the ESP32-C6 bridge; the console prints the records, digest, exchange count, and RSSI span | `python3 aether-mvp/host.py --link ieee802154` |
 
 ```sh
 hub/tools/record/record.sh                 # every proof

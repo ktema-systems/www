@@ -108,6 +108,11 @@
       "category": "demonstration"
     },
     {
+      "id": "runs/nrf52840-radio",
+      "title": "The record answers over the XIAO radio",
+      "category": "demonstration"
+    },
+    {
       "id": "runs/region",
       "title": "The power cut at every byte",
       "category": "demonstration"
