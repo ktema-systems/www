@@ -33,9 +33,10 @@ Each step reads what the step before it wrote, so the order is fixed.
    caption strip), a `<name>.html` that loads it through `poster.css`, a row in the poster README,
    and a publish mapping in `poster.sh`; render with `./poster.sh --publish <name>`.
 
-3. Write the hub article at `hub/src/posts/<slug>.md`. The reference article is
-   `hub/src/posts/record-outlives-part.md`; a new case is written to that level. The frontmatter
-   holds the machine-readable case:
+3. Write the hub article at `hub/src/posts/<slug>.md`. A planned demonstration lives at
+   `hub/src/further/<slug>.md`; recording the take moves the document into `hub/src/posts`, and the
+   file name keeps the same address. The reference article is `hub/src/posts/record-outlives-part.md`;
+   a new case is written to that level. The frontmatter holds the machine-readable case:
 
    | Field | Holds |
    |---|---|

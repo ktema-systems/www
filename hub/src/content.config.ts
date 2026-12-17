@@ -18,4 +18,9 @@ export const collections = {
   local: defineCollection({
     loader: glob({ pattern: '**/*.md', base: './src/local' }),
   }),
+  // The demonstrations that are specified and not yet recorded. A file here uses its name as the entry id, so it
+  // opens at `/<id>`; recording the take moves the document to `src/posts` without changing that address.
+  further: defineCollection({
+    loader: glob({ pattern: '**/*.md', base: './src/further' }),
+  }),
 };

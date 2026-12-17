@@ -2,8 +2,9 @@
 // The corpus as Space reads it: what the volume holds, by subject.
 //
 // The viewer holds no measurement and names no subject of its own. It reads the site's committed export snapshot
-// (`hub/src/data/corpus.json`) and the site's own documents under `hub/src/posts`, and writes the list the corpus
-// board draws. `CORPUS_SOURCE` names another export, a directory holding `corpus.json` or the file itself.
+// (`hub/src/data/corpus.json`) and the site's own documents under `hub/src/posts` and `hub/src/further`, and writes
+// the list the corpus board draws. `CORPUS_SOURCE` names another export, a directory holding `corpus.json` or the
+// file itself.
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -12,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SITE = resolve(ROOT, '..');
 const SNAPSHOT = join(SITE, 'hub', 'src', 'data', 'corpus.json');
-const DOCS = join(SITE, 'hub', 'src', 'posts');
+const DOC_DIRS = [join(SITE, 'hub', 'src', 'posts'), join(SITE, 'hub', 'src', 'further')];
 
 /** The export this run reads, the site snapshot unless another was named. */
 function exportFile() {
@@ -122,7 +123,8 @@ function frontmatter(text) {
 function documents(exported) {
   const digest = exported.digest ?? '';
   const held = [];
-  if (existsSync(DOCS)) {
+  for (const docs of DOC_DIRS) {
+    if (!existsSync(docs)) continue;
     const walk = (directory) => {
       for (const entry of readdirSync(directory, { withFileTypes: true })) {
         const path = join(directory, entry.name);
@@ -131,7 +133,7 @@ function documents(exported) {
           continue;
         }
         if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
-        const id = relative(DOCS, path).replace(/\.md$/, '');
+        const id = relative(docs, path).replace(/\.md$/, '');
         const fields = frontmatter(readFileSync(path, 'utf8'));
         held.push({
           id,
@@ -140,7 +142,7 @@ function documents(exported) {
         });
       }
     };
-    walk(DOCS);
+    walk(docs);
   }
   held.sort((a, b) => a.id.localeCompare(b.id));
   return `${JSON.stringify(

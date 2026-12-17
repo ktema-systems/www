@@ -18,6 +18,11 @@
       "category": "bench"
     },
     {
+      "id": "bound-an-agent-cannot-rewrite",
+      "title": "The bound an agent cannot rewrite",
+      "category": "planned"
+    },
+    {
       "id": "cold-boot",
       "title": "Cold boot on the part",
       "category": "planned"
@@ -53,9 +58,24 @@
       "category": "planned"
     },
     {
+      "id": "one-bit-at-one-address",
+      "title": "One bit, named at one address",
+      "category": "planned"
+    },
+    {
       "id": "outside-the-alphabet",
       "title": "The light for a value outside the alphabet",
       "category": "demonstration"
+    },
+    {
+      "id": "phone-second-reader",
+      "title": "The phone as a second reader",
+      "category": "planned"
+    },
+    {
+      "id": "query-on-a-coin-sized-part",
+      "title": "The range query on a coin-sized part",
+      "category": "planned"
     },
     {
       "id": "reader-check",
@@ -126,6 +146,21 @@
       "id": "runs/spiderpi-servo",
       "title": "The machine is its own host",
       "category": "demonstration"
+    },
+    {
+      "id": "side-by-side-through-the-cut",
+      "title": "Side by side through the cut",
+      "category": "planned"
+    },
+    {
+      "id": "state-crosses-without-a-parser",
+      "title": "The state crosses without a parser",
+      "category": "planned"
+    },
+    {
+      "id": "three-files-one-device",
+      "title": "Three files, one device",
+      "category": "planned"
     },
     {
       "id": "two-readers",

@@ -18,7 +18,7 @@ const WWW = join(ROOT, '..');
 // from the site's committed snapshot and content.
 const INDEX = join(ROOT, 'corpus', 'index.json');
 const EXPORT_FILE = join(WWW, 'hub', 'src', 'data', 'corpus.json');
-const DOCS = join(WWW, 'hub', 'src', 'posts');
+const DOC_DIRS = [join(WWW, 'hub', 'src', 'posts'), join(WWW, 'hub', 'src', 'further')];
 
 /**
  * The numbers the measurements wrote, by subject.
@@ -319,7 +319,8 @@ function frontmatter(text) {
 
 /** Every page the site publishes, by the name its file is, read from the site's documents. */
 const pages = new Map();
-if (existsSync(DOCS)) {
+for (const docs of DOC_DIRS) {
+  if (!existsSync(docs)) continue;
   const walk = (directory) => {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       const path = join(directory, entry.name);
@@ -331,7 +332,7 @@ if (existsSync(DOCS)) {
       pages.set(entry.name.replace(/\.md$/, ''), frontmatter(readFileSync(path, 'utf8')));
     }
   };
-  walk(DOCS);
+  walk(docs);
 }
 
 /**

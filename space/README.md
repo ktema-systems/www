@@ -6,7 +6,7 @@ The Ktema Systems corpus as a read-only board. It runs Delta's demonstration ent
 ## Data
 
 The viewer reads the site's committed snapshot at `../hub/src/data/corpus.json` and the site's
-documents under `../hub/src/posts`. Two trees here are generated from them:
+documents under `../hub/src/posts` and `../hub/src/further`. Two trees here are generated from them:
 
 - `corpus/index.json` and `src/corpus/docs.json`, the lists the board and the docs reading draw
   from;

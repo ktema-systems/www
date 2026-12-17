@@ -6,6 +6,12 @@
 @import "../../lib/styles/reading.css";
 @import "../../lib/styles/board.css";
 
+/* A bold lead states the question or the step; the paragraph around it stays at the muted body ink. */
+strong {
+  font-weight: 600;
+  color: var(--fg);
+}
+
 /* The two axes a page states, in one row under its tags. */
 .relations {
   display: flex;

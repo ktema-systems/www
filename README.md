@@ -53,11 +53,11 @@ Outputs are `dist/` for home, `hub-dist/` for hub, `blog-dist/` for blog, and `s
 
 ## Corpus snapshot
 
-`ktema` owns the volume, assembly, and export. This repository owns the view and reads a committed snapshot. A sync runs `ktema`'s export, verifies its digest, copies `corpus.json` into `hub/src/data/`, and regenerates Space from that snapshot and the documents under `hub/src/posts`. Presentation declarations (`collections.json`), the release bundle snapshot (`package-bundle.json`), and the published media manifest (`published.json`) live here.
+`ktema` owns the volume, assembly, and export. This repository owns the view and reads a committed snapshot. A sync runs `ktema`'s export, verifies its digest, copies `corpus.json` into `hub/src/data/`, and regenerates Space from that snapshot and the documents under `hub/src/`. Presentation declarations (`collections.json`), the release bundle snapshot (`package-bundle.json`), and the published media manifest (`published.json`) live here.
 
 `npm run corpus:check` verifies the committed snapshot and Space's generated files. Local builds and CI read those same bytes, and CI checks out no product repository. `npm run package:sync` refreshes the release bundle snapshot from `ktema/dist`, and `npm run published:sync` refreshes the media manifest from the product checkout's `corpus/out`; both run on their own so a sync never changes bytes that CI cannot reproduce.
 
-While the hub dev server runs, `hub/corpus-watch.mjs` watches the `ktema` corpus declarations, `corpus/vol`, and `corpus/assembly`. On a change it runs the export, refreshes the snapshot and Space sources, rebuilds Space, and reloads the page. Documents under `hub/src/posts` and `blog/src/posts` are Astro content and reload natively.
+While the hub dev server runs, `hub/corpus-watch.mjs` watches the `ktema` corpus declarations, `corpus/vol`, and `corpus/assembly`. On a change it runs the export, refreshes the snapshot and Space sources, rebuilds Space, and reloads the page. Documents under `hub/src/posts`, `hub/src/local`, `hub/src/further`, and `blog/src/posts` are Astro content and reload natively.
 
 ## Publishing
 
@@ -68,7 +68,7 @@ While the hub dev server runs, `hub/corpus-watch.mjs` watches the `ktema` corpus
 | path | what |
 |---|---|
 | `home/` | company site: `src/pages`, `src/components`, `src/config.ts`, `astro.config.ts`, `public/` |
-| `hub/` | corpus hub: pages, `kinds/`, `posts/`, `data/`, `public/` |
+| `hub/` | corpus hub: pages, `kinds/`, `posts/`, `further/`, `local/`, `data/`, `public/` |
 | `space/` | Space viewer: React app, `tools/`, generated `projects/corpus-*` |
 | `blog/` | blog: `src/posts/`, one list and one page |
 | `lib/` | shared styles (`styles/`) and shared site UI (`site/`) |
@@ -81,7 +81,7 @@ Each site has its own `astro.config` and `public/`.
 
 ## Documents
 
-Hub pages are Markdown under `hub/src/posts`. A page carries a `ktma` frontmatter block with its kind, order, line, products, platforms, claim, source, and poster. Runs live under `hub/src/posts/runs/` and open at `/runs/<id>`; notes open at `/notes/<id>`; planned surfaces use the page body as their brief.
+Recorded hub pages are Markdown under `hub/src/posts`; local pages live under `hub/src/local`; planned demonstrations live under `hub/src/further` and use the page body as their brief. A page carries a `ktma` frontmatter block with its kind, order, line, products, platforms, claim, source, and poster. Runs live under `hub/src/posts/runs/` and open at `/runs/<id>`; notes open at `/notes/<id>`. A planned demonstration opens at `/<id>` from `hub/src/further/<id>.md` and moves to `hub/src/posts/<id>.md` at the same address once a take is recorded.
 
 Blog posts are Markdown under `blog/src/posts` with `title`, `description`, and `date`.
 

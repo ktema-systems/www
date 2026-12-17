@@ -10,23 +10,34 @@ import { buildNotes, type Note } from './posts';
 import { buildSurfaces, type Surface } from './surfaces';
 import { placements } from './placements';
 
-function pathOf(id: string, filePath: string | undefined): string {
-  const path = filePath ?? `src/posts/${id}.md`;
+function pathOf(id: string, filePath: string | undefined, base: string): string {
+  const path = filePath ?? `${base}/${id}.md`;
   return path.startsWith('hub/') ? path : `hub/${path}`;
+}
+
+function sourceEntry(
+  entry: { id: string; filePath?: string; data?: unknown; body?: string },
+  base: string,
+): SourceEntry {
+  return {
+    id: entry.id,
+    path: pathOf(entry.id, entry.filePath, base),
+    data: entry.data,
+    body: entry.body,
+  };
 }
 
 async function read(): Promise<ReturnType<typeof readDocuments>> {
   const [exported, local] = await Promise.all([getCollection('documents'), getCollection('local')]);
-  return readDocuments(
-    [...exported, ...local].map(
-      (entry): SourceEntry => ({
-        id: entry.id,
-        path: pathOf(entry.id, entry.filePath),
-        data: entry.data,
-        body: entry.body,
-      }),
-    ),
-  );
+  return readDocuments([
+    ...exported.map((entry) => sourceEntry(entry, 'src/posts')),
+    ...local.map((entry) => sourceEntry(entry, 'src/local')),
+  ]);
+}
+
+async function readFurther(): Promise<ReturnType<typeof readDocuments>> {
+  const entries = await getCollection('further');
+  return readDocuments(entries.map((entry) => sourceEntry(entry, 'src/further')));
 }
 
 /** Every item the corpus carries: a page in the grid, or a recorded run under `/runs`. */
@@ -49,5 +60,5 @@ export async function getNotes(): Promise<Note[]> {
 
 /** The planned surfaces, in the order the grid draws them. */
 export async function getSurfaces(): Promise<Surface[]> {
-  return buildSurfaces(await read());
+  return buildSurfaces(await readFurther());
 }

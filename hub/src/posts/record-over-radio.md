@@ -2,8 +2,9 @@
 title: "The record crosses the link over the air"
 description: >-
   A split-screen recording with a console on the left and two camera views stacked on the right,
-  one above the other: a drone on its own battery answers over a radio link bridged by a second
-  part, and the host verifies the returned bytes.
+  one above the other: a drone on its own battery answers from its own flash over a radio link, a
+  second part carries the frames without reading the record, and the host verifies the same bytes
+  by coordinate.
 ktma:
   id: "mcu-litewing_esp32c6-radio"
   line: "record-crosses-the-link"
@@ -12,30 +13,56 @@ ktma:
   products: ["Aether", "Ktema"]
   platforms: ["bare-metal"]
   shows: >-
-    Even when a machine runs on its own battery in the field with no cable to a host, an operator
-    can pull its operational history over the radio it already carries and verify every record on
-    the spot, with no enclosure to open, no service port to add, and no database to recover.
+    A machine in the field keeps its own history on its own flash and answers by coordinate, so an
+    operator can read and verify what it did over the radio it already carries, with a second part
+    moving frames without reading them, no enclosure to open, no service port to add, and no
+    filesystem, index, or database to recover.
   evidence: >-
-    One take: a battery-powered drone answers a host over ESP-NOW, a constrained part bridges the
-    link without reading the record, and the host folds the writer's digest and audits the same
-    bytes with no board in the path.
+    One take: a battery-powered drone answers a host from its own flash over ESP-NOW, a constrained
+    second part bridges the link without reading the record, and the host folds the writer's digest
+    and audits the same bytes by coordinate with no board in the path.
   source: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-litewing_esp32c6-radio/20261217-162442.mp4"
   poster: "/proofs/record-over-radio.jpg"
   posterAlt: >-
     Two photographs side by side: the LiteWing ESP32-S3 drone on the left and the ESP32-C6 on the
     right, with an arrow between them marking the exchange.
   facts:
-    - label: "The path"
-      value: "the drone's own flash to a host over ESP-NOW, with the drone on its own battery and no cable to the host"
-    - label: "No layers in the path"
-      value: "no filesystem, index, or server to mount, repair, or restart"
-    - label: "The bridge"
+    - label: "History"
+      value: "the drone's own flash, answered by coordinate while the drone runs on its own battery with no cable to the host"
+    - label: "Path"
+      value: "the drone's flash to a host over ESP-NOW, with no filesystem, index, database, or server to mount, repair, or restart"
+    - label: "Bridge"
       value: "an ESP32-C6 moves frames between the host's serial port and the radio without reading the record"
-    - label: "The check"
-      value: "the host reads the same records and folds the same digest as the writer, then audits the same bytes with no board in the path"
-    - label: "The link"
+    - label: "Check"
+      value: "the host reads the same records by coordinate, folds the same digest as the writer, and audits the same bytes with no board in the path"
+    - label: "Link"
       value: "ESP-NOW on Wi-Fi channel 6 (2437 MHz), one broadcast channel"
 ---
+
+## The radio is the path
+
+An operator who reaches a field machine should not have to open an enclosure, add a service port, or
+restore a database to learn what the machine did. The radio is the path to the record. The history
+stays in the machine's own flash at addresses computed from its coordinates, and a second part moves
+the frames across the link without reading them. The host verifies the bytes it received on its own.
+
+The take puts that arrangement on screen. A drone on its own battery answers from its own flash. A
+constrained bridge carries frames between the host's serial port and the radio. The host asks for
+the record identifiers, folds them into a digest, reads the records by coordinate, and audits the
+same bytes with no board in the path. The writer, bridge, and host are different machines, and the
+record crosses between them with no format translation.
+
+## What your system gets
+
+- An operator reads the machine where it stands: the record answers from the device that wrote it,
+  with no enclosure to open and no service port to add.
+- The radio carries frames while the history stays on the machine: the bridge moves them without
+  interpreting the record, so another part can sit between the device and the operator without
+  becoming the place the record is defined.
+- The host verifies what it received: it reads the same records by coordinate, folds the same
+  digest as the writer, and audits the same bytes with no board in the path.
+- The path adds no filesystem, index, database, or server: there is nothing to mount, repair, or
+  restart between the incident and the answer.
 
 ## What happens in the demo
 
@@ -56,7 +83,7 @@ One take on a drone, a bridge, and a host, with a radio link in place of the wir
 5. **The film shows both ends.** The console is on the left and the two camera views are stacked on
    the right, with the drone above the bridge and an arrow drawn while an exchange is on the air.
 
-## The two sides share almost nothing
+## The parts share almost nothing
 
 | Hardware | Role | Architecture | Toolchain |
 | --- | --- | --- | --- |
@@ -64,8 +91,9 @@ One take on a drone, a bridge, and a host, with a radio link in place of the wir
 | ESP32-C6-DevKitC-1 | Moves frames between the host's serial port and the ESP-NOW link; does not read the record | RISC-V RV32IMAC | ESP-IDF |
 | Host | Asks for identifiers, folds the digest, fetches records, and audits the bytes with no board in the path | Host | Rust (`ktema-audit`) |
 
-The radio is the path rather than a higher stack: the drone drives its radio directly, the bridge
-moves frames without interpreting them, and the host verifies what it received on its own.
+The radio is the path. The drone drives its radio directly, the bridge moves frames without
+interpreting them, and the host verifies what it received on its own. The writer, bridge, and host
+share no record format to translate between them.
 
 ## Scope and technical references
 
@@ -96,6 +124,15 @@ The record path needs no filesystem, no index, and no server. The drone applicat
 ESP-IDF, opens the record region directly, and answers by coordinate; the host reads it with no
 database or server to restart.
 
+**What does the radio actually carry?**
+Frames between the host and the drone. The record stays in the drone's own flash and answers by
+coordinate; the bridge moves the frames without reading the record, and the host verifies the bytes
+it received against the writer's digest.
+
+**Does the take add a service port?**
+The drone answers over the radio it already carries and keeps its history in its own flash. The
+bridge is the only board on the host's USB during the take.
+
 **What does the bridge prove?**
 That ESP-NOW frames can carry an addressable record session, and that a constrained bridge can move
 frames without interpreting the record. It carries frames between the host and the radio; it is
@@ -110,7 +147,6 @@ goes to the drone.
 Not in this MVP. The link is one broadcast ESP-NOW channel on Wi-Fi channel 6, with no encryption
 and no multi-peer routing. Authentication and multi-peer transport belong to the permanent Aether
 layer.
-
 
 **What do the turning props mean?**
 They are the recording cue: the host asks for a cue over the radio, the drone checks each prop and

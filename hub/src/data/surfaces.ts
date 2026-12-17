@@ -1,8 +1,8 @@
 // A surface the center will carry and does not yet.
 //
-// A planned surface is a document with no `ktma.kind`: it states the property the platform will prove, and its body
-// holds the purpose, the procedure, the preconditions, the deliverable and the check that produces the evidence.
-// Nothing here writes those sections; the document does.
+// A planned surface is a document under `hub/src/further` with no `ktma.kind`: it states the property the platform
+// will prove, and its body holds the purpose, the procedure, the preconditions, the deliverable and the check that
+// produces the evidence. Nothing here writes those sections; the document does.
 import { pageDocuments, text, type Document } from './documents';
 import { recordOf, type RecordEntry } from './records';
 import type { Platform } from './taxonomy';
