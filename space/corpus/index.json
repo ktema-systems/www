@@ -20,6 +20,7 @@
       "volume-sweep"
     ],
     "record-crosses-the-link": [
+      "mcu-litewing_esp32c6-radio",
       "mcu-nrf52840_esp32c6-radio"
     ]
   },
@@ -211,6 +212,26 @@
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/20261213-210658.mp4",
         "bytes": 34920129,
         "digest": "sha256:f84f9821a7fe6fcd486c96db0dcefa4aa1d7a343b2ffc3c9505b37997dba112b"
+      }
+    },
+    {
+      "id": "mcu-litewing_esp32c6-radio",
+      "activity": "demo",
+      "category": "demonstration",
+      "claim": "A volume of six records held in a LiteWing ESP32-S3 drone's own flash, running on its battery, is\nserved over an ESP-NOW radio link bridged by an ESP32-C6, and the host reads the same six records\nand folds the same digest with no filesystem, index, or server in the path.",
+      "revision": "ee46d3c",
+      "created": "2026-12-17T16:24:42Z",
+      "class": "exhaustive",
+      "records": [
+        "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T15:36:24Z",
+        "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T16:20:33Z",
+        "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T16:24:42Z"
+      ],
+      "planned": false,
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-litewing_esp32c6-radio/20261217-162442.mp4",
+        "bytes": 15446472,
+        "digest": "sha256:270f44f5ada26832ac22c6f5b5fd57880f3fe70e7d9510e50ce8dc825b43cb64"
       }
     },
     {

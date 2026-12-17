@@ -87,6 +87,21 @@
               ]
             },
             {
+              "member": "mcu-litewing_esp32c6-radio",
+              "kind": "mock",
+              "tree": [
+                {
+                  "name": "bare-metal 261217:ee46d3c"
+                },
+                {
+                  "name": "bare-metal 261217:ee46d3c #2"
+                },
+                {
+                  "name": "bare-metal 261217:ee46d3c #3"
+                }
+              ]
+            },
+            {
               "member": "mcu-nrf52840_esp32c6-radio",
               "kind": "mock",
               "tree": [
@@ -279,8 +294,8 @@
                 "icon": "workspace",
                 "at": {
                   "record": [
-                    211,
-                    420
+                    549,
+                    140
                   ]
                 },
                 "views": [
@@ -301,7 +316,7 @@
                 "icon": "workspace",
                 "at": {
                   "record": [
-                    380,
+                    211,
                     420
                   ]
                 },
@@ -316,6 +331,28 @@
                       0.75
                     ],
                     "poster": "https://hub.ktema.systems/proofs/record-outlives-part.jpg"
+                  }
+                ]
+              },
+              "mcu-litewing_esp32c6-radio": {
+                "icon": "workspace",
+                "at": {
+                  "record": [
+                    380,
+                    420
+                  ]
+                },
+                "views": [
+                  {
+                    "id": "mcu-litewing_esp32c6-radio-take",
+                    "kind": "media",
+                    "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-litewing_esp32c6-radio/20261217-162442.mp4",
+                    "medium": "video",
+                    "cells": [
+                      1.2,
+                      0.75
+                    ],
+                    "poster": "https://hub.ktema.systems/proofs/record-over-radio.jpg"
                   }
                 ]
               },
@@ -336,8 +373,7 @@
                     "cells": [
                       1.2,
                       0.75
-                    ],
-                    "poster": "https://hub.ktema.systems/proofs/record-over-radio.jpg"
+                    ]
                   }
                 ]
               },

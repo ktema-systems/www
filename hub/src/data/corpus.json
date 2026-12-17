@@ -1,7 +1,7 @@
 {
   "format": "ktema-corpus/0.4",
-  "revision": "ee46d3c",
-  "digest": "sha256:e05a1e40ddd44ee09237a9a2dea9ec600cbaca65dd23c63f6dc132824a838ea0",
+  "revision": "e6c2b93",
+  "digest": "sha256:307e36bbdede1f6b2277dbc8ec2496ed397463e10173b71a429353dfc68f4b22",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -27,6 +27,7 @@
       "title": "The record crosses the link",
       "states": "A host asks a device for its records over a radio link bridged by a second part, and reads the same bytes and digest with no filesystem, index, or server in the path.",
       "subjects": [
+        "mcu-litewing_esp32c6-radio",
         "mcu-nrf52840_esp32c6-radio"
       ]
     },
@@ -102,6 +103,7 @@
       "volume-sweep"
     ],
     "record-crosses-the-link": [
+      "mcu-litewing_esp32c6-radio",
       "mcu-nrf52840_esp32c6-radio"
     ]
   },
@@ -1346,6 +1348,111 @@
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840_esp32c6-radio/20261216-001320.mp4",
         "bytes": 30567683,
         "digest": "sha256:dddc8bd1545f3f27ea1b505d799a4fd46862a1ee001fca917ca1fe5c208516be"
+      }
+    },
+    {
+      "key": "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T15:36:24Z",
+      "activity": "demo",
+      "subject": "mcu-litewing_esp32c6-radio",
+      "platform": "bare-metal",
+      "revision": "ee46d3c",
+      "created": "2026-12-17T15:36:24Z",
+      "class": "exhaustive",
+      "claim": "A volume of six records held in a LiteWing ESP32-S3 drone's own flash, running on its battery, is\nserved over an ESP-NOW radio link bridged by an ESP32-C6, and the host reads the same six records\nand folds the same digest with no filesystem, index, or server in the path.",
+      "content_hash": "sha256:f37413d6e58964bf54ca9c3811c259839c405ae7b67adedab52cce496d673914",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-s3",
+          "cell": "hw"
+        },
+        {
+          "part": "esp32-s3",
+          "cell": "rf"
+        },
+        {
+          "part": "esp32-c6",
+          "cell": "hw"
+        },
+        {
+          "part": "esp32-c6",
+          "cell": "rf"
+        }
+      ],
+      "object": {
+        "path": "corpus/out/demo/mcu-litewing_esp32c6-radio/20261217-153624/demo.mp4",
+        "bytes": 4883828,
+        "digest": "sha256:4427a6a97cd4f6b17b22da8407aa5067d7ce7d78cd4e6156924e3b0938695d9f"
+      }
+    },
+    {
+      "key": "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T16:20:33Z",
+      "activity": "demo",
+      "subject": "mcu-litewing_esp32c6-radio",
+      "platform": "bare-metal",
+      "revision": "ee46d3c",
+      "created": "2026-12-17T16:20:33Z",
+      "class": "exhaustive",
+      "claim": "A volume of six records held in a LiteWing ESP32-S3 drone's own flash, running on its battery, is\nserved over an ESP-NOW radio link bridged by an ESP32-C6, and the host reads the same six records\nand folds the same digest with no filesystem, index, or server in the path.",
+      "content_hash": "sha256:8c98fdfb714aee46e589811b65c21ecba7495973a9aa792319a2e1017b0fb1c5",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-s3",
+          "cell": "hw"
+        },
+        {
+          "part": "esp32-s3",
+          "cell": "rf"
+        },
+        {
+          "part": "esp32-c6",
+          "cell": "hw"
+        },
+        {
+          "part": "esp32-c6",
+          "cell": "rf"
+        }
+      ],
+      "object": {
+        "path": "corpus/out/demo/mcu-litewing_esp32c6-radio/20261217-162033/demo.mp4",
+        "bytes": 4643998,
+        "digest": "sha256:6d30d6af213e1dbfa9e23d74c1219bb220ad020c18e066dfb8f616e445d5b07b"
+      }
+    },
+    {
+      "key": "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T16:24:42Z",
+      "activity": "demo",
+      "subject": "mcu-litewing_esp32c6-radio",
+      "platform": "bare-metal",
+      "revision": "ee46d3c",
+      "created": "2026-12-17T16:24:42Z",
+      "class": "exhaustive",
+      "claim": "A volume of six records held in a LiteWing ESP32-S3 drone's own flash, running on its battery, is\nserved over an ESP-NOW radio link bridged by an ESP32-C6, and the host reads the same six records\nand folds the same digest with no filesystem, index, or server in the path.",
+      "content_hash": "sha256:0e2b3c1d4d70b4f1ea8fa3e8f00fbe36e7ff4836af86a239e00e77724646d968",
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "esp32-s3",
+          "cell": "hw"
+        },
+        {
+          "part": "esp32-s3",
+          "cell": "rf"
+        },
+        {
+          "part": "esp32-c6",
+          "cell": "hw"
+        },
+        {
+          "part": "esp32-c6",
+          "cell": "rf"
+        }
+      ],
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-litewing_esp32c6-radio/20261217-162442.mp4",
+        "bytes": 15446472,
+        "digest": "sha256:270f44f5ada26832ac22c6f5b5fd57880f3fe70e7d9510e50ce8dc825b43cb64"
       }
     }
   ],
@@ -3297,8 +3404,8 @@
       }
     ],
     "counts": {
-      "established": 28,
-      "absent": 90,
+      "established": 29,
+      "absent": 89,
       "impossible": 8
     },
     "targets": [
@@ -3367,7 +3474,8 @@
         ],
         "established": [
           "pkg",
-          "hw"
+          "hw",
+          "rf"
         ]
       },
       {
@@ -3657,7 +3765,10 @@
             "provisional": false,
             "records": [
               "demo/383443a/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T13:54:23Z",
+              "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T16:24:42Z",
+              "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T16:20:33Z",
               "demo/8a21c1e/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T21:06:58Z",
+              "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T15:36:24Z",
               "demo/978be27/bare-metal/esp32s3_fpga-litewing_icesugarpro-witness/2026-11-17T13:20:19Z",
               "demo/7e6c87f/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-11T23:39:01Z"
             ]
@@ -3668,7 +3779,13 @@
           },
           {
             "kind": "rf",
-            "state": "absent"
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T16:24:42Z",
+              "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T16:20:33Z",
+              "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T15:36:24Z"
+            ]
           },
           {
             "kind": "bus",
@@ -3706,11 +3823,14 @@
             "provisional": false,
             "records": [
               "demo/383443a/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T13:54:23Z",
+              "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T16:24:42Z",
               "verify/5882c18+/bare-metal/c6/2026-12-10T01:14:02Z",
+              "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T16:20:33Z",
               "demo/8a21c1e/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T21:06:58Z",
               "verify/a2f4018/bare-metal/c6/2026-12-10T00:50:51Z",
               "verify/27e2ac3/bare-metal/c6/2026-12-10T00:13:41Z",
               "verify/1e5d23e+/bare-metal/c6/2026-12-10T00:11:45Z",
+              "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T15:36:24Z",
               "verify/307f469+/bare-metal/c6/2026-12-10T01:16:22Z",
               "verify/2713a16/bare-metal/c6-cut/2026-12-10T00:49:02Z",
               "verify/882b2fa/bare-metal/c6/2026-12-10T01:11:45Z",
@@ -3735,6 +3855,9 @@
             "provisional": false,
             "records": [
               "demo/c725c11/bare-metal/mcu-nrf52840_esp32c6-radio/2026-12-14T16:42:59Z",
+              "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T16:24:42Z",
+              "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T16:20:33Z",
+              "demo/ee46d3c/bare-metal/mcu-litewing_esp32c6-radio/2026-12-17T15:36:24Z",
               "demo/0ac01a0/bare-metal/mcu-nrf52840_esp32c6-radio/2026-12-16T00:13:20Z"
             ]
           },

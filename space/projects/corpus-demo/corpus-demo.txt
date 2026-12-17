@@ -12,6 +12,7 @@ fact esp32s3_fpga-litewing_icesugarpro-witness 1 esp32s3_fpga-litewing_icesugarp
 fact faults 1 faults
 fact fpga-icesugarpro-audit 1 fpga-icesugarpro-audit
 fact mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record 1 mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record
+fact mcu-litewing_esp32c6-radio 1 mcu-litewing_esp32c6-radio
 fact mcu-nrf52840_esp32c6-radio 1 mcu-nrf52840_esp32c6-radio
 fact region 1 region
 fact smoke 1 smoke
