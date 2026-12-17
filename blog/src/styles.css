@@ -19,3 +19,7 @@
   text-wrap: pretty;
 }
 
+/* The call closes the hero, so the list that follows starts closer than one that follows a section head. */
+.hero + .posts {
+  margin-block-start: clamp(20px, 2.2vw, 32px);
+}
