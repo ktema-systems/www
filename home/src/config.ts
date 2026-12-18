@@ -76,7 +76,7 @@ export const productMenu: readonly NavLink[] = [
 // The fallback strip for a page that carries no nav of its own. The homepage passes
 // its own sections, because an anchor points at a section that page carries.
 export const defaultNav: readonly NavItem[] = [
-  { label: 'Products', href: '/#products', items: productMenu },
+  { label: 'Stack', href: '/#products', items: productMenu },
   { label: 'Contact', href: '/#contact' },
 ];
 
