@@ -24,6 +24,8 @@ interface Props {
   cta?: string;
   variant?: 'default' | 'proof';
   eager?: boolean;
+  /** A disabled cell states an entry that does not open yet. */
+  disabled?: boolean;
   /** A board with filters makes the badge and the product chips act as those filters. */
   filterable?: boolean;
 }
@@ -42,22 +44,25 @@ const {
   cta,
   variant = 'default',
   eager = false,
+  disabled = false,
   filterable = false,
 } = Astro.props;
 
 // A bay is a tile with no still: the page behind it describes the work rather than showing a run.
 const bay = !poster;
-const Tag = href ? 'a' : 'div';
-const link = href ? { href } : {};
+const Tag = href && !disabled ? 'a' : 'div';
+const link = Tag === 'a' ? { href } : {};
 ---
 
 <Tag
   class:list={[
     'tile',
-    Boolean(href) && 'tile--opens',
+    Tag === 'a' && 'tile--opens',
+    disabled && 'tile--disabled',
     variant !== 'default' && `tile--${variant}`,
   ]}
   {...link}
+  aria-disabled={disabled ? 'true' : undefined}
   style={poster ? `--wash: url('${poster}')` : undefined}
 >
   {

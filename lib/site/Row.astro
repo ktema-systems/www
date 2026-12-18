@@ -5,7 +5,7 @@
 // the same way and cannot disagree about it. What the entry is rides on the thumbnail in both, because that is where the
 // grid and the list both look first.
 interface Props {
-  href: string;
+  href?: string;
   title: string;
   badge?: string;
   badgeTitle?: string;
@@ -26,6 +26,8 @@ interface Props {
   order?: number;
   /** A board with filters makes the badge and the product chips act as those filters. */
   filterable?: boolean;
+  /** A disabled cell states an entry that does not open yet. */
+  disabled?: boolean;
 }
 
 const {
@@ -45,7 +47,10 @@ const {
   date,
   order,
   filterable = false,
+  disabled = false,
 } = Astro.props;
+const Tag = href && !disabled ? 'a' : 'div';
+const link = Tag === 'a' ? { href } : {};
 ---
 
 <li
@@ -56,7 +61,11 @@ const {
   data-date={date}
   data-order={order}
 >
-  <a class="row__link" href={href}>
+  <Tag
+    class:list={['row__link', disabled && 'row__link--disabled']}
+    {...link}
+    aria-disabled={disabled ? 'true' : undefined}
+  >
     <span class="row__thumb">
       {poster ? (
         <img src={poster} alt={posterAlt ?? ''} loading="lazy" decoding="async" />
@@ -99,5 +108,5 @@ const {
       </span>
       <span class="row__summary">{summary}</span>
     </span>
-  </a>
+  </Tag>
 </li>

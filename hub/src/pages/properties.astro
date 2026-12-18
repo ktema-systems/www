@@ -29,8 +29,8 @@ const coverage = (Object.keys(PLATFORMS) as Platform[]).map((name) => ({
     <p class="lede">
       The Corpus is the whole of the work: the properties, the runs, the benches, the figures, and the demos. Each
       line here is one property the stack holds, with the entry under it that proves it. An entry with a still is a
-      recorded run; one with the mark is a page that states the work before it is recorded, so what is proved and what
-      is planned stand here together.
+      recorded run; one with the mark states the work before it is recorded, so what is proved and what is planned
+      stand here together.
     </p>
   </section>
 
@@ -43,25 +43,33 @@ const coverage = (Object.keys(PLATFORMS) as Platform[]).map((name) => ({
             <p class="map__states">{line.states}</p>
           </div>
           <ul class="map__evidence">
-            {line.evidence.map((item) => (
-              <li>
-                <a class="map__item" href={item.page}>
-                  <span class="map__thumb">
-                    {item.poster ? (
-                      <img src={item.poster} alt="" loading="lazy" decoding="async" />
-                    ) : (
-                      <span class="map__bay" aria-hidden="true" />
-                    )}
-                  </span>
-                  <span class="map__name">{item.title}</span>
-                  <span class="tags">
-                    {item.platforms.map((name) => (
-                      <span class="platform-tag">{platformOf(name).label}</span>
-                    ))}
-                  </span>
-                </a>
-              </li>
-            ))}
+            {line.evidence.map((item) => {
+              const Tag = item.disabled ? 'span' : 'a';
+              const link = item.disabled ? {} : { href: item.page };
+              return (
+                <li>
+                  <Tag
+                    class:list={['map__item', item.disabled && 'map__item--disabled']}
+                    {...link}
+                    aria-disabled={item.disabled ? 'true' : undefined}
+                  >
+                    <span class="map__thumb">
+                      {item.poster ? (
+                        <img src={item.poster} alt="" loading="lazy" decoding="async" />
+                      ) : (
+                        <span class="map__bay" aria-hidden="true" />
+                      )}
+                    </span>
+                    <span class="map__name">{item.title}</span>
+                    <span class="tags">
+                      {item.platforms.map((name) => (
+                        <span class="platform-tag">{platformOf(name).label}</span>
+                      ))}
+                    </span>
+                  </Tag>
+                </li>
+              );
+            })}
           </ul>
         </li>
       ))

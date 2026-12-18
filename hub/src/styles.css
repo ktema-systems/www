@@ -846,6 +846,19 @@ tbody tr:target > :first-child {
   opacity: 0.62;
 }
 
+.map__item--disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+
+.map__item--disabled:hover .map__name {
+  color: inherit;
+}
+
+.map__item--disabled:hover .map__bay {
+  opacity: 0.16;
+}
+
 .map__item .tags {
   justify-content: flex-end;
 }

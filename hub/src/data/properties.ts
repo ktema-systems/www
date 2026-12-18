@@ -34,7 +34,14 @@ export function lineOf(id: string): PropertyLine | undefined {
 
 /** A line's demonstrations, resolved to the entries the center draws. */
 export interface PlacedLine extends Omit<PropertyLine, 'evidence'> {
-  evidence: { id: string; title: string; platforms: Platform[]; poster?: string; page: string }[];
+  evidence: {
+    id: string;
+    title: string;
+    platforms: Platform[];
+    poster?: string;
+    page: string;
+    disabled?: boolean;
+  }[];
 }
 
 interface Entry {
@@ -45,6 +52,7 @@ interface Entry {
   page: string;
   line?: string;
   order: number;
+  disabled?: boolean;
 }
 
 /**
@@ -69,6 +77,7 @@ export function placeLines(artifacts: Artifact[], surfaces: Surface[]): PlacedLi
       page: `/${surface.id}`,
       line: surface.line,
       order: surface.order,
+      disabled: true,
     })),
   ].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
 
@@ -91,12 +100,13 @@ export function placeLines(artifacts: Artifact[], surfaces: Surface[]): PlacedLi
 
   return properties.map((line) => ({
     ...line,
-    evidence: (placed.get(line.id) ?? []).map(({ id, title, platforms, poster, page }) => ({
+    evidence: (placed.get(line.id) ?? []).map(({ id, title, platforms, poster, page, disabled }) => ({
       id,
       title,
       platforms,
       poster,
       page,
+      disabled,
     })),
   }));
 }

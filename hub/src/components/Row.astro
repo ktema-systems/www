@@ -5,7 +5,7 @@ import { platformOf, type Platform } from '../data/taxonomy';
 import { CATEGORY_TAGS, type Category } from '../data/kinds';
 
 interface Props {
-  href: string;
+  href?: string;
   title: string;
   /** What the page is, which is the first tag a reader reads. */
   category?: Category;
@@ -20,6 +20,7 @@ interface Props {
   date?: string;
   /** Where the corpus keeps the entry. */
   order?: number;
+  disabled?: boolean;
   filterable?: boolean;
 }
 

@@ -191,7 +191,7 @@ const productNames = [
         <h2>Further demonstrations</h2>
         <p class="section-head__note">
           Stated and not yet recorded. Each one names its purpose, procedure, preconditions, deliverable and
-          verification, so what it will establish is on the page before a run exists.{' '}
+          verification, so what it will establish is stated before a run exists.{' '}
           <a href="/properties">The properties the program holds</a>.
         </p>
       </header>
@@ -201,11 +201,11 @@ const productNames = [
           {further.map((entry) => (
             <li data-category={entry.category} data-products={entry.products.join(' ')}>
               <Tile
-                href={`/${entry.id}`}
                 title={entry.title}
                 products={entry.products}
                 platforms={entry.platforms}
                 summary={entry.summary}
+                disabled
                 filterable
               />
             </li>
@@ -217,12 +217,12 @@ const productNames = [
         <ul class="rows">
           {further.map((entry) => (
             <Row
-              href={`/${entry.id}`}
               title={entry.title}
               category={entry.category}
               products={entry.products}
               platforms={entry.platforms}
               summary={entry.summary}
+              disabled
               filterable
             />
           ))}

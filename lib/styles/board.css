@@ -145,6 +145,13 @@
   outline: none;
 }
 
+/* A cell that states an entry without opening it reads as present and inactive. */
+.tile--disabled {
+  opacity: 0.58;
+  border-style: dashed;
+  cursor: default;
+}
+
 /* The cockpit stands faintly behind the tile it belongs to, so the card is lit by the thing it opens. */
 .tile__wash {
   position: absolute;
@@ -501,6 +508,19 @@
   gap: 18px;
   padding: 16px 0;
   align-items: start;
+}
+
+.row__link--disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+
+.row__link.row__link--disabled:hover .row__bay {
+  opacity: 0.16;
+}
+
+.row__link.row__link--disabled:hover .row__title {
+  color: inherit;
 }
 
 .row__thumb {
