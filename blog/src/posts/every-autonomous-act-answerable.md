@@ -63,18 +63,18 @@ Every autonomous run leaves evidence scattered across text logs, policy traces, 
 
 One address answers the questions a run leaves behind, and the stack assigns each to a layer. The table adds Aether, the transport link between the record and its reader.
 
-| What it answers | The layer | The product |
-| --- | --- | --- |
-| How did the request become an action? | Execution | [Kletos](https://ktema.systems/kletos) |
-| What allowed it to happen? | Judgment | [Krisis](https://ktema.systems/krisis) |
-| What was asked, and what actually ran? | Record | [Ktema](https://ktema.systems/ktema) |
-| How did the record reach the reader? | Transport | [Aether](https://ktema.systems/aether) |
-| Is the result real? | Assurance | [Dokime](https://ktema.systems/dokime) |
-| Who was in control? | Security | [Kleis](https://ktema.systems/kleis) |
-| How did a human step in? | Continuity | [Telos](https://ktema.systems/telos) |
-| Where do you read all of it? | Operation | [Delta](https://ktema.systems/delta) |
+| What it answers | Layer |
+| --- | --- |
+| How did the request become an action? | [Kletos](https://ktema.systems/kletos) · Execution |
+| What allowed it to happen? | [Krisis](https://ktema.systems/krisis) · Judgment |
+| What was asked, and what actually ran? | [Ktema](https://ktema.systems/ktema) · Record |
+| How did the record reach the reader? | [Aether](https://ktema.systems/aether) · Transport |
+| Is the result real? | [Dokime](https://ktema.systems/dokime) · Assurance |
+| Who was in control? | [Kleis](https://ktema.systems/kleis) · Security |
+| How did a human step in? | [Telos](https://ktema.systems/telos) · Continuity |
+| Where do you read all of it? | [Delta](https://ktema.systems/delta) · Operation |
 
-Ktema and Aether are the core; the other layers are optional modules. The record engine, record transport, and the check have working surfaces today; the surrounding layers are at earlier stages.
+Ktema and Aether are the core; the other layers are optional modules.
 
 ## Anatomy of a single run
 
@@ -203,16 +203,16 @@ Each layer does one part of the run against the same record.
 - **Krisis (Judgment):** The bounds are fixed before anything moves: what the action may do, what it may spend, and who may authorize it. The record keeps why an action was allowed, held, or refused.
 - **Ktema (Record):** The record is written where the event happened, at an address computed from its own fields, with no filesystem or index to rebuild. The oldest read stays as cheap as the newest, and working memory stays flat as the volume grows.
 - **Aether (Transport):** A record can leave the machine over a physical link with its address and payload intact, so the reader does not need the writer to stay alive, the cable to stay attached, or the original software to be trusted.
-- **Kleis (Security):** Authority is anchored to a hardware key presented at the machine, a cryptographic seal over the record, and the machine's own account of which key was present and when, so a copy cannot pass as the original.
+- **Kleis (Security):** Authority is anchored to a key presented at the machine and a seal over the record, with the presentation kept as proof, so a copy cannot pass as the original.
 - **Telos (Continuity):** When a machine fails, another continues the active run from the same record with its context, bounds, and history intact.
 - **Delta (Operation):** An operator can replay the sequence, compare it with a baseline, and see each decision beside the action it governed.
-- **Dokime (Assurance):** Because the address is derived and the bytes carry their own check, an independent reader can recompute the record's hash and verify its signature at that address; the check is exercised on real hardware across degraded media and injected faults.
+- **Dokime (Assurance):** An independent reader checks the record at its own address, and the check is exercised on real hardware across degraded media and injected faults.
 
 The result is one history that holds from request to outcome and survives the machine that produced it.
 
 ## What one address prints
 
-One command, one address, and the run comes back. The file is the 64 KiB flash image the run wrote. The reader opens it, hashes what it finds, and asks the address of the failed inspection. No server, no index, no export.
+One command, one address, and the run comes back. The file is the 64 KiB flash image the run wrote. The reader opens it, reads it, and asks the address of the failed inspection. No server, no index, no export.
 
 ```text
 $ ktema-audit spindle.img 0000683u22nr1kv85l1la27387o61y0u84bh2j75th1qy4mi1mv8gb4qy7az \
@@ -262,8 +262,8 @@ Read the block against the questions above.
 
 * `[FIELD]` is what was asked and what ran: one bore, one measurement, one limit, one verdict, one operator.
 * `[ORIGIN]`, `[CREATOR]`, and `[TIME]` place it: the station, the writing process, the second.
-* `[INTEGRITY]` is the reader hashing the payload and comparing it with the hash the record states, so bytes and claim agree without trusting either.
-* `[CONTRACT]` is the plant's rulebook applied: required fields, units, and whether the verdict follows from the measurement and the limit. The reader refuses to assume a unit; whether a record must state one is the plant's decision in the same file.
+* `[INTEGRITY]` is the reader checking the payload against what the record states, so bytes and claim agree without trusting either.
+* `[CONTRACT]` is the plant's rulebook applied: required fields, units, and whether the verdict follows from the measurement and the limit.
 * `[INTENT]` is a human response: quality opened a disposition on the failure and the recheck closed it. Neither record overwrote the other.
 * `[ATTEST]` is authority: the signature checked against the key the plant bound to the operator who signed.
 
