@@ -102,26 +102,21 @@
 }
 
 :root {
-  /* The safe-area insets are read once here: the masthead carries the top one as
-     padding, so its glass reaches over the notch, and the deck and the anchors
-     clear the same band. On a device without an inset they are zero. */
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  /* The sticky masthead's height sets two offsets that must move with it: where
-     an anchor jump lands, and where the section labels stick. */
-  --masthead-h: 60px;
+  /* The sticky masthead shares the header bar height, which sets two offsets that
+     must move with it: where an anchor jump lands, and where the section labels stick. */
+  --masthead-h: var(--bar);
   /* The masthead is at its largest at the top of the page and settles over this
      many pixels of scroll. Both numbers are unitless because the progress below
      is a ratio; the offset defaults to the far end of the ramp, so a page whose
      scripts never run is drawn settled. */
   --masthead-ramp: 140;
   --masthead-scroll: 140;
-  /* The brand's two ends. The name starts at page scale and settles to header
-     scale as the page moves; the mark is drawn at 1.4545 times the name's size.
+  /* The brand's two ends. The name starts at page scale and settles to the shared
+     header scale as the page moves; the mark is drawn at 1.2903 times the name's size.
      The top end is reached at 1400px, and the clamp keeps the lockup small enough
      below 1000px that the strip and the call to action still share the row. */
   --masthead-progress: clamp(0, calc(var(--masthead-scroll) / var(--masthead-ramp)), 1);
-  --brand-settled: 22px;
+  --brand-settled: 15.5px;
   --brand-top: clamp(26px, 4vw - 12px, 28px);
   --brand-size: calc(
     var(--brand-settled) + (var(--brand-top) - var(--brand-settled)) * (1 - var(--masthead-progress))
@@ -377,86 +372,23 @@ svg {
 
 .masthead {
   /* Room above the lockup only, so the bar grows downwards rather than both ways: the
-     room it needs is at the top of the page, and a shorter drawn box keeps the glass
-     off the copy below for longer. The safe-area band is part of the box, so the
-     surface reaches over the notch, while the negative margin hands back only the
-     drawn bar and leaves the page below that band. */
-  --header-blur: calc(var(--masthead-progress) * 11.5px);
-  --header-saturate: calc(100% + var(--masthead-progress) * 80%);
-  --header-bg: color-mix(in srgb, var(--bg) calc(var(--masthead-progress) * 65%), transparent);
+     room it needs is at the top of the page. The safe-area band is part of the box, so
+     the glass reaches over the notch, while the negative margin hands back only the
+     drawn bar and leaves the page below that band. The glass itself is the shared
+     header glass, the same at every scroll position. */
   padding-top: calc(var(--brand-lift) + var(--masthead-pad) + var(--safe-top));
   position: sticky;
   top: 0;
   z-index: 10;
   margin-bottom: calc(-1 * (var(--masthead-h) + var(--brand-lift) + var(--masthead-pad)));
-  /* At the top of the page the bar is part of the page: it has no surface and no
-     rule, and the saturation is scaled with the ramp rather than left at its full
-     value, which would tint the page under a bar that is meant to be invisible.
-     Past that it becomes glass, and glass has to stay see-through: at a higher
-     opacity the page under the bar lifts by only a couple of steps, so the bar
-     reads as a slab laid over the page instead of a pane the page moves behind.
-     The value is set by what the links need over the brightest thing that can pass
-     under them, which is white text: they keep roughly 5:1 in that case. */
 }
 
-/* The top band carries a soft lift in the page colour, so the lockup and the menu read
-   over whatever the field draws behind them. The safe-area band is filled flat and the
-   lift keeps its own height below it, so the notch is covered without compressing the
-   ramp the lockup sits on. It belongs to the page at its top: once the bar draws its
-   own glass, or a panel opens over it, the lift is gone. */
-.masthead::before,
-.masthead::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  pointer-events: none;
-  z-index: -1;
-  opacity: calc(1 - var(--masthead-progress));
-  transition: opacity 260ms var(--ease);
-}
-
-.masthead::before {
-  height: var(--safe-top);
-  background: var(--bg);
-}
-
-.masthead::after {
-  inset: var(--safe-top) 0 auto;
-  /* The fade covers the bar and the room above the lockup, so the two move together: the pad leaves as the lockup
-     settles and the gradient follows it down. */
-  height: calc(var(--brand-lift) + var(--masthead-pad) + clamp(84px, 8.35vw, 120px));
-  background: linear-gradient(
-    to bottom,
-    var(--bg) 0%,
-    var(--bg) 40%,
-    color-mix(in srgb, var(--bg) 55%, transparent) 72%,
-    transparent 100%
-  );
-}
-
-/* At the very top the bar is given nothing at all: no surface, no rule, and no
-   filter. An identity filter is not the same as no filter, because a bar carrying
-   one is still composited against a backdrop, and the hero's field is directly
-   behind it. An open panel is the exception, because it is a sheet that the bar
-   has to meet. */
-:root.is-at-top .masthead:not(.is-open):not(.is-menu) .header-glass {
-  display: none;
-}
-
-/* On the company page the first figure owns the scroll. The lockup stays open and the
-   bar stays clear until the page backdrop arrives, then the two settle together. */
+/* On the company page the first figure owns the scroll. The lockup stays open until
+   the page backdrop arrives, then the two settle together. */
 :root[data-has-reach] .masthead:not(.is-settling) {
   transition:
     padding-top 700ms var(--ease),
     margin-bottom 700ms var(--ease);
-}
-
-:root[data-has-reach] .masthead .header-glass > span {
-  transition: backdrop-filter 700ms var(--ease);
-}
-
-:root[data-has-reach] .masthead .header-glass > span:nth-child(3) {
-  transition: background-color 700ms var(--ease);
 }
 
 :root[data-has-reach] .brand {
@@ -473,21 +405,10 @@ svg {
     height 700ms var(--ease);
 }
 
-/* The panel packs the bar to its settled size as it opens, so the mark steps down
-   from page scale in the same motion that unfolds the sheet. The two derived values
-   are restated here because they were computed on the root, where the progress did
-   not change. The panel is a desktop strip, so this is a desktop rule: a phone does
-   not draw the panel, and a product page's mark sits at page scale there.
-
-   A product page arrives with is-open already on the element, so the first paint is
-   the open state and nothing unfolds over the page. */
+/* The panel opens under the bar without resizing the lockup: the brand keeps the
+   size the scroll has given it, at the top and after it settles. A product page
+   arrives with is-open already on the element, so nothing unfolds over the page. */
 @media (min-width: 721px) {
-  .masthead.is-open {
-    --masthead-progress: 1;
-    --brand-size: var(--brand-settled);
-    --brand-lift: 0px;
-  }
-
   .masthead.is-open .brand__mark {
     transform: rotate(30deg) scale(1.06);
     background-color: var(--accent);
@@ -503,21 +424,13 @@ svg {
     --masthead-pad-top: 0px;
     /* The name is always the whole one. Where the row would otherwise overflow, the
        lockup steps down instead of taking a shorter name. */
-    --brand-settled: clamp(16px, 3vw, 22px);
+    --brand-settled: 15.5px;
     --brand-top: clamp(18px, 3.6vw, 26px);
-  }
-
-  :root.is-at-top .masthead.is-open:not(.is-menu) .header-glass {
-    display: none;
   }
 }
 
 /* The mobile sheet gives the bar the same surface a panel asks for, without
    resizing the lockup. */
-.masthead.is-menu {
-  --masthead-progress: 1;
-}
-
 .masthead__inner {
   display: flex;
   align-items: center;
@@ -529,7 +442,7 @@ svg {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: calc(var(--brand-size) * 0.4);
+  gap: 9px;
   color: var(--fg);
   text-decoration: none;
   /* The wide cut the hero's headline is set in, so the name and the line under it
@@ -538,15 +451,15 @@ svg {
   font-stretch: 115%;
   font-size: var(--brand-size);
   font-weight: 600;
-  letter-spacing: -0.008em;
+  letter-spacing: -0.02em;
 }
 
 /* The mark is masked rather than embedded, so it takes the colour of whatever
    it sits in and the shipped asset stays a single file. */
 .brand__mark {
   display: block;
-  width: calc(var(--brand-size) * 1.4545);
-  height: calc(var(--brand-size) * 1.4545);
+  width: calc(var(--brand-size) * 1.2903);
+  height: calc(var(--brand-size) * 1.2903);
   background-color: currentColor;
   -webkit-mask: url("/logo.svg") center / contain no-repeat;
   mask: url("/logo.svg") center / contain no-repeat;
@@ -649,7 +562,7 @@ svg {
 
 .masthead__nav a {
   color: var(--fg-2);
-  font-size: 15.5px;
+  font-size: 15px;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -664,16 +577,11 @@ svg {
   color: var(--accent);
 }
 
-.masthead .btn {
-  flex: 0 0 auto;
-  font-size: 15.5px;
-}
-
 /* The bar's calls sit as one group, so the buttons keep one edge. */
 .masthead__calls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex: 0 0 auto;
 }
 
@@ -683,7 +591,7 @@ svg {
 .masthead__cta {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex: 0 0 auto;
   max-width: var(--cta-w, 22rem);
   overflow: hidden;
@@ -702,7 +610,7 @@ body:has([data-hero-cta]) .masthead:not(.is-cta-past) .masthead__cta {
 }
 
 /* The box clips the button, so the focus ring is drawn inside it. */
-.masthead__cta .btn:focus-visible {
+.masthead__cta .bar__action:focus-visible {
   outline-offset: -2px;
 }
 

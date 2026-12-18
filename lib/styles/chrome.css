@@ -6,11 +6,6 @@
 @import "./tokens.css";
 @import "./header.css";
 
-:root {
-  --bar: 60px;
-  --radius: 2px;
-}
-
 * {
   box-sizing: border-box;
 }
@@ -62,32 +57,11 @@ h2 {
 /* ── the bar ──────────────────────────────────────────────────────────── */
 
 .bar {
-  --header-blur: 11.5px;
-  --header-saturate: 120%;
-  --header-bg: color-mix(in srgb, var(--bg) 65%, transparent);
   position: sticky;
   top: 0;
   z-index: 10;
-  height: var(--bar);
-}
-
-/* A page whose scripts never run, and a browser without a scroll timeline, is drawn with the bar already settled: the
-   glass is the resting state and the top of the page is the exception. */
-@supports (animation-timeline: scroll()) {
-  .bar .header-glass > span:nth-child(3) {
-    animation: bar-settle linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 96px;
-  }
-}
-
-@keyframes bar-settle {
-  from {
-    background: transparent;
-  }
-  to {
-    background: var(--header-bg);
-  }
+  height: calc(var(--bar) + var(--safe-top));
+  padding-top: var(--safe-top);
 }
 
 /* The bar carries the page's own measure, so its first word stands over the first word below it. */
@@ -97,7 +71,7 @@ h2 {
   gap: 14px;
   width: 100%;
   max-width: var(--page);
-  height: 100%;
+  height: var(--bar);
   /* A row of labels that does not fit is clipped here rather than widening the page. The bar is the one element
      whose contents change width while a reader watches, and a page that grows for a frame and shrinks back is a
      scrollbar that appears and leaves. */
@@ -148,60 +122,9 @@ h2 {
 /* A bar item is a label rather than a line of prose: it stays on one row and the title gives up its width first. */
 .bar__brand,
 .bar__sep,
-.bar__crumb,
-.bar__action {
+.bar__crumb {
   flex: 0 0 auto;
   white-space: nowrap;
-}
-
-/* Both actions in the bar are one shape and one size, so the bar reads as two choices rather than two styles. */
-.bar__action {
-  flex: 0 0 auto;
-  padding: 6px 12px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
-  white-space: nowrap;
-  color: var(--fg-2);
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transition:
-    background 240ms var(--ease),
-    border-color 240ms var(--ease),
-    color 240ms var(--ease);
-}
-
-.bar__action:hover,
-.bar__action:focus-visible {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-/* The hub's call and the two pages beside it: one row, one point colour. */
-.bar__action--main {
-  border-color: color-mix(in srgb, var(--accent) 46%, transparent);
-  color: var(--accent);
-}
-
-.bar__action--main:hover,
-.bar__action--main:focus-visible {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  border-color: var(--accent);
-  color: var(--fg);
-}
-
-/* The second way into the app, which only a figure set carries: it is the same box as the main call so the row stays one
-   size, and it takes the second row with the other actions when the bar is narrow. */
-.bar__action--figures {
-  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
-  color: var(--accent-2);
-}
-
-.bar__action--figures:hover,
-.bar__action--figures:focus-visible {
-  border-color: var(--accent);
-  color: var(--fg);
 }
 
 /* A measurement carries one more action than a demonstration. Below the width where the whole row no longer fits,

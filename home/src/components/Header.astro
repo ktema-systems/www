@@ -82,8 +82,8 @@ const sheetItems = items.filter((item) => !item.items);
     </nav>
     <span class="masthead__calls">
       <span class="masthead__cta">
-        <a class="btn btn--accent" href={cta.href}>{cta.label}</a>
-        <a class="btn" href={blog.href}>{blog.label}</a>
+        <a class="bar__action bar__action--main" href={cta.href}>{cta.label}</a>
+        <a class="bar__action" href={blog.href}>{blog.label}</a>
       </span>
     </span>
     <button
@@ -188,9 +188,9 @@ const sheetItems = items.filter((item) => !item.items);
 <script>
   // The masthead's brand is at its largest at the top of the page and settles as
   // the page moves. Only the scroll offset is written here, and the stylesheet
-  // turns it into the progress value the brand and the bar's own chrome are drawn
-  // from, so the distance the settle takes sits with the styles it drives. The
-  // offset is written once per frame at most, so a fast wheel cannot outrun it.
+  // turns it into the progress value the brand is drawn from, so the distance the
+  // settle takes sits with the styles it drives. The offset is written once per
+  // frame at most, so a fast wheel cannot outrun it.
   const root = document.documentElement;
   // A page whose first figure owns the scroll keeps the full lockup and the open bar
   // until its backdrop arrives. The field and the bar change on the same attribute.
@@ -202,7 +202,6 @@ const sheetItems = items.filter((item) => !item.items);
     queued = false;
     const offset = reach && root.dataset.reachDone !== 'true' ? 0 : window.scrollY;
     root.style.setProperty('--masthead-scroll', String(offset));
-    root.classList.toggle('is-at-top', offset <= 0);
   }
 
   function schedule() {

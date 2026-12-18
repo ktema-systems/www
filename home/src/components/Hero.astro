@@ -201,10 +201,11 @@ const lines = (text: string) => text.split('\n').map((line) => line.trim());
     padding-bottom: clamp(24px, 4vh, 56px);
   }
 
-  /* A phone has no room for the air the desktop hero keeps under the lockup. */
+  /* A phone has no room for the air the desktop hero keeps under the lockup. The
+     copy still clears the glass's lower fade by the hub's phone measure. */
   @media (max-width: 720px) {
     .hero {
-      padding-top: calc(var(--masthead-h) + var(--brand-lift-top) + 16px);
+      padding-top: calc(var(--masthead-h) + var(--brand-lift-top) + 44px);
     }
   }
 </style>
