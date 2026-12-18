@@ -27,6 +27,8 @@ const demonstration = note.demonstration
   title={note.title}
   description={note.summary}
   crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: note.title }]}
+  image={demonstration?.poster}
+  imageAlt={demonstration?.posterAlt ?? note.title}
 >
   <header class="page__head">
     <h1>{note.title}</h1>

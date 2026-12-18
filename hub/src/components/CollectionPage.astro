@@ -32,6 +32,8 @@ const runs = [...collection.items].sort((a, b) => compareEntries(sortOf(a), sort
   title={collection.title}
   description={collection.summary}
   crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: collection.title }]}
+  image={collection.poster}
+  imageAlt={collection.posterAlt ?? collection.title}
 >
   <header class="page__head">
     <h1>{collection.title}</h1>

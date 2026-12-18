@@ -30,7 +30,13 @@ const crumbs = [
 ];
 ---
 
-<Shell title={run.title} description={detail} crumbs={crumbs}>
+<Shell
+  title={run.title}
+  description={detail}
+  crumbs={crumbs}
+  image={run.poster}
+  imageAlt={run.posterAlt ?? run.title}
+>
   <header class="page__head">
     <h1>{run.title}</h1>
     <span class="product-tag">{product}</span>

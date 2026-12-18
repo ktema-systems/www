@@ -5,6 +5,7 @@
 // the viewport, because an application is opened at its own address rather than framed here.
 import '../styles.css';
 import Bar from '../../../lib/site/Bar.astro';
+import { imageType } from '../../../lib/site/og';
 
 interface Crumb {
   label: string;
@@ -17,9 +18,16 @@ interface Props {
   /** What the page is, where it is one this chrome draws a way into the app for. */
   kind?: string;
   crumbs?: Crumb[];
+  /** The still this page shares, as a public path or an absolute URL. */
+  image?: string;
+  /** What the shared image shows. */
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
 }
 
-const { title, description, crumbs = [{ label: 'Corpus Hub' }] } = Astro.props;
+const { title, description, crumbs = [{ label: 'Corpus Hub' }], image, imageAlt, imageWidth, imageHeight } =
+  Astro.props;
 // Space is deployed on its own, so the bar names its address rather than assuming the hub's.
 const base = (import.meta.env.PUBLIC_CENTER_URL ?? 'https://space.ktema.systems/').replace(/\/?$/, '/');
 // A page that is a figure set has a picture of it in Space, and the app's address is what a link there is built
@@ -36,7 +44,12 @@ const pageDescription = description ?? 'The demonstrations and the measurements 
 // `site` is set in the center's astro.config.mjs, so its own address is known at build time.
 const origin = Astro.site!;
 const canonical = new URL(Astro.url.pathname, origin);
-const ogImage = new URL('/og.png', origin);
+const defaultImageAlt = 'The Ktema Systems Corpus Hub: the cockpit and an FPGA board on one page.';
+const ogImage = new URL(image ?? '/og.png', origin).href;
+const ogType = imageType(image ?? '/og.png');
+const ogAlt = image ? (imageAlt ?? title) : defaultImageAlt;
+const ogWidth = imageWidth ?? (image ? undefined : 1200);
+const ogHeight = imageHeight ?? (image ? undefined : 630);
 // Every page also ships as markdown at its own address, so an agent can take the text
 // without the page around it.
 const markdown = new URL(`${Astro.url.pathname}index.md`, origin);
@@ -123,14 +136,15 @@ const actions = [
     <meta property="og:description" content={pageDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The Ktema Systems Corpus Hub: the cockpit and an FPGA board on one page." />
+    {ogType && <meta property="og:image:type" content={ogType} />}
+    {ogWidth && <meta property="og:image:width" content={String(ogWidth)} />}
+    {ogHeight && <meta property="og:image:height" content={String(ogHeight)} />}
+    <meta property="og:image:alt" content={ogAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={pageDescription} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </head>
   <body>
