@@ -383,7 +383,7 @@ svg {
      drawn bar and leaves the page below that band. */
   --header-blur: calc(var(--masthead-progress) * 11.5px);
   --header-saturate: calc(100% + var(--masthead-progress) * 80%);
-  --header-bg: color-mix(in srgb, var(--bg-2) calc(var(--masthead-progress) * 65%), transparent);
+  --header-bg: color-mix(in srgb, var(--bg) calc(var(--masthead-progress) * 65%), transparent);
   padding-top: calc(var(--brand-lift) + var(--masthead-pad) + var(--safe-top));
   position: sticky;
   top: 0;

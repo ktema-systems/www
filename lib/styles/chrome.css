@@ -64,6 +64,7 @@ h2 {
 .bar {
   --header-blur: 11.5px;
   --header-saturate: 120%;
+  --header-bg: color-mix(in srgb, var(--bg) 65%, transparent);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -85,7 +86,7 @@ h2 {
     background: transparent;
   }
   to {
-    background: color-mix(in srgb, var(--bg-2) 65%, transparent);
+    background: var(--header-bg);
   }
 }
 

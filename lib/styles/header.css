@@ -51,5 +51,5 @@
   --layer-scale: 0.22;
   --mask-lead: 11px;
   --mask-tail: var(--header-extra, 42px);
-  background: var(--header-bg, transparent);
+  background: var(--header-bg, color-mix(in srgb, var(--bg) 65%, transparent));
 }
