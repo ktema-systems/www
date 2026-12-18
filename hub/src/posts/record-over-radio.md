@@ -21,7 +21,7 @@ ktma:
     One take: a battery-powered drone answers a host from its own flash over ESP-NOW, a constrained
     second part bridges the link without reading the record, and the host folds the writer's digest
     and audits the same bytes by coordinate with no board in the path.
-  source: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-litewing_esp32c6-radio/20261217-162442.mp4"
+  source: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-litewing_esp32c6-radio/20261217-162442-v2.mp4"
   poster: "/proofs/record-over-radio.jpg"
   posterAlt: >-
     Two photographs side by side: the LiteWing ESP32-S3 drone on the left and the ESP32-C6 on the
