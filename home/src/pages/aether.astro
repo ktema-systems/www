@@ -7,7 +7,7 @@ const blocks = [
     id: 'what',
     label: 'What it does',
     title: 'Carries records over a link with bounded frames',
-    lede: 'Aether moves record identifiers, framing, and payloads across a physical link with explicit offsets and chunk boundaries.',
+    lede: 'Aether moves record identities and payloads across a physical link within the limits the link sets.',
     rows: [
       {
         k: 'Record identity',
@@ -15,11 +15,11 @@ const blocks = [
       },
       {
         k: 'Bounded frames',
-        v: 'A link declares its maximum frame payload. Listings and payloads arrive in ordered chunks with explicit offsets.',
+        v: 'A transfer follows the maximum frame size the link declares and arrives in order.',
       },
       {
         k: 'Retry and resume',
-        v: 'A dropped frame retries the same offset, and an interrupted collection continues from the last complete byte.',
+        v: 'A dropped frame is retried, and an interrupted collection continues where it stopped.',
       },
       {
         k: 'Host collection',
@@ -32,11 +32,11 @@ const blocks = [
     id: 'link',
     label: 'The link',
     title: 'One protocol over any carrier',
-    lede: 'The protocol core stays independent of the carrier and bounded by the link it runs on.',
+    lede: 'The protocol stays the same across carriers and respects the limits of each link.',
     rows: [
       {
         k: 'Physical media',
-        v: 'Radio, serial, optical, and network paths sit below the protocol as link adapters.',
+        v: 'Radio, serial, optical, and network links.',
       },
       {
         k: 'Transparent bridge',
@@ -56,19 +56,19 @@ const blocks = [
     rows: [
       {
         k: 'Ktema',
-        v: 'Defines the record address, storage contract, and source and deposit surfaces.',
+        v: 'Keeps the record and answers from it.',
       },
       {
         k: 'Aether',
-        v: 'Moves those records between device and host volumes over a physical link.',
+        v: 'Moves those records between device and host over a physical link.',
       },
       {
         k: 'Telos',
-        v: 'Execution continuity consumes the record layer and continues active work on another machine.',
+        v: 'Continues active work on another machine from the record.',
       },
       {
         k: 'Dokime',
-        v: 'Verifies collected record sets independently at their addresses.',
+        v: 'Verifies collected record sets independently.',
       },
     ],
   },
@@ -82,12 +82,7 @@ const blocks = [
   subline="The transport layer that carries Ktema records across a physical link."
   description={aether.description}
   lede="Aether moves record identifiers, framing, and payloads between a device volume and a host, so a collected record arrives under the same coordinate it had at the source."
-  body="One framed contract across radio, serial, and network links, with chunked reads and resume at the same offset."
+  body="One framed contract across radio, serial, and network links, with bounded transfer and resume."
   blocks={blocks}
   note="The transport layer of the record system."
-  contact={{
-    title: 'Evaluate Aether on your link',
-    lede: 'Bring a device volume, a host volume, and the link between them.',
-    body: 'Share the hardware on each side, the link, and the records to collect, and we will map the collection path.',
-  }}
 />

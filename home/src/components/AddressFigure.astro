@@ -140,7 +140,6 @@ const axisNames = [
 
         <rect class="fig-hatch" x="56.7" y="106.6" width="228.6" height="78"></rect>
         <text class="fig-panel-name" x="171" y="140" text-anchor="middle">index</text>
-        <text class="fig-mono" x="171" y="167.6" text-anchor="middle">~134 KB</text>
 
         <path class="fig-rule" d="M171 189.1V199.5"></path>
         <path class="fig-head" d="M167.5 199.5 171 207.5 174.5 199.5Z"></path>
@@ -252,10 +251,8 @@ const axisNames = [
 
   <figcaption class="figure__foot">
     The same three fields are the axes in both panels, and they are an example: a deployment
-declares its own. On the left they are held in an index, and
-    a leaf of it costs about 134 KB on a 32-bit target for two small records. On the right they
-    are the coordinate itself, so a reader computes the address instead of looking it up. The
-    single index leaf is a pilot engine measurement on a 32-bit target, reproduced from the build.
+    declares its own. On the left a database looks the answer up through an index. On the right
+    Ktema answers directly from the record.
   </figcaption>
 </figure>
 

@@ -1,9 +1,8 @@
 ---
 import ProductPage from '../layouts/ProductPage.astro';
 
-// The seal's page. The buyer's questions: who gets in, what the gate does, what the key
-// opens, which acts need two of them, and what the paid half adds. The page names no part
-// of the build.
+// The seal's page: who gets in, what the gate does, what the key opens, and which acts
+// need two of them. The page names no part of the build.
 const blocks = [
   {
     id: 'gate',
@@ -34,7 +33,7 @@ const blocks = [
         v: 'A carrier cannot be copied like a file. Presenting it proves the holder without handing the secret over, and the record of the presentation is what an auditor, an insurer, or a court reads later.',
       },
     ],
-    note: 'The format is public. The proof is the part a copy cannot inherit.',
+    note: 'A copy cannot inherit the proof.',
   },
   {
     id: 'rooms',
@@ -69,26 +68,6 @@ const blocks = [
     ],
     note: 'Two different holders, one window, one record. A second presentation by the same holder is not a second key.',
   },
-  {
-    id: 'tiers',
-    label: 'The tiers',
-    title: 'What the free tier holds, and what the key adds',
-    rows: [
-      {
-        k: 'Basic',
-        v: 'The interface, the record, and the agent workforce, one space at a time, on one machine.',
-      },
-      {
-        k: 'Pro',
-        v: 'A key. A sealed room, several rooms on one key, extended stores, handover.',
-      },
-      {
-        k: 'Enterprise',
-        v: 'Keys and the middleware at the edge. Many machines under one key, audit reports, two holders before an act that cannot be undone.',
-      },
-    ],
-    note: 'The free tier is the full record with no seal in front of it. The paid half is sold twice: to a machine maker as middleware on the bill of materials, and to an operator as a key that opens their own record.',
-  },
 ];
 ---
 
@@ -102,10 +81,4 @@ const blocks = [
   body="It decides who enters. What may be done is the deployment's terms."
   blocks={blocks}
   figure="kleis"
-  note="Sold as a key to an operator, and as middleware to a machine maker."
-  contact={{
-    title: 'Decide who enters',
-    lede: 'If a copy of the files has to be worth nothing without the holder, we should talk.',
-    body: 'Bring the acts that cannot be undone, and we will show you what the seal has to prove.',
-  }}
 />

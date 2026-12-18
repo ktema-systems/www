@@ -4,14 +4,13 @@ import Hero from '../components/Hero.astro';
 import Deck from '../components/Deck.astro';
 import DeltaDeck from '../components/DeltaDeck.astro';
 import Section from '../components/Section.astro';
-import { delta, demoCta, productMenu, site, type NavItem } from '../config';
+import { delta, demoCta, productMenu, type NavItem } from '../config';
 
 const deltaNav: readonly NavItem[] = [
   { label: 'Operations', href: '#operations' },
   { label: 'The seat', href: '#seat' },
   { label: 'The loop', href: '#loop' },
   { label: 'Campaigns', href: '#campaigns' },
-  { label: 'Contact', href: '#contact' },
 ];
 ---
 
@@ -122,15 +121,5 @@ const deltaNav: readonly NavItem[] = [
       <dt>Portability</dt>
       <dd>Package completed runs for offline replay, review, or team hand-off.</dd>
     </dl>
-  </Section>
-
-  <Section
-    id="contact"
-    label="Contact"
-    title="Evaluate Delta on your workflow"
-    lede="Share your multi-agent or physical-fleet setup to discuss a scoped walkthrough."
-    band
-  >
-    <p><a class="btn btn--accent" href={`mailto:${site.contact}`}>Write to us</a></p>
   </Section>
 </Base>

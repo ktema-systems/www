@@ -66,12 +66,6 @@ const slides = [
     stamp: 'the index',
     metrics: [{ value: '8.3', unit: 'MB' }],
     body: 'The page cache SQLite holds at a million records. The bare append log holds a 64 MB address map; the engine holds no index in this run.',
-    rows: [
-      {
-        text: 'The address is in the record. A structural index is a build option, 354 kB, for a consumer that queries it.',
-        rule: true,
-      },
-    ],
     bars: [
       { label: 'Ktema · no index', value: '0 B', fill: 0 },
       { label: 'SQLite · page cache', value: '8.3 MB', fill: 0.13 },
