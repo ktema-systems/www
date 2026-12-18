@@ -65,14 +65,16 @@
   background: var(--header-bg);
 }
 
-/* The header actions every site shares: one outlined mono button and its accent main tone. */
+/* The header actions every site shares: one outlined mono button, with its tone as the base
+   colour for idle and rollover. */
 .bar__action {
+  --action-color: var(--fg-2);
   flex: 0 0 auto;
   padding: 6px 12px;
   border: 1px solid var(--line-2);
   border-radius: var(--radius);
   white-space: nowrap;
-  color: var(--fg-2);
+  color: var(--action-color);
   font-family: var(--mono);
   font-size: 10.5px;
   letter-spacing: 0.08em;
@@ -86,29 +88,17 @@
 
 .bar__action:hover,
 .bar__action:focus-visible {
-  border-color: var(--accent);
-  color: var(--accent);
+  background: color-mix(in srgb, var(--action-color) 16%, transparent);
+  border-color: var(--action-color);
+  color: color-mix(in srgb, var(--action-color) 58%, var(--fg));
 }
 
 .bar__action--main {
+  --action-color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 46%, transparent);
-  color: var(--accent);
-}
-
-.bar__action--main:hover,
-.bar__action--main:focus-visible {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  border-color: var(--accent);
-  color: var(--fg);
 }
 
 .bar__action--figures {
-  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
-  color: var(--accent-2);
-}
-
-.bar__action--figures:hover,
-.bar__action--figures:focus-visible {
-  border-color: var(--accent);
-  color: var(--fg);
+  --action-color: var(--accent-2);
+  border-color: color-mix(in srgb, var(--accent-2) 30%, transparent);
 }
