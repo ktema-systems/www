@@ -1,7 +1,8 @@
 {
   "format": "ktema-corpus/0.5",
-  "revision": "e6c2b93+",
-  "digest": "sha256:4a7d4f6dde609b73c421370f91f97d0cc25c7a14003e10363b317372a559af6b",
+  "revision": "d934f05+",
+  "source_digest": "sha256:c32ec327de6c346e6efeb470e4ef479890f1e8141698c2d0ad7b42ebc6d099ac",
+  "digest": "sha256:6087b04fc8ee3b5e5808a1fc5a5f21e2876798b4c09e44cdc620e29e54f72a7f",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -3583,54 +3584,189 @@
     }
   },
   "coverage": {
+    "format": "ktema-coverage/0.1",
+    "states": [
+      {
+        "key": "established",
+        "label": "established",
+        "note": "cited by a record"
+      },
+      {
+        "key": "planned",
+        "label": "planned",
+        "note": "no record yet"
+      },
+      {
+        "key": "impossible",
+        "label": "impossible",
+        "note": "for this part"
+      },
+      {
+        "key": "stated",
+        "label": "stated",
+        "note": "no record yet"
+      }
+    ],
+    "provisional": {
+      "label": "provisional",
+      "note": "no record yet"
+    },
+    "groups": [
+      {
+        "key": "target",
+        "label": "Target"
+      },
+      {
+        "key": "substrate",
+        "label": "Substrate"
+      },
+      {
+        "key": "medium",
+        "label": "Medium"
+      },
+      {
+        "key": "stress",
+        "label": "Stress"
+      },
+      {
+        "key": "attestation",
+        "label": "Attestation"
+      }
+    ],
     "kinds": [
       {
         "key": "pkg",
-        "label": "Pkg",
+        "label": "PKG",
         "name": "Package",
-        "why": "a package a recipient can build for the part's target"
+        "why": "a package a recipient can build for the part's target",
+        "tier": "target",
+        "group": "target"
       },
       {
         "key": "hw",
         "label": "HW",
         "name": "Hardware",
-        "why": "a run recorded on the part"
+        "why": "a run on the part itself that writes and reads back a record, with the returned bytes and digest matching the accepted write",
+        "tier": "aggregated",
+        "group": "substrate"
       },
       {
         "key": "emu",
-        "label": "Emu",
+        "label": "EMU",
         "name": "Emulation",
-        "why": "a run under an emulator that models the part's core"
+        "why": "a run under an emulator modeling the part core that exercises the record path, with the emulated read matching the accepted write",
+        "tier": "aggregated",
+        "group": "substrate"
       },
       {
         "key": "rf",
         "label": "RF",
         "name": "Radio",
-        "why": "a run whose medium is a radio link"
+        "why": "a run over a radio link that transfers a record, with the received bytes and digest matching the accepted transfer",
+        "tier": "aggregated",
+        "group": "medium"
       },
       {
         "key": "bus",
-        "label": "Bus",
+        "label": "BUS",
         "name": "Bus",
-        "why": "a run whose medium is CAN, CAN FD, or Ethernet"
+        "why": "a run over CAN, CAN FD, or Ethernet that transfers a record, with a digest mismatch or failed retry recorded as a rejection",
+        "tier": "aggregated",
+        "group": "medium"
       },
       {
         "key": "blk",
-        "label": "Blk",
+        "label": "BLK",
         "name": "Block storage",
-        "why": "a run whose medium is a block device behind a translation layer"
+        "why": "a run over a block device behind a translation layer that reads and writes a record, with the mapped bytes and identity matching the accepted record",
+        "tier": "aggregated",
+        "group": "medium"
       },
       {
         "key": "nor",
         "label": "NOR",
         "name": "External flash",
-        "why": "a run whose medium is external SPI or QSPI flash"
+        "why": "a run over external SPI or QSPI flash that writes and reads a record, with the read-back identity matching or an invalid write rejected",
+        "tier": "aggregated",
+        "group": "medium"
+      },
+      {
+        "key": "clk",
+        "label": "CLK",
+        "name": "Clock",
+        "why": "a run on the part that drives its clock or time base to the tested bound, with the boundary result accepted or rejected",
+        "tier": "aggregated",
+        "group": "stress"
+      },
+      {
+        "key": "conc",
+        "label": "CONC",
+        "name": "Concurrency",
+        "why": "a run on the part that exercises concurrent readers or writers, with a conflicting access rejected or the agreed result accepted",
+        "tier": "aggregated",
+        "group": "stress"
+      },
+      {
+        "key": "arena",
+        "label": "ARENA",
+        "name": "Arena",
+        "why": "a run on the part that confines the engine to the fixed memory arena, with an overrun rejected and the in-bounds result accepted",
+        "tier": "aggregated",
+        "group": "stress"
+      },
+      {
+        "key": "pwr",
+        "label": "PWR",
+        "name": "Power",
+        "why": "a run on the part that cuts or browns out power during a record write, with the interrupted record rejected and the committed record accepted",
+        "tier": "aggregated",
+        "group": "stress"
+      },
+      {
+        "key": "tamper",
+        "label": "TAMPER",
+        "name": "Tamper",
+        "why": "a run that alters stored bytes or identity, with the altered record rejected against the accepted identity",
+        "tier": "aggregated",
+        "group": "attestation"
+      },
+      {
+        "key": "agree",
+        "label": "AGREE",
+        "name": "Agreement",
+        "why": "a run whose independent readers or arithmetic methods compute the same result, with disagreement recorded as a rejection",
+        "tier": "aggregated",
+        "group": "attestation"
+      },
+      {
+        "key": "seal",
+        "label": "SEAL",
+        "name": "Seal",
+        "why": "a run whose security element receives a wrong or missing key, with the refusal recorded and the correct key accepted",
+        "tier": "stated",
+        "group": "attestation"
+      },
+      {
+        "key": "wit",
+        "label": "WIT",
+        "name": "Witness",
+        "why": "a run whose independent non-actuator witness observes the record, with a mismatch rejected and the matching observation accepted",
+        "tier": "stated",
+        "group": "attestation"
+      },
+      {
+        "key": "saf",
+        "label": "SAF",
+        "name": "Safety",
+        "why": "a run whose fault injection drives the part to a safety divergence, with the divergence named and the safe outcome accepted",
+        "tier": "stated",
+        "group": "attestation"
       }
     ],
     "counts": {
-      "established": 29,
-      "absent": 89,
-      "impossible": 8
+      "established": 15,
+      "planned": 134,
+      "impossible": 7
     },
     "targets": [
       {
@@ -3673,6 +3809,7 @@
           "daemon"
         ],
         "parts": [
+          "ventuno-q",
           "aarch64",
           "jetson"
         ],
@@ -3805,12 +3942,8 @@
           "Binding",
           "daemon"
         ],
-        "parts": [
-          "armv7"
-        ],
-        "established": [
-          "pkg"
-        ]
+        "parts": [],
+        "established": []
       },
       {
         "id": "aarch64-unknown-linux-musl",
@@ -3872,12 +4005,8 @@
           "static library",
           "example"
         ],
-        "parts": [
-          "stm32f103"
-        ],
-        "established": [
-          "pkg"
-        ]
+        "parts": [],
+        "established": []
       },
       {
         "id": "armv7r-none-eabihf",
@@ -3910,12 +4039,8 @@
           "static library",
           "example"
         ],
-        "parts": [
-          "cortex-a"
-        ],
-        "established": [
-          "pkg"
-        ]
+        "parts": [],
+        "established": []
       },
       {
         "id": "thumbv6m-none-eabi",
@@ -3929,9 +4054,7 @@
           "static library",
           "example"
         ],
-        "parts": [
-          "rp2040"
-        ],
+        "parts": [],
         "established": []
       },
       {
@@ -3946,9 +4069,7 @@
           "static library",
           "example"
         ],
-        "parts": [
-          "m23"
-        ],
+        "parts": [],
         "established": []
       },
       {
@@ -3963,9 +4084,7 @@
           "static library",
           "example"
         ],
-        "parts": [
-          "esp32-c3"
-        ],
+        "parts": [],
         "established": []
       }
     ],
@@ -4013,7 +4132,7 @@
           },
           {
             "kind": "bus",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "blk",
@@ -4021,7 +4140,43 @@
           },
           {
             "kind": "nor",
-            "state": "absent"
+            "state": "planned"
+          },
+          {
+            "kind": "clk",
+            "state": "planned"
+          },
+          {
+            "kind": "conc",
+            "state": "planned"
+          },
+          {
+            "kind": "arena",
+            "state": "planned"
+          },
+          {
+            "kind": "pwr",
+            "state": "planned"
+          },
+          {
+            "kind": "tamper",
+            "state": "planned"
+          },
+          {
+            "kind": "agree",
+            "state": "planned"
+          },
+          {
+            "kind": "seal",
+            "state": "stated"
+          },
+          {
+            "kind": "wit",
+            "state": "stated"
+          },
+          {
+            "kind": "saf",
+            "state": "stated"
           }
         ]
       },
@@ -4087,7 +4242,7 @@
           },
           {
             "kind": "bus",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "blk",
@@ -4106,6 +4261,42 @@
               "verify/2713a16/bare-metal/c6-cut/2026-12-10T00:49:02Z",
               "verify/a2f4018+/bare-metal/c6-cut/2026-12-10T00:52:02Z"
             ]
+          },
+          {
+            "kind": "clk",
+            "state": "planned"
+          },
+          {
+            "kind": "conc",
+            "state": "planned"
+          },
+          {
+            "kind": "arena",
+            "state": "planned"
+          },
+          {
+            "kind": "pwr",
+            "state": "planned"
+          },
+          {
+            "kind": "tamper",
+            "state": "planned"
+          },
+          {
+            "kind": "agree",
+            "state": "planned"
+          },
+          {
+            "kind": "seal",
+            "state": "stated"
+          },
+          {
+            "kind": "wit",
+            "state": "stated"
+          },
+          {
+            "kind": "saf",
+            "state": "stated"
           }
         ]
       },
@@ -4150,7 +4341,7 @@
           },
           {
             "kind": "bus",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "blk",
@@ -4158,7 +4349,43 @@
           },
           {
             "kind": "nor",
-            "state": "absent"
+            "state": "planned"
+          },
+          {
+            "kind": "clk",
+            "state": "planned"
+          },
+          {
+            "kind": "conc",
+            "state": "planned"
+          },
+          {
+            "kind": "arena",
+            "state": "planned"
+          },
+          {
+            "kind": "pwr",
+            "state": "planned"
+          },
+          {
+            "kind": "tamper",
+            "state": "planned"
+          },
+          {
+            "kind": "agree",
+            "state": "planned"
+          },
+          {
+            "kind": "seal",
+            "state": "stated"
+          },
+          {
+            "kind": "wit",
+            "state": "stated"
+          },
+          {
+            "kind": "saf",
+            "state": "stated"
           }
         ]
       },
@@ -4177,7 +4404,7 @@
           },
           {
             "kind": "hw",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "emu",
@@ -4189,19 +4416,55 @@
           },
           {
             "kind": "rf",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "bus",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "blk",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "nor",
-            "state": "absent"
+            "state": "planned"
+          },
+          {
+            "kind": "clk",
+            "state": "planned"
+          },
+          {
+            "kind": "conc",
+            "state": "planned"
+          },
+          {
+            "kind": "arena",
+            "state": "planned"
+          },
+          {
+            "kind": "pwr",
+            "state": "planned"
+          },
+          {
+            "kind": "tamper",
+            "state": "planned"
+          },
+          {
+            "kind": "agree",
+            "state": "planned"
+          },
+          {
+            "kind": "seal",
+            "state": "stated"
+          },
+          {
+            "kind": "wit",
+            "state": "stated"
+          },
+          {
+            "kind": "saf",
+            "state": "stated"
           }
         ]
       },
@@ -4230,30 +4493,66 @@
           },
           {
             "kind": "emu",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "rf",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "bus",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "blk",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "nor",
-            "state": "absent"
+            "state": "planned"
+          },
+          {
+            "kind": "clk",
+            "state": "planned"
+          },
+          {
+            "kind": "conc",
+            "state": "planned"
+          },
+          {
+            "kind": "arena",
+            "state": "planned"
+          },
+          {
+            "kind": "pwr",
+            "state": "planned"
+          },
+          {
+            "kind": "tamper",
+            "state": "planned"
+          },
+          {
+            "kind": "agree",
+            "state": "planned"
+          },
+          {
+            "kind": "seal",
+            "state": "stated"
+          },
+          {
+            "kind": "wit",
+            "state": "stated"
+          },
+          {
+            "kind": "saf",
+            "state": "stated"
           }
         ]
       },
       {
         "id": "stm32h5",
         "name": "STM32H5",
-        "note": "NUCLEO-H563ZI",
+        "note": "planned; NUCLEO-H563ZI / VENTUNO Q MCU",
         "class": "bare metal",
         "target": "thumbv8m.main-none-eabihf",
         "cells": [
@@ -4265,184 +4564,70 @@
           },
           {
             "kind": "hw",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "emu",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "rf",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "bus",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "blk",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "nor",
-            "state": "absent"
-          }
-        ]
-      },
-      {
-        "id": "stm32f103",
-        "name": "STM32F103",
-        "note": "Blue Pill, the Cortex-M3 node",
-        "class": "bare metal",
-        "target": "thumbv7m-none-eabi",
-        "cells": [
-          {
-            "kind": "pkg",
-            "state": "established",
-            "provisional": true,
-            "records": []
+            "state": "planned"
           },
           {
-            "kind": "hw",
-            "state": "absent"
+            "kind": "clk",
+            "state": "planned"
           },
           {
-            "kind": "emu",
-            "state": "absent"
+            "kind": "conc",
+            "state": "planned"
           },
           {
-            "kind": "rf",
-            "state": "absent"
+            "kind": "arena",
+            "state": "planned"
           },
           {
-            "kind": "bus",
-            "state": "absent"
+            "kind": "pwr",
+            "state": "planned"
           },
           {
-            "kind": "blk",
-            "state": "absent"
+            "kind": "tamper",
+            "state": "planned"
           },
           {
-            "kind": "nor",
-            "state": "absent"
-          }
-        ]
-      },
-      {
-        "id": "rp2040",
-        "name": "RP2040",
-        "note": "Pico, the Cortex-M0+ node",
-        "class": "bare metal",
-        "target": "thumbv6m-none-eabi",
-        "cells": [
-          {
-            "kind": "pkg",
-            "state": "absent"
+            "kind": "agree",
+            "state": "planned"
           },
           {
-            "kind": "hw",
-            "state": "absent"
+            "kind": "seal",
+            "state": "stated"
           },
           {
-            "kind": "emu",
-            "state": "absent"
+            "kind": "wit",
+            "state": "stated"
           },
           {
-            "kind": "rf",
-            "state": "absent"
-          },
-          {
-            "kind": "bus",
-            "state": "absent"
-          },
-          {
-            "kind": "blk",
-            "state": "absent"
-          },
-          {
-            "kind": "nor",
-            "state": "absent"
-          }
-        ]
-      },
-      {
-        "id": "m23",
-        "name": "Cortex-M23",
-        "note": "the secure entry core",
-        "class": "bare metal",
-        "target": "thumbv8m.base-none-eabi",
-        "cells": [
-          {
-            "kind": "pkg",
-            "state": "absent"
-          },
-          {
-            "kind": "hw",
-            "state": "absent"
-          },
-          {
-            "kind": "emu",
-            "state": "absent"
-          },
-          {
-            "kind": "rf",
-            "state": "absent"
-          },
-          {
-            "kind": "bus",
-            "state": "absent"
-          },
-          {
-            "kind": "blk",
-            "state": "absent"
-          },
-          {
-            "kind": "nor",
-            "state": "absent"
-          }
-        ]
-      },
-      {
-        "id": "esp32-c3",
-        "name": "ESP32-C3",
-        "note": "the RV32IMC node",
-        "class": "bare metal",
-        "target": "riscv32imc-unknown-none-elf",
-        "cells": [
-          {
-            "kind": "pkg",
-            "state": "absent"
-          },
-          {
-            "kind": "hw",
-            "state": "absent"
-          },
-          {
-            "kind": "emu",
-            "state": "absent"
-          },
-          {
-            "kind": "rf",
-            "state": "absent"
-          },
-          {
-            "kind": "bus",
-            "state": "absent"
-          },
-          {
-            "kind": "blk",
-            "state": "absent"
-          },
-          {
-            "kind": "nor",
-            "state": "absent"
+            "kind": "saf",
+            "state": "stated"
           }
         ]
       },
       {
         "id": "am64x",
         "name": "AM64x / RM57L",
-        "note": "Cortex-R5F, the safety controller",
+        "note": "RM57L planned; AM64x, the safety controller",
         "class": "bare metal",
         "target": "armv7r-none-eabihf",
         "cells": [
@@ -4454,36 +4639,72 @@
           },
           {
             "kind": "hw",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "emu",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "rf",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "bus",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "blk",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "nor",
-            "state": "absent"
+            "state": "planned"
+          },
+          {
+            "kind": "clk",
+            "state": "planned"
+          },
+          {
+            "kind": "conc",
+            "state": "planned"
+          },
+          {
+            "kind": "arena",
+            "state": "planned"
+          },
+          {
+            "kind": "pwr",
+            "state": "planned"
+          },
+          {
+            "kind": "tamper",
+            "state": "planned"
+          },
+          {
+            "kind": "agree",
+            "state": "planned"
+          },
+          {
+            "kind": "seal",
+            "state": "stated"
+          },
+          {
+            "kind": "wit",
+            "state": "stated"
+          },
+          {
+            "kind": "saf",
+            "state": "stated"
           }
         ]
       },
       {
-        "id": "cortex-a",
-        "name": "Cortex-A, bare metal",
-        "note": "the non-hosted ARM core",
-        "class": "bare metal",
-        "target": "aarch64-unknown-none",
+        "id": "ventuno-q",
+        "name": "Arduino VENTUNO Q",
+        "note": "Dokime kickoff runner; Linux + STM32H5F5",
+        "class": "hosted",
+        "target": "aarch64-unknown-linux-gnu",
         "cells": [
           {
             "kind": "pkg",
@@ -4493,27 +4714,63 @@
           },
           {
             "kind": "hw",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "emu",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "rf",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "bus",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "blk",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "nor",
-            "state": "absent"
+            "state": "planned"
+          },
+          {
+            "kind": "clk",
+            "state": "planned"
+          },
+          {
+            "kind": "conc",
+            "state": "planned"
+          },
+          {
+            "kind": "arena",
+            "state": "planned"
+          },
+          {
+            "kind": "pwr",
+            "state": "planned"
+          },
+          {
+            "kind": "tamper",
+            "state": "planned"
+          },
+          {
+            "kind": "agree",
+            "state": "planned"
+          },
+          {
+            "kind": "seal",
+            "state": "stated"
+          },
+          {
+            "kind": "wit",
+            "state": "stated"
+          },
+          {
+            "kind": "saf",
+            "state": "stated"
           }
         ]
       },
@@ -4549,7 +4806,7 @@
           },
           {
             "kind": "bus",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "blk",
@@ -4557,7 +4814,43 @@
           },
           {
             "kind": "nor",
-            "state": "absent"
+            "state": "planned"
+          },
+          {
+            "kind": "clk",
+            "state": "planned"
+          },
+          {
+            "kind": "conc",
+            "state": "planned"
+          },
+          {
+            "kind": "arena",
+            "state": "planned"
+          },
+          {
+            "kind": "pwr",
+            "state": "planned"
+          },
+          {
+            "kind": "tamper",
+            "state": "planned"
+          },
+          {
+            "kind": "agree",
+            "state": "planned"
+          },
+          {
+            "kind": "seal",
+            "state": "stated"
+          },
+          {
+            "kind": "wit",
+            "state": "stated"
+          },
+          {
+            "kind": "saf",
+            "state": "stated"
           }
         ]
       },
@@ -4594,19 +4887,55 @@
           },
           {
             "kind": "rf",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "bus",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "blk",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "nor",
-            "state": "absent"
+            "state": "planned"
+          },
+          {
+            "kind": "clk",
+            "state": "planned"
+          },
+          {
+            "kind": "conc",
+            "state": "planned"
+          },
+          {
+            "kind": "arena",
+            "state": "planned"
+          },
+          {
+            "kind": "pwr",
+            "state": "planned"
+          },
+          {
+            "kind": "tamper",
+            "state": "planned"
+          },
+          {
+            "kind": "agree",
+            "state": "planned"
+          },
+          {
+            "kind": "seal",
+            "state": "stated"
+          },
+          {
+            "kind": "wit",
+            "state": "stated"
+          },
+          {
+            "kind": "saf",
+            "state": "stated"
           }
         ]
       },
@@ -4638,30 +4967,66 @@
           },
           {
             "kind": "emu",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "rf",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "bus",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "blk",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "nor",
-            "state": "absent"
+            "state": "planned"
+          },
+          {
+            "kind": "clk",
+            "state": "planned"
+          },
+          {
+            "kind": "conc",
+            "state": "planned"
+          },
+          {
+            "kind": "arena",
+            "state": "planned"
+          },
+          {
+            "kind": "pwr",
+            "state": "planned"
+          },
+          {
+            "kind": "tamper",
+            "state": "planned"
+          },
+          {
+            "kind": "agree",
+            "state": "planned"
+          },
+          {
+            "kind": "seal",
+            "state": "stated"
+          },
+          {
+            "kind": "wit",
+            "state": "stated"
+          },
+          {
+            "kind": "saf",
+            "state": "stated"
           }
         ]
       },
       {
         "id": "riscv64",
         "name": "riscv64 Linux",
-        "note": "VisionFive 2 / Milk-V Mars",
+        "note": "VF2 (VisionFive 2) / Milk-V Mars; VF2 planned",
         "class": "hosted",
         "target": "riscv64gc-unknown-linux-gnu",
         "cells": [
@@ -4673,73 +5038,70 @@
           },
           {
             "kind": "hw",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "emu",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "rf",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "bus",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "blk",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "nor",
-            "state": "absent"
-          }
-        ]
-      },
-      {
-        "id": "armv7",
-        "name": "armv7 Linux",
-        "note": null,
-        "class": "hosted",
-        "target": "armv7-unknown-linux-gnueabihf",
-        "cells": [
-          {
-            "kind": "pkg",
-            "state": "established",
-            "provisional": true,
-            "records": []
+            "state": "planned"
           },
           {
-            "kind": "hw",
-            "state": "absent"
+            "kind": "clk",
+            "state": "planned"
           },
           {
-            "kind": "emu",
-            "state": "absent"
+            "kind": "conc",
+            "state": "planned"
           },
           {
-            "kind": "rf",
-            "state": "absent"
+            "kind": "arena",
+            "state": "planned"
           },
           {
-            "kind": "bus",
-            "state": "absent"
+            "kind": "pwr",
+            "state": "planned"
           },
           {
-            "kind": "blk",
-            "state": "absent"
+            "kind": "tamper",
+            "state": "planned"
           },
           {
-            "kind": "nor",
-            "state": "absent"
+            "kind": "agree",
+            "state": "planned"
+          },
+          {
+            "kind": "seal",
+            "state": "stated"
+          },
+          {
+            "kind": "wit",
+            "state": "stated"
+          },
+          {
+            "kind": "saf",
+            "state": "stated"
           }
         ]
       },
       {
         "id": "jetson",
         "name": "Jetson Orin / RK3588",
-        "note": "the GPU/NPU edge node",
+        "note": "RK3588 planned; the GPU/NPU edge node",
         "class": "hosted",
         "target": "aarch64-unknown-linux-gnu",
         "cells": [
@@ -4751,30 +5113,100 @@
           },
           {
             "kind": "hw",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "emu",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "rf",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "bus",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "blk",
-            "state": "absent"
+            "state": "planned"
           },
           {
             "kind": "nor",
-            "state": "absent"
+            "state": "planned"
+          },
+          {
+            "kind": "clk",
+            "state": "planned"
+          },
+          {
+            "kind": "conc",
+            "state": "planned"
+          },
+          {
+            "kind": "arena",
+            "state": "planned"
+          },
+          {
+            "kind": "pwr",
+            "state": "planned"
+          },
+          {
+            "kind": "tamper",
+            "state": "planned"
+          },
+          {
+            "kind": "agree",
+            "state": "planned"
+          },
+          {
+            "kind": "seal",
+            "state": "stated"
+          },
+          {
+            "kind": "wit",
+            "state": "stated"
+          },
+          {
+            "kind": "saf",
+            "state": "stated"
           }
         ]
       }
+    ]
+  },
+  "governance": {
+    "format": "ktema-governance/0.1",
+    "note": "The rules that govern the evidence axes and equipment. coverage.json states what is; this states how it may be shown and bought. A rule is a decision, not a measurement: the resolver carries these rules into the export so a page or a tool reads them rather than restating them.",
+    "rules": [
+      {
+        "id": "rejection-first",
+        "statement": "Hold an equipment budget increase for an axis until a rejection case for that axis is reproduced and recorded."
+      },
+      {
+        "id": "backfill-negatives",
+        "statement": "Apply backfill for PWR, TAMPER, and AGREE only to runs with a negative record."
+      },
+      {
+        "id": "stated-isolation",
+        "statement": "Show SEAL, WIT, and SAF as stated in headers and reports and keep them out of aggregate totals until their capture or configuration is fixed."
+      },
+      {
+        "id": "copy-ceiling",
+        "statement": "Duplicate the same runner or node at most two copies."
+      },
+      {
+        "id": "no-row-expansion",
+        "statement": "Add no new row without a customer requirement; absorb a needed expansion as a matrix axis."
+      }
+    ],
+    "limits": {
+      "copies_per_runner": 2
+    },
+    "stated_axes": [
+      "seal",
+      "wit",
+      "saf"
     ]
   }
 }

@@ -13,11 +13,13 @@ interface Kind {
   label: string;
   name: string;
   why: string;
+  tier: 'target' | 'aggregated' | 'stated';
+  group: string;
 }
 
 interface Cell {
   kind: string;
-  state: 'established' | 'absent' | 'impossible';
+  state: 'established' | 'planned' | 'impossible' | 'stated';
   provisional?: boolean;
   records?: string[];
 }
@@ -51,17 +53,39 @@ interface Target {
 }
 
 const coverage = corpus.coverage as unknown as {
+  states: { key: string; label: string; note: string }[];
+  provisional: { label: string; note: string };
+  groups: { key: string; label: string }[];
   kinds: Kind[];
   parts: Part[];
   targets: Target[];
+  counts: Record<'established' | 'planned' | 'impossible', number>;
 };
 
 const updated = updatedAt();
 
-// The package is the release space's fact: it is the target's axis, not a kind of verification evidence. This
-// page draws the verified kinds alone, so its table, its ball and its counts are the same six.
-const kinds = coverage.kinds.filter((kind) => kind.key !== 'pkg');
-const shown = new Set(kinds.map((kind) => kind.key));
+// The package is the release space's fact: it is the target's axis, not a kind of verification
+// evidence. This page draws the verified kinds alone.
+//
+// The group order and labels, the state labels, and the counts are the coverage export's: the page
+// reads them and keeps no map of its own.
+const kinds: Kind[] = coverage.kinds.filter((kind) => kind.key !== 'pkg');
+const aggregatedKinds = kinds.filter((kind) => kind.tier !== 'stated');
+const statedKinds = kinds.filter((kind) => kind.tier === 'stated');
+const aggregatedShown = new Set(aggregatedKinds.map((kind) => kind.key));
+const groups = coverage.groups
+  .map((group) => ({
+    key: group.key,
+    label: group.label,
+    kinds: kinds.filter((kind) => kind.group === group.key),
+  }))
+  .filter((group) => group.kinds.length > 0);
+const stateLabels = new Map(coverage.states.map((state) => [state.key, state.label]));
+const stateNotes = new Map(coverage.states.map((state) => [state.key, state.note]));
+const establishedLabel = stateLabels.get('established') ?? 'established';
+const provisionalLabel = coverage.provisional.label;
+const provisionalNote = coverage.provisional.note;
+const counts = coverage.counts;
 const parts = coverage.parts;
 const declarations = await getDeclarations();
 const items = await getItems();
@@ -69,15 +93,10 @@ const items = await getItems();
 // The ball draws the target-bearing parts in data order and the synthesized part last.
 const ordered = [...parts.filter((part) => part.target), ...parts.filter((part) => !part.target)];
 
-const cellsOf = (part: Part) => part.cells.filter((cell) => shown.has(cell.kind));
+const aggregatedCellsOf = (part: Part) => part.cells.filter((cell) => aggregatedShown.has(cell.kind));
 
-const counts: Record<Cell['state'], number> = { established: 0, absent: 0, impossible: 0 };
-for (const part of parts) {
-  for (const cell of cellsOf(part)) counts[cell.state] += 1;
-}
-
-// The ball draws the same cells the table does: one orbit a kind, one ray a part.
-const drawn = parts.reduce((total, part) => total + cellsOf(part).length, 0);
+// The ball draws the aggregated cells: one orbit a kind, one ray a part.
+const drawn = parts.reduce((total, part) => total + aggregatedCellsOf(part).length, 0);
 const records = new Map<string, CorpusRecord>(
   (corpus.records as unknown as CorpusRecord[]).map((record) => [record.key, record]),
 );
@@ -140,13 +159,13 @@ const casesOf = (part: Part, kindKey: string) => {
 
 /** The cases that state one cell, one record per subject. */
 const sphereData = {
-  kinds: kinds.map((kind) => ({ label: kind.label, name: kind.name })),
+  kinds: aggregatedKinds.map((kind) => ({ label: kind.label, name: kind.name })),
   rays: ordered.map((part) => ({
     name: part.name,
     target: part.target ?? 'synthesized',
     note: part.note,
-    states: cellsOf(part).map((cell) => cell.state),
-    counts: cellsOf(part).map((cell) => casesOf(part, cell.kind).length),
+    states: aggregatedCellsOf(part).map((cell) => cell.state),
+    counts: aggregatedCellsOf(part).map((cell) => casesOf(part, cell.kind).length),
   })),
 };
 
@@ -178,12 +197,14 @@ const platformLabel = (value: string) =>
     rtos: 'RTOS',
   })[value] ?? value;
 
+const withNote = (label: string, note: string | undefined) => (note ? `${label}, ${note}` : label);
 const stateText = (cell: Cell) => {
   if (cell.state === 'established') {
-    return cell.provisional ? 'established, provisional' : 'established by a record';
+    return cell.provisional
+      ? withNote(provisionalLabel, provisionalNote)
+      : withNote(establishedLabel, stateNotes.get('established'));
   }
-  if (cell.state === 'absent') return 'no record yet';
-  return 'not possible for this part';
+  return withNote(stateLabels.get(cell.state) ?? cell.state, stateNotes.get(cell.state));
 };
 
 const slug = (key: string) => anchorOf(key);
@@ -206,8 +227,8 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
         <dd>{counts.established}</dd>
       </div>
       <div>
-        <dt>Absent</dt>
-        <dd>{counts.absent}</dd>
+        <dt>Planned</dt>
+        <dd>{counts.planned}</dd>
       </div>
       <div>
         <dt>Impossible</dt>
@@ -221,6 +242,14 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
         <dt>Kinds</dt>
         <dd>{kinds.length}</dd>
       </div>
+      <div>
+        <dt>Aggregated</dt>
+        <dd>{aggregatedKinds.length}</dd>
+      </div>
+      <div>
+        <dt>Stated</dt>
+        <dd>{statedKinds.length}</dd>
+      </div>
     </dl>
 
     <div class="sphere" id="sphere">
@@ -230,17 +259,21 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
       {drawn} cells. Click a dot, an orbit, or an axis to read it. Drag to turn, scroll to zoom.
     </p>
     <ul class="marks">
-      <li><span class="mark mark--established mark--linked" aria-hidden="true" /> established, opens its run</li>
-      <li><span class="mark mark--established" aria-hidden="true" /><span class="lattice__case">4</span> the number is how many cases state the cell</li>
-      <li><span class="mark mark--established" aria-hidden="true" /> established, record below</li>
-      <li><span class="mark mark--established mark--provisional" aria-hidden="true" /> provisional, no record yet</li>
-      <li><span class="mark mark--absent" aria-hidden="true" /> absent</li>
-      <li><span class="mark mark--impossible" aria-hidden="true" /> impossible</li>
+      <li><span class="mark mark--established mark--linked" aria-hidden="true" /> {establishedLabel}, opens its run</li>
+      <li><span class="mark mark--established" aria-hidden="true" /><span class="lattice__case">4</span> cases cite the cell</li>
+      <li><span class="mark mark--established" aria-hidden="true" /> {establishedLabel}, record below</li>
+      <li><span class="mark mark--established mark--provisional" aria-hidden="true" /> {provisionalLabel}</li>
+      <li><span class="mark mark--planned" aria-hidden="true" /> {stateLabels.get('planned')}</li>
+      <li><span class="mark mark--stated" aria-hidden="true" /> {stateLabels.get('stated')}</li>
+      <li><span class="mark mark--impossible" aria-hidden="true" /> {stateLabels.get('impossible')}</li>
     </ul>
     <dl class="kinds">
       {kinds.map((kind) => (
         <div class="kind-cell">
-          <dt>{kind.label}</dt>
+          <dt>
+            {kind.label}
+            {kind.tier === 'stated' ? <span class="lattice__tier lattice__tier--inline">stated</span> : null}
+          </dt>
           <dd>{kind.why}.</dd>
         </div>
       ))}
@@ -253,11 +286,21 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
         <caption class="sr-only">The state of every part and kind of evidence</caption>
         <thead>
           <tr>
-            <th scope="col">Part</th>
+            <th scope="col" rowspan="2">Part</th>
+            {
+              groups.map((group) => (
+                <th scope="colgroup" colspan={group.kinds.length} class="lattice__group">
+                  {group.label}
+                </th>
+              ))
+            }
+          </tr>
+          <tr>
             {
               kinds.map((kind) => (
                 <th scope="col" title={kind.why}>
                   {kind.label}
+                  {kind.tier === 'stated' ? <span class="lattice__tier">stated</span> : null}
                 </th>
               ))
             }
@@ -282,7 +325,7 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
                 {kinds.map((kind) => {
                   const cell =
                     part.cells.find((entry) => entry.kind === kind.key) ??
-                    ({ kind: kind.key, state: 'absent' } as Cell);
+                    ({ kind: kind.key, state: kind.tier === 'stated' ? 'stated' : 'planned' } as Cell);
                   const cellCases = casesOf(part, kind.key);
                   const key = cellCases[0]?.key;
                   const declared = declarations.get(`${part.id}:${kind.key}`);
@@ -941,7 +984,9 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
               ? 'established'
               : cell.state === 'impossible'
                 ? 'not possible here'
-                : 'not established yet';
+                : cell.state === 'stated'
+                  ? 'stated, no record yet'
+                  : 'planned, no record yet';
           const many = (cell.count ?? 0) > 1 ? ` \u00b7 ${cell.count} cases` : '';
           return `${cell.name} \u00b7 ${whereOf(cell.ray.part)} \u00b7 ${cell.shell.kind.name} \u00b7 ${state}${many}`;
         };
@@ -951,14 +996,16 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
         const describeAxis = (ray) => {
           const part = ray.part;
           const verified = shells.filter((shell) => stateOf(ray, shell) === 'established').map(nameOf);
-          const absent = shells.filter((shell) => stateOf(ray, shell) === 'absent').length;
+          const planned = shells.filter((shell) => stateOf(ray, shell) === 'planned').length;
+          const stated = shells.filter((shell) => stateOf(ray, shell) === 'stated').length;
           const impossible = shells.filter((shell) => stateOf(ray, shell) === 'impossible').length;
           const clauses = [
             part.name,
             whereOf(part),
             verified.length ? `${listOf(verified)} verified` : 'no verification recorded',
           ];
-          if (absent) clauses.push(`no evidence on ${absent}`);
+          if (planned) clauses.push(`planned on ${planned}`);
+          if (stated) clauses.push(`stated on ${stated}`);
           if (impossible) clauses.push(`not possible on ${impossible}`);
           return clauses.join(' \u00b7 ');
         };
@@ -967,13 +1014,15 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
         const describeOrbit = (shell) => {
           const count = (state) => rays.filter((ray) => stateOf(ray, shell) === state).length;
           const verified = count('established');
-          const absent = count('absent');
+          const planned = count('planned');
+          const stated = count('stated');
           const impossible = count('impossible');
           const clauses = [
             shell.kind.name,
             verified ? `${verified} of ${rays.length} parts verified` : 'no part verified yet',
           ];
-          if (absent) clauses.push(`no evidence on ${absent}`);
+          if (planned) clauses.push(`planned on ${planned}`);
+          if (stated) clauses.push(`stated on ${stated}`);
           if (impossible) clauses.push(`not possible on ${impossible}`);
           return clauses.join(' \u00b7 ');
         };
@@ -1288,7 +1337,6 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
 
   .lattice {
     width: 100%;
-    max-inline-size: 46rem;
     min-width: 640px;
     border-collapse: collapse;
     font-size: 13px;
@@ -1309,6 +1357,19 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--fg-3);
+  }
+
+  /* The layer row: each span names what a run does, so a reader separates where it went from under
+     what condition and from what verdict it established. */
+  .lattice thead th.lattice__group {
+    text-align: center;
+    border-bottom-color: var(--line);
+    color: var(--fg-2);
+  }
+
+  /* The stated badge gives three headers a second line, so the kind labels align from the top. */
+  .lattice thead tr:last-child th {
+    vertical-align: top;
   }
 
   /* A row header names a part, while the prose table's head style describes a column. The row states
@@ -1349,6 +1410,23 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--fg-3);
+  }
+
+  .lattice__tier {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+
+  /* The same STATED mark in the definitions list, kept inline beside the label. */
+  .lattice__tier--inline {
+    display: inline-block;
+    margin: 0 0 0 6px;
+    padding: 0 4px;
+    border: 1px dotted var(--accent);
   }
 
   /* The official target id, in the mono the build page names it with, so a reader carries one name
@@ -1412,8 +1490,12 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
     outline-offset: 2px;
   }
 
-  .mark--absent {
-    border: 1px solid var(--line-2);
+  .mark--planned {
+    border: 1px dashed var(--line-2);
+  }
+
+  .mark--stated {
+    border: 1px dotted var(--accent);
   }
 
   .mark--impossible {
