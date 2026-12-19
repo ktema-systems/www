@@ -17,7 +17,7 @@
 interface Props {
   caption: {
     lead: string;
-    body: string;
+    body?: string;
   };
 }
 
@@ -840,7 +840,7 @@ const payload = {
   <script type="application/json" id="reach-space" set:html={JSON.stringify(payload)} />
 
   <figcaption class="reach__caption">
-    <b>{caption.lead}</b> {caption.body}
+    <b set:html={caption.lead} />{caption.body && <> <span set:html={caption.body} /></>}
   </figcaption>
 </figure>
 
@@ -1084,14 +1084,21 @@ const payload = {
     margin: 40px auto 0;
     padding-inline: clamp(16px, 4vw, 40px);
     font-size: clamp(15px, 0.5vw + 0.85rem, 18px);
+    font-weight: 400;
     line-height: 1.6;
-    color: var(--fg-2);
-    text-align: left;
+    color: var(--fg);
+    text-align: center;
+    text-wrap: balance;
     opacity: 0;
     transform: translateY(18px);
     transition:
       opacity 900ms var(--ease),
       transform 900ms var(--ease);
+  }
+
+  .reach__caption b {
+    font-weight: 400;
+    color: inherit;
   }
 
   .reach.is-explained .reach__caption {
@@ -1216,7 +1223,6 @@ const payload = {
     let dragging = false;
     let resumeAt = 0;
     let visible = true;
-    let lastFrame = performance.now();
 
     const projectAt = (x: number, y: number, z: number, angle: number) => {
       const across = x * Math.cos(angle) - z * Math.sin(angle);
@@ -1893,7 +1899,6 @@ const payload = {
     new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
-        lastFrame = performance.now();
       },
       { rootMargin: '120px' },
     ).observe(figure);

@@ -51,8 +51,8 @@ const blocks = [
   {
     id: 'stack',
     label: 'In the stack',
-    title: 'The transport half of the record layer',
-    lede: 'Aether sits with Ktema and carries the records the other layers build on.',
+    title: 'The transport half of the record stack',
+    lede: 'Aether sits with Ktema and carries the records the other stacks build on.',
     rows: [
       {
         k: 'Ktema',
@@ -79,10 +79,10 @@ const blocks = [
   name={aether.name}
   href={aether.href}
   title="Records leave the device by address."
-  subline="The transport layer that carries Ktema records across a physical link."
+  subline="The transport that carries Ktema records across a physical link."
   description={aether.description}
   lede="Aether moves record identifiers, framing, and payloads between a device volume and a host, so a collected record arrives under the same coordinate it had at the source."
   body="One framed contract across radio, serial, and network links, with bounded transfer and resume."
   blocks={blocks}
-  note="The transport layer of the record system."
+  note="Records cross a link and arrive at the same address."
 />

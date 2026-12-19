@@ -17,13 +17,13 @@ const stacks = [
     name: 'Ktema',
     role: 'Record',
     href: '/ktema',
-    body: 'Deterministic, coordinate-addressed state with no database or server in the path, paired with Aether for link-level transport.',
+    body: 'Deterministic, coordinate-addressed state with no database or server in the path.',
     aux: [
       {
         name: 'Aether',
         role: 'Transport',
         href: '/aether',
-        body: 'Carries records between a device and a server over any link, and they arrive unchanged at the same address, ready to answer.',
+        body: 'Moves records between devices and hosts over any link. Same bytes, same address, ready to verify on arrival.',
         area: 'aether',
       },
     ],
@@ -33,20 +33,20 @@ const stacks = [
     name: 'Kletos',
     role: 'Execution',
     href: '/kletos',
-    body: 'Runs bound to intent, action, and outcome in one record, paired with Delta for fleet/run observation and Telos for cross-machine continuity.',
+    body: 'Binds intent, action, and outcome into one verifiable execution record.',
     aux: [
       {
         name: 'Delta',
         role: 'Operation',
         href: '/delta',
-        body: 'The cockpit where a run is observed, steered, and replayed, across fleets, agents, and campaigns in one space.',
+        body: 'The cockpit to observe, steer, and replay runs across fleets, agents, and campaigns in one space.',
         area: 'delta',
       },
       {
         name: 'Telos',
         role: 'Continuity',
         href: '/telos',
-        body: 'An operator steps into a running job and continues it on another machine from the same record, without losing its place.',
+        body: 'Hand off a live run to another machine from the exact same record address, with state and limits intact.',
         area: 'telos',
       },
     ],
@@ -56,20 +56,20 @@ const stacks = [
     name: 'Krisis',
     role: 'Governance',
     href: '/krisis',
-    body: 'Policy limits, approval rules, and machine-level enforcement, paired with Kleis for entry proof and Dokime for independent hardware validation.',
+    body: 'Policy limits, approval rules, and machine-level enforcement that halt invalid transitions before they execute.',
     aux: [
       {
         name: 'Kleis',
         role: 'Security',
         href: '/kleis',
-        body: 'The gate into the record: a holder presents a key, the room opens, and the presentation is written as proof of who entered.',
+        body: 'Cryptographic gatekeeping on record access. Grants or refusals are bound to identity and written as proof.',
         area: 'kleis',
       },
       {
         name: 'Dokime',
         role: 'Validation',
         href: '/dokime',
-        body: 'Tests real parts under real faults, checks every run again on separate hardware, and proves the result at the record address.',
+        body: 'Tests real hardware under real faults, cross-checks runs on independent hardware, and anchors the verdict to the record address.',
         area: 'dokime',
       },
     ],
@@ -80,8 +80,8 @@ const stacks = [
 <Section
   id={id}
   label={eyebrow}
-  title="Three stacks, one foundation."
-  lede="Ktema keeps the record and Aether carries it between machines. Kletos runs work across agents, hardware, and people. Krisis governs what the work may do. Each stack has its auxiliaries, and all three share one record format."
+  title="Verifiable execution across three stacks."
+  lede="Built for systems that cannot afford drift. Record, execution, and governance compose under one record contract, with zero glue."
 >
   <div class="stacks">
     {

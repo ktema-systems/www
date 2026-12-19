@@ -43,13 +43,6 @@ const STATIONS = [
   { x: 570, label: 'DEPOSITED' },
 ];
 
-// The trail on the axis: three runs of ticks, lit in order as the figure is scrolled.
-const TRAIL = [
-  [80, 130, 180],
-  [230, 280],
-  [330, 380, 430, 480, 530],
-];
-
 // The judgement that reads a request: three layers, each narrower than the one before.
 const JUDGEMENT = [
   { x: 186, ys: [100, 115, 130, 145, 160] },
@@ -482,8 +475,8 @@ const SPACE = [
     color: var(--fg-2);
   }
 
-  /* The four stations and the three runs of the trail light in order, so the chain and
-     the record advance with the scroll instead of arriving whole. */
+  /* The four stations light in order, so the chain advances with the scroll instead of
+     arriving whole. */
   @keyframes pfig-in {
     from {
       opacity: 0.22;

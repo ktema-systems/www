@@ -5,21 +5,21 @@ import Layers from '../components/Layers.astro';
 import Reach from '../components/Reach.astro';
 import Section from '../components/Section.astro';
 import Deck from '../components/Deck.astro';
-import { blog, releaseHref, proofsHref, demoCta, productMenu, site, type NavItem } from '../config';
+import { blog, corpusHub, releaseHref, proofsHref, demoCta, productMenu, site, type NavItem } from '../config';
 
-const measurementsHref = 'https://hub.ktema.systems/bench/';
+const hub = (path: string) => new URL(path, corpusHub.href).href;
+const post = (path: string) => new URL(path, blog.href).href;
 
 // The homepage owns its sections and its strip. The order, labels, and anchors below
 // drive both the page and the header, so they cannot drift.
 //
-// The order answers the visitor's first question first: where the engine is used, then
-// what it costs, then what is installed. Detailed measurements and incident narratives
-// live on their dedicated destinations, and this page keeps the operational framing
-// and links readers there.
+// The order answers the visitor's questions in turn: what it takes to run, how the
+// stacks are grouped, what a run leaves behind, then compliance and contact. Detailed
+// measurements and incident narratives live on their dedicated destinations, and this
+// page keeps the operational framing and links readers there.
 
 const homeSections = [
-  { key: 'uses', label: 'Use cases', id: 'uses' },
-  { key: 'engine', label: 'Proof', id: 'engine' },
+  { key: 'properties', label: 'Properties', id: 'properties' },
   { key: 'stack', label: 'Stack', id: 'products' },
   { key: 'cases', label: 'Incidents', id: 'cases' },
   { key: 'fit', label: 'Compliance', id: 'partners' },
@@ -32,136 +32,147 @@ const companyNav: readonly NavItem[] = homeSections.map(({ key, label, id }) => 
   ...(key === 'stack' ? { items: productMenu } : {}),
 }));
 
-// Where the engine runs, in the order a buyer meets the deadline. Each line names the
-// situation and what the record answers, so the section is a use case rather than a
-// feature list.
-const useCases = [
+// Four properties, each with its evidence linked from the words that state it.
+const properties = [
   {
-    label: 'Regulated site',
-    body: 'A machine enters carrying more than it was sent for. The record holds what it was asked, what it did, and where it was stopped.',
+    keyword: 'State',
+    term: 'Coordinate-addressed state',
+    text: `Deterministic spatiotemporal state in raw memory. Runs on a <a href="${hub('device/')}">small chip with no operating system</a>, answers from the first moment, <a href="${post('every-cut-in-the-last-record/')}">keeps its record across a restart</a>, and an <a href="${hub('witness/')}">independent witness</a> confirms it.`,
   },
   {
-    label: 'Medical device',
-    body: 'A dose is held. The readings, the earlier event they match, and the rule that held the dose stay in one record on the pump.',
+    keyword: 'Execution',
+    term: 'Bounded execution',
+    text: `Every action is deterministically sequenced, <a href="/krisis">bounded</a>, and <a href="/kleis">cryptographically keyed</a>. One contract means a record written on the board is <a href="${hub('runs/device/')}">answered the same way on the server</a>, even <a href="${hub('record-over-radio/')}">over a radio link</a>.`,
   },
   {
-    label: 'Industrial cell',
-    body: 'A line stops. The request, who took it, what the cell produced, and who approved it stay in one record.',
+    keyword: 'Governance',
+    term: 'Governance & replayable proof',
+    text: `Pre-execution policy gates and <a href="/ktema">local queries</a> keep <a href="${proofsHref}">verification intact</a> with databases and cloud optional. <a href="${post('the-oldest-record-costs-the-same/')}">Working memory stays small as history grows</a>, and the record answers what transactions cannot, while <a href="${hub('fpga/')}">independent hardware</a> refuses a wrong value.`,
   },
   {
-    label: 'Vehicle',
-    body: 'The system intervenes. Both sensor readings, the model output, and the rule that allowed the action are kept together.',
-  },
-  {
-    label: 'Drone',
-    body: 'The link drops. The readings ordered by time, with the last command the aircraft acknowledged, stay on the aircraft.',
-  },
-  {
-    label: 'Software agent',
-    body: 'An agent answers and the answer costs money. The model, the price, and the authority behind it sit beside the result.',
+    keyword: 'Compatibility',
+    term: 'Drop-in compatibility',
+    text: `Plugs directly into <a href="${hub('runs/c-abi/')}">existing heterogeneous systems</a>. <a href="${hub('record-outlives-part/')}">Same record</a> read <a href="${proofsHref}">across silicon</a>, for example <a href="${post('four-chips-one-cut/')}">Arm, RISC-V, Xtensa</a>, and <a href="${hub('silicon/')}">no-CPU targets</a>.`,
   },
 ];
 
-// Summary proof points that hand detailed numbers off to the benchmark hub.
-const proofSlides = [
+// Seven incidents, one per slide: what breaks today, what answers it, and the
+// stacks that compose for the case.
+const incidentSlides = [
   {
     meta: '01',
-    stamp: 'the device',
-    metrics: [{ value: 'No operating system', unit: '' }],
-    body: 'Runs on a small chip with no operating system, and answers from the first moment with nothing to set up.',
+    stamp: 'Pump',
+    title: 'The dose was held.',
     rows: [
-      { text: 'A chip with no operating system keeps its record across a restart.', rule: true },
+      { label: 'Gap', text: 'Three logs in three places: the readings, the alarm, the model decision.' },
+      {
+        label: 'Answer',
+        text: 'The hold decision, the earlier occlusion it matches, and the rule that held the dose at one coordinate.',
+        rule: true,
+      },
     ],
+    stack: ['Ktema', 'Krisis'],
   },
   {
     meta: '02',
-    stamp: 'the server',
-    metrics: [{ value: 'One format', unit: '' }],
-    body: 'The same format serves a small device and a server, and gives the same answer on both.',
+    stamp: 'Regulated site',
+    title: 'A machine did more than it was sent for.',
     rows: [
-      { text: 'A record written on the board is answered the same way on the server.', rule: true },
+      { label: 'Gap', text: 'Site logs, badge records, and controller traces stay apart.' },
+      {
+        label: 'Answer',
+        text: 'The request, the action, the stop point, and the entry key in one record.',
+        rule: true,
+      },
     ],
+    stack: ['Ktema', 'Krisis', 'Kleis'],
   },
   {
     meta: '03',
-    stamp: 'the comparison',
-    metrics: [{ value: 'Nothing to rebuild', unit: '' }],
-    body: 'Answers questions across many angles as the history grows, with nothing to build or maintain.',
+    stamp: 'Robot',
+    title: 'A line stopped.',
     rows: [
-      { text: 'The database keeps its transactions; the record answers the history.', rule: true },
+      { label: 'Gap', text: 'The cell log, the robot trace, and the approval are joined by hand.' },
+      { label: 'Answer', text: 'The instruction, its executor, and its approver fixed in one chain.', rule: true },
     ],
+    stack: ['Kletos', 'Kleis'],
   },
   {
     meta: '04',
-    stamp: 'the agreement',
-    metrics: [{ value: '4', unit: 'chips' }],
-    body: 'A record written on an Arm chip came back the same on a RISC-V chip, an Xtensa chip, and a chip with no processor at all.',
-    rows: [{ text: 'Four very different chips, one record format, one address.', rule: true }],
-    link: { label: 'How we measured it', href: 'https://blog.ktema.systems/four-chips-one-cut/' },
+    stamp: 'Drone',
+    title: 'A link dropped.',
+    rows: [
+      { label: 'Gap', text: 'The flight log ends where the radio ended.' },
+      {
+        label: 'Answer',
+        text: 'The last confirmed coordinate and offline verification survive the link drop.',
+        rule: true,
+      },
+    ],
+    stack: ['Aether', 'Dokime'],
+  },
+  {
+    meta: '05',
+    stamp: 'Vehicle',
+    title: 'The system intervened.',
+    rows: [
+      { label: 'Gap', text: 'Two vendor logs and one model server share no timeline.' },
+      {
+        label: 'Answer',
+        text: 'Both readings, the model output, and the rule that allowed the action on one time axis.',
+        rule: true,
+      },
+    ],
+    stack: ['Ktema', 'Krisis'],
+  },
+  {
+    meta: '06',
+    stamp: 'Workflow',
+    title: 'The hand-off failed.',
+    rows: [
+      { label: 'Gap', text: 'Each agent kept its own log, and nothing ties the hand-off.' },
+      { label: 'Answer', text: 'The hand-off state and its limits carry to the next agent without loss.', rule: true },
+    ],
+    stack: ['Kletos', 'Telos'],
+  },
+  {
+    meta: '07',
+    stamp: 'Software agent',
+    title: 'The agent responded.',
+    rows: [
+      { label: 'Gap', text: 'The platform billing and the model log hold no record of who allowed it.' },
+      { label: 'Answer', text: 'The model, the price, and the authority sit beside the result.', rule: true },
+    ],
+    stack: ['Ktema', 'Krisis'],
   },
 ];
 
-const pumpCase = {
-  meta: 'Pump · 03:14',
-  title: 'The dose was held.',
-  rows: [
-    { label: 'What happened', text: 'A dose was held. Weeks later, someone has to say why.' },
-    { label: 'Today', text: 'Three logs in three places: the readings, the alarm, the model decision.' },
-    { label: 'The record', text: 'The readings, the earlier occlusion they match, and the entry that held the dose, in one record on the pump.', rule: true },
-  ],
-};
-
-const otherCases = [
+// The audit checks, one per slide: each names the guarantee and the check an auditor
+// runs from the record itself.
+const auditSlides = [
   {
-    meta: 'Robot',
-    what: 'A line stopped.',
-    today: 'The cell log, the robot trace, and the approval, joined by hand.',
-    record: 'The ask, who took it, what was produced, and who approved it.',
+    meta: '01',
+    stamp: 'the volume',
+    title: 'Offline verification',
+    body: 'Read and verify raw volumes without the original host, database, or network.',
   },
   {
-    meta: 'Drone',
-    what: 'A link dropped.',
-    today: 'The flight log ends where the radio ended.',
-    record: 'The readings ordered by time, with the last acknowledged command.',
+    meta: '02',
+    stamp: 'the bit',
+    title: 'Tamper refusal',
+    body: 'Any altered bit fails verification at the exact coordinate where it occurred.',
   },
   {
-    meta: 'Vehicle',
-    what: 'The system intervened.',
-    today: 'Two vendor logs and one model server, with no shared timeline.',
-    record: 'Both readings, the model output, and the rule that allowed the action.',
+    meta: '03',
+    stamp: 'the gate',
+    title: 'Policy gates on record',
+    body: 'Pre-execution bounds halt invalid transitions and record both approvals and refusals.',
   },
   {
-    meta: 'Workflow',
-    what: 'The hand-off failed.',
-    today: 'Each agent kept its own log, and nothing ties the hand-off.',
-    record: 'What was asked, who took it, what ran, and what the next agent received.',
-  },
-  {
-    meta: 'Software agent',
-    what: 'The agent responded.',
-    today: 'The platform billing, the model log, and no record of who allowed it.',
-    record: 'The model, the price, and the authority, in one record beside the result.',
-  },
-];
-
-const fitSlides = [
-  {
-    kicker: 'Critical systems',
-    title: 'Where records have to survive the audit',
-    point: 'Long-lived systems where the operator stays accountable for what ran.',
-    body: 'Records must hold up across audits, safety reviews, and security requirements over the life of the system. The hardware outlives the release, and records outlive the hardware.',
-  },
-  {
-    kicker: 'Everyday',
-    title: 'The same shape on things people already run',
-    point: 'A service that keeps a year of runs. A field unit that keeps a season of operation.',
-    body: 'Which change introduced latency, or what shifted since Monday, settled from the record. No account and no external service.',
-  },
-  {
-    kicker: 'The boundary',
-    title: 'Your systems stay yours.',
-    point: 'The record format sits underneath your databases, cloud, and applications.',
-    body: 'Records are made where the work runs, and your databases, cloud, and applications keep working as they are.',
+    meta: '04',
+    stamp: 'the reader',
+    title: 'Hardware-independent proof',
+    body: 'Cross-check the same record across bare metal, host systems, or an independent FPGA reader.',
   },
 ];
 
@@ -179,26 +190,8 @@ const assertNever = (value: never): never => {
     <Hero
       eyebrow="Verifiable Execution Infrastructure"
       title="Every autonomous act, answerable."
-      subline="Halted surgical robot. Diverted autonomous vessel. Shed grid load. Blocked wire transfer. Unauthorized acts prevented before execution, and every act verifiable on the spot."
-      lede="From OS-less edges and standard platforms to datacenters, one substrate and format span execution, state, and proof."
-      points={[
-        {
-          term: 'Coordinate-addressed state',
-          text: 'Governance-bound spatiotemporal state in raw memory.',
-        },
-        {
-          term: 'Recomputable & keyed',
-          text: 'Every record is deterministic and cryptographically keyed.',
-        },
-        {
-          term: 'Local queries',
-          text: 'Direct multidimensional queries on-device, even with databases and cloud disconnected.',
-        },
-        {
-          term: 'Drop-in compatibility',
-          text: 'Plugs directly into existing heterogeneous systems.',
-        },
-      ]}
+      subline="Surgical robots, vessels, grids, privileged actions: halted before harm, verifiable on the spot."
+      lede="From OS-less edges and standard platforms to datacenters, one record contract span state, execution, and proof across all three stacks. Every transition stays bounded, auditable, and re-evaluable without external glue."
       fieldReveal="scroll"
     >
     <a class="btn btn--accent" href={demoCta.href} slot="actions" data-hero-cta>
@@ -211,8 +204,8 @@ const assertNever = (value: never): never => {
     <div class="wrap">
       <Reach
         caption={{
-          lead: 'The same format, from a device to fleet scale.',
-          body: 'An agent, a service, or a machine keeps its own record, and anyone reads it the same way. One format across devices, cells, and product lines.',
+          lead: `One record contract, a composable verifiable stack, from a coin-sized MCU to a <a href="${hub('delta/')}">fleet</a>.`,
+          body: 'An agent, a service, or a machine keeps its own record, and anyone reads it the same way.',
         }}
       />
     </div>
@@ -220,83 +213,35 @@ const assertNever = (value: never): never => {
 
   {homeSections.map((section) => {
     switch (section.key) {
-      case 'uses':
-        return (
-          <Section
-            id={section.id}
-            label={section.label}
-            title="Written while it runs. Answered afterward."
-            lede="Each case is a machine acting under rules and authority, with its record written at the source. Running is easy. Answering afterward is hard, especially when you must look deep inside hundreds of thousands of autonomous entities at once. We bridge that gap."
-          >
-            <ul class="uses">
-              {useCases.map((useCase) => (
-                <li class="use">
-                  <span class="use__label">{useCase.label}</span>
-                  <p class="use__body">{useCase.body}</p>
-                </li>
-              ))}
-            </ul>
-          </Section>
-        );
       case 'stack':
         return <Layers id={section.id} eyebrow={section.label} />;
 
       case 'cases':
         return (
-          <Section
-            id={section.id}
-            label={section.label}
-            title="Questions always arrive afterwards."
-            lede="The pump case in full, then the rest in short: the answer is in the record rather than assembled from logs."
-          >
-            <article class="case">
-              <p class="case__meta">{pumpCase.meta}</p>
-              <h3 class="case__title">{pumpCase.title}</h3>
-              <dl class="case__rows">
-                {pumpCase.rows.map((row) => (
-                  <>
-                    <dt>{row.label}</dt>
-                    <dd class:list={[row.rule && 'is-record']}>{row.text}</dd>
-                  </>
-                ))}
-              </dl>
-            </article>
-
-            <div class="cases">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Incident</th>
-                    <th scope="col">What happened</th>
-                    <th scope="col">Today</th>
-                    <th scope="col">The record</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {otherCases.map((entry) => (
-                    <tr>
-                      <th scope="row">{entry.meta}</th>
-                      <td>{entry.what}</td>
-                      <td>{entry.today}</td>
-                      <td class="is-record">{entry.record}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Section>
-        );
-      case 'engine':
-        return (
           <Deck
             id={section.id}
             eyebrow={section.label}
-            title="What it needs to run."
-            lede="What it needs on a device, and what it needs on a server. The full measurements are published separately."
-            slides={proofSlides}
-            labels={['Device', 'Server', 'Comparison', 'Agreement']}
-            reference={{ label: 'Benchmarks', href: measurementsHref }}
+            title="Questions always arrive afterwards."
+            lede="The record is written while the work runs, so the answer is already there when the question arrives."
+            slides={incidentSlides}
+            labels={incidentSlides.map((slide) => slide.stamp)}
           />
+        );
+      case 'properties':
+        return (
+          <Section id={section.id} label={section.label}>
+            <ul class="properties">
+              {properties.map((item) => (
+                <li class="property">
+                  <p class="property__keyword">{item.keyword}</p>
+                  <div class="property__content">
+                    <h2>{item.term}</h2>
+                    <p class="lede property__body" set:html={item.text} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Section>
         );
       case 'fit':
         return (
@@ -304,9 +249,9 @@ const assertNever = (value: never): never => {
             id={section.id}
             eyebrow={section.label}
             title="For compliance and audit teams."
-            lede="Security, safety, and high-risk system rules ask for verifiable records that outlive the product and show what a system did. The same record that runs the work answers the audit."
-            slides={fitSlides}
-            labels={['Critical', 'Everyday', 'Boundary']}
+            lede="Security, safety, and high-risk system rules require verifiable records that outlive the product. Instead of stitching logs after an incident, Ktema binds state, policy gates, and proof into one deterministic record. The same bytes that ran answer the audit."
+            slides={auditSlides}
+            labels={['Offline', 'Tamper', 'Policy', 'Hardware']}
           />
         );
       case 'contact':
@@ -315,15 +260,12 @@ const assertNever = (value: never): never => {
             id={section.id}
             label={section.label}
             title="The engine is ready to evaluate."
-            lede="One build for a chip with no operating system and for a server. It needs no network and no account."
+            lede="Tell us what your system runs on and what records or checks it must support. It needs no network and no account."
             band
           >
             <p class="contact-actions">
               <a class="btn btn--accent" href={releaseHref}>Request the evaluation build</a>
               <a class="btn" href={proofsHref}>See the proofs</a>
-            </p>
-            <p class="contact-note">
-              Tell us what your system runs on and what records or checks it must support, and we will provide a matching evaluation build.
             </p>
           </Section>
         );
@@ -359,154 +301,51 @@ const assertNever = (value: never): never => {
     gap: 12px;
   }
 
-  .contact-note {
-    margin: 12px 0 0;
-    color: var(--fg-3);
-    font-size: 14px;
-    line-height: 1.5;
-    text-wrap: pretty;
-  }
-
-
-  .uses {
+  .properties {
     display: grid;
-    gap: 0;
+    gap: 32px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .use {
+  .property {
     display: grid;
-    grid-template-columns: minmax(8em, 14em) minmax(0, 1fr);
-    gap: 8px 24px;
-    padding-block: 14px;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    align-items: start;
   }
 
-  .use + .use {
-    border-top: 1px solid var(--line);
-  }
-
-  .use__label {
+  .property__keyword {
+    margin: 0;
+    padding-top: calc(var(--h2-cap-top) - 5.6px);
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.08em;
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-3);
-    padding-top: 0.25em;
-  }
-
-  .use__body {
-    margin: 0;
-    max-width: 62ch;
-    text-wrap: pretty;
-  }
-
-  @media (max-width: 640px) {
-    .use {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .case {
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 20px 22px;
-  }
-
-  .case__meta {
-    margin: 0;
-    font-family: var(--mono);
-    font-size: 10.5px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--fg-3);
-  }
-
-  .case__title {
-    margin: 6px 0 16px;
-    font-size: clamp(20px, 2.4vw, 26px);
-  }
-
-  .case__rows {
-    display: grid;
-    grid-template-columns: minmax(7em, 9em) minmax(0, 1fr);
-    gap: 8px 20px;
-    margin: 0;
-  }
-
-  .case__rows dt {
-    font-size: 12px;
-    color: var(--fg-3);
-    padding-top: 0.2em;
-  }
-
-  .case__rows dd {
-    margin: 0;
-    max-width: 60ch;
-  }
-
-  .case__rows .is-record {
-    border-left: 2px solid var(--accent);
-    padding-left: 14px;
     color: var(--accent);
   }
 
-  .cases {
-    margin-top: 22px;
-    overflow-x: auto;
+  .property__content {
+    padding-left: 24px;
   }
 
-  .cases table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13.5px;
-    line-height: 1.5;
+  .property__body {
+    margin-top: 8px;
+    max-width: 52rem;
   }
 
-  .cases th,
-  .cases td {
-    text-align: left;
-    vertical-align: top;
-    padding: 10px 14px 10px 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .cases thead th {
-    font-family: var(--mono);
-    font-size: 10.5px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--fg-3);
-    font-weight: 400;
-  }
-
-  .cases tbody th {
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  .cases .is-record {
-    color: var(--accent);
-    border-left: 2px solid var(--accent);
-    padding-left: 14px;
-  }
-
-  .cases tbody tr:last-child th,
-  .cases tbody tr:last-child td {
-    border-bottom: 0;
-  }
-
-  @media (max-width: 640px) {
-    .case__rows {
-      grid-template-columns: 1fr;
+  @media (max-width: 720px) {
+    .property {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
     }
 
-    .cases table {
-      min-width: 640px;
+    .property__keyword {
+      padding-top: 0;
+    }
+
+    .property__content {
+      padding-left: 0;
     }
   }
 </style>

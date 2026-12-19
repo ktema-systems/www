@@ -6,8 +6,7 @@
 // The content model covers what the sections ask for: a kicker, a stamped meta
 // line, a metric row, a titled line, a pull quote, body copy, labelled rows, a
 // measured bar block, a budget gauge, a note, and a photograph. A figure the model
-// does not describe is passed as a slot named `figure-N`, indexed by slide.
-import { resetAll, rollAll } from '../scripts/count-up';
+// not describe is passed as a slot named `figure-N`, indexed by slide.
 
 interface Metric {
   value: string;
@@ -52,6 +51,8 @@ interface Slide {
   point?: string;
   body?: string;
   rows?: Row[];
+  // The stacks that compose for the slide, shown as badges.
+  stack?: string[];
   bars?: Bar[];
   delta?: string;
   legend?: string;
@@ -118,8 +119,8 @@ const splitMetric = (value: string) => {
 >
   <div class="deck__stage">
     <div class="wrap deck__grid">
+      <p class="deck__label">{eyebrow}</p>
       <header class="deck__head">
-        <p class="eyebrow">{eyebrow}</p>
         <h2>{title}</h2>
         <p class="lede">{lede}</p>
         {
@@ -153,6 +154,7 @@ const splitMetric = (value: string) => {
                   </p>
                 )}
                 {slide.kicker && <p class="slide__kicker">{slide.kicker}</p>}
+                {slide.title && <h3>{slide.title}</h3>}
                 {slide.metrics && (
                   <p class="slide__metrics">
                     {slide.metrics.map((metric) => {
@@ -174,7 +176,6 @@ const splitMetric = (value: string) => {
                     })}
                   </p>
                 )}
-                {slide.title && <h3>{slide.title}</h3>}
                 {slide.point && <p class="slide__point">{slide.point}</p>}
                 {slide.body && <p class="slide__body">{slide.body}</p>}
                 {slide.rows?.map((row) => (
@@ -183,6 +184,16 @@ const splitMetric = (value: string) => {
                     {row.text}
                   </p>
                 ))}
+                {slide.stack && (
+                  <div>
+                    <span class="slide__key">Composed stack</span>
+                    <ul class="slide__stack">
+                      {slide.stack.map((name) => (
+                        <li>{name}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 {slide.note && <p class="slide__note">{slide.note}</p>}
                 {slide.link && (
                   <p class="slide__link">
@@ -290,13 +301,11 @@ const splitMetric = (value: string) => {
   /* One type scale for every deck. A slide's number, its title, its prose, and its
      small print all read from these, so no deck can drift from another. */
   .deck {
-    --deck-title: clamp(1.62rem, 1.16rem + 1.55vw, 2.3rem);
     --deck-slide-title: clamp(1.34rem, 1.14rem + 0.85vw, 1.76rem);
     --deck-value: clamp(2.5rem, 1.5rem + 2.9vw, 3.8rem);
     --deck-unit: 12px;
     --deck-prose: clamp(0.98rem, 0.94rem + 0.22vw, 1.1rem);
     --deck-prose-line: 1.6;
-    --deck-lede: 19px;
     --deck-meta: 10.5px;
     --deck-figure: 12px;
     --deck-foot: 11.5px;
@@ -322,14 +331,31 @@ const splitMetric = (value: string) => {
 
   .deck__grid {
     display: grid;
+    grid-template-columns: var(--label-col) minmax(0, 1fr);
+    gap: var(--deck-gap) var(--label-gap);
     inline-size: 100%;
-    gap: var(--deck-gap);
+  }
+
+  .deck__label {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    margin: 0;
+    padding-top: calc(var(--h2-cap-top) - 5.6px);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-3);
   }
 
   .deck__head {
+    grid-column: 2;
+    grid-row: 1;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 16px;
+    max-width: 52rem;
   }
 
   .deck__reference {
@@ -364,20 +390,9 @@ const splitMetric = (value: string) => {
     margin-inline: 0;
   }
 
-  .deck__head h2 {
-    margin: 0;
-    font-size: var(--deck-title);
-    font-stretch: 115%;
-    letter-spacing: -0.015em;
-    line-height: 1.1;
-  }
-
-  .deck__head .lede {
-    max-width: 44rem;
-    font-size: var(--deck-lede);
-  }
-
   .deck__list {
+    grid-column: 2;
+    grid-row: 2;
     display: grid;
     margin: 0;
     padding: 0;
@@ -468,10 +483,11 @@ const splitMetric = (value: string) => {
   .slide__copy h3 {
     margin: 0;
     font-size: var(--deck-slide-title);
-    font-weight: 400;
+    font-weight: 600;
     font-stretch: 115%;
     letter-spacing: -0.015em;
     line-height: 1.14;
+    color: var(--fg);
   }
 
   .slide__point {
@@ -518,6 +534,26 @@ const splitMetric = (value: string) => {
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--fg-3);
+  }
+
+  .slide__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .slide__stack li {
+    padding: 3px 10px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: var(--deck-meta);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-2);
   }
 
   .slide__note {
@@ -752,6 +788,8 @@ const splitMetric = (value: string) => {
   }
 
   .deck__foot {
+    grid-column: 2;
+    grid-row: 3;
     display: flex;
     align-items: center;
     gap: 20px;
@@ -857,6 +895,8 @@ const splitMetric = (value: string) => {
   }
 
   .deck__note {
+    grid-column: 2;
+    grid-row: 4;
     margin: 0;
     max-width: 62ch;
     font-family: var(--mono);
@@ -910,14 +950,26 @@ const splitMetric = (value: string) => {
      rather than letting a slide run over the heading. The copy and the figure are one
      column here, so their gap, the frame's gaps, and the roof tighten together.
      Only the desktop frame is affected; a phone already hugs and scrolls. */
+  @media (max-width: 900px) {
+    .deck__grid {
+      grid-template-columns: minmax(0, 1fr);
+      column-gap: 0;
+    }
+
+    .deck__label,
+    .deck__head,
+    .deck__list,
+    .deck__foot,
+    .deck__note {
+      grid-column: auto;
+      grid-row: auto;
+    }
+  }
+
   @media (min-width: 861px) {
     .deck--stage-size {
       --deck-gap: clamp(12px, 1.8vh, 22px);
       --deck-roof: max(48px, 6vh);
-    }
-
-    .deck--stage-size .deck__head {
-      gap: 8px;
     }
 
     .deck--stage-size .slide--stacked {
@@ -987,16 +1039,13 @@ const splitMetric = (value: string) => {
      inside the stage. The values above tighten here, never at the call site. */
   @media (max-width: 860px) {
     .deck {
-      --deck-title: 1.4rem;
       --deck-slide-title: 1.15rem;
       --deck-value: clamp(1.8rem, 1.4rem + 2vw, 2.4rem);
       --deck-unit: 10px;
       --deck-prose: 14px;
-      --deck-prose-line: 1.5;
-      --deck-lede: 14px;
       --deck-figure: 11px;
       --deck-foot: 10px;
-      --deck-gap: 12px;
+      --deck-gap: 20px;
     }
 
     .slide {
@@ -1028,14 +1077,6 @@ const splitMetric = (value: string) => {
         calc(16px + var(--safe-bottom));
     }
 
-    .deck__head {
-      gap: 6px;
-    }
-
-    .slide__copy {
-      gap: 6px;
-    }
-
     .slide__metrics {
       gap: 4px 20px;
     }
@@ -1045,21 +1086,31 @@ const splitMetric = (value: string) => {
     }
 
     .deck__foot {
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 10px 12px;
     }
 
-    .deck__tabs {
-      gap: 4px 12px;
-      /* The labels are the first thing to give up room on a phone: the foot keeps the
-         count, the rail and the way out of the deck. */
-      display: none;
+    .deck__count {
+      order: 1;
     }
 
-    /* The panels are a long scroll on a phone, so the cue is the one control the foot
-       has to keep. */
+    .deck__rail {
+      order: 2;
+    }
+
     .deck__cue {
+      order: 3;
       display: inline-flex;
       flex: 0 0 auto;
+    }
+
+    /* The labels sit on their own line under the count and the rail when the row
+       runs out of room. */
+    .deck__tabs {
+      order: 4;
+      display: flex;
+      flex-basis: 100%;
+      gap: 6px 14px;
     }
 
     .slide__figure img {

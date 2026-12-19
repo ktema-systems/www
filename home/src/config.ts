@@ -10,7 +10,7 @@ export const site = {
   legalStatus: 'pre-incorporation',
   tagline: 'Every autonomous act, answerable.',
   description:
-    'Ktema Systems makes every autonomous act answerable: a portable record engine that stays small as history grows, an execution layer that turns intent into work, a cockpit that shows and steers the run, limits on what the work may do, and a key that proves who was in control.',
+    'Ktema Systems makes every autonomous act answerable: three stacks for record, execution, and governance, running from OS-less edges and standard platforms to datacenters.',
   github: 'https://github.com/ktema-systems',
   docs: 'https://docs.ktema.systems',
   // The address published on the documentation footer.
@@ -31,7 +31,7 @@ export const aether = {
   name: 'Aether',
   href: '/aether',
   description:
-    'Aether is the record transport layer of Ktema: records carried across physical links with the same address at each end.',
+    "Aether is Ktema's transport auxiliary: records carried across physical links with the same address at each end.",
 } as const;
 
 // Delta is the Single-Space Agentic Operations Platform, with the cockpit as the surface a

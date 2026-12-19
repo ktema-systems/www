@@ -65,9 +65,9 @@ One address answers the questions a run leaves behind, and the stack assigns eac
 
 | What it answers | Stack |
 | --- | --- |
-| What was asked, and what actually ran? How did the record reach the reader? | [Ktema](https://ktema.systems/ktema) · Record, with [Aether](https://ktema.systems/aether) · Transport |
-| How did the request become an action? Where do you read all of it? How did a human step in? | [Kletos](https://ktema.systems/kletos) · Execution, with [Delta](https://ktema.systems/delta) · Operation and [Telos](https://ktema.systems/telos) · Continuity |
-| What allowed it to happen? Who was in control? Is the result real? | [Krisis](https://ktema.systems/krisis) · Governance, with [Kleis](https://ktema.systems/kleis) · Security and [Dokime](https://ktema.systems/dokime) · Validation |
+| What was asked, and what actually ran? How did the record reach the reader? | [Ktema](https://ktema.systems/ktema) · Record<br>[Aether](https://ktema.systems/aether) · Transport |
+| How did the request become an action? Where do you read all of it? How did a human step in? | [Kletos](https://ktema.systems/kletos) · Execution<br>[Delta](https://ktema.systems/delta) · Operation<br>[Telos](https://ktema.systems/telos) · Continuity |
+| What allowed it to happen? Who was in control? Is the result real? | [Krisis](https://ktema.systems/krisis) · Governance<br>[Kleis](https://ktema.systems/kleis) · Security<br>[Dokime](https://ktema.systems/dokime) · Validation |
 
 All three stacks share one record format.
 

@@ -2,7 +2,7 @@
 interface Props {
   id: string;
   label: string;
-  title: string;
+  title?: string;
   lede?: string;
   band?: boolean;
   // A section whose body needs the full page width, such as a screenshot deck.
@@ -16,10 +16,14 @@ const { id, label, title, lede, band = false, wide = false } = Astro.props;
   <div class:list={['wrap', 'section__grid', wide && 'section__grid--wide']}>
     <p class="section__label">{label}</p>
     <div class="section__body">
-      <div class="section__head">
-        <h2>{title}</h2>
-        {lede && <p class="lede">{lede}</p>}
-      </div>
+      {
+        title && (
+          <div class="section__head">
+            <h2>{title}</h2>
+            {lede && <p class="lede">{lede}</p>}
+          </div>
+        )
+      }
       <slot />
     </div>
   </div>

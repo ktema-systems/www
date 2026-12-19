@@ -67,7 +67,7 @@ const lines = (text: string) => text.split('\n').map((line) => line.trim());
             <ul class="hero__points">
               {points.map((point) => (
                 <li>
-                  <strong>{point.term}:</strong> {point.text}
+                  <span class="hero__point-term">{point.term}</span> · {point.text}
                 </li>
               ))}
             </ul>
@@ -197,9 +197,9 @@ const lines = (text: string) => text.split('\n').map((line) => line.trim());
     background: var(--accent);
   }
 
-  .hero__points strong {
+  .hero__point-term {
     color: var(--fg);
-    font-weight: 600;
+    font-weight: 400;
   }
 
   .hero h1 {

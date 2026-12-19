@@ -4,25 +4,29 @@
 
 /* The header glass every site shares: three stacked blur layers share the same mask so the blur
    radius tapers down instead of ending at a line, the tint rides the lightest layer, and the
-   header carries no bottom rule. The fade starts at the vertical centre of the bar's content and
-   ends a short distance below the bar, so the glass does not cover the page under it. The shared
+   header carries no bottom rule. The fade starts above the bar's lower edge and runs well below it,
+   both lengths taken from a bar capped at 60px so the taller phone bar does not stretch the fade. The shared
    values give every site the same dark glass; a site may override --header-blur,
    --header-saturate, or --header-bg on its header. */
 .header-glass {
   --header-blur: 11.5px;
   --header-saturate: 120%;
   --header-bg: color-mix(in srgb, var(--bg) 65%, transparent);
+  /* The mask geometry ignores any bar height above 60px, so a wrapped phone bar keeps the
+     same fade instead of scaling its length up with it. */
+  --glass-bar: min(var(--bar), 60px);
+  --header-fade: calc(var(--glass-bar) * 0.65);
   position: absolute;
-  inset: calc(-1 * var(--safe-top, env(safe-area-inset-top, 0px))) 0 calc(-1 * var(--header-extra, 18px));
+  inset: calc(-1 * var(--safe-top, env(safe-area-inset-top, 0px))) 0 calc(-1 * var(--header-extra, var(--header-fade)));
   z-index: -1;
   pointer-events: none;
 }
 
 .header-glass > span {
   --layer-scale: 1;
-  --header-height: calc(100% - var(--header-extra, 18px));
-  --mask-lead: calc(var(--bar) / 2);
-  --mask-tail: var(--header-extra, 18px);
+  --header-height: calc(100% - var(--header-extra, var(--header-fade)));
+  --mask-lead: calc(var(--glass-bar) * 0.4);
+  --mask-tail: var(--header-extra, var(--header-fade));
   --mask-span: calc(var(--mask-lead) + var(--mask-tail));
   --mask-start: calc(var(--header-height) - var(--mask-lead));
   --mask-end: calc(var(--header-height) + var(--mask-tail));
@@ -34,16 +38,24 @@
     to bottom,
     #000 0%,
     #000 var(--mask-start),
-    rgb(0 0 0 / 0.72) calc(var(--mask-start) + var(--mask-span) * 0.34),
-    rgb(0 0 0 / 0.3) calc(var(--mask-start) + var(--mask-span) * 0.68),
+    rgb(0 0 0 / 0.88) calc(var(--mask-start) + var(--mask-span) * 0.15),
+    rgb(0 0 0 / 0.72) calc(var(--mask-start) + var(--mask-span) * 0.32),
+    rgb(0 0 0 / 0.52) calc(var(--mask-start) + var(--mask-span) * 0.5),
+    rgb(0 0 0 / 0.32) calc(var(--mask-start) + var(--mask-span) * 0.68),
+    rgb(0 0 0 / 0.14) calc(var(--mask-start) + var(--mask-span) * 0.84),
+    rgb(0 0 0 / 0.04) calc(var(--mask-start) + var(--mask-span) * 0.94),
     transparent var(--mask-end)
   );
   mask-image: linear-gradient(
     to bottom,
     #000 0%,
     #000 var(--mask-start),
-    rgb(0 0 0 / 0.72) calc(var(--mask-start) + var(--mask-span) * 0.34),
-    rgb(0 0 0 / 0.3) calc(var(--mask-start) + var(--mask-span) * 0.68),
+    rgb(0 0 0 / 0.88) calc(var(--mask-start) + var(--mask-span) * 0.15),
+    rgb(0 0 0 / 0.72) calc(var(--mask-start) + var(--mask-span) * 0.32),
+    rgb(0 0 0 / 0.52) calc(var(--mask-start) + var(--mask-span) * 0.5),
+    rgb(0 0 0 / 0.32) calc(var(--mask-start) + var(--mask-span) * 0.68),
+    rgb(0 0 0 / 0.14) calc(var(--mask-start) + var(--mask-span) * 0.84),
+    rgb(0 0 0 / 0.04) calc(var(--mask-start) + var(--mask-span) * 0.94),
     transparent var(--mask-end)
   );
 }
