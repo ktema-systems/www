@@ -334,6 +334,22 @@ const assertNever = (value: never): never => {
     max-width: 52rem;
   }
 
+  :global(main) {
+    --home-link: var(--fg-2);
+  }
+
+  .property__body :global(a),
+  .reach-band :global(.reach__caption a) {
+    color: var(--home-link);
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+
+  .property__body :global(a:hover),
+  .reach-band :global(.reach__caption a:hover) {
+    color: var(--fg);
+    text-decoration-color: currentColor;
+  }
+
   @media (max-width: 720px) {
     .property {
       grid-template-columns: minmax(0, 1fr);
