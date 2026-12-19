@@ -1,13 +1,9 @@
 ---
 import Section from './Section.astro';
 
-// The stack as the reader meets it: the product names, what each one does in a
-// phrase, and the page where it is explained. The depth stays on the product pages,
-// so this band is an index rather than a second telling of the same parts.
-//
-// The grid is the stack's shape. Ktema fills the first column with Aether beneath it,
-// Kletos runs down the second with Delta and Telos beneath it, and Krisis, Kleis, and
-// Dokime share the third as independent modules.
+// The stack as the reader meets it: three foundations, each with its auxiliaries,
+// stated in a phrase and linked to the page where it is explained. The depth stays on
+// the product pages, so this band is an index rather than a second telling.
 interface Props {
   id?: string;
   eyebrow?: string;
@@ -15,62 +11,68 @@ interface Props {
 
 const { id = 'products', eyebrow = 'Stack' } = Astro.props;
 
-const parts = [
+const stacks = [
   {
+    area: 'ktema',
     name: 'Ktema',
     role: 'Record',
     href: '/ktema',
-    body: 'The record engine: the machine keeps its own record and answers directly from it, with no database and no server in the path, and nothing to rebuild as history grows. One build runs on a chip with no operating system and on a server.',
-    area: 'ktema',
+    body: 'Deterministic, coordinate-addressed state with no database or server in the path, paired with Aether for link-level transport.',
+    aux: [
+      {
+        name: 'Aether',
+        role: 'Transport',
+        href: '/aether',
+        body: 'Carries records between a device and a server over any link, and they arrive unchanged at the same address, ready to answer.',
+        area: 'aether',
+      },
+    ],
   },
   {
-    name: 'Aether',
-    role: 'Transport',
-    href: '/aether',
-    body: 'Carries records between a device and a server over any link, and they arrive unchanged at the same address, ready to answer.',
-    area: 'aether',
-  },
-  {
+    area: 'kletos',
     name: 'Kletos',
     role: 'Execution',
     href: '/kletos',
-    body: 'Turns operational intent into completed work across agents, hardware, and people, with request, action, and outcome in one record.',
-    area: 'kletos',
+    body: 'Runs bound to intent, action, and outcome in one record, paired with Delta for fleet/run observation and Telos for cross-machine continuity.',
+    aux: [
+      {
+        name: 'Delta',
+        role: 'Operation',
+        href: '/delta',
+        body: 'The cockpit where a run is observed, steered, and replayed, across fleets, agents, and campaigns in one space.',
+        area: 'delta',
+      },
+      {
+        name: 'Telos',
+        role: 'Continuity',
+        href: '/telos',
+        body: 'An operator steps into a running job and continues it on another machine from the same record, without losing its place.',
+        area: 'telos',
+      },
+    ],
   },
   {
-    name: 'Delta',
-    role: 'Operation',
-    href: '/delta',
-    body: 'The cockpit where a run is observed, steered, and replayed, across fleets, agents, and campaigns in one space.',
-    area: 'delta',
-  },
-  {
-    name: 'Telos',
-    role: 'Continuity',
-    href: '/telos',
-    body: 'An operator steps into a running job and continues it on another machine from the same record, without losing its place.',
-    area: 'telos',
-  },
-  {
-    name: 'Krisis',
-    role: 'Judgment',
-    href: '/krisis',
-    body: 'Sets the limits on what the work may do, what it may spend, and who may approve it, enforces them on the machine, and ties every decision to the record.',
     area: 'krisis',
-  },
-  {
-    name: 'Kleis',
-    role: 'Security',
-    href: '/kleis',
-    body: 'The gate into the record: a holder presents a key, the room opens, and the presentation is written as proof of who entered.',
-    area: 'kleis',
-  },
-  {
-    name: 'Dokime',
-    role: 'Assurance',
-    href: '/dokime',
-    body: 'Tests real parts under real faults, checks every run again on separate hardware, and proves the result at the record address.',
-    area: 'dokime',
+    name: 'Krisis',
+    role: 'Governance',
+    href: '/krisis',
+    body: 'Policy limits, approval rules, and machine-level enforcement, paired with Kleis for entry proof and Dokime for independent hardware validation.',
+    aux: [
+      {
+        name: 'Kleis',
+        role: 'Security',
+        href: '/kleis',
+        body: 'The gate into the record: a holder presents a key, the room opens, and the presentation is written as proof of who entered.',
+        area: 'kleis',
+      },
+      {
+        name: 'Dokime',
+        role: 'Validation',
+        href: '/dokime',
+        body: 'Tests real parts under real faults, checks every run again on separate hardware, and proves the result at the record address.',
+        area: 'dokime',
+      },
+    ],
   },
 ];
 ---
@@ -78,96 +80,56 @@ const parts = [
 <Section
   id={id}
   label={eyebrow}
-  title="One format, through the stack."
-  lede="Ktema keeps records and Aether carries them between machines. The layers around it run the work, set the rules, show the run, continue it, prove authority, and verify the result, all on the same format."
+  title="Three stacks, one foundation."
+  lede="Ktema keeps the record and Aether carries it between machines. Kletos runs work across agents, hardware, and people. Krisis governs what the work may do. Each stack has its auxiliaries, and all three share one record format."
 >
-  <ul class="stack">
+  <div class="stacks">
     {
-      parts.map((part) => (
-        <li class={`stack__item stack__item--${part.area}`}>
-          <a class={`stack__part stack__part--${part.area}`} href={part.href}>
-            <span class="stack__role">{part.role}</span>
-            <span class="stack__name">{part.name}</span>
-            <span class="stack__body">{part.body}</span>
-
+      stacks.map((stack) => (
+        <article class={`stack stack--${stack.area}`}>
+          <a class="stack__root" href={stack.href}>
+            <span class="stack__role">{stack.role}</span>
+            <span class="stack__name">{stack.name}</span>
+            <span class="stack__body">{stack.body}</span>
           </a>
-        </li>
+          <ul class="stack__aux">
+            {stack.aux.map((part) => (
+              <li>
+                <a class="stack__part" href={part.href}>
+                  <span class="stack__head">
+                    <span class="stack__part-name">{part.name}</span>
+                    <span class="stack__part-role">{part.role}</span>
+                  </span>
+                  <span class="stack__part-body">{part.body}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </article>
       ))
     }
-  </ul>
+  </div>
 </Section>
 
 <style>
-  /* Three columns and three rows. Ktema stands as the base of the first column with
-     Aether beneath it. Kletos runs down the second column with Delta and Telos beneath
-     it. Krisis, Kleis, and Dokime share the third column as equal peers. */
-  .stack {
+  .stacks {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    grid-template-areas:
-      'ktema kletos krisis'
-      'ktema delta  kleis'
-      'aether telos dokime';
-    gap: 1px;
-    padding: 0;
-    list-style: none;
-    background: var(--line);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    overflow: hidden;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(32px, 4.5vw, 64px);
   }
 
-  .stack__item {
+  .stack {
     display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line-2);
+    padding-top: 20px;
   }
 
-  .stack__item--ktema {
-    grid-area: ktema;
-  }
-
-  .stack__item--aether {
-    grid-area: aether;
-  }
-
-  .stack__item--kletos {
-    grid-area: kletos;
-  }
-
-  .stack__item--delta {
-    grid-area: delta;
-  }
-
-  .stack__item--telos {
-    grid-area: telos;
-  }
-
-  .stack__item--krisis {
-    grid-area: krisis;
-  }
-
-  .stack__item--kleis {
-    grid-area: kleis;
-  }
-
-  .stack__item--dokime {
-    grid-area: dokime;
-  }
-
-  .stack__part {
+  .stack__root {
     display: grid;
     align-content: start;
     gap: 6px;
-    width: 100%;
-    padding: 22px 22px 24px;
-    background: var(--bg);
     text-decoration: none;
-    transition: background 220ms var(--ease);
-  }
-
-  .stack__part:hover,
-  .stack__part:focus-visible {
-    background: var(--bg-2);
   }
 
   .stack__role {
@@ -179,11 +141,12 @@ const parts = [
   }
 
   .stack__name {
-    font-size: 1.25rem;
+    font-size: 1.35rem;
     font-weight: 600;
     font-stretch: 112%;
     letter-spacing: -0.01em;
     color: var(--fg);
+    transition: color 220ms var(--ease);
   }
 
   .stack__body {
@@ -193,59 +156,69 @@ const parts = [
     text-wrap: pretty;
   }
 
-
-  /* The components carried beneath Ktema and Kletos are set a step down so the eye
-     reads them with the product above rather than as peers. */
-  .stack__part--aether,
-  .stack__part--delta,
-  .stack__part--telos {
-    padding: 14px 22px 15px;
+  .stack__root:hover .stack__name,
+  .stack__root:focus-visible .stack__name {
+    color: var(--accent);
   }
 
-  .stack__part--aether .stack__name,
-  .stack__part--delta .stack__name,
-  .stack__part--telos .stack__name {
+  .stack__aux {
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .stack__aux li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  .stack__part {
+    display: grid;
+    gap: 4px;
+    padding: 14px 0;
+    text-decoration: none;
+  }
+
+  .stack__head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .stack__part-name {
     font-size: 1rem;
+    font-weight: 600;
+    font-stretch: 112%;
+    letter-spacing: -0.005em;
     color: var(--fg-2);
+    transition: color 220ms var(--ease);
   }
 
-  .stack__part--aether .stack__role,
-  .stack__part--delta .stack__role,
-  .stack__part--telos .stack__role {
+  .stack__part-role {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     color: var(--fg-3);
   }
 
-  .stack__part--aether .stack__body,
-  .stack__part--delta .stack__body,
-  .stack__part--telos .stack__body {
+  .stack__part-body {
     font-size: 13px;
     line-height: 1.5;
     color: var(--fg-3);
+    text-wrap: pretty;
+  }
+
+  .stack__part:hover .stack__part-name,
+  .stack__part:focus-visible .stack__part-name {
+    color: var(--fg);
   }
 
   @media (max-width: 900px) {
-    .stack {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      grid-template-areas:
-        'ktema kletos'
-        'aether delta'
-        'krisis telos'
-        'kleis dokime';
-    }
-  }
-
-  @media (max-width: 560px) {
-    .stack {
+    .stacks {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas:
-        'ktema'
-        'aether'
-        'kletos'
-        'delta'
-        'telos'
-        'krisis'
-        'kleis'
-        'dokime';
+      gap: 40px;
     }
   }
 </style>

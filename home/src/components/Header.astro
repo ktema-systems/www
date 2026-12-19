@@ -30,9 +30,7 @@ const {
 const COLUMNS = [
   { root: '/ktema', children: ['/aether'] },
   { root: '/kletos', children: ['/delta', '/telos'] },
-  { root: '/krisis', children: [] },
-  { root: '/kleis', children: [] },
-  { root: '/dokime', children: [] },
+  { root: '/krisis', children: ['/kleis', '/dokime'] },
 ] as const;
 
 const productLinks = products ?? items.find((item) => item.items)?.items ?? [];

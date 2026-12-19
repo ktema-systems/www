@@ -68,9 +68,9 @@ export const productMenu: readonly NavLink[] = [
   { label: 'Kletos', note: 'Execution', href: '/kletos' },
   { label: 'Delta', note: 'Operation', href: delta.href },
   { label: 'Telos', note: 'Continuity', href: '/telos' },
-  { label: 'Krisis', note: 'Judgment', href: '/krisis' },
+  { label: 'Krisis', note: 'Governance', href: '/krisis' },
   { label: 'Kleis', note: 'Security', href: '/kleis' },
-  { label: 'Dokime', note: 'Assurance', href: dokime.href },
+  { label: 'Dokime', note: 'Validation', href: dokime.href },
 ];
 
 // The fallback strip for a page that carries no nav of its own. The homepage passes

@@ -59,22 +59,17 @@ Every autonomous run leaves evidence scattered across text logs, policy traces, 
   <figcaption>The same evidence, in two shapes: fragments scattered across tools on the left, and a few of the questions a run leaves behind meeting at one address on the right.</figcaption>
 </figure>
 
-## Mapping the layers
+## Mapping the stacks
 
-One address answers the questions a run leaves behind, and the stack assigns each to a layer. The table adds Aether, the transport link between the record and its reader.
+One address answers the questions a run leaves behind, and the stack assigns each to one of three foundations, each with its auxiliaries.
 
-| What it answers | Layer |
+| What it answers | Stack |
 | --- | --- |
-| How did the request become an action? | [Kletos](https://ktema.systems/kletos) · Execution |
-| What allowed it to happen? | [Krisis](https://ktema.systems/krisis) · Judgment |
-| What was asked, and what actually ran? | [Ktema](https://ktema.systems/ktema) · Record |
-| How did the record reach the reader? | [Aether](https://ktema.systems/aether) · Transport |
-| Is the result real? | [Dokime](https://ktema.systems/dokime) · Assurance |
-| Who was in control? | [Kleis](https://ktema.systems/kleis) · Security |
-| How did a human step in? | [Telos](https://ktema.systems/telos) · Continuity |
-| Where do you read all of it? | [Delta](https://ktema.systems/delta) · Operation |
+| What was asked, and what actually ran? How did the record reach the reader? | [Ktema](https://ktema.systems/ktema) · Record, with [Aether](https://ktema.systems/aether) · Transport |
+| How did the request become an action? Where do you read all of it? How did a human step in? | [Kletos](https://ktema.systems/kletos) · Execution, with [Delta](https://ktema.systems/delta) · Operation and [Telos](https://ktema.systems/telos) · Continuity |
+| What allowed it to happen? Who was in control? Is the result real? | [Krisis](https://ktema.systems/krisis) · Governance, with [Kleis](https://ktema.systems/kleis) · Security and [Dokime](https://ktema.systems/dokime) · Validation |
 
-Ktema and Aether are the core; the other layers are optional modules.
+All three stacks share one record format.
 
 ## Anatomy of a single run
 
@@ -169,7 +164,7 @@ Ktema and Aether are the core; the other layers are optional modules.
     <text x="26" y="196" class="fig-card-note">continues the run</text>
     <rect x="492" y="360" width="176" height="96" rx="2" class="fig-card" />
     <text x="506" y="386" class="fig-name">Dokime</text>
-    <text x="654" y="386" class="fig-layer" text-anchor="end">ASSURANCE</text>
+    <text x="654" y="386" class="fig-layer" text-anchor="end">VALIDATION</text>
     <text x="506" y="410" class="fig-note">checks runs on its own</text>
     <text x="506" y="428" class="fig-note">verifies at the address</text>
     <line x1="188.0" y1="144.4" x2="307.0" y2="254.0" class="fig-link" marker-end="url(#run-arrow)" />
@@ -179,7 +174,7 @@ Ktema and Aether are the core; the other layers are optional modules.
     <line x1="447" y1="174" x2="490" y2="136" class="fig-dash" />
     <circle cx="447" cy="174" r="2" class="fig-dot" />
     <text x="498" y="104" class="fig-name">Krisis</text>
-    <text x="498" y="120" class="fig-layer">JUDGMENT</text>
+    <text x="498" y="120" class="fig-layer">GOVERNANCE</text>
     <text x="498" y="140" class="fig-note">when set, bounds</text>
     <text x="498" y="156" class="fig-note">cannot be skipped</text>
     <line x1="257" y1="363" x2="192" y2="456" class="fig-dash" />
@@ -197,16 +192,16 @@ Ktema and Aether are the core; the other layers are optional modules.
   <figcaption>Ktema is the record at the centre and Aether is the sphere around it. Kleis is the key gate into the record and Krisis is the governance shell: when a deployment sets them, neither can be skipped. Kletos runs outside with Delta and Telos, and Dokime verifies the result at the address. This is an approximate conceptual diagram, not a design specification; the exact boundaries and their order vary by deployment.</figcaption>
 </figure>
 
-Each layer does one part of the run against the same record.
+Each part of the stack does one part of the run against the same record.
 
-- **Kletos (Execution):** A request becomes an action, and the record carries it from intent to outcome.
-- **Krisis (Judgment):** The bounds are fixed before anything moves: what the action may do, what it may spend, and who may authorize it. The record keeps why an action was allowed, held, or refused.
 - **Ktema (Record):** The record is written where the event happened, at an address computed from its own fields, with no filesystem or index to rebuild. The oldest read stays as cheap as the newest, and working memory stays flat as the volume grows.
 - **Aether (Transport):** A record can leave the machine over a physical link with its address and payload intact, so the reader does not need the writer to stay alive, the cable to stay attached, or the original software to be trusted.
-- **Kleis (Security):** Authority is anchored to a key presented at the machine and a seal over the record, with the presentation kept as proof, so a copy cannot pass as the original.
-- **Telos (Continuity):** When a machine fails, another continues the active run from the same record with its context, bounds, and history intact.
+- **Kletos (Execution):** A request becomes an action, and the record carries it from intent to outcome.
 - **Delta (Operation):** An operator can replay the sequence, compare it with a baseline, and see each decision beside the action it governed.
-- **Dokime (Assurance):** An independent reader checks the record at its own address, and the check is exercised on real hardware across degraded media and injected faults.
+- **Telos (Continuity):** When a machine fails, another continues the active run from the same record with its context, bounds, and history intact.
+- **Krisis (Governance):** The bounds are fixed before anything moves: what the action may do, what it may spend, and who may authorize it. The record keeps why an action was allowed, held, or refused.
+- **Kleis (Security):** Authority is anchored to a key presented at the machine and a seal over the record, with the presentation kept as proof, so a copy cannot pass as the original.
+- **Dokime (Validation):** An independent reader checks the record at its own address, and the check is exercised on real hardware across degraded media and injected faults.
 
 The result is one history that holds from request to outcome and survives the machine that produced it.
 
