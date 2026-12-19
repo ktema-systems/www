@@ -15,6 +15,8 @@ interface Props {
   subline?: string;
   lede: string;
   body?: string;
+  /** The core properties a page leads with, drawn as a list under the lede. */
+  points?: { term: string; text: string }[];
   // A page that carries its own backdrop turns the field off, so the two do not
   // draw over each other.
   field?: boolean;
@@ -32,6 +34,7 @@ const {
   subline,
   lede,
   body,
+  points,
   field = true,
   fieldReveal = 'now',
   depth = false,
@@ -55,9 +58,26 @@ const lines = (text: string) => text.split('\n').map((line) => line.trim());
       {eyebrow && <p class="eyebrow">{eyebrow}</p>}
       <h1>{title}</h1>
       {subline && <p class="hero__subline">{lines(subline).map((line, index) => <>{index > 0 && <br />}{line}</>)}</p>}
-      <p class="hero__lede">
-        {lines(lede).map((line, index) => <>{index > 0 && <br />}{line}</>)}
-      </p>
+      {
+        points?.length ? (
+          <div class="hero__features">
+            <p class="hero__lede">
+              {lines(lede).map((line, index) => <>{index > 0 && <br />}{line}</>)}
+            </p>
+            <ul class="hero__points">
+              {points.map((point) => (
+                <li>
+                  <strong>{point.term}:</strong> {point.text}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <p class="hero__lede">
+            {lines(lede).map((line, index) => <>{index > 0 && <br />}{line}</>)}
+          </p>
+        )
+      }
       {
         body && (
           <p class:list={['hero__body', depth && 'hero__body--deep']}>
@@ -140,6 +160,46 @@ const lines = (text: string) => text.split('\n').map((line) => line.trim());
   .hero__body,
   .hero__actions {
     max-width: var(--hero-copy);
+  }
+
+  .hero__features {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: var(--hero-copy);
+  }
+
+  .hero__points {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hero__points li {
+    position: relative;
+    padding-left: 20px;
+    color: var(--fg-2);
+    font-family: var(--text);
+    font-size: clamp(0.98rem, 0.95rem + 0.18vw, 1.04rem);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .hero__points li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.64em;
+    width: 4px;
+    height: 4px;
+    background: var(--accent);
+  }
+
+  .hero__points strong {
+    color: var(--fg);
+    font-weight: 600;
   }
 
   .hero h1 {
