@@ -600,11 +600,7 @@
 
 /* A page section, a prose body, and a run's body share one primitive: the rule above, the heading
    rhythm, and the gap each child owns. The measure is the only thing they do not share. */
-.page-section {
-  margin-block-start: 40px;
-  border-top: 1px solid var(--line);
-}
-
+.page-section,
 .bench__fit {
   margin-block-start: 40px;
 }
@@ -634,12 +630,7 @@
 
 /* A section nested in a run body owns the space above it, so its own step wins over the body's
    child step rather than collapsing to it. */
-.run__body > .page-section {
-  margin-block-start: 40px;
-  padding-block-start: 28px;
-  border-top: 1px solid var(--line);
-}
-
+.run__body > .page-section,
 .run__body > .bench__fit {
   margin-block-start: 40px;
   padding-block-start: 28px;
