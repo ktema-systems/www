@@ -112,7 +112,7 @@
   --masthead-ramp: 140;
   --masthead-scroll: 140;
   /* The brand's two ends. The name starts at page scale and settles to the shared
-     header scale as the page moves; the mark is drawn at 1.2903 times the name's size.
+     header scale as the page moves; the mark is drawn at 1.5 times the name's size.
      The top end is reached at 1400px, and the clamp keeps the lockup small enough
      below 1000px that the strip and the call to action still share the row. */
   --masthead-progress: clamp(0, calc(var(--masthead-scroll) / var(--masthead-ramp)), 1);
@@ -404,7 +404,7 @@ svg {
 :root[data-has-reach] .brand__mark {
   transition:
     transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 420ms var(--ease),
+    color 420ms var(--ease),
     width 700ms var(--ease),
     height 700ms var(--ease);
 }
@@ -415,7 +415,7 @@ svg {
 @media (min-width: 721px) {
   .masthead.is-open .brand__mark {
     transform: rotate(30deg) scale(1.06);
-    background-color: var(--accent);
+    color: var(--accent);
   }
 }
 
@@ -458,19 +458,16 @@ svg {
   letter-spacing: -0.02em;
 }
 
-/* The mark is masked rather than embedded, so it takes the colour of whatever
-   it sits in and the shipped asset stays a single file. */
+/* The mark is drawn inline so the strokes antialias on every pixel density, and its box
+   matches the viewBox aspect so the drawing fills it with no letterbox offset. */
 .brand__mark {
   display: block;
-  width: calc(var(--brand-size) * 1.2903);
-  height: calc(var(--brand-size) * 1.2903);
-  background-color: currentColor;
-  -webkit-mask: url("/logo.svg") center / contain no-repeat;
-  mask: url("/logo.svg") center / contain no-repeat;
+  width: calc(var(--brand-size) * 1.5);
+  height: calc(var(--brand-size) * 1.30238344);
   transform-origin: center;
   transition:
     transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 420ms var(--ease);
+    color 420ms var(--ease);
 }
 
 /* The pack is drawn only while the panel opens or closes. A class is set for the
@@ -495,7 +492,7 @@ svg {
 .masthead.is-settling .brand__mark {
   transition:
     transform 440ms var(--ease),
-    background-color 440ms var(--ease),
+    color 440ms var(--ease),
     width 440ms var(--ease),
     height 440ms var(--ease);
 }
@@ -505,7 +502,7 @@ svg {
    makes the same gesture. */
 .masthead.is-menu .brand__mark {
   transform: rotate(30deg) scale(1.06);
-  background-color: var(--accent);
+  color: var(--accent);
 }
 
 /* The strip is replaced by a sheet below 900px, and this is the control that opens

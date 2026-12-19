@@ -1,5 +1,6 @@
 ---
 import { blog, companyCta, defaultNav, site, type NavItem, type NavLink } from '../config';
+import Logo from '../../../lib/site/Logo.astro';
 
 // Each page hands its own strip in, because an anchor points at a section the page
 // it sits on carries. A page that passes nothing gets the site's fallback strip.
@@ -53,7 +54,7 @@ const sheetItems = items.filter((item) => !item.items);
   </span>
   <div class="wrap masthead__inner">
     <a class="brand" href="/">
-      <span class="brand__mark" aria-hidden="true"></span>
+      <Logo class="brand__mark" />
       <span class="brand__name">{site.name}</span>
     </a>
     <nav class="masthead__nav" aria-label="Sections">

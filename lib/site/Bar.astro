@@ -1,4 +1,6 @@
 ---
+import Logo from './Logo.astro';
+
 // The masthead the corpus hub and the blog wear: the company mark, the path a reader is on, and the actions that leave
 // the page. A site hands over its crumbs and its actions; the bar's shape is the same on each of them, which is what lets
 // a reader cross from the blog to the hub without changing where their eye starts.
@@ -35,7 +37,7 @@ const rest = actions.filter((action) => (action.tone ?? 'plain') !== 'main');
   </span>
   <div class="bar__inner">
     <a class="bar__brand" href={home}>
-      <span class="bar__mark" aria-hidden="true"></span>
+      <Logo class="bar__mark" />
       <span class="bar__name">{siteName}</span>
     </a>
     {

@@ -97,9 +97,7 @@ h2 {
 
 .bar__mark {
   width: 20px;
-  height: 20px;
-  background-color: currentColor;
-  mask: url('/logo.svg') center / contain no-repeat;
+  height: 17.3651px;
 }
 
 .bar__name {
