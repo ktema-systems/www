@@ -477,6 +477,20 @@
       ]
     },
     {
+      "id": "media-fact",
+      "title": "The image is a payload",
+      "claim": "An image's content identity is derived and checked at the display boundary itself, with no operating system, media database, or network in the path.",
+      "awaits": "media-fact",
+      "line": "second-reader",
+      "products": [
+        "Ktema",
+        "Dokime"
+      ],
+      "platforms": [
+        "fpga"
+      ]
+    },
+    {
       "id": "medium-image",
       "title": "The medium read off the device",
       "claim": "A history copied off a device can be read on another machine, and one address returns the record with the time the device wrote it.",

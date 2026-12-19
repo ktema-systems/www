@@ -3,6 +3,8 @@
  * record, move an anchor, or count a cell from one source and draw the list from another, and each
  * of those ships a page that reads as a claim. The assertions below are the page's own arithmetic:
  * the number on a cell is the number of rows its link reveals, and every link resolves in the build.
+ * The group header, kind columns, definitions, cell states, titles, and legend are checked against
+ * the exported snapshot, so the page cannot carry a vocabulary of its own.
  *
  * They read `hub-dist`, so the build comes first: `npm run build:hub && npm run test:hub`.
  */
@@ -27,6 +29,14 @@ const resolves = (path) => {
 
 const html = existsSync(PROOFS) ? readFileSync(PROOFS, 'utf8') : '';
 const skip = html ? false : 'hub-dist/proofs/index.html is missing';
+const sphereSource = /<script[^>]*id="sphere-cells"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1] ?? 'null';
+const sphere = (() => {
+  try {
+    return JSON.parse(sphereSource);
+  } catch {
+    return null;
+  }
+})();
 
 // A suite that skipped itself on a missing build would pass a gate with nothing in it, so the build is
 // asserted before anything reads it and the suites below stay skipped only after that has failed.
@@ -54,6 +64,81 @@ const options = (name) =>
   [...html.matchAll(new RegExp(`<select ${name}\\b[^>]*>([\\s\\S]*?)</select>`, 'g'))]
     .flatMap(([, body]) => [...body.matchAll(/<option value="([^"]*)"/g)].map(([, value]) => value))
     .filter((value) => value !== 'all');
+
+const SNAPSHOT = join(ROOT, 'hub', 'src', 'data', 'corpus.json');
+const snapshot = existsSync(SNAPSHOT) ? JSON.parse(readFileSync(SNAPSHOT, 'utf8')) : null;
+const coverage = snapshot?.coverage ?? null;
+
+const decode = (text) =>
+  text
+    .replace(/&amp;/g, '&')
+    .replace(/&#39;|&#x27;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
+
+/** Visible text of a rendered fragment, with tags removed and whitespace collapsed. */
+const textOf = (fragment) => decode(fragment.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+
+const evidenceKinds = (coverage?.kinds ?? []).filter((kind) => kind.key !== 'pkg');
+const aggregatedKinds = evidenceKinds.filter((kind) => kind.tier !== 'stated');
+const expectedGroups = (coverage?.groups ?? [])
+  .map((group) => ({
+    label: group.label,
+    kinds: aggregatedKinds.filter((kind) => kind.group === group.key),
+  }))
+  .filter((group) => group.kinds.length > 0);
+const stateByKey = new Map((coverage?.states ?? []).map((state) => [state.key, state]));
+const withNote = (label, note) => (note ? `${label}, ${note}` : label);
+const stateText = (cell) => {
+  if (cell.state === 'established') {
+    return cell.provisional
+      ? withNote(coverage.provisional.label, coverage.provisional.note)
+      : withNote(stateByKey.get('established').label, stateByKey.get('established').note);
+  }
+  const state = stateByKey.get(cell.state);
+  return withNote(state?.label ?? cell.state, state?.note);
+};
+
+const thead = /<thead[^>]*>([\s\S]*?)<\/thead>/.exec(html)?.[1] ?? '';
+const headerRows = [...thead.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((match) => match[1]);
+const groupHeaders = [...(headerRows[0] ?? '').matchAll(/<th([^>]*)>([\s\S]*?)<\/th>/g)]
+  .filter((match) => /scope="colgroup"/.test(match[1]))
+  .map((match) => ({
+    label: textOf(match[2]),
+    span: Number(/colspan="(\d+)"/.exec(match[1])?.[1] ?? 0),
+  }));
+const kindHeaders = [...(headerRows[1] ?? '').matchAll(/<th([^>]*)>([\s\S]*?)<\/th>/g)].map((match) => ({
+  label: textOf(match[2]),
+}));
+const definitionsList = /<dl[^>]*class="kinds"[^>]*>([\s\S]*?)<\/dl>/.exec(html)?.[1] ?? '';
+const definitions = [...definitionsList.matchAll(/<div([^>]*\bclass="kind-cell"[^>]*)>([\s\S]*?)<\/div>/g)].map(
+  (match) => {
+    const attrs = match[1];
+    const inner = match[2];
+    const dt = /<dt[^>]*>([\s\S]*?)<\/dt>/.exec(inner)?.[1] ?? '';
+    const dd = /<dd[^>]*>([\s\S]*?)<\/dd>/.exec(inner)?.[1] ?? '';
+    return {
+      label: textOf(dt.replace(/<span class="lattice__tier[^>]*>[\s\S]*?<\/span>/, '')),
+      stated: /class="lattice__tier\b/.test(dt),
+      verdict: textOf(/<span class="kind-verdict"[^>]*>([\s\S]*?)<\/span>/.exec(dd)?.[1] ?? ''),
+      detail: textOf(dd),
+      description: textOf(decode(attribute(attrs, 'data-description') ?? '')),
+    };
+  },
+);
+const marksList = /<ul[^>]*class="marks"[^>]*>([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? '';
+const legend = [...marksList.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((match) => textOf(match[1]));
+const partRows = [...html.matchAll(/<tr id="part-([^"]+)"[^>]*>([\s\S]*?)<\/tr>/g)].map((match) => ({
+  id: match[1],
+  note: textOf(/<span class="lattice__note"[^>]*>([\s\S]*?)<\/span>/.exec(match[2])?.[1] ?? ''),
+  cells: [...match[2].matchAll(/<td([^>]*)>/g)]
+    .filter((td) => /class="lattice__cell\b/.test(td[1]))
+    .map((td) => ({
+      state: attribute(td[1], 'data-state'),
+      title: decode(attribute(td[1], 'title') ?? ''),
+    })),
+}));
 
 describe('proofs page', { skip }, () => {
   test('the matrix draws cells and the list draws cases', () => {
@@ -99,6 +184,11 @@ describe('proofs page', { skip }, () => {
     for (const filter of ['data-record-platform', 'data-record-part', 'data-record-kind']) {
       assert.ok(options(filter).length > 0, `${filter} names nothing to choose`);
     }
+    assert.match(
+      html,
+      /<div class="runs__filters"[^>]*>[\s\S]*?data-record-reset[\s\S]*?<\/div>/,
+      'the filters have no reset control',
+    );
   });
 
   test('every cell link resolves in the build', () => {
@@ -112,6 +202,146 @@ describe('proofs page', { skip }, () => {
       } else {
         assert.match(href, /^https?:\/\//, `${href} is neither a page anchor, a site path, nor a URL`);
       }
+    }
+  });
+
+  test('the proof matrix is the coverage export', () => {
+    assert.ok(coverage, 'hub/src/data/corpus.json is missing: run npm run corpus:sync');
+    assert.deepEqual(
+      groupHeaders.map((group) => group.label),
+      expectedGroups.map((group) => group.label),
+      'the group header labels are not the export groups',
+    );
+    assert.deepEqual(
+      groupHeaders.map((group) => group.span),
+      expectedGroups.map((group) => group.kinds.length),
+      'the group header spans are not the export group sizes',
+    );
+    assert.deepEqual(
+      kindHeaders.map((kind) => kind.label),
+      aggregatedKinds.map((kind) => kind.label),
+      'the kind columns are not the export aggregated kinds',
+    );
+
+
+    assert.deepEqual(
+      definitions.map((entry) => entry.label),
+      aggregatedKinds.map((kind) => kind.label),
+      'the definitions are not the export substrate and medium kinds',
+    );
+    assert.deepEqual(
+      definitions.map((entry) => entry.stated),
+      aggregatedKinds.map((kind) => kind.tier === 'stated'),
+      'the definitions carry a stated badge',
+    );
+    for (const [index, kind] of aggregatedKinds.entries()) {
+      assert.equal(
+        definitions[index].verdict,
+        `${kind.verdict}.`,
+        `${kind.key} does not state its exported verdict`,
+      );
+      assert.equal(
+        definitions[index].detail,
+        `${kind.verdict}.`,
+        `${kind.key} shows more than its legend title`,
+      );
+      assert.equal(
+        definitions[index].description,
+        `${kind.verdict}. ${kind.conditions.join('; ')}.`,
+        `${kind.key} does not carry its full description for hover`,
+      );
+    }
+    assert.equal(partRows.length, coverage.parts.length, 'the matrix does not draw every export part');
+    for (const part of coverage.parts) {
+      const row = partRows.find((entry) => entry.id === part.id);
+      assert.ok(row, `${part.id} is in the export and not in the matrix`);
+      assert.equal(row.note, part.note ?? '', `${part.id} does not state its exported note`);
+      assert.equal(row.cells.length, aggregatedKinds.length, `${part.id} does not carry every evidence column`);
+      for (const [index, kind] of aggregatedKinds.entries()) {
+        const cell = part.cells.find((entry) => entry.kind === kind.key);
+        const expectedState = cell?.state ?? (kind.tier === 'stated' ? 'stated' : 'planned');
+        assert.equal(
+          row.cells[index].state,
+          expectedState,
+          `${part.id}:${kind.key} states ${row.cells[index].state}`,
+        );
+
+        if (cell) {
+          const expectedTitle = `${part.name}, ${kind.label}: ${stateText(cell)}`;
+          assert.ok(
+            row.cells[index].title.includes(expectedTitle),
+            `${part.id}:${kind.key} title "${row.cells[index].title}" does not state "${expectedTitle}"`,
+          );
+        }
+      }
+    }
+  });
+
+  test('the orbit view carries the cases that overlap cells', () => {
+    assert.ok(sphere, 'the orbit view has no cell source');
+    assert.match(html, /Lines join the cells one case cites/, 'the orbit view does not state what the case lines are');
+    assert.ok(Array.isArray(sphere.cases) && sphere.cases.length > 0, 'the orbit view names no multi-cell case');
+    const partIds = new Set((sphere.rays ?? []).map((ray) => ray.id));
+    const kindKeys = new Set((sphere.kinds ?? []).map((kind) => kind.key));
+    for (const entry of sphere.cases) {
+      assert.ok(entry.cells.length > 1, `${entry.key} links fewer than two cells`);
+      for (const cell of entry.cells) {
+        assert.ok(partIds.has(cell.part), `${entry.key} names part ${cell.part} the orbit view does not draw`);
+        assert.ok(kindKeys.has(cell.kind), `${entry.key} names kind ${cell.kind} the orbit view does not draw`);
+      }
+    }
+  });
+
+  test('the legend is the exported state vocabulary', () => {
+    assert.ok(coverage, 'hub/src/data/corpus.json is missing: run npm run corpus:sync');
+    const established = stateByKey.get('established');
+    assert.deepEqual(
+      legend,
+      [
+        `${established.label}, opens its run`,
+        '4 cases cite the cell',
+        `${established.label}, record below`,
+        coverage.provisional.label,
+        stateByKey.get('planned').label,
+        stateByKey.get('stated').label,
+        stateByKey.get('impossible').label,
+      ],
+      'the legend is not the exported state vocabulary',
+    );
+  });
+});
+
+describe('coverage export', { skip }, () => {
+  test('the snapshot states the vocabulary and governance the page draws', () => {
+    assert.ok(snapshot, 'hub/src/data/corpus.json is missing: run npm run corpus:sync');
+    assert.ok(coverage, 'the snapshot states no coverage');
+    assert.equal(coverage.states.length, 4, 'the export does not state the four cell states');
+    assert.equal(coverage.groups.length, 4, 'the export does not state the four groups');
+    assert.equal((coverage.kinds ?? []).length, 10, 'the export does not state the ten kinds');
+    assert.equal(
+      (coverage.kinds ?? []).filter((kind) => kind.key !== 'pkg').length,
+      9,
+      'the export does not state the nine evidence kinds',
+    );
+    assert.match(snapshot.source_digest ?? '', /^sha256:[0-9a-f]{64}$/, 'the export states no source digest');
+    const stated = coverage.kinds
+      .filter((kind) => kind.tier === 'stated')
+      .map((kind) => kind.key)
+      .sort();
+    assert.deepEqual(
+      [...(snapshot.governance?.stated_axes ?? [])].sort(),
+      stated,
+      'the governance stated axes do not match the stated kinds',
+    );
+    assert.ok((snapshot.governance?.rules ?? []).length >= 5, 'the export states no governance rules');
+    assert.equal(snapshot.governance?.limits?.copies_per_runner, 2, 'the export does not state the copy ceiling');
+    const stressKeys = (snapshot.stress?.axes ?? []).map((axis) => axis.key);
+    assert.deepEqual(stressKeys, ['clk', 'conc', 'arena', 'pwr'], 'the export does not state the stress axes');
+    for (const key of stressKeys) {
+      assert.ok(
+        !coverage.kinds.some((kind) => kind.key === key),
+        `stress axis ${key} is also a coverage kind`,
+      );
     }
   });
 });

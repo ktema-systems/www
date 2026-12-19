@@ -1,8 +1,8 @@
 {
   "format": "ktema-corpus/0.5",
-  "revision": "d934f05+",
-  "source_digest": "sha256:c32ec327de6c346e6efeb470e4ef479890f1e8141698c2d0ad7b42ebc6d099ac",
-  "digest": "sha256:6087b04fc8ee3b5e5808a1fc5a5f21e2876798b4c09e44cdc620e29e54f72a7f",
+  "revision": "d66a93d+",
+  "source_digest": "sha256:ad2cb239c55eef42a2e79cf56649a3b4afe3ea308a95277fe0c1ba7de43dfcc4",
+  "digest": "sha256:580d7ccf9bb8df9ee8207df02c9640241c891448b63ccc971efeb91068b456ba",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -196,6 +196,20 @@
       ],
       "platforms": [
         "host"
+      ]
+    },
+    {
+      "id": "media-fact",
+      "title": "The image is a payload",
+      "claim": "An image's content identity is derived and checked at the display boundary itself, with no operating system, media database, or network in the path.",
+      "awaits": "media-fact",
+      "line": "second-reader",
+      "products": [
+        "Ktema",
+        "Dokime"
+      ],
+      "platforms": [
+        "fpga"
       ]
     },
     {
@@ -3625,12 +3639,8 @@
         "label": "Medium"
       },
       {
-        "key": "stress",
-        "label": "Stress"
-      },
-      {
-        "key": "attestation",
-        "label": "Attestation"
+        "key": "assurance",
+        "label": "Assurance"
       }
     ],
     "kinds": [
@@ -3638,7 +3648,10 @@
         "key": "pkg",
         "label": "PKG",
         "name": "Package",
-        "why": "a package a recipient can build for the part's target",
+        "verdict": "package builds for the part's target",
+        "conditions": [
+          "a recipient can build the package from the tree"
+        ],
         "tier": "target",
         "group": "target"
       },
@@ -3646,7 +3659,11 @@
         "key": "hw",
         "label": "HW",
         "name": "Hardware",
-        "why": "a run on the part itself that writes and reads back a record, with the returned bytes and digest matching the accepted write",
+        "verdict": "readback digest verified",
+        "conditions": [
+          "writes and reads back a record",
+          "returned bytes and digest match the accepted write"
+        ],
         "tier": "aggregated",
         "group": "substrate"
       },
@@ -3654,7 +3671,11 @@
         "key": "emu",
         "label": "EMU",
         "name": "Emulation",
-        "why": "a run under an emulator modeling the part core that exercises the record path, with the emulated read matching the accepted write",
+        "verdict": "emulated digest verified",
+        "conditions": [
+          "emulator models the part core",
+          "emulated read matches the accepted write"
+        ],
         "tier": "aggregated",
         "group": "substrate"
       },
@@ -3662,7 +3683,11 @@
         "key": "rf",
         "label": "RF",
         "name": "Radio",
-        "why": "a run over a radio link that transfers a record, with the received bytes and digest matching the accepted transfer",
+        "verdict": "radio frame digest verified",
+        "conditions": [
+          "transfers a record over a radio link",
+          "received frame bytes and digest match the accepted transfer"
+        ],
         "tier": "aggregated",
         "group": "medium"
       },
@@ -3670,7 +3695,11 @@
         "key": "bus",
         "label": "BUS",
         "name": "Bus",
-        "why": "a run over CAN, CAN FD, or Ethernet that transfers a record, with a digest mismatch or failed retry recorded as a rejection",
+        "verdict": "frame digest gated",
+        "conditions": [
+          "CAN, CAN FD, or Ethernet",
+          "frame digest mismatch recorded as a rejection"
+        ],
         "tier": "aggregated",
         "group": "medium"
       },
@@ -3678,7 +3707,11 @@
         "key": "blk",
         "label": "BLK",
         "name": "Block storage",
-        "why": "a run over a block device behind a translation layer that reads and writes a record, with the mapped bytes and identity matching the accepted record",
+        "verdict": "block mapping digest verified",
+        "conditions": [
+          "block device behind a translation layer",
+          "mapped bytes and digest match the accepted record"
+        ],
         "tier": "aggregated",
         "group": "medium"
       },
@@ -3686,86 +3719,54 @@
         "key": "nor",
         "label": "NOR",
         "name": "External flash",
-        "why": "a run over external SPI or QSPI flash that writes and reads a record, with the read-back identity matching or an invalid write rejected",
+        "verdict": "non-volatile readback verified",
+        "conditions": [
+          "external SPI or QSPI flash",
+          "read-back identity matches or an invalid write is rejected"
+        ],
         "tier": "aggregated",
         "group": "medium"
-      },
-      {
-        "key": "clk",
-        "label": "CLK",
-        "name": "Clock",
-        "why": "a run on the part that drives its clock or time base to the tested bound, with the boundary result accepted or rejected",
-        "tier": "aggregated",
-        "group": "stress"
-      },
-      {
-        "key": "conc",
-        "label": "CONC",
-        "name": "Concurrency",
-        "why": "a run on the part that exercises concurrent readers or writers, with a conflicting access rejected or the agreed result accepted",
-        "tier": "aggregated",
-        "group": "stress"
-      },
-      {
-        "key": "arena",
-        "label": "ARENA",
-        "name": "Arena",
-        "why": "a run on the part that confines the engine to the fixed memory arena, with an overrun rejected and the in-bounds result accepted",
-        "tier": "aggregated",
-        "group": "stress"
-      },
-      {
-        "key": "pwr",
-        "label": "PWR",
-        "name": "Power",
-        "why": "a run on the part that cuts or browns out power during a record write, with the interrupted record rejected and the committed record accepted",
-        "tier": "aggregated",
-        "group": "stress"
-      },
-      {
-        "key": "tamper",
-        "label": "TAMPER",
-        "name": "Tamper",
-        "why": "a run that alters stored bytes or identity, with the altered record rejected against the accepted identity",
-        "tier": "aggregated",
-        "group": "attestation"
-      },
-      {
-        "key": "agree",
-        "label": "AGREE",
-        "name": "Agreement",
-        "why": "a run whose independent readers or arithmetic methods compute the same result, with disagreement recorded as a rejection",
-        "tier": "aggregated",
-        "group": "attestation"
       },
       {
         "key": "seal",
         "label": "SEAL",
         "name": "Seal",
-        "why": "a run whose security element receives a wrong or missing key, with the refusal recorded and the correct key accepted",
+        "verdict": "bad key rejected",
+        "conditions": [
+          "security element receives a wrong or missing key",
+          "valid key is accepted"
+        ],
         "tier": "stated",
-        "group": "attestation"
+        "group": "assurance"
       },
       {
         "key": "wit",
         "label": "WIT",
         "name": "Witness",
-        "why": "a run whose independent non-actuator witness observes the record, with a mismatch rejected and the matching observation accepted",
+        "verdict": "witness mismatch rejected",
+        "conditions": [
+          "independent non-actuator witness",
+          "mismatch is rejected"
+        ],
         "tier": "stated",
-        "group": "attestation"
+        "group": "assurance"
       },
       {
         "key": "saf",
         "label": "SAF",
         "name": "Safety",
-        "why": "a run whose fault injection drives the part to a safety divergence, with the divergence named and the safe outcome accepted",
+        "verdict": "fault divergence logged",
+        "conditions": [
+          "fault injection drives the part to a safety divergence",
+          "safe fallback is recorded"
+        ],
         "tier": "stated",
-        "group": "attestation"
+        "group": "assurance"
       }
     ],
     "counts": {
       "established": 15,
-      "planned": 134,
+      "planned": 56,
       "impossible": 7
     },
     "targets": [
@@ -4092,7 +4093,7 @@
       {
         "id": "esp32-s3",
         "name": "ESP32-S3",
-        "note": "LiteWing, the flight controller",
+        "note": null,
         "class": "bare metal",
         "target": "xtensa-esp32s3-none-elf",
         "cells": [
@@ -4143,30 +4144,6 @@
             "state": "planned"
           },
           {
-            "kind": "clk",
-            "state": "planned"
-          },
-          {
-            "kind": "conc",
-            "state": "planned"
-          },
-          {
-            "kind": "arena",
-            "state": "planned"
-          },
-          {
-            "kind": "pwr",
-            "state": "planned"
-          },
-          {
-            "kind": "tamper",
-            "state": "planned"
-          },
-          {
-            "kind": "agree",
-            "state": "planned"
-          },
-          {
             "kind": "seal",
             "state": "stated"
           },
@@ -4183,7 +4160,7 @@
       {
         "id": "esp32-c6",
         "name": "ESP32-C6",
-        "note": "ESP32-C6-DevKitC-1",
+        "note": null,
         "class": "bare metal",
         "target": "riscv32imac-unknown-none-elf",
         "cells": [
@@ -4263,30 +4240,6 @@
             ]
           },
           {
-            "kind": "clk",
-            "state": "planned"
-          },
-          {
-            "kind": "conc",
-            "state": "planned"
-          },
-          {
-            "kind": "arena",
-            "state": "planned"
-          },
-          {
-            "kind": "pwr",
-            "state": "planned"
-          },
-          {
-            "kind": "tamper",
-            "state": "planned"
-          },
-          {
-            "kind": "agree",
-            "state": "planned"
-          },
-          {
             "kind": "seal",
             "state": "stated"
           },
@@ -4303,7 +4256,7 @@
       {
         "id": "nrf52840",
         "name": "nRF52840",
-        "note": "XIAO nRF52840",
+        "note": null,
         "class": "bare metal",
         "target": "thumbv7em-none-eabihf",
         "cells": [
@@ -4352,30 +4305,6 @@
             "state": "planned"
           },
           {
-            "kind": "clk",
-            "state": "planned"
-          },
-          {
-            "kind": "conc",
-            "state": "planned"
-          },
-          {
-            "kind": "arena",
-            "state": "planned"
-          },
-          {
-            "kind": "pwr",
-            "state": "planned"
-          },
-          {
-            "kind": "tamper",
-            "state": "planned"
-          },
-          {
-            "kind": "agree",
-            "state": "planned"
-          },
-          {
             "kind": "seal",
             "state": "stated"
           },
@@ -4392,7 +4321,7 @@
       {
         "id": "stm32f4",
         "name": "STM32F4",
-        "note": "QEMU, the emulated part",
+        "note": null,
         "class": "bare metal",
         "target": "thumbv7em-none-eabihf",
         "cells": [
@@ -4431,30 +4360,6 @@
             "state": "planned"
           },
           {
-            "kind": "clk",
-            "state": "planned"
-          },
-          {
-            "kind": "conc",
-            "state": "planned"
-          },
-          {
-            "kind": "arena",
-            "state": "planned"
-          },
-          {
-            "kind": "pwr",
-            "state": "planned"
-          },
-          {
-            "kind": "tamper",
-            "state": "planned"
-          },
-          {
-            "kind": "agree",
-            "state": "planned"
-          },
-          {
             "kind": "seal",
             "state": "stated"
           },
@@ -4471,7 +4376,7 @@
       {
         "id": "stm32f7",
         "name": "STM32F7 and H7",
-        "note": "NUCLEO-F767ZI",
+        "note": null,
         "class": "bare metal",
         "target": "thumbv7em-none-eabihf",
         "cells": [
@@ -4512,30 +4417,6 @@
             "state": "planned"
           },
           {
-            "kind": "clk",
-            "state": "planned"
-          },
-          {
-            "kind": "conc",
-            "state": "planned"
-          },
-          {
-            "kind": "arena",
-            "state": "planned"
-          },
-          {
-            "kind": "pwr",
-            "state": "planned"
-          },
-          {
-            "kind": "tamper",
-            "state": "planned"
-          },
-          {
-            "kind": "agree",
-            "state": "planned"
-          },
-          {
             "kind": "seal",
             "state": "stated"
           },
@@ -4552,7 +4433,7 @@
       {
         "id": "stm32h5",
         "name": "STM32H5",
-        "note": "planned; NUCLEO-H563ZI / VENTUNO Q MCU",
+        "note": null,
         "class": "bare metal",
         "target": "thumbv8m.main-none-eabihf",
         "cells": [
@@ -4587,30 +4468,6 @@
             "state": "planned"
           },
           {
-            "kind": "clk",
-            "state": "planned"
-          },
-          {
-            "kind": "conc",
-            "state": "planned"
-          },
-          {
-            "kind": "arena",
-            "state": "planned"
-          },
-          {
-            "kind": "pwr",
-            "state": "planned"
-          },
-          {
-            "kind": "tamper",
-            "state": "planned"
-          },
-          {
-            "kind": "agree",
-            "state": "planned"
-          },
-          {
             "kind": "seal",
             "state": "stated"
           },
@@ -4627,7 +4484,7 @@
       {
         "id": "am64x",
         "name": "AM64x / RM57L",
-        "note": "RM57L planned; AM64x, the safety controller",
+        "note": null,
         "class": "bare metal",
         "target": "armv7r-none-eabihf",
         "cells": [
@@ -4662,30 +4519,6 @@
             "state": "planned"
           },
           {
-            "kind": "clk",
-            "state": "planned"
-          },
-          {
-            "kind": "conc",
-            "state": "planned"
-          },
-          {
-            "kind": "arena",
-            "state": "planned"
-          },
-          {
-            "kind": "pwr",
-            "state": "planned"
-          },
-          {
-            "kind": "tamper",
-            "state": "planned"
-          },
-          {
-            "kind": "agree",
-            "state": "planned"
-          },
-          {
             "kind": "seal",
             "state": "stated"
           },
@@ -4702,7 +4535,7 @@
       {
         "id": "ventuno-q",
         "name": "Arduino VENTUNO Q",
-        "note": "Dokime kickoff runner; Linux + STM32H5F5",
+        "note": null,
         "class": "hosted",
         "target": "aarch64-unknown-linux-gnu",
         "cells": [
@@ -4737,30 +4570,6 @@
             "state": "planned"
           },
           {
-            "kind": "clk",
-            "state": "planned"
-          },
-          {
-            "kind": "conc",
-            "state": "planned"
-          },
-          {
-            "kind": "arena",
-            "state": "planned"
-          },
-          {
-            "kind": "pwr",
-            "state": "planned"
-          },
-          {
-            "kind": "tamper",
-            "state": "planned"
-          },
-          {
-            "kind": "agree",
-            "state": "planned"
-          },
-          {
             "kind": "seal",
             "state": "stated"
           },
@@ -4777,7 +4586,7 @@
       {
         "id": "ecp5",
         "name": "ECP5-25F",
-        "note": "iCESugar-Pro, the second reader",
+        "note": null,
         "class": "bare metal",
         "target": null,
         "cells": [
@@ -4814,30 +4623,6 @@
           },
           {
             "kind": "nor",
-            "state": "planned"
-          },
-          {
-            "kind": "clk",
-            "state": "planned"
-          },
-          {
-            "kind": "conc",
-            "state": "planned"
-          },
-          {
-            "kind": "arena",
-            "state": "planned"
-          },
-          {
-            "kind": "pwr",
-            "state": "planned"
-          },
-          {
-            "kind": "tamper",
-            "state": "planned"
-          },
-          {
-            "kind": "agree",
             "state": "planned"
           },
           {
@@ -4902,30 +4687,6 @@
             "state": "planned"
           },
           {
-            "kind": "clk",
-            "state": "planned"
-          },
-          {
-            "kind": "conc",
-            "state": "planned"
-          },
-          {
-            "kind": "arena",
-            "state": "planned"
-          },
-          {
-            "kind": "pwr",
-            "state": "planned"
-          },
-          {
-            "kind": "tamper",
-            "state": "planned"
-          },
-          {
-            "kind": "agree",
-            "state": "planned"
-          },
-          {
             "kind": "seal",
             "state": "stated"
           },
@@ -4942,7 +4703,7 @@
       {
         "id": "aarch64",
         "name": "aarch64 Linux",
-        "note": "Raspberry Pi 5",
+        "note": null,
         "class": "hosted",
         "target": "aarch64-unknown-linux-gnu",
         "cells": [
@@ -4986,30 +4747,6 @@
             "state": "planned"
           },
           {
-            "kind": "clk",
-            "state": "planned"
-          },
-          {
-            "kind": "conc",
-            "state": "planned"
-          },
-          {
-            "kind": "arena",
-            "state": "planned"
-          },
-          {
-            "kind": "pwr",
-            "state": "planned"
-          },
-          {
-            "kind": "tamper",
-            "state": "planned"
-          },
-          {
-            "kind": "agree",
-            "state": "planned"
-          },
-          {
             "kind": "seal",
             "state": "stated"
           },
@@ -5026,7 +4763,7 @@
       {
         "id": "riscv64",
         "name": "riscv64 Linux",
-        "note": "VF2 (VisionFive 2) / Milk-V Mars; VF2 planned",
+        "note": null,
         "class": "hosted",
         "target": "riscv64gc-unknown-linux-gnu",
         "cells": [
@@ -5061,30 +4798,6 @@
             "state": "planned"
           },
           {
-            "kind": "clk",
-            "state": "planned"
-          },
-          {
-            "kind": "conc",
-            "state": "planned"
-          },
-          {
-            "kind": "arena",
-            "state": "planned"
-          },
-          {
-            "kind": "pwr",
-            "state": "planned"
-          },
-          {
-            "kind": "tamper",
-            "state": "planned"
-          },
-          {
-            "kind": "agree",
-            "state": "planned"
-          },
-          {
             "kind": "seal",
             "state": "stated"
           },
@@ -5101,7 +4814,7 @@
       {
         "id": "jetson",
         "name": "Jetson Orin / RK3588",
-        "note": "RK3588 planned; the GPU/NPU edge node",
+        "note": null,
         "class": "hosted",
         "target": "aarch64-unknown-linux-gnu",
         "cells": [
@@ -5136,30 +4849,6 @@
             "state": "planned"
           },
           {
-            "kind": "clk",
-            "state": "planned"
-          },
-          {
-            "kind": "conc",
-            "state": "planned"
-          },
-          {
-            "kind": "arena",
-            "state": "planned"
-          },
-          {
-            "kind": "pwr",
-            "state": "planned"
-          },
-          {
-            "kind": "tamper",
-            "state": "planned"
-          },
-          {
-            "kind": "agree",
-            "state": "planned"
-          },
-          {
             "kind": "seal",
             "state": "stated"
           },
@@ -5177,7 +4866,7 @@
   },
   "governance": {
     "format": "ktema-governance/0.1",
-    "note": "The rules that govern the evidence axes and equipment. coverage.json states what is; this states how it may be shown and bought. A rule is a decision, not a measurement: the resolver carries these rules into the export so a page or a tool reads them rather than restating them.",
+    "note": "The rules that govern the evidence axes and equipment. coverage.json states what is, stress.json states the conditions the device matrix reports through the verdict, and this states how the evidence may be shown and bought.",
     "rules": [
       {
         "id": "rejection-first",
@@ -5185,7 +4874,7 @@
       },
       {
         "id": "backfill-negatives",
-        "statement": "Apply backfill for PWR, TAMPER, and AGREE only to runs with a negative record."
+        "statement": "Apply backfill for TAMPER, AGREE, and other negative verdicts only to runs with a negative record."
       },
       {
         "id": "stated-isolation",
@@ -5208,5 +4897,48 @@
       "wit",
       "saf"
     ]
+  },
+  "stress": {
+    "format": "ktema-stress/0.1",
+    "note": "The stress campaign: runs that drive a part beyond its operating envelope. These are experiment conditions, not device properties, so they stay outside the coverage matrix and reference a part and a target.",
+    "axes": [
+      {
+        "key": "clk",
+        "label": "CLK",
+        "verdict": "clock bound result is classified",
+        "conditions": [
+          "clock or time base driven to the tested bound",
+          "the boundary result is accepted or rejected"
+        ]
+      },
+      {
+        "key": "conc",
+        "label": "CONC",
+        "verdict": "concurrent access stays consistent",
+        "conditions": [
+          "concurrent readers or writers",
+          "conflicting access rejected or agreed result accepted"
+        ]
+      },
+      {
+        "key": "arena",
+        "label": "ARENA",
+        "verdict": "fixed memory arena holds",
+        "conditions": [
+          "engine confined to the fixed memory arena",
+          "overrun rejected and in-bounds result accepted"
+        ]
+      },
+      {
+        "key": "pwr",
+        "label": "PWR",
+        "verdict": "write survives power loss",
+        "conditions": [
+          "power cut or brownout during a record write",
+          "interrupted record rejected and committed record accepted"
+        ]
+      }
+    ],
+    "runs": []
   }
 }

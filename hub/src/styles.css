@@ -603,7 +603,6 @@
 .page-section,
 .bench__fit {
   margin-block-start: 40px;
-  padding-block-start: 28px;
   border-top: 1px solid var(--line);
 }
 
@@ -851,12 +850,8 @@ tbody tr:target > :first-child {
   cursor: default;
 }
 
-.map__item--disabled:hover .map__name {
-  color: inherit;
-}
-
-.map__item--disabled:hover .map__bay {
-  opacity: 0.16;
+.map__item--disabled:hover {
+  opacity: 1;
 }
 
 .map__item .tags {

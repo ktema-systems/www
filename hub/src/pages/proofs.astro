@@ -12,7 +12,8 @@ interface Kind {
   key: string;
   label: string;
   name: string;
-  why: string;
+  verdict: string;
+  conditions: string[];
   tier: 'target' | 'aggregated' | 'stated';
   group: string;
 }
@@ -70,6 +71,10 @@ const updated = updatedAt();
 // The group order and labels, the state labels, and the counts are the coverage export's: the page
 // reads them and keeps no map of its own.
 const kinds: Kind[] = coverage.kinds.filter((kind) => kind.key !== 'pkg');
+const kindTitle = (kind: Kind) => `${kind.verdict}. ${kind.conditions.join('; ')}`;
+const cellTitle = (part: Part, kind: Kind, cell: Cell, count: number) =>
+  `${part.name}, ${kind.label}: ${stateText(cell)}${count > 0 ? `, ${count} cases` : ''}`;
+
 const aggregatedKinds = kinds.filter((kind) => kind.tier !== 'stated');
 const statedKinds = kinds.filter((kind) => kind.tier === 'stated');
 const aggregatedShown = new Set(aggregatedKinds.map((kind) => kind.key));
@@ -77,7 +82,7 @@ const groups = coverage.groups
   .map((group) => ({
     key: group.key,
     label: group.label,
-    kinds: kinds.filter((kind) => kind.group === group.key),
+    kinds: aggregatedKinds.filter((kind) => kind.group === group.key),
   }))
   .filter((group) => group.kinds.length > 0);
 const stateLabels = new Map(coverage.states.map((state) => [state.key, state.label]));
@@ -157,16 +162,33 @@ const casesOf = (part: Part, kindKey: string) => {
   );
 };
 
-/** The cases that state one cell, one record per subject. */
+/** The cases that state one cell, one record per subject, and the multi-cell cases the ball links. */
+const drawnKindKeys = new Set(aggregatedKinds.map((kind) => kind.key));
+const sphereCases = (() => {
+  const byCase = new Map<string, { part: string; kind: string }[]>();
+  for (const entry of cited) {
+    const cell = { part: entry.part.id, kind: entry.cell.kind };
+    if (!drawnKindKeys.has(cell.kind)) continue;
+    const held = byCase.get(entry.record.key) ?? [];
+    if (!held.some((item) => item.part === cell.part && item.kind === cell.kind)) held.push(cell);
+    byCase.set(entry.record.key, held);
+  }
+  return [...byCase.entries()]
+    .map(([key, cells]) => ({ key, cells }))
+    .filter((entry) => entry.cells.length > 1);
+})();
+
 const sphereData = {
-  kinds: aggregatedKinds.map((kind) => ({ label: kind.label, name: kind.name })),
+  kinds: aggregatedKinds.map((kind) => ({ key: kind.key, label: kind.label, name: kind.name })),
   rays: ordered.map((part) => ({
+    id: part.id,
     name: part.name,
     target: part.target ?? 'synthesized',
     note: part.note,
     states: aggregatedCellsOf(part).map((cell) => cell.state),
     counts: aggregatedCellsOf(part).map((cell) => casesOf(part, cell.kind).length),
   })),
+  cases: sphereCases,
 };
 
 // The cells a record is cited for, which is narrower than the cells it declares: only the pairs the
@@ -256,7 +278,7 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
       <canvas id="sphere-canvas" aria-hidden="true"></canvas>
     </div>
     <p class="sphere__readout" id="sphere-readout" aria-live="polite">
-      {drawn} cells. Click a dot, an orbit, or an axis to read it. Drag to turn, scroll to zoom.
+      {drawn} cells. Lines join the cells one case cites. Click a dot, an orbit, or an axis to read it. Drag to turn, scroll to zoom.
     </p>
     <ul class="marks">
       <li><span class="mark mark--established mark--linked" aria-hidden="true" /> {establishedLabel}, opens its run</li>
@@ -268,13 +290,18 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
       <li><span class="mark mark--impossible" aria-hidden="true" /> {stateLabels.get('impossible')}</li>
     </ul>
     <dl class="kinds">
-      {kinds.map((kind) => (
-        <div class="kind-cell">
+      {aggregatedKinds.map((kind) => (
+        <div
+          class="kind-cell"
+          data-description={`${kind.verdict}. ${kind.conditions.join('; ')}.`}
+        >
           <dt>
             {kind.label}
             {kind.tier === 'stated' ? <span class="lattice__tier lattice__tier--inline">stated</span> : null}
           </dt>
-          <dd>{kind.why}.</dd>
+          <dd>
+            <span class="kind-verdict">{kind.verdict}.</span>
+          </dd>
         </div>
       ))}
     </dl>
@@ -286,7 +313,7 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
         <caption class="sr-only">The state of every part and kind of evidence</caption>
         <thead>
           <tr>
-            <th scope="col" rowspan="2">Part</th>
+            <th scope="col" rowspan="2" class="lattice__part-column">Part</th>
             {
               groups.map((group) => (
                 <th scope="colgroup" colspan={group.kinds.length} class="lattice__group">
@@ -297,10 +324,9 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
           </tr>
           <tr>
             {
-              kinds.map((kind) => (
-                <th scope="col" title={kind.why}>
+              aggregatedKinds.map((kind) => (
+                <th scope="col" title={kindTitle(kind)}>
                   {kind.label}
-                  {kind.tier === 'stated' ? <span class="lattice__tier">stated</span> : null}
                 </th>
               ))
             }
@@ -310,7 +336,7 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
           {
             parts.map((part) => (
               <tr id={`part-${part.id}`}>
-                <th scope="row">
+                <th scope="row" class="lattice__part-column">
                   {part.target ? (
                     <a class="lattice__part" href={`/release/#target-${part.target}`} title="The release offer for this part">
                       {part.name}
@@ -319,10 +345,10 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
                     <span class="lattice__part">{part.name}</span>
                   )}
                   <span class="lattice__class">{part.class}</span>
-                  {part.note ? <span class="lattice__class">{part.note}</span> : null}
+                  {part.note ? <span class="lattice__note">{part.note}</span> : null}
                   {part.target ? <code class="lattice__target">{part.target}</code> : null}
                 </th>
-                {kinds.map((kind) => {
+                {aggregatedKinds.map((kind) => {
                   const cell =
                     part.cells.find((entry) => entry.kind === kind.key) ??
                     ({ kind: kind.key, state: kind.tier === 'stated' ? 'stated' : 'planned' } as Cell);
@@ -347,7 +373,7 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
                   return (
                     <td
                       class="lattice__cell"
-                      title={`${part.name}, ${kind.name}: ${stateText(cell)}${count > 1 ? `, ${count} cases` : ''}`}
+                      title={cellTitle(part, kind, cell, count)}
                       data-state={cell.state}
                     >
                       {href ? (
@@ -376,6 +402,37 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
         </tbody>
       </table>
     </div>
+    <div class="lattice-tip" id="lattice-tip" role="tooltip" hidden></div>
+    <script is:inline>
+      // The legend entry above the matrix is the hover target: its label is what the reader scans, and
+      // the full definition shows in one floating tip rather than the native title.
+      (() => {
+        const tip = document.getElementById('lattice-tip');
+        if (!tip) return;
+        const show = (target) => {
+          const text = target.getAttribute('data-description');
+          if (!text) return;
+          tip.textContent = text;
+          tip.hidden = false;
+          const rect = target.getBoundingClientRect();
+          const width = Math.min(tip.offsetWidth || 320, 360);
+          const left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.left + rect.width / 2 - width / 2));
+          const above = rect.top - tip.offsetHeight - 8;
+          tip.style.left = `${left}px`;
+          tip.style.top = `${Math.max(8, above > 8 ? above : rect.bottom + 8)}px`;
+        };
+        const hide = () => {
+          tip.hidden = true;
+        };
+        for (const entry of document.querySelectorAll('.kind-cell[data-description]')) {
+          entry.addEventListener('mouseenter', () => show(entry));
+          entry.addEventListener('mouseleave', hide);
+          entry.addEventListener('focusin', () => show(entry));
+          entry.addEventListener('focusout', hide);
+        }
+        window.addEventListener('scroll', hide, { passive: true });
+      })();
+    </script>
 
     <h2 id="cases">Cases</h2>
 
@@ -404,6 +461,7 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
           ))}
         </select>
       </span>
+      <button type="button" class="runs__reset" data-record-reset disabled>Reset filters</button>
     </div>
 
     {
@@ -474,6 +532,7 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
       const platform = document.querySelector('[data-record-platform]');
       const kind = document.querySelector('[data-record-kind]');
       const part = document.querySelector('[data-record-part]');
+      const reset = document.querySelector<HTMLButtonElement>('[data-record-reset]');
       if (
         cases &&
         platform instanceof HTMLSelectElement &&
@@ -491,6 +550,9 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
               kind.value === 'all' || part.value === 'all' || cells.includes(`${part.value}:${kind.value}`);
             item.hidden = !(byPlatform && byKind && byPart && byCell);
           }
+          if (reset) {
+            reset.disabled = platform.value === 'all' && kind.value === 'all' && part.value === 'all';
+          }
         };
         const choose = (select: HTMLSelectElement, value: string) => {
           if (Array.from(select.options).some((option) => option.value === value)) select.value = value;
@@ -498,6 +560,12 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
         platform.addEventListener('change', apply);
         kind.addEventListener('change', apply);
         part.addEventListener('change', apply);
+        reset?.addEventListener('click', () => {
+          platform.value = 'all';
+          kind.value = 'all';
+          part.value = 'all';
+          apply();
+        });
         apply();
 
         // A cell holding several cases opens the list narrowed to that cell.
@@ -608,6 +676,17 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
             cells.push({ ray, name: ray.part.name, state, shell: shells[index], count: ray.part.counts[index] ?? 0 });
           });
         }
+
+        // A case is a run; its cells are the pairs it cites. The index resolves the page data to the
+        // cell objects the ball draws.
+        const cellIndex = new Map(cells.map((cell) => [`${cell.ray.part.id}:${cell.shell.kind.key}`, cell]));
+        const caseLinks = (data.cases ?? [])
+          .map((entry) =>
+            entry.cells
+              .map((pair) => cellIndex.get(`${pair.part}:${pair.kind}`))
+              .filter((cell) => cell !== undefined),
+          )
+          .filter((link) => link.length > 1);
 
         let azimuth = -28 * degrees;
         let elevation = 18 * degrees;
@@ -744,6 +823,29 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
             context.strokeStyle = ink;
             context.globalAlpha = 0.05 + 0.15 * Math.max(0, (depth + 1) / 2);
             context.lineWidth = 0.8;
+            context.stroke();
+          }
+
+          // A case is one run. The line joins the cells it cites, so the ball shows which parts and
+          // kinds one case overlaps; a selection lights the cases that touch it.
+          for (const link of caseLinks) {
+            const points = link.map((cell) => pointOf(cell));
+            const near = points.reduce((total, point) => total + (point[2] + 1) / 2, 0) / points.length;
+            const touches =
+              selected &&
+              (selected.type === 'cell'
+                ? link.includes(selected.cell)
+                : selected.type === 'axis'
+                  ? link.some((cell) => cell.ray === selected.ray)
+                  : link.some((cell) => cell.shell === selected.shell));
+            context.strokeStyle = accent;
+            context.globalAlpha = touches ? 0.5 : 0.06 + 0.12 * near;
+            context.lineWidth = touches ? 1.2 : 0.7;
+            context.beginPath();
+            points.forEach((point, index) => {
+              if (index === 0) context.moveTo(point[0], point[1]);
+              else context.lineTo(point[0], point[1]);
+            });
             context.stroke();
           }
 
@@ -1299,6 +1401,12 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
      reading of the space, not a paragraph. */
   .bench__fit {
     max-inline-size: none;
+    border-top: 0;
+  }
+
+  /* Main sections are separated by space; the case list keeps its row rules. */
+  .bench__fit > h2:not(:first-child) {
+    border-top: 0;
   }
 
   .tally {
@@ -1356,21 +1464,19 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
     font-weight: 500;
     letter-spacing: 0.06em;
     text-transform: uppercase;
+    vertical-align: top;
     color: var(--fg-3);
   }
 
   /* The layer row: each span names what a run does, so a reader separates where it went from under
      what condition and from what verdict it established. */
   .lattice thead th.lattice__group {
-    text-align: center;
+    text-align: left;
     border-bottom-color: var(--line);
     color: var(--fg-2);
   }
 
-  /* The stated badge gives three headers a second line, so the kind labels align from the top. */
-  .lattice thead tr:last-child th {
-    vertical-align: top;
-  }
+
 
   /* A row header names a part, while the prose table's head style describes a column. The row states
      its own type so the part keeps the text face and the marks stop sitting beside a block of capitals. */
@@ -1400,15 +1506,25 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
     color: var(--accent);
   }
 
-  /* The row's annotation: the class and the board it names, in the mono capitals the build page
-     gives a class. */
+  /* The row's class in the mono capitals the build page gives a class. */
   .lattice__class {
     display: block;
     margin-top: 2px;
     font-family: var(--mono);
     font-size: 10px;
+    line-height: 1.4;
     letter-spacing: 0.06em;
     text-transform: uppercase;
+    color: var(--fg-3);
+  }
+
+  /* The row's note keeps the declared casing, so proper names and abbreviations stay intact. */
+  .lattice__note {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--mono);
+    font-size: 10px;
+    line-height: 1.4;
     color: var(--fg-3);
   }
 
@@ -1429,23 +1545,86 @@ Verified surfaces to date: the evidence recorded on each part, and the record th
     border: 1px dotted var(--accent);
   }
 
+  /* The evidence column labels carry the accent; the group row above them stays neutral. */
+  .lattice thead tr:last-child th {
+    color: var(--accent);
+  }
+
+  /* The verdict is the column's atomic predicate; the conditions are secondary detail. */
+  .kind-verdict {
+    color: var(--fg-2);
+  }
+
   /* The official target id, in the mono the build page names it with, so a reader carries one name
      from the lattice to the offer. */
   .lattice__target {
     display: block;
-    margin-top: 4px;
+    margin-top: 2px;
     font-family: var(--mono);
     font-size: 10px;
-    font-weight: 600;
-    line-height: 1.3;
+    line-height: 1.4;
     letter-spacing: normal;
     text-transform: none;
     color: var(--fg-3);
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+  }
+
+  .lattice__part-column {
+    width: 26%;
+    min-width: 15rem;
+  }
+
+  .runs__reset {
+    height: 30px;
+    margin-inline-start: auto;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: none;
+    color: var(--fg-3);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .runs__reset:not(:disabled) {
+    color: var(--accent);
+    border-color: var(--accent);
+    opacity: 1;
+  }
+
+  .runs__reset:hover:not(:disabled),
+  .runs__reset:focus-visible:not(:disabled) {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+
+  .runs__reset:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  /* The cell's short title stays on the mark; the full verdict and conditions show in this tip. */
+  .lattice-tip {
+    position: fixed;
+    z-index: 40;
+    max-inline-size: 22rem;
+    padding: 8px 10px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: var(--fg-2);
+    font-size: 12px;
+    line-height: 1.5;
+    box-shadow: 0 18px 40px -28px var(--glow);
+    pointer-events: none;
   }
 
   .lattice__cell {
-    width: 58px;
+    width: 52px;
   }
 
   .lattice__link {

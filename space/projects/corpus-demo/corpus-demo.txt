@@ -22,6 +22,7 @@ intent attaching-to-what-a-team-ships attaching-to-what-a-team-ships attaching-t
 intent bound-an-agent-cannot-rewrite bound-an-agent-cannot-rewrite bound-an-agent-cannot-rewrite
 intent continue-on-another-machine continue-on-another-machine continue-on-another-machine
 intent full-volume full-volume full-volume
+intent media-fact media-fact media-fact
 intent medium-image medium-image medium-image
 intent one-bit-at-one-address one-bit-at-one-address one-bit-at-one-address
 intent phone-second-reader phone-second-reader phone-second-reader

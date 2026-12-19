@@ -126,7 +126,8 @@
 
 /* A tile that opens lifts, catches the light on its edge, and moves its own arrow. The three happen together so the
    tile reads as one object rather than a picture that brightens. */
-.tile--opens {
+.tile--opens,
+.tile--disabled {
   transition:
     transform 260ms var(--ease),
     border-color 260ms var(--ease),
@@ -135,7 +136,8 @@
 }
 
 .tile--opens:hover,
-.tile--opens:focus-visible {
+.tile--opens:focus-visible,
+.tile--disabled:hover {
   transform: translateY(-3px);
   border-color: color-mix(in srgb, var(--accent) 62%, transparent);
   background: color-mix(in srgb, var(--panel) 58%, transparent);
@@ -145,11 +147,16 @@
   outline: none;
 }
 
-/* A cell that states an entry without opening it reads as present and inactive. */
+/* A cell that states an entry without opening it reads as present and inactive, and returns to full
+   strength under the pointer. */
 .tile--disabled {
   opacity: 0.58;
   border-style: dashed;
   cursor: default;
+}
+
+.tile--disabled:hover {
+  opacity: 1;
 }
 
 /* The cockpit stands faintly behind the tile it belongs to, so the card is lit by the thing it opens. */
@@ -191,7 +198,8 @@
   transition: transform 520ms var(--ease);
 }
 
-.tile--opens:hover .tile__still {
+.tile--opens:hover .tile__still,
+.tile--disabled:hover .tile__still {
   transform: scale(1.025);
 }
 
@@ -306,7 +314,8 @@
 }
 
 .tile--opens:hover .tile__arrow,
-.tile--opens:focus-visible .tile__arrow {
+.tile--opens:focus-visible .tile__arrow,
+.tile--disabled:hover .tile__arrow {
   transform: translateX(5px);
 }
 
@@ -316,7 +325,8 @@
    the weight a recorded run has, and the bay is what says nothing has been recorded yet. The bay
    comes up under the pointer the way a still is already at full strength. */
 .tile--opens:hover .tile__screen--empty::before,
-.tile--opens:focus-visible .tile__screen--empty::before {
+.tile--opens:focus-visible .tile__screen--empty::before,
+.tile--disabled:hover .tile__screen--empty::before {
   opacity: 0.62;
 }
 
@@ -515,12 +525,8 @@
   cursor: default;
 }
 
-.row__link.row__link--disabled:hover .row__bay {
-  opacity: 0.16;
-}
-
-.row__link.row__link--disabled:hover .row__title {
-  color: inherit;
+.row__link--disabled:hover {
+  opacity: 1;
 }
 
 .row__thumb {
@@ -628,11 +634,13 @@
 @media (prefers-reduced-motion: reduce) {
 
   .tile--opens:hover,
-  .tile--opens:focus-visible {
+  .tile--opens:focus-visible,
+  .tile--disabled:hover {
     transform: none;
   }
 
-  .tile--opens:hover .tile__still {
+  .tile--opens:hover .tile__still,
+  .tile--disabled:hover .tile__still {
     transform: none;
   }
 }

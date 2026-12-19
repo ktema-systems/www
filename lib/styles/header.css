@@ -25,7 +25,7 @@
 .header-glass > span {
   --layer-scale: 1;
   --header-height: calc(100% - var(--header-extra, var(--header-fade)));
-  --mask-lead: calc(var(--glass-bar) * 0.4);
+  --mask-lead: calc(var(--glass-bar) * 0.86);
   --mask-tail: var(--header-extra, var(--header-fade));
   --mask-span: calc(var(--mask-lead) + var(--mask-tail));
   --mask-start: calc(var(--header-height) - var(--mask-lead));
