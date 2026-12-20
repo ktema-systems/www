@@ -7,7 +7,7 @@ import { getDeclarations } from '../data/declarations';
 import { getItems } from '../data/source';
 import Shell from '../layouts/Shell.astro';
 import PageHead from '../components/PageHead.astro';
-import { BASIS, SURFACES, isBasis, isSurface } from '../data/taxonomy';
+import { BASIS, SURFACES, isBasisTag, isSurfaceTag } from '../data/taxonomy';
 
 interface Kind {
   key: string;
@@ -526,13 +526,13 @@ A matrix of parts against simulated or real-world scenarios, paired with the rec
                   {record.surfaces?.length ? (
                     <div>
                       <dt>Surfaces</dt>
-                      <dd>{record.surfaces.map((name) => (isSurface(name) ? SURFACES[name].label : name)).join(', ')}</dd>
+                      <dd>{record.surfaces.map((name) => (isSurfaceTag(name) ? SURFACES[name].label : name)).join(', ')}</dd>
                     </div>
                   ) : null}
                   {record.basis?.length ? (
                     <div>
                       <dt>Basis</dt>
-                      <dd>{record.basis.map((name) => (isBasis(name) ? BASIS[name].label : name)).join(', ')}</dd>
+                      <dd>{record.basis.map((name) => (isBasisTag(name) ? BASIS[name].label : name)).join(', ')}</dd>
                     </div>
                   ) : null}
                   <div>

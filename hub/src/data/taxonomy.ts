@@ -57,9 +57,9 @@ export const SURFACES = {
   ui: { label: 'UI', title: 'browser or cockpit surface' },
 } as const;
 
-export type Surface = keyof typeof SURFACES;
+export type SurfaceTag = keyof typeof SURFACES;
 
-export const isSurface = (value: unknown): value is Surface =>
+export const isSurfaceTag = (value: unknown): value is SurfaceTag =>
   typeof value === 'string' && Object.hasOwn(SURFACES, value);
 
 // The basis a record's claim rests on, separate from the boundary it crossed. A record may rest
@@ -69,7 +69,7 @@ export const BASIS = {
   gate: { label: 'Gate', title: 'independent gate-level or format-level implementation' },
 } as const;
 
-export type Basis = keyof typeof BASIS;
+export type BasisTag = keyof typeof BASIS;
 
-export const isBasis = (value: unknown): value is Basis =>
+export const isBasisTag = (value: unknown): value is BasisTag =>
   typeof value === 'string' && Object.hasOwn(BASIS, value);

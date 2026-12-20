@@ -1,7 +1,7 @@
 ---
 // The center's row: the shared board frame on its side, with the center's own vocabulary on it.
 import SharedRow from '../../../lib/site/Row.astro';
-import { BASIS, platformOf, SURFACES, type Basis, type Platform, type Surface } from '../data/taxonomy';
+import { BASIS, platformOf, SURFACES, type BasisTag, type Platform, type SurfaceTag } from '../data/taxonomy';
 import { CATEGORY_TAGS, type Category } from '../data/kinds';
 
 interface Props {
@@ -11,8 +11,8 @@ interface Props {
   category?: Category;
   products?: string[];
   platforms?: Platform[];
-  surfaces?: Surface[];
-  basis?: Basis[];
+  surfaces?: SurfaceTag[];
+  basis?: BasisTag[];
   summary: string;
   poster?: string;
   posterAlt?: string;

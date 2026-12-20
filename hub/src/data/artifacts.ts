@@ -12,7 +12,7 @@ import { isText, itemName, strings, text, type Document } from './documents';
 import { KINDS, categoryOf, isCategory, type ArtifactKind, type Category } from './kinds';
 import { recordOf, type RecordEntry } from './records';
 import type { Placement } from './placements';
-import { isBasis, isSurface, type Basis, type Platform, type Surface } from './taxonomy';
+import { isBasisTag, isSurfaceTag, type BasisTag, type Platform, type SurfaceTag } from './taxonomy';
 import type { Sortable } from '../../../lib/site/sort';
 
 /** Re-exported for the page that maps each kind to the component that draws it. */
@@ -42,9 +42,9 @@ export interface Artifact {
   /** Where the property is checked, drawn as the second tag row. A demonstration that spans two environments carries two. */
   platforms: Platform[];
   /** The integration surfaces the record crossed, drawn beside the platform tags. */
-  surfaces?: Surface[];
+  surfaces?: SurfaceTag[];
   /** The basis the claim rests on, drawn beside the surface tags. */
-  basis?: Basis[];
+  basis?: BasisTag[];
   /** The one sentence the surface proves, in the words its page uses. */
   statement: string;
   /** What the page is: a demonstration, a measurement, a visual, or a plan. */
@@ -164,8 +164,8 @@ function artifactOf(document: Document, liveSource?: string): Artifact | undefin
   }
 
   const targets = targetsOf(subject);
-  const surfaces = (record?.surfaces ?? []).filter(isSurface);
-  const basis = (record?.basis ?? []).filter(isBasis);
+  const surfaces = (record?.surfaces ?? []).filter(isSurfaceTag);
+  const basis = (record?.basis ?? []).filter(isBasisTag);
 
   return {
     id: document.id,
