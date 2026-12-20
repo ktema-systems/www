@@ -49,13 +49,11 @@ export const platformOf = (platform: Platform) => PLATFORMS[platform];
 export const platformsCovered = (platforms: readonly Platform[]): Platform[] =>
   (Object.keys(PLATFORMS) as Platform[]).filter((name) => platforms.includes(name));
 
-// The integration surface a run exercised, orthogonal to the platform it ran on. A record may
-// exercise more than one: a take links the C ABI on the part and checks it with a gate.
+// The integration surface a run crossed, orthogonal to the platform it ran on. A record may
+// cross more than one boundary, and a token belongs to this layer alone.
 export const SURFACES = {
   'c-abi': { label: 'ABI', title: 'links ktema.h and libktema_capi.a' },
-  reference: { label: 'Ref', title: 'reference implementation using the Rust engine crate' },
-  gate: { label: 'Gate', title: 'independent gate-level or format-level check' },
-  cli: { label: 'CLI', title: 'host CLI, simulator, or audit tool' },
+  cli: { label: 'CLI', title: 'host command or audit tool' },
   ui: { label: 'UI', title: 'browser or cockpit surface' },
 } as const;
 
@@ -63,3 +61,15 @@ export type Surface = keyof typeof SURFACES;
 
 export const isSurface = (value: unknown): value is Surface =>
   typeof value === 'string' && Object.hasOwn(SURFACES, value);
+
+// The implementation a record's claim rests on, separate from the boundary it crossed. A record
+// may rest on more than one: a part running the reference crates and a gate reading the record.
+export const IMPLEMENTATIONS = {
+  reference: { label: 'Ref', title: 'reference implementation using the Rust engine crate' },
+  gate: { label: 'Gate', title: 'independent gate-level or format-level implementation' },
+} as const;
+
+export type Implementation = keyof typeof IMPLEMENTATIONS;
+
+export const isImplementation = (value: unknown): value is Implementation =>
+  typeof value === 'string' && Object.hasOwn(IMPLEMENTATIONS, value);

@@ -111,12 +111,15 @@ const stateText = (cell) => {
 
 const SURFACE_LABELS = {
   'c-abi': 'ABI',
-  reference: 'Ref',
-  gate: 'Gate',
   cli: 'CLI',
   ui: 'UI',
 };
+const IMPLEMENTATION_LABELS = {
+  reference: 'Ref',
+  gate: 'Gate',
+};
 const surfaceTokens = Object.keys(SURFACE_LABELS);
+const implementationTokens = Object.keys(IMPLEMENTATION_LABELS);
 const anchorOf = (key) =>
   `record-${key.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`;
 
@@ -211,23 +214,30 @@ describe('proofs page', { skip }, () => {
     );
   });
 
-  test('a case states the surfaces its record declares', () => {
+  test('a case states the tag layers its record declares', () => {
     assert.ok(snapshot, 'hub/src/data/corpus.json is missing: run npm run corpus:sync');
     const byAnchor = new Map((snapshot.records ?? []).map((record) => [anchorOf(record.key), record]));
     let shown = 0;
     for (const listed of records) {
       const record = byAnchor.get(listed.id);
       assert.ok(record, `${listed.id} is listed and the snapshot does not name it`);
-      const declared = (record.surfaces ?? []).map((token) => SURFACE_LABELS[token] ?? token).join(', ');
-      const rendered = listed.facts.Surfaces ?? '';
+      const surfaces = (record.surfaces ?? []).map((token) => SURFACE_LABELS[token] ?? token).join(', ');
+      const implementations = (record.implementations ?? [])
+        .map((token) => IMPLEMENTATION_LABELS[token] ?? token)
+        .join(', ');
       assert.equal(
-        rendered,
-        declared,
-        `${listed.id} states surfaces "${rendered}" and the record declares "${declared}"`,
+        listed.facts.Surfaces ?? '',
+        surfaces,
+        `${listed.id} states surfaces for a record that declares "${surfaces}"`,
       );
-      if (declared) shown += 1;
+      assert.equal(
+        listed.facts.Implementations ?? '',
+        implementations,
+        `${listed.id} states implementations for a record that declares "${implementations}"`,
+      );
+      if (surfaces || implementations) shown += 1;
     }
-    assert.ok(shown > 0, 'no case states the surface it exercised');
+    assert.ok(shown > 0, 'no case states the tag it exercised');
   });
 
   test('every cell link resolves in the build', () => {
@@ -384,36 +394,44 @@ describe('coverage export', { skip }, () => {
     }
   });
 
-  test('every record states the surfaces it exercised', () => {
+  test('every record states the layer of each tag it carries', () => {
     assert.ok(snapshot, 'hub/src/data/corpus.json is missing: run npm run corpus:sync');
     const held = snapshot.records ?? [];
     assert.ok(held.length > 0, 'the snapshot holds no record');
+    const layers = { surfaces: surfaceTokens, implementations: implementationTokens };
     for (const record of held) {
-      assert.ok(
-        Array.isArray(record.surfaces) && record.surfaces.length > 0,
-        `${record.key} states no surface`,
-      );
-      for (const token of record.surfaces) {
-        assert.ok(surfaceTokens.includes(token), `${record.key} names surface ${token}`);
+      for (const [layer, allowed] of Object.entries(layers)) {
+        const tokens = record[layer];
+        if (tokens === undefined) continue;
+        assert.ok(Array.isArray(tokens) && tokens.length > 0, `${record.key} ${layer} is not a non-empty list`);
+        for (const token of tokens) {
+          assert.ok(allowed.includes(token), `${record.key} names ${layer} token ${token}`);
+        }
+        assert.equal(new Set(tokens).size, tokens.length, `${record.key} repeats a ${layer} token`);
       }
-      assert.equal(
-        new Set(record.surfaces).size,
-        record.surfaces.length,
-        `${record.key} repeats a surface`,
+      assert.ok(
+        (record.surfaces ?? []).length + (record.implementations ?? []).length > 0,
+        `${record.key} states no tag`,
       );
     }
     const witness = held.find((record) => record.subject === 'esp32s3_fpga-litewing_icesugarpro-witness');
     assert.ok(witness, 'the snapshot holds no witness record');
-    assert.deepEqual(
-      witness.surfaces,
-      ['c-abi', 'gate'],
-      'the witness record does not state the ABI and gate surfaces',
-    );
+    assert.deepEqual(witness.surfaces, ['c-abi'], 'the witness record does not state the ABI surface');
+    assert.deepEqual(witness.implementations, ['gate'], 'the witness record does not state the gate implementation');
     const radio = held.filter((record) => record.subject === 'mcu-litewing_esp32c6-radio');
     assert.ok(radio.length > 0, 'the snapshot holds no radio record');
     for (const record of radio) {
       assert.deepEqual(record.surfaces, ['c-abi'], `${record.key} does not state the ABI surface`);
+      assert.ok(!record.implementations?.length, `${record.key} states an implementation and no gate ran`);
     }
+    const device = held.find((record) => record.subject === 'device');
+    assert.ok(device, 'the snapshot holds no device record');
+    assert.ok(!device.surfaces?.length, 'the device record states a surface it did not cross');
+    assert.deepEqual(
+      device.implementations,
+      ['reference'],
+      'the device record does not state the reference implementation',
+    );
   });
 });
 
@@ -435,7 +453,7 @@ describe('build', { skip }, () => {
     }
   });
 
-  test('a page draws the surface tags its record declares', () => {
+  test('a page draws the tag layers its record declares', () => {
     const page = (path) => readFileSync(join(DIST, path), 'utf8');
     assert.match(page('index.html'), /<span class="tile__tag">ABI<\/span>/, 'the grid draws no surface tag');
     assert.match(
@@ -445,8 +463,13 @@ describe('build', { skip }, () => {
     );
     assert.match(
       page('witness/index.html'),
-      /<span class="platform-tag" title="independent gate-level or format-level check">Gate<\/span>/,
+      /<span class="platform-tag" title="independent gate-level or format-level implementation">Gate<\/span>/,
       'the witness page does not draw the gate tag',
+    );
+    assert.match(
+      page('device/index.html'),
+      /<span class="platform-tag" title="reference implementation using the Rust engine crate">Ref<\/span>/,
+      'the device page does not draw the reference tag',
     );
     assert.match(
       page('record-over-radio/index.html'),
@@ -455,7 +478,7 @@ describe('build', { skip }, () => {
     );
     assert.match(
       page('notes/two-readers/index.html'),
-      /<span class="platform-tag" title="independent gate-level or format-level check">Gate<\/span>/,
+      /<span class="platform-tag" title="independent gate-level or format-level implementation">Gate<\/span>/,
       'the note page does not draw the gate tag',
     );
   });
