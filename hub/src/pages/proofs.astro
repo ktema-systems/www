@@ -204,13 +204,19 @@ for (const entry of cited) {
   citedCells.set(entry.record.key, held);
 }
 
-// The three axes the list below is narrowed by, read from the citations it draws.
+// The axes the list below is narrowed by, read from the citations it draws.
 const recordPlatforms = [...new Set(citedRecords.map((record) => record.platform))].sort();
 const recordKinds = [...new Set(cited.map((entry) => entry.cell.kind))].sort();
 const kindLabel = (key: string) => coverage.kinds.find((kind) => kind.key === key)?.label ?? key;
 const recordParts = [...new Set(cited.map((entry) => entry.part.id))]
   .sort()
   .map((id) => ({ id, name: parts.find((part) => part.id === id)?.name ?? id }));
+const recordSurfaces = (Object.keys(SURFACES) as (keyof typeof SURFACES)[]).filter((token) =>
+  citedRecords.some((record) => record.surfaces?.includes(token)),
+);
+const recordBases = (Object.keys(BASIS) as (keyof typeof BASIS)[]).filter((token) =>
+  citedRecords.some((record) => record.basis?.includes(token)),
+);
 
 const platformLabel = (value: string) =>
   ({
@@ -449,6 +455,22 @@ A matrix of parts against simulated or real-world scenarios, paired with the rec
         </select>
       </span>
       <span class="views__filter">
+        <select data-record-surface aria-label="Filter by surface">
+          <option value="all">Every surface</option>
+          {recordSurfaces.map((surface) => (
+            <option value={surface}>{SURFACES[surface].label}</option>
+          ))}
+        </select>
+      </span>
+      <span class="views__filter">
+        <select data-record-basis aria-label="Filter by basis">
+          <option value="all">Every basis</option>
+          {recordBases.map((basis) => (
+            <option value={basis}>{BASIS[basis].label}</option>
+          ))}
+        </select>
+      </span>
+      <span class="views__filter">
         <select data-record-part aria-label="Filter by part">
           <option value="all">Every part</option>
           {recordParts.map((part) => (
@@ -481,6 +503,8 @@ A matrix of parts against simulated or real-world scenarios, paired with the rec
                 id={slug(record.key)}
                 data-platform={record.platform}
                 data-cited={(citedCells.get(record.key) ?? []).join(' ')}
+                data-surfaces={(record.surfaces ?? []).join(' ')}
+                data-basis={(record.basis ?? []).join(' ')}
               >
                 <header class="record__head">
                   <h3 class="record__subject">{record.subject}</h3>
@@ -545,12 +569,16 @@ A matrix of parts against simulated or real-world scenarios, paired with the rec
       // hidden case clears the filters, so a link into the list never lands on nothing.
       const cases = document.querySelector('.records');
       const platform = document.querySelector('[data-record-platform]');
+      const surface = document.querySelector('[data-record-surface]');
+      const basis = document.querySelector('[data-record-basis]');
       const kind = document.querySelector('[data-record-kind]');
       const part = document.querySelector('[data-record-part]');
       const reset = document.querySelector<HTMLButtonElement>('[data-record-reset]');
       if (
         cases &&
         platform instanceof HTMLSelectElement &&
+        surface instanceof HTMLSelectElement &&
+        basis instanceof HTMLSelectElement &&
         kind instanceof HTMLSelectElement &&
         part instanceof HTMLSelectElement
       ) {
@@ -558,25 +586,38 @@ A matrix of parts against simulated or real-world scenarios, paired with the rec
         const apply = () => {
           for (const item of items) {
             const cells = (item.dataset.cited ?? '').split(' ');
+            const surfaces = (item.dataset.surfaces ?? '').split(' ');
+            const bases = (item.dataset.basis ?? '').split(' ');
             const byPlatform = platform.value === 'all' || item.dataset.platform === platform.value;
+            const bySurface = surface.value === 'all' || surfaces.includes(surface.value);
+            const byBasis = basis.value === 'all' || bases.includes(basis.value);
             const byKind = kind.value === 'all' || cells.some((cell) => cell.endsWith(`:${kind.value}`));
             const byPart = part.value === 'all' || cells.some((cell) => cell.startsWith(`${part.value}:`));
             const byCell =
               kind.value === 'all' || part.value === 'all' || cells.includes(`${part.value}:${kind.value}`);
-            item.hidden = !(byPlatform && byKind && byPart && byCell);
+            item.hidden = !(byPlatform && bySurface && byBasis && byKind && byPart && byCell);
           }
           if (reset) {
-            reset.disabled = platform.value === 'all' && kind.value === 'all' && part.value === 'all';
+            reset.disabled =
+              platform.value === 'all' &&
+              surface.value === 'all' &&
+              basis.value === 'all' &&
+              kind.value === 'all' &&
+              part.value === 'all';
           }
         };
         const choose = (select: HTMLSelectElement, value: string) => {
           if (Array.from(select.options).some((option) => option.value === value)) select.value = value;
         };
         platform.addEventListener('change', apply);
+        surface.addEventListener('change', apply);
+        basis.addEventListener('change', apply);
         kind.addEventListener('change', apply);
         part.addEventListener('change', apply);
         reset?.addEventListener('click', () => {
           platform.value = 'all';
+          surface.value = 'all';
+          basis.value = 'all';
           kind.value = 'all';
           part.value = 'all';
           apply();
@@ -598,6 +639,8 @@ A matrix of parts against simulated or real-world scenarios, paired with the rec
           const target = document.getElementById(location.hash.slice(1));
           if (target instanceof HTMLElement && target.hidden) {
             platform.value = 'all';
+            surface.value = 'all';
+            basis.value = 'all';
             kind.value = 'all';
             part.value = 'all';
             apply();

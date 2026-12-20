@@ -75,11 +75,13 @@ const decode = (text) =>
 /** Visible text of a rendered fragment, with tags removed and whitespace collapsed. */
 const textOf = (fragment) => decode(fragment.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 
-/** The case rows: each case's anchor, cited cells, and rendered fact pairs. */
+/** The case rows: each case's anchor, cited cells, tag layers, and rendered fact pairs. */
 const records = [...html.matchAll(/<li\b([^>]*\bclass="record"[^>]*)>([\s\S]*?)<\/li>/g)].map(
   ([, attrs, inner]) => ({
     id: attribute(attrs, 'id'),
     cited: (attribute(attrs, 'data-cited') ?? '').split(' ').filter(Boolean),
+    surfaces: (attribute(attrs, 'data-surfaces') ?? '').split(' ').filter(Boolean),
+    basis: (attribute(attrs, 'data-basis') ?? '').split(' ').filter(Boolean),
     facts: Object.fromEntries(
       [...inner.matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/g)].map((match) => [
         textOf(match[1]),
@@ -207,11 +209,24 @@ describe('proofs page', { skip }, () => {
     for (const filter of ['data-record-platform', 'data-record-part', 'data-record-kind']) {
       assert.ok(options(filter).length > 0, `${filter} names nothing to choose`);
     }
+    assert.match(html, /<select data-record-surface\b/, 'the list has no surface filter');
+    assert.match(html, /<select data-record-basis\b/, 'the list has no basis filter');
     assert.match(
       html,
       /<div class="runs__filters"[^>]*>[\s\S]*?data-record-reset[\s\S]*?<\/div>/,
       'the filters have no reset control',
     );
+  });
+
+  test('the tag filters offer the tokens the cases carry', () => {
+    const surfaces = Object.keys(SURFACE_LABELS).filter((token) =>
+      records.some((record) => record.surfaces.includes(token)),
+    );
+    const bases = Object.keys(BASIS_LABELS).filter((token) =>
+      records.some((record) => record.basis.includes(token)),
+    );
+    assert.deepEqual(options('data-record-surface'), surfaces);
+    assert.deepEqual(options('data-record-basis'), bases);
   });
 
   test('a case states the tag layers its record declares', () => {
@@ -223,6 +238,16 @@ describe('proofs page', { skip }, () => {
       assert.ok(record, `${listed.id} is listed and the snapshot does not name it`);
       const surfaces = (record.surfaces ?? []).map((token) => SURFACE_LABELS[token] ?? token).join(', ');
       const basis = (record.basis ?? []).map((token) => BASIS_LABELS[token] ?? token).join(', ');
+      assert.deepEqual(
+        listed.surfaces,
+        record.surfaces ?? [],
+        `${listed.id} carries surfaces for a record that declares ${JSON.stringify(record.surfaces ?? [])}`,
+      );
+      assert.deepEqual(
+        listed.basis,
+        record.basis ?? [],
+        `${listed.id} carries a basis for a record that declares ${JSON.stringify(record.basis ?? [])}`,
+      );
       assert.equal(
         listed.facts.Surfaces ?? '',
         surfaces,
