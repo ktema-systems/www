@@ -12,7 +12,7 @@ import { isText, itemName, strings, text, type Document } from './documents';
 import { KINDS, categoryOf, isCategory, type ArtifactKind, type Category } from './kinds';
 import { recordOf, type RecordEntry } from './records';
 import type { Placement } from './placements';
-import type { Platform } from './taxonomy';
+import { isSurface, type Platform, type Surface } from './taxonomy';
 import type { Sortable } from '../../../lib/site/sort';
 
 /** Re-exported for the page that maps each kind to the component that draws it. */
@@ -41,6 +41,8 @@ export interface Artifact {
   products: string[];
   /** Where the property is checked, drawn as the second tag row. A demonstration that spans two environments carries two. */
   platforms: Platform[];
+  /** The integration surfaces the record exercised, drawn beside the platform tags. */
+  surfaces?: Surface[];
   /** The one sentence the surface proves, in the words its page uses. */
   statement: string;
   /** What the page is: a demonstration, a measurement, a visual, or a plan. */
@@ -160,12 +162,14 @@ function artifactOf(document: Document, liveSource?: string): Artifact | undefin
   }
 
   const targets = targetsOf(subject);
+  const surfaces = (record?.surfaces ?? []).filter(isSurface);
 
   return {
     id: document.id,
     title: document.title,
     products: strings(artifact.products),
     platforms: strings(artifact.platforms) as Platform[],
+    surfaces: surfaces.length ? surfaces : undefined,
     statement,
     evidence: text(artifact.evidence),
     kind: artifact.kind,

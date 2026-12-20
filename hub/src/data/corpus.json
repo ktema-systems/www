@@ -1,8 +1,8 @@
 {
   "format": "ktema-corpus/0.5",
-  "revision": "d66a93d+",
+  "revision": "eb831a1+",
   "source_digest": "sha256:ad2cb239c55eef42a2e79cf56649a3b4afe3ea308a95277fe0c1ba7de43dfcc4",
-  "digest": "sha256:580d7ccf9bb8df9ee8207df02c9640241c891448b63ccc971efeb91068b456ba",
+  "digest": "sha256:82c832e814f95d0ee956112df38c8a849ccab52b0df8983e257f58e9d5266d32",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -356,7 +356,10 @@
       "created": "2026-10-22T18:24:03Z",
       "class": "partial",
       "claim": "one volume was measured",
-      "content_hash": "sha256:98019fa5be60cf56bd3f2341b20d9b279ae2a0ac4cc35759734806362cbffb28"
+      "content_hash": "sha256:98019fa5be60cf56bd3f2341b20d9b279ae2a0ac4cc35759734806362cbffb28",
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/0d8fc17/host/volume-sweep/2026-10-22T18:26:37Z",
@@ -367,7 +370,10 @@
       "created": "2026-10-22T18:26:37Z",
       "class": "partial",
       "claim": "a point read costs 1.04us at 1000 records and 1.67us at 10000",
-      "content_hash": "sha256:1a3a45d9a72dc39f7cc5c891260d2484817aa57ecb19208821d86528e9b72507"
+      "content_hash": "sha256:1a3a45d9a72dc39f7cc5c891260d2484817aa57ecb19208821d86528e9b72507",
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/f42bf9b+/host/volume-sweep/2026-10-26T10:51:36Z",
@@ -378,7 +384,10 @@
       "created": "2026-10-26T10:51:36Z",
       "class": "partial",
       "claim": "one volume was measured",
-      "content_hash": "sha256:073691be9541f8f7c5c4f8d5e250a87710a533c1a850e9c9f09d3f6441c99630"
+      "content_hash": "sha256:073691be9541f8f7c5c4f8d5e250a87710a533c1a850e9c9f09d3f6441c99630",
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/661c1bf/host/volume-sweep/2026-11-06T04:30:15Z",
@@ -389,7 +398,10 @@
       "created": "2026-11-06T04:30:15Z",
       "class": "partial",
       "claim": "a point read costs 2.54us at 1000 records and 3.42us at 10000",
-      "content_hash": "sha256:f2b9f76a86084a28bf1e1bec25552b16c8a73e83c083f1cf8b908c92836752f2"
+      "content_hash": "sha256:f2b9f76a86084a28bf1e1bec25552b16c8a73e83c083f1cf8b908c92836752f2",
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/661c1bf+/host/volume-sweep/2026-11-06T04:32:25Z",
@@ -400,7 +412,10 @@
       "created": "2026-11-06T04:32:25Z",
       "class": "partial",
       "claim": "a point read costs 1.08us at 1000 records and 1.63us at 10000",
-      "content_hash": "sha256:6995bcd9ca0044324383eda87ab6dc82bbea627d70ab3f933c377813e8178d35"
+      "content_hash": "sha256:6995bcd9ca0044324383eda87ab6dc82bbea627d70ab3f933c377813e8178d35",
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/aa025b0+/host/volume-sweep/2026-11-06T16:54:29Z",
@@ -411,7 +426,10 @@
       "created": "2026-11-06T16:54:29Z",
       "class": "partial",
       "claim": "a point read costs 1.75us at 1000 records and 1.58us at 10000",
-      "content_hash": "sha256:8c1744dceca0b039e4a0fac804a1a7c50becbe3e798474f07e2cafcd3e567822"
+      "content_hash": "sha256:8c1744dceca0b039e4a0fac804a1a7c50becbe3e798474f07e2cafcd3e567822",
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/aa025b0+/host/volume-sweep/2026-11-06T16:55:07Z",
@@ -422,7 +440,10 @@
       "created": "2026-11-06T16:55:07Z",
       "class": "partial",
       "claim": "a point read costs 1.75us at 1000 records and 1.63us at 10000",
-      "content_hash": "sha256:8acba4a301627ee7e8fdabac32bc4e5b26e4b6f28fdd07db147a2384db5cbafd"
+      "content_hash": "sha256:8acba4a301627ee7e8fdabac32bc4e5b26e4b6f28fdd07db147a2384db5cbafd",
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/aa025b0+/host/volume-sweep/2026-11-06T16:55:43Z",
@@ -433,7 +454,10 @@
       "created": "2026-11-06T16:55:43Z",
       "class": "partial",
       "claim": "a point read costs 1.71us at 10000 records and 1.13us at 1000",
-      "content_hash": "sha256:aef9b8357ec20a23c6b3800dd5fdd2d6770d76f2b7c87b33e7491a0e67398b8b"
+      "content_hash": "sha256:aef9b8357ec20a23c6b3800dd5fdd2d6770d76f2b7c87b33e7491a0e67398b8b",
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/660bb5d+/host/volume-sweep/2026-11-06T18:27:26Z",
@@ -444,7 +468,10 @@
       "created": "2026-11-06T18:27:26Z",
       "class": "partial",
       "claim": "a point read costs 1.58us at 10000 records and 1.08us at 1000",
-      "content_hash": "sha256:61893e8b593b99dd3c17da43735de7c92511b015e91a18ca0927dc3e3d16e46e"
+      "content_hash": "sha256:61893e8b593b99dd3c17da43735de7c92511b015e91a18ca0927dc3e3d16e46e",
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/660bb5d+/host/volume-sweep/2026-11-06T18:28:09Z",
@@ -455,7 +482,10 @@
       "created": "2026-11-06T18:28:09Z",
       "class": "partial",
       "claim": "a point read costs 1.08us at 1000 records and 1.58us at 10000",
-      "content_hash": "sha256:0f5ede0e70e990798d80840bbd338384ebaa653b33dfd25c9ae3f0d63af6506f"
+      "content_hash": "sha256:0f5ede0e70e990798d80840bbd338384ebaa653b33dfd25c9ae3f0d63af6506f",
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/19be5aa+/host/volume-sweep/2026-11-06T20:44:24Z",
@@ -466,7 +496,10 @@
       "created": "2026-11-06T20:44:24Z",
       "class": "partial",
       "claim": "a point read costs 1.08us at 1000 records and 4.58us at 100000",
-      "content_hash": "sha256:9124eda75c9e25a4b7407c2528eda4aaab29384cb6045d71f02ccf97a3444887"
+      "content_hash": "sha256:9124eda75c9e25a4b7407c2528eda4aaab29384cb6045d71f02ccf97a3444887",
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "demo/91aff9d/host/smoke/2026-11-12T18:40:22Z",
@@ -478,6 +511,9 @@
       "class": "partial",
       "claim": "Thirteen steps, eight records, one digest: the same run the device tier converges on.",
       "content_hash": "sha256:8af6dbaf2247cddf25ebee67e44cf5a7d60bfd6226d792a200a4e4caa7bc1501",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact",
       "object": {
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-smoke/20261123-011024.mp4",
@@ -495,6 +531,9 @@
       "class": "partial",
       "claim": "A RISC-V device tier and the host write the same volume, byte for byte: 0x299bd5d0e1821fab on both.",
       "content_hash": "sha256:e9c0394931ce798ed95a5de3c0b8714f025826a4d0f80e3e442073edf2725cd2",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "object": {
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-device/20261201-233400.mp4",
@@ -512,6 +551,9 @@
       "class": "partial",
       "claim": "The log is cut at each byte of its last record and every sixty-fourth byte after it. Every run opens, and none finds a record that was not there.",
       "content_hash": "sha256:f5c656bad8dbb81c5ace26876de38a32813bcdd5ee74ccef84e563eb0c4bb5bd",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "object": {
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-region/20261123-011024.mp4",
@@ -529,6 +571,9 @@
       "class": "partial",
       "claim": "The same C test body linked from C and run under QEMU on a Cortex-M4 and a RISC-V core, with the same fifteen measurements on both.",
       "content_hash": "sha256:8b2ac00d76dd7af4a727393ea695d30a2e5291bc63a18cf6eee78a0e21ecfbfe",
+      "surfaces": [
+        "c-abi"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -560,6 +605,9 @@
       "class": "partial",
       "claim": "A medium that refuses a write, a worn medium, and a channel that holds a write past the end of the run.",
       "content_hash": "sha256:e28a8c8e8d60621b80ef9da8e9a8d8791aa62759294f1759fbc748e802fd50ec",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "object": {
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-faults/20261123-011024.mp4",
@@ -577,6 +625,9 @@
       "class": "exhaustive",
       "claim": "the record layer's shape under an audit: the limit, the intent, and the fact at one address, read six months later with no network, with the die refusing a changed set",
       "content_hash": "sha256:06904caf76ae5f4488ca29b3dd3398dd3982da0a907d097181d792808719f0e9",
+      "surfaces": [
+        "gate"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -600,6 +651,10 @@
       "class": "exhaustive",
       "claim": "the engine on the machine that wrote the record: the part keeps seventy-two records across a power cut, and a die that shares nothing with it but the identifiers recomputes them",
       "content_hash": "sha256:3106216ba3f8e4c45745b581b52d3c3a63d02fe60b4790b0ff1b202c0ccfc570",
+      "surfaces": [
+        "c-abi",
+        "gate"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -622,7 +677,10 @@
       "created": "2026-11-20T07:28:02Z",
       "class": "partial",
       "claim": "a point read costs 1.04us at 1000 records and 1.92us at 1000000",
-      "content_hash": "sha256:d2f679fe89651560564b148a1918b30c351da7133ba15c631452459cb90f0c2d"
+      "content_hash": "sha256:d2f679fe89651560564b148a1918b30c351da7133ba15c631452459cb90f0c2d",
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/59d1615/host/volume-sweep/2026-11-20T07:42:59Z",
@@ -633,7 +691,10 @@
       "created": "2026-11-20T07:42:59Z",
       "class": "partial",
       "claim": "a point read costs 1us at 1000 records and 1.88us at 1000000",
-      "content_hash": "sha256:abda9301b13ea81babb99e95ba406e6f917efc2c4139da6de373db4319ee0271"
+      "content_hash": "sha256:abda9301b13ea81babb99e95ba406e6f917efc2c4139da6de373db4319ee0271",
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/e5becad/host/volume-sweep/2026-11-20T09:34:05Z",
@@ -644,7 +705,10 @@
       "created": "2026-11-20T09:34:05Z",
       "class": "partial",
       "claim": "a point read costs 0.92us at 1000 records and 1.83us at 1000000",
-      "content_hash": "sha256:d296dda3e76119e0fc8d944087d7b486f4e23302e275160309ccdee0136b82f0"
+      "content_hash": "sha256:d296dda3e76119e0fc8d944087d7b486f4e23302e275160309ccdee0136b82f0",
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/8b5e3a3+/host/volume-sweep/2026-11-21T10:51:53Z",
@@ -655,7 +719,10 @@
       "created": "2026-11-21T10:51:53Z",
       "class": "partial",
       "claim": "a point read costs 0.92us at 1000 records and 1.25us at 10000",
-      "content_hash": "sha256:f4718c09c492e16dc9e6ddfa44d02ec2ece8719b333da638f8605a0fd3983155"
+      "content_hash": "sha256:f4718c09c492e16dc9e6ddfa44d02ec2ece8719b333da638f8605a0fd3983155",
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/8b5e3a3+/host/volume-sweep/2026-11-21T10:53:53Z",
@@ -666,7 +733,10 @@
       "created": "2026-11-21T10:53:53Z",
       "class": "partial",
       "claim": "a point read costs 0.96us at 1000 records and 1.79us at 1000000",
-      "content_hash": "sha256:8f6d69f3686eb38472de0ef1961e94a5d41db9e2d31834a92ed043c1d4bbc3ae"
+      "content_hash": "sha256:8f6d69f3686eb38472de0ef1961e94a5d41db9e2d31834a92ed043c1d4bbc3ae",
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/8f7da4a+/host/peer-baselines/2026-11-21T10:56:43Z",
@@ -677,7 +747,10 @@
       "created": "2026-11-21T10:56:43Z",
       "class": "partial",
       "claim": "appending one record at 100000 records costs 1.71us in an append log and 12.75us in SQLite",
-      "content_hash": "sha256:cc8740df84894fb3d0c9bd3f20330531603323d45b2bf48d9dbe914420c3d13d"
+      "content_hash": "sha256:cc8740df84894fb3d0c9bd3f20330531603323d45b2bf48d9dbe914420c3d13d",
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/d95a751+/host/read-contract/2026-11-22T11:59:48Z",
@@ -689,6 +762,9 @@
       "class": "partial",
       "claim": "one point read asks the medium for 1 framing and 3 fact reads at 64 records and at 11172; a listing asks for 0",
       "content_hash": "sha256:713a2fb0ea406d1773f14f156ebd6abb73a68355e30c5c7f54bfbe91ab9333ca",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -701,6 +777,10 @@
       "class": "partial",
       "claim": "the tree at 0cdab34 publishes abi 7, format 0.1, 33 entry points, 20 crates, and 259 declared cases",
       "content_hash": "sha256:f7a24833b298af30427d5647276d71d62504df8abc3378ab9c26ec5a6b7472e2",
+      "surfaces": [
+        "c-abi",
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -713,6 +793,10 @@
       "class": "exhaustive",
       "claim": "the tree at fbc32ca publishes abi 7, format 0.1, 33 entry points, 20 crates, and 259 declared cases",
       "content_hash": "sha256:7b6fcb0c64ac98164396d2d5f0d17477a6cdd314bb2a3af5a7eb744701c1df45",
+      "surfaces": [
+        "c-abi",
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -725,6 +809,9 @@
       "class": "exhaustive",
       "claim": "the build declares 11 parts over 8 targets: 12 cells stated as established, 8 impossible, and 57 reachable with no record yet",
       "content_hash": "sha256:c770905bcbc0f006bbea50797c6fc65de201551b659c241c2b21b6ed150d52ae",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -737,6 +824,9 @@
       "class": "exhaustive",
       "claim": "the build declares 11 parts over 8 targets: 12 cells stated as established, 8 impossible, and 57 reachable with no record yet",
       "content_hash": "sha256:c770905bcbc0f006bbea50797c6fc65de201551b659c241c2b21b6ed150d52ae",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -749,6 +839,9 @@
       "class": "exhaustive",
       "claim": "the build declares 12 parts over 8 targets: 13 cells stated as established, 12 impossible, and 59 reachable with no record yet",
       "content_hash": "sha256:2bbb2fcf8584b10be83eb39cb058c35fca5529e27393d3f2dc3703d39dd84b1f",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -761,6 +854,9 @@
       "class": "partial",
       "claim": "a point read costs 1.46us at 1000 records and 1.13us at 10000",
       "content_hash": "sha256:17686b8274758aca7ead6568b5c09cdb45c05ff638aee0df6bc29c0e350d6542",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -773,6 +869,9 @@
       "class": "partial",
       "claim": "one point read asks the medium for 1 framing and 3 fact reads at 64 records and at 11172; a listing asks for 0",
       "content_hash": "sha256:713a2fb0ea406d1773f14f156ebd6abb73a68355e30c5c7f54bfbe91ab9333ca",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -785,6 +884,9 @@
       "class": "exhaustive",
       "claim": "on an aarch64 Linux host, the record engine initializes a volume, writes a fact, and reads it back at the address the write computed",
       "content_hash": "sha256:9ae20614d18fc4723a38db4f9a3953e541d8cd75b14910085a0c10d724d256ea",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -803,6 +905,9 @@
       "class": "exhaustive",
       "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures, folding to 0x1a0dc56456e0d569, over a 65536-byte region with 9514 used",
       "content_hash": "sha256:239c483cd2c1b18ec96a7d713b1020ac8a1e81e132082159d69723c35385d4aa",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -821,6 +926,9 @@
       "class": "exhaustive",
       "claim": "the build declares 11 parts over 8 targets: 13 cells stated as established, 8 impossible, and 56 reachable with no record yet",
       "content_hash": "sha256:08656209997dadab09b08441c555e5ebddf3969699d1815d0648dfcd36a2183d",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -833,6 +941,9 @@
       "class": "exhaustive",
       "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures, folding to 0x1a0dc56456e0d569, over a 65536-byte region with 9514 used",
       "content_hash": "sha256:f2726b2617bfd20802771782aa1e0fec3cc6a80556067ed9d8345ef36949d184",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -851,6 +962,10 @@
       "class": "exhaustive",
       "claim": "the C package builds for 3 of 4 available targets; no artifact for xtensa-esp32s3-none-elf",
       "content_hash": "sha256:ca8c7405b4d77e5828ded5e7abdc57dd7eb28cefee62d667d0ded76b8d2afa67",
+      "surfaces": [
+        "c-abi",
+        "cli"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -877,6 +992,9 @@
       "class": "exhaustive",
       "claim": "the build declares 11 parts over 8 targets: 13 cells stated as established, 8 impossible, and 56 reachable with no record yet",
       "content_hash": "sha256:7be54903fae3d43a0d30606b7b02cfb367914b53ea58f8e49c58e975c8887932",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -890,6 +1008,9 @@
       "claim": "the spindle scenario on the host writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
       "content_hash": "sha256:340b9f68be1040fc47325ec1fc9bd484d2cff8a4abb6077f506c7152a6551dc7",
       "target": "aarch64-apple-darwin",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact"
     },
     {
@@ -903,6 +1024,9 @@
       "claim": "the spindle scenario in a Linux aarch64 container writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
       "content_hash": "sha256:340b9f68be1040fc47325ec1fc9bd484d2cff8a4abb6077f506c7152a6551dc7",
       "target": "aarch64-unknown-linux-gnu",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -922,6 +1046,9 @@
       "claim": "the spindle scenario in a Linux x86-64 container under emulation writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
       "content_hash": "sha256:340b9f68be1040fc47325ec1fc9bd484d2cff8a4abb6077f506c7152a6551dc7",
       "target": "x86_64-unknown-linux-gnu",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -940,6 +1067,9 @@
       "class": "exhaustive",
       "claim": "the build declares 11 parts over 8 targets: 13 cells stated as established, 8 impossible, and 56 reachable with no record yet",
       "content_hash": "sha256:8fab9beed64dc572b100a1a77f867a8632f6562569848882ce7b8e7aca7079c0",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -953,6 +1083,9 @@
       "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures, folding to 0x1a0dc56456e0d569, over a 65536-byte region with 9514 used",
       "content_hash": "sha256:f2726b2617bfd20802771782aa1e0fec3cc6a80556067ed9d8345ef36949d184",
       "target": "riscv32imac-unknown-none-elf",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -972,6 +1105,9 @@
       "claim": "the spindle scenario on the host writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
       "content_hash": "sha256:340b9f68be1040fc47325ec1fc9bd484d2cff8a4abb6077f506c7152a6551dc7",
       "target": "aarch64-apple-darwin",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact"
     },
     {
@@ -985,6 +1121,9 @@
       "claim": "the spindle scenario in a Linux aarch64 container writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
       "content_hash": "sha256:340b9f68be1040fc47325ec1fc9bd484d2cff8a4abb6077f506c7152a6551dc7",
       "target": "aarch64-unknown-linux-gnu",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1004,6 +1143,9 @@
       "claim": "the spindle scenario in a Linux x86-64 container under emulation writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
       "content_hash": "sha256:340b9f68be1040fc47325ec1fc9bd484d2cff8a4abb6077f506c7152a6551dc7",
       "target": "x86_64-unknown-linux-gnu",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1022,6 +1164,10 @@
       "class": "exhaustive",
       "claim": "the C package builds for 3 of 4 available targets; no artifact for xtensa-esp32s3-none-elf",
       "content_hash": "sha256:611b9cce8b81b483416bd142baea48fbcb8a98199626f74adf5bbb076c5ff04b",
+      "surfaces": [
+        "c-abi",
+        "cli"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1048,6 +1194,9 @@
       "class": "exhaustive",
       "claim": "the build declares 11 parts over 8 targets: 13 cells stated as established, 8 impossible, and 56 reachable with no record yet",
       "content_hash": "sha256:cd34e0740d9a630b6cbb8b4507006974a039d36aa2d239b2ce622ec016bb8e84",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -1061,6 +1210,9 @@
       "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
       "content_hash": "sha256:e45acfb8e87914b3197d46704ce38282411b9c5d9725ccf4a7ee1ac18456ecd6",
       "target": "riscv32imac-unknown-none-elf",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1083,6 +1235,9 @@
       "class": "exhaustive",
       "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
       "content_hash": "sha256:8cdaa8c0da77a1a50168945cca65ea929c1633a02b2d703a8e554dc74811c7c1",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -1096,6 +1251,9 @@
       "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
       "content_hash": "sha256:e45acfb8e87914b3197d46704ce38282411b9c5d9725ccf4a7ee1ac18456ecd6",
       "target": "riscv32imac-unknown-none-elf",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1118,6 +1276,9 @@
       "class": "exhaustive",
       "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
       "content_hash": "sha256:1f000f3a2262c01b794dc94902d85606429ace0b8642914d937a5080ba4edcfb",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -1130,6 +1291,9 @@
       "class": "exhaustive",
       "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
       "content_hash": "sha256:aecf6a62e2d0bca367311b16d223a9ea124b55ebef0d4dacdcce34749059aa1a",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -1142,6 +1306,9 @@
       "class": "exhaustive",
       "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
       "content_hash": "sha256:f1696b6c3643cb877ca404e7f094bd6f531a666f4c5158e18a3a55d50d8fe88d",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -1155,6 +1322,9 @@
       "claim": "a volume on an ESP32-C6 whose power is switched off mid-write opens on the next boot with 73 records, folding to 0x206a7e7b44491ec2, and every one of the 30 the reader saw named is among them",
       "content_hash": "sha256:cde1cdea517d3f427dd99bc6763c8869bd729cf692892a03b81853eee1980381",
       "target": "riscv32imac-unknown-none-elf",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1177,6 +1347,9 @@
       "class": "exhaustive",
       "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
       "content_hash": "sha256:5a7a0a44b055635b24f2197bab307014405c0505a0efe26d13bde6f8e9742ca3",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -1189,6 +1362,9 @@
       "class": "exhaustive",
       "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
       "content_hash": "sha256:87a1b17e93860462096f34f331169819c1678730f12d08c83020d61b856a9f08",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -1202,6 +1378,9 @@
       "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
       "content_hash": "sha256:df76d0f88582f68460e4d86f6f1d22f9b1268e99a3a51b07942e3900a4ec9565",
       "target": "riscv32imac-unknown-none-elf",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1221,6 +1400,9 @@
       "claim": "a volume on an ESP32-C6 whose power is switched off mid-write opens on the next boot with 73 records, folding to 0x206a7e7b44491ec2, and every one of the 30 the reader saw named is among them",
       "content_hash": "sha256:978d9a5bbb2b604ad6fb71f0050e7817e71e81bf0a26a88543deb1e7772554cf",
       "target": "riscv32imac-unknown-none-elf",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1239,6 +1421,9 @@
       "class": "exhaustive",
       "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
       "content_hash": "sha256:79fff89e7819cae10ff332d79d4336fede27b61eb767ca10a81bdd4efadc402c",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -1252,6 +1437,9 @@
       "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
       "content_hash": "sha256:e3cde71cd5e9dc89900f84bd0ad5299e22019c01c0fb20bf1a7540157f3530ec",
       "target": "riscv32imac-unknown-none-elf",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1271,6 +1459,9 @@
       "claim": "a volume on an ESP32-C6 whose power is switched off mid-write opens on the next boot with 73 records, folding to 0x206a7e7b44491ec2, and every one of the 30 the reader saw named is among them",
       "content_hash": "sha256:e32845184bc80d47a77854593be7a212249497d3f2b5f9658248b6e3f2e07f4f",
       "target": "riscv32imac-unknown-none-elf",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1290,6 +1481,9 @@
       "claim": "the spindle scenario on a physical ESP32-C6 (part esp32c6 mac ac:eb:e6:d2:8a:68) writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
       "content_hash": "sha256:e3cde71cd5e9dc89900f84bd0ad5299e22019c01c0fb20bf1a7540157f3530ec",
       "target": "riscv32imac-unknown-none-elf",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1309,6 +1503,9 @@
       "claim": "a volume on a physical ESP32-C6 (part esp32c6 mac ac:eb:e6:d2:8a:68) whose power is switched off mid-write opens on the next boot with 73 records, folding to 0x206a7e7b44491ec2, and every one of the 30 the reader saw named is among them",
       "content_hash": "sha256:62e48c4db26f03177e07397c010838d587f879d50b2d297181f13adda27c40cc",
       "target": "riscv32imac-unknown-none-elf",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1327,6 +1524,9 @@
       "class": "exhaustive",
       "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
       "content_hash": "sha256:548cf971db38c2b96d3c98aa2d16f7ae3537eea88e063c8a208044da51a0bc6f",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -1340,6 +1540,9 @@
       "claim": "the spindle scenario on a physical ESP32-C6 (die ac:eb:e6:d2:8a:68) writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
       "content_hash": "sha256:e3cde71cd5e9dc89900f84bd0ad5299e22019c01c0fb20bf1a7540157f3530ec",
       "target": "riscv32imac-unknown-none-elf",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1359,6 +1562,9 @@
       "claim": "a volume on a physical ESP32-C6 (die ac:eb:e6:d2:8a:68) whose power is switched off mid-write opens on the next boot with 73 records, folding to 0x206a7e7b44491ec2, and every one of the 30 the reader saw named is among them",
       "content_hash": "sha256:62e48c4db26f03177e07397c010838d587f879d50b2d297181f13adda27c40cc",
       "target": "riscv32imac-unknown-none-elf",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1377,6 +1583,9 @@
       "class": "exhaustive",
       "claim": "the build declares 11 parts over 8 targets: 14 cells stated as established, 8 impossible, and 55 reachable with no record yet",
       "content_hash": "sha256:dc990934df4f20b7091ad599009ecf8edf0440eb818c5ac45e1d5229fad8265a",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -1389,6 +1598,10 @@
       "class": "exhaustive",
       "claim": "A record written on an STM32F7 survives a power cut and is read at the same addresses by an\nESP32-C6 and an ESP32-S3, while an ECP5 that runs none of the engine recomputes the value behind\nevery identifier the writer printed.",
       "content_hash": "sha256:841cc34b2934d652e3adfd246d21e6b6de972099a0dacf030445b3e8558d5aad",
+      "surfaces": [
+        "reference",
+        "gate"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1424,6 +1637,10 @@
       "class": "exhaustive",
       "claim": "A record written on an STM32F7 survives a power cut and is read at the same addresses by an\nESP32-C6 and an ESP32-S3, while an ECP5 that runs none of the engine recomputes the value behind\nevery identifier the writer printed.",
       "content_hash": "sha256:2cf583a10fb44d59ae336c940f78f072a83adf541a26f5bc597f3e3f994ea4e6",
+      "surfaces": [
+        "reference",
+        "gate"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1459,6 +1676,10 @@
       "class": "exhaustive",
       "claim": "A record written on an STM32F7 survives a power cut and is read at the same addresses by an\nESP32-C6 and an ESP32-S3, while an ECP5 that runs none of the engine recomputes the value behind\nevery identifier the writer printed.",
       "content_hash": "sha256:c404a1255d758a0d47398db0a03863c89eaf1ab09833cca45b79f050a403b896",
+      "surfaces": [
+        "reference",
+        "gate"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1495,6 +1716,9 @@
       "claim": "the spindle scenario on a physical STM32F7 (uid 003900383335511334323931) writes 6 records in 18 steps with 0 failures into its own flash, and a physical nRF52840 XIAO reads all 6 at the same addresses and folds to 0x1a0dc56456e0d569, with no scenario run on the reader",
       "content_hash": "sha256:d106d97d1f7e6cde162969ee84d6aaa07b22462ca79d5a426d548c6668e2779c",
       "target": "thumbv7em-none-eabihf",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1513,6 +1737,9 @@
       "class": "exhaustive",
       "claim": "A volume of six records held in an nRF52840 XIAO's own flash is served over an IEEE 802.15.4\nradio link bridged by an ESP32-C6, and the host reads the same six records and folds the same\ndigest with no filesystem, index, or server in the path.",
       "content_hash": "sha256:867e271a17f3cbf9bce01c5ed84da49f136301c7022170f81b559f5088ca5054",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1540,6 +1767,9 @@
       "class": "partial",
       "claim": "a point read costs 1.29us at 1000 records and 1.21us at 10000",
       "content_hash": "sha256:25fd4fd84354ee80041f7376c53e9a3806fa0c4c3a2127e7ee24955611cbeede",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -1552,6 +1782,9 @@
       "class": "partial",
       "claim": "one point read asks the medium for 1 framing and 3 fact reads at 64 records and at 11172; a listing asks for 0",
       "content_hash": "sha256:713a2fb0ea406d1773f14f156ebd6abb73a68355e30c5c7f54bfbe91ab9333ca",
+      "surfaces": [
+        "cli"
+      ],
       "kind": "fact"
     },
     {
@@ -1564,6 +1797,9 @@
       "class": "exhaustive",
       "claim": "A volume of six records held in an nRF52840 XIAO's own flash is served over an IEEE 802.15.4\nradio link bridged by an ESP32-C6, and the host reads the same six records and folds the same\ndigest with no filesystem, index, or server in the path.",
       "content_hash": "sha256:e996d4a26d1a982daac145936ecaf1f66428367b602c97cc7362dd7e9a61a69d",
+      "surfaces": [
+        "reference"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1599,6 +1835,9 @@
       "class": "exhaustive",
       "claim": "A volume of six records held in a LiteWing ESP32-S3 drone's own flash, running on its battery, is\nserved over an ESP-NOW radio link bridged by an ESP32-C6, and the host reads the same six records\nand folds the same digest with no filesystem, index, or server in the path.",
       "content_hash": "sha256:f37413d6e58964bf54ca9c3811c259839c405ae7b67adedab52cce496d673914",
+      "surfaces": [
+        "c-abi"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1634,6 +1873,9 @@
       "class": "exhaustive",
       "claim": "A volume of six records held in a LiteWing ESP32-S3 drone's own flash, running on its battery, is\nserved over an ESP-NOW radio link bridged by an ESP32-C6, and the host reads the same six records\nand folds the same digest with no filesystem, index, or server in the path.",
       "content_hash": "sha256:8c98fdfb714aee46e589811b65c21ecba7495973a9aa792319a2e1017b0fb1c5",
+      "surfaces": [
+        "c-abi"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1669,6 +1911,9 @@
       "class": "exhaustive",
       "claim": "A volume of six records held in a LiteWing ESP32-S3 drone's own flash, running on its battery, is\nserved over an ESP-NOW radio link bridged by an ESP32-C6, and the host reads the same six records\nand folds the same digest with no filesystem, index, or server in the path.",
       "content_hash": "sha256:0e2b3c1d4d70b4f1ea8fa3e8f00fbe36e7ff4836af86a239e00e77724646d968",
+      "surfaces": [
+        "c-abi"
+      ],
       "kind": "fact",
       "establishes": [
         {
@@ -1890,7 +2135,10 @@
           "medium": "bytes",
           "time": "microseconds"
         }
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/b710b02/host/read-contract/2026-12-15T09:51:45Z",
@@ -1923,7 +2171,10 @@
             "listing": 0
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/8b5e3a3+/host/volume-sweep/2026-11-21T10:53:53Z",
@@ -2025,7 +2276,10 @@
             "write_us": 7.459
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     }
   ],
   "runs": [
@@ -2060,7 +2314,10 @@
             "listing": 0
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/b710b02/host/volume-sweep/2026-12-15T09:51:09Z",
@@ -2126,7 +2383,10 @@
             "write_us": 4.541
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/e75ef78/host/read-contract/2026-12-01T23:38:27Z",
@@ -2159,7 +2419,10 @@
             "listing": 0
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/e75ef78/host/volume-sweep/2026-12-01T23:37:54Z",
@@ -2225,7 +2488,10 @@
             "write_us": 4.459
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/d95a751+/host/read-contract/2026-11-22T11:59:48Z",
@@ -2258,7 +2524,10 @@
             "listing": 0
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/8f7da4a+/host/peer-baselines/2026-11-21T10:56:43Z",
@@ -2454,7 +2723,10 @@
           "medium": "bytes",
           "time": "microseconds"
         }
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/8b5e3a3+/host/volume-sweep/2026-11-21T10:53:53Z",
@@ -2556,7 +2828,10 @@
             "write_us": 7.459
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/8b5e3a3+/host/volume-sweep/2026-11-21T10:51:53Z",
@@ -2622,7 +2897,10 @@
             "write_us": 4.75
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/e5becad/host/volume-sweep/2026-11-20T09:34:05Z",
@@ -2723,7 +3001,10 @@
             "write_us": 7.583
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/59d1615/host/volume-sweep/2026-11-20T07:42:59Z",
@@ -2824,7 +3105,10 @@
             "write_us": 28.958
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/a5a3563/host/volume-sweep/2026-11-20T07:28:02Z",
@@ -2925,7 +3209,10 @@
             "write_us": 28.792
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/19be5aa+/host/volume-sweep/2026-11-06T20:44:24Z",
@@ -2999,7 +3286,10 @@
             "write_us": 13.208
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/660bb5d+/host/volume-sweep/2026-11-06T18:28:09Z",
@@ -3058,7 +3348,10 @@
             "write_us": 5.3340000000000005
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/660bb5d+/host/volume-sweep/2026-11-06T18:27:26Z",
@@ -3117,7 +3410,10 @@
             "write_us": 4.209
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/aa025b0+/host/volume-sweep/2026-11-06T16:55:43Z",
@@ -3176,7 +3472,10 @@
             "write_us": 4.291
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/aa025b0+/host/volume-sweep/2026-11-06T16:55:07Z",
@@ -3235,7 +3534,10 @@
             "write_us": 5.25
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/aa025b0+/host/volume-sweep/2026-11-06T16:54:29Z",
@@ -3294,7 +3596,10 @@
             "write_us": 5.208
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/661c1bf+/host/volume-sweep/2026-11-06T04:32:25Z",
@@ -3353,7 +3658,10 @@
             "write_us": 5.208
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/661c1bf/host/volume-sweep/2026-11-06T04:30:15Z",
@@ -3412,7 +3720,10 @@
             "write_us": 9.25
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/f42bf9b+/host/volume-sweep/2026-10-26T10:51:36Z",
@@ -3456,7 +3767,10 @@
             "write_us": 4.041
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/0d8fc17/host/volume-sweep/2026-10-22T18:26:37Z",
@@ -3515,7 +3829,10 @@
             "write_us": 5.5
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     },
     {
       "key": "bench/9630d41/host/volume-sweep/2026-10-22T18:24:03Z",
@@ -3558,7 +3875,10 @@
             "write_us": 4.292
           }
         ]
-      }
+      },
+      "surfaces": [
+        "cli"
+      ]
     }
   ],
   "values": {

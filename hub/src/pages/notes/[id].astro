@@ -1,7 +1,7 @@
 ---
 // One note, rendered from its Markdown body.
 import { getItems, getNotes } from '../../data/source';
-import { PLATFORMS } from '../../data/taxonomy';
+import { PLATFORMS, SURFACES } from '../../data/taxonomy';
 import Shell from '../../layouts/Shell.astro';
 import Markdown from '../../components/Markdown.astro';
 import Relations from '../../components/Relations.astro';
@@ -35,6 +35,9 @@ const demonstration = note.demonstration
     <span class="tags">
       {note.platforms.map((name) => (
         <span class="platform-tag">{PLATFORMS[name].label}</span>
+      ))}
+      {demonstration?.surfaces?.map((name) => (
+        <span class="platform-tag" title={SURFACES[name].title}>{SURFACES[name].label}</span>
       ))}
       {note.products.map((name) => (
         <span class="product-tag">{name}</span>

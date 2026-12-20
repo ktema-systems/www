@@ -55,11 +55,6 @@ const cells = [...html.matchAll(/<a\b([^>]*\bclass="lattice__link"[^>]*)>([\s\S]
   }),
 );
 
-const records = [...html.matchAll(/<li\b([^>]*\bclass="record"[^>]*)>/g)].map(([, attrs]) => ({
-  id: attribute(attrs, 'id'),
-  cited: (attribute(attrs, 'data-cited') ?? '').split(' ').filter(Boolean),
-}));
-
 const options = (name) =>
   [...html.matchAll(new RegExp(`<select ${name}\\b[^>]*>([\\s\\S]*?)</select>`, 'g'))]
     .flatMap(([, body]) => [...body.matchAll(/<option value="([^"]*)"/g)].map(([, value]) => value))
@@ -80,6 +75,20 @@ const decode = (text) =>
 /** Visible text of a rendered fragment, with tags removed and whitespace collapsed. */
 const textOf = (fragment) => decode(fragment.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 
+/** The case rows: each case's anchor, cited cells, and rendered fact pairs. */
+const records = [...html.matchAll(/<li\b([^>]*\bclass="record"[^>]*)>([\s\S]*?)<\/li>/g)].map(
+  ([, attrs, inner]) => ({
+    id: attribute(attrs, 'id'),
+    cited: (attribute(attrs, 'data-cited') ?? '').split(' ').filter(Boolean),
+    facts: Object.fromEntries(
+      [...inner.matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/g)].map((match) => [
+        textOf(match[1]),
+        textOf(match[2]),
+      ]),
+    ),
+  }),
+);
+
 const evidenceKinds = (coverage?.kinds ?? []).filter((kind) => kind.key !== 'pkg');
 const aggregatedKinds = evidenceKinds.filter((kind) => kind.tier !== 'stated');
 const expectedGroups = (coverage?.groups ?? [])
@@ -99,6 +108,17 @@ const stateText = (cell) => {
   const state = stateByKey.get(cell.state);
   return withNote(state?.label ?? cell.state, state?.note);
 };
+
+const SURFACE_LABELS = {
+  'c-abi': 'ABI',
+  reference: 'Ref',
+  gate: 'Gate',
+  cli: 'CLI',
+  ui: 'UI',
+};
+const surfaceTokens = Object.keys(SURFACE_LABELS);
+const anchorOf = (key) =>
+  `record-${key.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`;
 
 const thead = /<thead[^>]*>([\s\S]*?)<\/thead>/.exec(html)?.[1] ?? '';
 const headerRows = [...thead.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((match) => match[1]);
@@ -189,6 +209,25 @@ describe('proofs page', { skip }, () => {
       /<div class="runs__filters"[^>]*>[\s\S]*?data-record-reset[\s\S]*?<\/div>/,
       'the filters have no reset control',
     );
+  });
+
+  test('a case states the surfaces its record declares', () => {
+    assert.ok(snapshot, 'hub/src/data/corpus.json is missing: run npm run corpus:sync');
+    const byAnchor = new Map((snapshot.records ?? []).map((record) => [anchorOf(record.key), record]));
+    let shown = 0;
+    for (const listed of records) {
+      const record = byAnchor.get(listed.id);
+      assert.ok(record, `${listed.id} is listed and the snapshot does not name it`);
+      const declared = (record.surfaces ?? []).map((token) => SURFACE_LABELS[token] ?? token).join(', ');
+      const rendered = listed.facts.Surfaces ?? '';
+      assert.equal(
+        rendered,
+        declared,
+        `${listed.id} states surfaces "${rendered}" and the record declares "${declared}"`,
+      );
+      if (declared) shown += 1;
+    }
+    assert.ok(shown > 0, 'no case states the surface it exercised');
   });
 
   test('every cell link resolves in the build', () => {
@@ -344,6 +383,38 @@ describe('coverage export', { skip }, () => {
       );
     }
   });
+
+  test('every record states the surfaces it exercised', () => {
+    assert.ok(snapshot, 'hub/src/data/corpus.json is missing: run npm run corpus:sync');
+    const held = snapshot.records ?? [];
+    assert.ok(held.length > 0, 'the snapshot holds no record');
+    for (const record of held) {
+      assert.ok(
+        Array.isArray(record.surfaces) && record.surfaces.length > 0,
+        `${record.key} states no surface`,
+      );
+      for (const token of record.surfaces) {
+        assert.ok(surfaceTokens.includes(token), `${record.key} names surface ${token}`);
+      }
+      assert.equal(
+        new Set(record.surfaces).size,
+        record.surfaces.length,
+        `${record.key} repeats a surface`,
+      );
+    }
+    const witness = held.find((record) => record.subject === 'esp32s3_fpga-litewing_icesugarpro-witness');
+    assert.ok(witness, 'the snapshot holds no witness record');
+    assert.deepEqual(
+      witness.surfaces,
+      ['c-abi', 'gate'],
+      'the witness record does not state the ABI and gate surfaces',
+    );
+    const radio = held.filter((record) => record.subject === 'mcu-litewing_esp32c6-radio');
+    assert.ok(radio.length > 0, 'the snapshot holds no radio record');
+    for (const record of radio) {
+      assert.deepEqual(record.surfaces, ['c-abi'], `${record.key} does not state the ABI surface`);
+    }
+  });
 });
 
 describe('build', { skip }, () => {
@@ -362,6 +433,31 @@ describe('build', { skip }, () => {
       assert.match(page.url, /^\//, `${page.id} has no site path`);
       assert.ok(resolves(page.url), `${page.id} is named and ${page.url} is not in the build`);
     }
+  });
+
+  test('a page draws the surface tags its record declares', () => {
+    const page = (path) => readFileSync(join(DIST, path), 'utf8');
+    assert.match(page('index.html'), /<span class="tile__tag">ABI<\/span>/, 'the grid draws no surface tag');
+    assert.match(
+      page('witness/index.html'),
+      /<span class="platform-tag" title="links ktema\.h and libktema_capi\.a">ABI<\/span>/,
+      'the witness page does not draw the ABI tag',
+    );
+    assert.match(
+      page('witness/index.html'),
+      /<span class="platform-tag" title="independent gate-level or format-level check">Gate<\/span>/,
+      'the witness page does not draw the gate tag',
+    );
+    assert.match(
+      page('record-over-radio/index.html'),
+      /<span class="platform-tag" title="links ktema\.h and libktema_capi\.a">ABI<\/span>/,
+      'the radio page does not draw the ABI tag',
+    );
+    assert.match(
+      page('notes/two-readers/index.html'),
+      /<span class="platform-tag" title="independent gate-level or format-level check">Gate<\/span>/,
+      'the note page does not draw the gate tag',
+    );
   });
 
   test('the text surfaces a reader and an agent read are written', () => {

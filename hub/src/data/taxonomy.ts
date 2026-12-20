@@ -48,3 +48,18 @@ export const platformOf = (platform: Platform) => PLATFORMS[platform];
 /** The platforms a set of demonstrations covers, in the order the vocabulary lists them. */
 export const platformsCovered = (platforms: readonly Platform[]): Platform[] =>
   (Object.keys(PLATFORMS) as Platform[]).filter((name) => platforms.includes(name));
+
+// The integration surface a run exercised, orthogonal to the platform it ran on. A record may
+// exercise more than one: a take links the C ABI on the part and checks it with a gate.
+export const SURFACES = {
+  'c-abi': { label: 'ABI', title: 'links ktema.h and libktema_capi.a' },
+  reference: { label: 'Ref', title: 'reference implementation using the Rust engine crate' },
+  gate: { label: 'Gate', title: 'independent gate-level or format-level check' },
+  cli: { label: 'CLI', title: 'host CLI, simulator, or audit tool' },
+  ui: { label: 'UI', title: 'browser or cockpit surface' },
+} as const;
+
+export type Surface = keyof typeof SURFACES;
+
+export const isSurface = (value: unknown): value is Surface =>
+  typeof value === 'string' && Object.hasOwn(SURFACES, value);

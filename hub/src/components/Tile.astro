@@ -4,7 +4,7 @@
 // The category decides the badge and its tone, the products ride over the still, and the platforms sit in the title row.
 // The frame itself lives in lib/site/Tile.astro, so the blog draws the same card without a second copy.
 import SharedTile from '../../../lib/site/Tile.astro';
-import { platformOf, type Platform } from '../data/taxonomy';
+import { platformOf, SURFACES, type Platform, type Surface } from '../data/taxonomy';
 import { CATEGORY_TAGS, type Category } from '../data/kinds';
 
 interface Props {
@@ -14,6 +14,7 @@ interface Props {
   category?: Category;
   products?: string[];
   platforms?: Platform[];
+  surfaces?: Surface[];
   summary: string;
   poster?: string;
   posterAlt?: string;
@@ -25,7 +26,7 @@ interface Props {
   filterable?: boolean;
 }
 
-const { category, products = [], platforms = [], ...rest } = Astro.props;
+const { category, products = [], platforms = [], surfaces = [], ...rest } = Astro.props;
 const badge = category ? CATEGORY_TAGS[category].label : undefined;
 const badgeTitle = category ? CATEGORY_TAGS[category].title : undefined;
 ---
@@ -36,5 +37,5 @@ const badgeTitle = category ? CATEGORY_TAGS[category].title : undefined;
   badgeTitle={badgeTitle}
   badgeTone={category}
   labels={products}
-  tags={platforms.map((name) => platformOf(name).label)}
+  tags={[...platforms.map((name) => platformOf(name).label), ...surfaces.map((name) => SURFACES[name].label)]}
 />
