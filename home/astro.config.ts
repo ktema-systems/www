@@ -4,6 +4,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { llmsTxt } from '../packages/astro-llms/index.mjs';
+import { astroLint } from '../tools/astro-lint.mjs';
 import { references, summary } from './src/corpus';
 
 // `site` is what every canonical, og:url and sitemap entry is built from, so it is the address the site is published at.
@@ -19,6 +20,7 @@ export default defineConfig({
     llmsTxt({ title: 'Ktema Systems', summary, exclude: ['/one-space'], links: references }),
   ],
   vite: {
+    plugins: [astroLint()],
     server: {
       // The shared sheet lives one level up, outside this root, so the dev server has to be told it exists.
       fs: { allow: ['..'] },

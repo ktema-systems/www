@@ -25,7 +25,6 @@ const size = (bytes: number) =>
       ? `${(bytes / 1024 ** 2).toFixed(1)} MB`
       : `${(bytes / 1024).toFixed(0)} kB`;
 const span = (us: number) => (us >= 1000 ? `${(us / 1000).toFixed(1)} ms` : `${us.toFixed(0)} µs`);
-const opening = (us: number) => (us < 1000 ? `${us.toFixed(2)} µs` : `${(us / 1000).toFixed(2)} ms`);
 const rate = (row: (typeof boxes.rows)[number]) => Math.round(row.answers / (row.us / 1_000_000));
 const kilo = (value: number) =>
   value >= 1_000_000 ? `${(value / 1_000_000).toFixed(1)} million` : `${Math.round(value / 1000)} thousand`;
@@ -40,17 +39,12 @@ const seriesOf = (pick: (row: Row) => number) =>
 const at = (id: string, records: number) =>
   engines.find((engine) => engine.id === id)!.rows.find((row) => row.records === records)!;
 
-const ktema100k = at('ktema', 100_000);
-const log100k = at('log', 100_000);
-const sqlite100k = at('sqlite', 100_000);
 const ktema1k = at('ktema', 1_000);
 const sqlite1k = at('sqlite', 1_000);
 const ktema1m = at('ktema', 1_000_000);
-const log1m = at('log', 1_000_000);
 const sqlite1m = at('sqlite', 1_000_000);
 const ktemaRows = engines[0]!.rows;
 const sqliteRows = engines[2]!.rows;
-const logMap1m = indexMemory.log[indexMemory.log.length - 1]!.bytes;
 const sqliteCache = indexMemory.sqlite[indexMemory.sqlite.length - 1]!.bytes;
 
 // The bytes a point read asked the medium for, at the two rungs the prose compares. The measure is the run's own, so a

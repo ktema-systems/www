@@ -8,16 +8,18 @@
   },
   "scripts": {
     "dev:home": "astro dev --root home",
-    "check:home": "astro check --root home",
+    "check:home": "astro check --root home --minimumFailingSeverity warning",
     "build:home": "astro build --root home",
     "preview:home": "astro preview --root home",
     "dev:hub": "astro dev --root hub",
-    "check:hub": "astro check --root hub",
+    "check:hub": "astro check --root hub --minimumFailingSeverity warning",
     "prebuild:hub": "node tools/site.mjs check",
     "build:hub": "astro build --root hub",
     "preview:hub": "astro preview --root hub",
     "dev:blog": "astro dev --root blog",
-    "check:blog": "astro check --root blog && astro build --root blog",
+    "check:blog": "astro check --root blog --minimumFailingSeverity warning && astro build --root blog",
+    "lint": "eslint \"home/**/*.{astro,ts,tsx,js,mjs}\" \"hub/**/*.{astro,ts,tsx,js,mjs}\" \"blog/**/*.{astro,ts,tsx,js,mjs}\" \"lib/**/*.{astro,ts,tsx,js,mjs}\" \"packages/**/*.{astro,ts,tsx,js,mjs}\" \"tools/**/*.{astro,ts,tsx,js,mjs}\" \"space/**/*.{astro,ts,tsx,js,mjs}\" --max-warnings 0",
+    "lint:fix": "npm run lint -- --fix",
     "build:blog": "astro build --root blog",
     "preview:blog": "astro preview --root blog",
     "corpus:sync": "node tools/site.mjs sync",
@@ -40,6 +42,11 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "typescript": "^6.0.3"
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "eslint-plugin-unused-imports": "^4.4.1",
+    "globals": "^16.5.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
   }
 }

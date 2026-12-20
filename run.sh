@@ -137,8 +137,11 @@ verify_all() {
   say 'checking the committed corpus snapshot'
   npm run corpus:check || die 'the snapshot or Space is not consistent'
 
+  say 'linting the surfaces'
+  npm run lint || die 'the lint check failed'
+
   say 'checking and building the homepage'
-  "$astro" check --root home || die 'the homepage check failed'
+  "$astro" check --root home --minimumFailingSeverity warning || die 'the homepage check failed'
   npm run build:home || die 'the homepage did not build'
   for file in dist/index.html dist/llms.txt dist/index.md; do
     [ -s "$file" ] || die "the homepage build has no $file"
@@ -153,7 +156,7 @@ verify_all() {
   [ "$posts" -gt 0 ] || die 'the blog build has no post markdown'
 
   say 'checking types for the hub'
-  "$astro" check --root hub || die 'the hub check failed'
+  "$astro" check --root hub --minimumFailingSeverity warning || die 'the hub check failed'
 
   say 'building the hub'
   npm run build:hub || die 'the hub did not build'
@@ -284,12 +287,19 @@ wait_for() {
   die "$1 did not answer after 120s: its log above says why"
 }
 
+start_check() {
+  say "watching diagnostics for $1"
+  "$astro" check --root "$1" --watch --preserveWatchOutput &
+  pids="$pids $!"
+}
+
 if [ "$home_only" -eq 1 ]; then
   take_port "$HOME_PORT" HOME_PORT
   astro_lock "$ROOT/home"
   say "the homepage is on http://localhost:$HOME_PORT"
   "$astro" dev --root home --port "$HOME_PORT" &
   pids="$pids $!"
+  start_check home
   wait_for "http://localhost:$HOME_PORT/"
   cat <<SUMMARY
 
@@ -308,6 +318,7 @@ if [ "$blog_only" -eq 1 ]; then
   say "the blog is on http://localhost:$BLOG_PORT"
   "$astro" dev --root blog --port "$BLOG_PORT" &
   pids="$pids $!"
+  start_check blog
   wait_for "http://localhost:$BLOG_PORT/"
   cat <<SUMMARY
 
@@ -353,6 +364,10 @@ astro_lock "$ROOT/blog"
 "$astro" dev --root blog --port "$BLOG_PORT" &
 pids="$pids $!"
 wait_for "http://localhost:$BLOG_PORT/"
+
+start_check home
+start_check hub
+start_check blog
 
 cat <<SUMMARY
 

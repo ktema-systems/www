@@ -3,6 +3,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { llmsTxt } from '../packages/astro-llms/index.mjs';
+import { astroLint } from '../tools/astro-lint.mjs';
 
 export default defineConfig({
   // The blog is published at its own address, and it is what its canonical links and sitemap are built from.
@@ -28,6 +29,7 @@ export default defineConfig({
   // page, so it is off.
   devToolbar: { enabled: false },
   vite: {
+    plugins: [astroLint()],
     server: {
       // The shared sheet and the shared components live one level up, outside this root, so the dev server has to be
       // told they exist.

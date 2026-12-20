@@ -77,7 +77,7 @@ const exported = taken
 
 const projectOf = (activity: string) =>
   JSON.parse(readFileSync(`${ROOT}projects/${BLACKBOARDS[activity as 'demo' | 'bench']}/project.json`, 'utf8')) as {
-    resources: { kind: string; at: any }[];
+    resources: { kind: string; at: unknown }[];
   };
 
 const resource = <T>(activity: string, kind: string): T =>

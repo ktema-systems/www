@@ -3,6 +3,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { llmsTxt } from '../packages/astro-llms/index.mjs';
+import { astroLint } from '../tools/astro-lint.mjs';
 import { corpusWatch } from './corpus-watch.mjs';
 
 // The viewer is deployed on its own, so the index names its address rather than importing it. `PUBLIC_CENTER_URL` is what
@@ -39,6 +40,7 @@ export default defineConfig({
   // particular. What is being looked at is the page, so it is off.
   devToolbar: { enabled: false },
   vite: {
+    plugins: [astroLint()],
     server: {
       // The shared sheet lives one level up, outside this root, so the dev server has to be told it exists.
       fs: { allow: ['..'] },
