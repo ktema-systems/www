@@ -47,7 +47,7 @@ export const delta = {
     'Delta is the Single-Space Agentic Operations Platform where every kind of autonomous workforce is read in one space. It can run over any backend; on the Ktema stack it becomes the accountable cockpit.',
 } as const;
 
-export type NavLink = { label: string; href: string; note?: string };
+export type NavLink = { label: string; href: string; note?: string; is_core?: boolean };
 
 export type NavItem = { label: string; href: string; items?: readonly NavLink[] };
 
@@ -63,12 +63,12 @@ export const dokime = {
 // The products the strip's Products item opens. Every product has a page of its
 // own, so the menu is the way between them.
 export const productMenu: readonly NavLink[] = [
-  { label: 'Ktema', note: 'Record', href: product.href },
+  { label: 'Ktema', note: 'Record', href: product.href, is_core: true },
   { label: 'Aether', note: 'Transport', href: aether.href },
-  { label: 'Kletos', note: 'Execution', href: '/kletos' },
+  { label: 'Kletos', note: 'Execution', href: '/kletos', is_core: true },
   { label: 'Delta', note: 'Operation', href: delta.href },
   { label: 'Telos', note: 'Continuity', href: '/telos' },
-  { label: 'Krisis', note: 'Governance', href: '/krisis' },
+  { label: 'Krisis', note: 'Governance', href: '/krisis', is_core: true },
   { label: 'Kleis', note: 'Security', href: '/kleis' },
   { label: 'Dokime', note: 'Validation', href: dokime.href },
 ];

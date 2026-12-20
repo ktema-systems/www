@@ -7,7 +7,7 @@ const year = new Date().getFullYear();
 <footer class="footer">
   <div class="wrap footer__inner">
     <nav class="footer__products" aria-label="Stack">
-      {productMenu.map((entry) => <a href={entry.href}>{entry.label}</a>)}
+      {productMenu.filter((entry) => entry.is_core == true).map((entry) => <a href={entry.href}>{entry.label}</a>)}
     </nav>
     <div class="footer__base">
       <p>© {year} {site.legalName}, {site.legalStatus}.</p>
