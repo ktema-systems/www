@@ -15,13 +15,13 @@ const post = (path: string) => new URL(path, blog.href).href;
 //
 // The order answers the visitor's questions in turn: what it takes to run, how the
 // stacks are grouped, what a run leaves behind, then compliance and contact. Detailed
-// measurements and incident narratives live on their dedicated destinations, and this
+// measurements and use-case narratives live on their dedicated destinations, and this
 // page keeps the operational framing and links readers there.
 
 const homeSections = [
   { key: 'properties', label: 'Properties', id: 'properties' },
   { key: 'stack', label: 'Stack', id: 'products' },
-  { key: 'cases', label: 'Incidents', id: 'cases' },
+  { key: 'cases', label: 'Use cases', id: 'cases' },
   { key: 'fit', label: 'Compliance', id: 'partners' },
   { key: 'contact', label: 'Contact', id: 'contact' },
 ] as const;
@@ -36,114 +36,128 @@ const companyNav: readonly NavItem[] = homeSections.map(({ key, label, id }) => 
 const properties = [
   {
     keyword: 'State',
-    term: 'Coordinate-addressed state',
-    text: `Deterministic spatiotemporal state in raw memory. Runs on a <a href="${hub('device/')}">small chip with no operating system</a>, answers from the first moment, <a href="${post('every-cut-in-the-last-record/')}">keeps its record across a restart</a>, and an <a href="${hub('witness/')}">independent witness</a> confirms it.`,
+    term: 'Coordinate-addressed',
+    text: `Deterministic spatiotemporal state in raw memory. Runs on a <a href="${hub('device/')}">small, low-power chip with no operating system</a>, answers from the first moment, <a href="${post('every-cut-in-the-last-record/')}">keeps its record across a restart</a>, and an <a href="${hub('witness/')}">independent witness</a> confirms it.`,
   },
   {
     keyword: 'Execution',
-    term: 'Bounded execution',
-    text: `Every action is deterministically sequenced, <a href="/krisis">bounded</a>, and <a href="/kleis">cryptographically keyed</a>. One contract means a record written on the board is <a href="${hub('runs/device/')}">answered the same way on the server</a>, even <a href="${hub('record-over-radio/')}">over a radio link</a>.`,
+    term: 'Frame-bound',
+    text: `Every action is deterministically <a href="/krisis">constrained</a>, and <a href="/kleis">cryptographically keyed</a>. One contract means a record written on the board is <a href="${hub('runs/device/')}">answered the same way on the server</a>, even <a href="${hub('record-over-radio/')}">over a radio link</a>.`,
   },
   {
     keyword: 'Governance',
-    term: 'Governance & replayable proof',
+    term: 'Replayable proof',
     text: `Pre-execution policy gates and <a href="/ktema">local queries</a> keep <a href="${proofsHref}">verification intact</a> with databases and cloud optional. <a href="${post('the-oldest-record-costs-the-same/')}">Working memory stays small as history grows</a>, and the record answers what transactions cannot, while <a href="${hub('fpga/')}">independent hardware</a> refuses a wrong value.`,
   },
   {
     keyword: 'Compatibility',
-    term: 'Drop-in compatibility',
-    text: `Plugs directly into <a href="${hub('runs/c-abi/')}">existing heterogeneous systems</a>. <a href="${hub('record-outlives-part/')}">Same record</a> read <a href="${proofsHref}">across silicon</a>, for example <a href="${post('four-chips-one-cut/')}">Arm, RISC-V, Xtensa</a>, and <a href="${hub('silicon/')}">no-CPU targets</a>.`,
+    term: 'Drop-in',
+    text: `Plugs directly into <a href="${hub('runs/c-abi/')}">existing heterogeneous systems</a>. <a href="${hub('record-outlives-part/')}">Same record</a> read <a href="${proofsHref}">across silicon</a>, for example <a href="${post('four-chips-one-cut/')}">Arm, RISC-V, Xtensa</a>, and <a href="${hub('silicon/')}">FPGA/non-CPU targets</a>.`,
   },
 ];
 
-// Seven incidents, one per slide: what breaks today, what answers it, and the
+// Seven use cases, one per slide: what breaks today, what answers it, and the
 // stacks that compose for the case.
-const incidentSlides = [
+// Seven use cases ordered across pre-execution (01-03), in-flight continuity
+// (04-05), and post-hoc verification (06-07), with composing stacks.
+const useCaseSlides = [
   {
     meta: '01',
-    stamp: 'Pump',
-    title: 'The dose was held.',
-    rows: [
-      { label: 'Gap', text: 'Three logs in three places: the readings, the alarm, the model decision.' },
-      {
-        label: 'Answer',
-        text: 'The hold decision, the earlier occlusion it matches, and the rule that held the dose at one coordinate.',
-        rule: true,
-      },
-    ],
-    stack: ['Ktema', 'Krisis'],
-  },
-  {
-    meta: '02',
     stamp: 'Regulated site',
-    title: 'A machine did more than it was sent for.',
+    title: 'Scope bounded before entry.',
     rows: [
       { label: 'Gap', text: 'Site logs, badge records, and controller traces stay apart.' },
       {
         label: 'Answer',
-        text: 'The request, the action, the stop point, and the entry key in one record.',
+        text: 'Request, entry key, policy ceiling, and stop point bind before access is granted.',
         rule: true,
       },
     ],
     stack: ['Ktema', 'Krisis', 'Kleis'],
   },
   {
-    meta: '03',
-    stamp: 'Robot',
-    title: 'A line stopped.',
+    meta: '02',
+    stamp: 'Software agent',
+    title: 'Authority checked before the call.',
     rows: [
-      { label: 'Gap', text: 'The cell log, the robot trace, and the approval are joined by hand.' },
-      { label: 'Answer', text: 'The instruction, its executor, and its approver fixed in one chain.', rule: true },
+      { label: 'Gap', text: 'Platform billing and model logs hold no record of who allowed it.' },
+      {
+        label: 'Answer',
+        text: 'Model, spend cap, and caller authority clear the gate before dispatch—or halt.',
+        rule: true,
+      },
     ],
-    stack: ['Kletos', 'Kleis'],
+    stack: ['Krisis', 'Kleis'],
+  },
+  {
+    meta: '03',
+    stamp: 'Pump',
+    title: 'Dose held on policy.',
+    rows: [
+      { label: 'Gap', text: 'Readings, alarms, and model decisions sit in three separate logs.' },
+      {
+        label: 'Answer',
+        text: 'Prior occlusion match, rate limit, and hold rule evaluate before delivery.',
+        rule: true,
+      },
+    ],
+    stack: ['Ktema', 'Krisis'],
   },
   {
     meta: '04',
     stamp: 'Drone',
-    title: 'A link dropped.',
+    title: 'Link drops without losing state.',
     rows: [
-      { label: 'Gap', text: 'The flight log ends where the radio ended.' },
+      { label: 'Gap', text: 'Flight telemetry ends where the radio link drops.' },
       {
         label: 'Answer',
-        text: 'The last confirmed coordinate and offline verification survive the link drop.',
+        text: 'Last confirmed coordinate and offline checks stay intact across the outage.',
         rule: true,
       },
     ],
-    stack: ['Aether', 'Dokime'],
+    stack: ['Ktema', 'Aether'],
   },
   {
     meta: '05',
-    stamp: 'Vehicle',
-    title: 'The system intervened.',
+    stamp: 'Workflow',
+    title: 'Live hand-off with limits intact.',
     rows: [
-      { label: 'Gap', text: 'Two vendor logs and one model server share no timeline.' },
+      { label: 'Gap', text: 'Each agent keeps its own log, with nothing tying the transfer.' },
       {
         label: 'Answer',
-        text: 'Both readings, the model output, and the rule that allowed the action on one time axis.',
+        text: 'Active state and remaining bounds carry to the next agent without loss.',
         rule: true,
       },
-    ],
-    stack: ['Ktema', 'Krisis'],
-  },
-  {
-    meta: '06',
-    stamp: 'Workflow',
-    title: 'The hand-off failed.',
-    rows: [
-      { label: 'Gap', text: 'Each agent kept its own log, and nothing ties the hand-off.' },
-      { label: 'Answer', text: 'The hand-off state and its limits carry to the next agent without loss.', rule: true },
     ],
     stack: ['Kletos', 'Telos'],
   },
   {
-    meta: '07',
-    stamp: 'Software agent',
-    title: 'The agent responded.',
+    meta: '06',
+    stamp: 'Robot',
+    title: 'Every stop traced to an approver.',
     rows: [
-      { label: 'Gap', text: 'The platform billing and the model log hold no record of who allowed it.' },
-      { label: 'Answer', text: 'The model, the price, and the authority sit beside the result.', rule: true },
+      { label: 'Gap', text: 'Cell logs, robot traces, and approvals are joined by hand.' },
+      {
+        label: 'Answer',
+        text: 'Instruction, executor, and approver stay linked in one replayable chain.',
+        rule: true,
+      },
     ],
-    stack: ['Ktema', 'Krisis'],
+    stack: ['Kletos', 'Kleis'],
+  },
+  {
+    meta: '07',
+    stamp: 'Vehicle',
+    title: 'Cross-vendor intervention reconciled.',
+    rows: [
+      { label: 'Gap', text: 'Two vendor logs and one model server share no timeline.' },
+      {
+        label: 'Answer',
+        text: 'Both sensor streams, model output, and governing rule align on one axis.',
+        rule: true,
+      },
+    ],
+    stack: ['Ktema', 'Dokime'],
   },
 ];
 
@@ -188,10 +202,10 @@ const assertNever = (value: never): never => {
   cta={demoCta}
 >
     <Hero
-      eyebrow="Verifiable Execution Infrastructure"
-      title="Every autonomous act, answerable."
-      subline="Surgical robots, vessels, grids, privileged actions: halted before harm, verifiable on the spot."
-      lede="From OS-less edges and standard platforms to datacenters, one record contract span state, execution, and proof across all three stacks. Every transition stays bounded, auditable, and re-evaluable without external glue."
+      eyebrow="Deterministic Execution Infrastructure"
+      title="Every autonomous act, accounted for."
+      subline="Surgical robots, vessels, grids, privileged actions: bounded before harm, verifiable on the spot."
+      lede="From OS-less edges and standard platforms to datacenters, one record contract spans state, execution, governance, and proof across all layers. Every transition stays constrained, auditable, and re-evaluable without external glue."
       fieldReveal="scroll"
     >
     <a class="btn btn--accent" href={demoCta.href} slot="actions" data-hero-cta>
@@ -204,8 +218,8 @@ const assertNever = (value: never): never => {
     <div class="wrap">
       <Reach
         caption={{
-          lead: `One record contract, a composable verifiable stack, from a coin-sized MCU to a <a href="${hub('delta/')}">fleet</a>.`,
-          body: 'An agent, a service, or a machine keeps its own record, and anyone reads it the same way.',
+          lead: `One record contract, every computing entity from a coin-sized MCU to a <a href="${hub('delta/')}">fleet</a>.`,
+          body: 'The topology becomes one addressable frame.',
         }}
       />
     </div>
@@ -221,10 +235,11 @@ const assertNever = (value: never): never => {
           <Deck
             id={section.id}
             eyebrow={section.label}
-            title="Questions always arrive afterwards."
-            lede="The record is written while the work runs, so the answer is already there when the question arrives."
-            slides={incidentSlides}
-            labels={incidentSlides.map((slide) => slide.stamp)}
+            title="Enforced in flight, verifiable after."
+            lede="Rules hold before commitment, state carries across drops and hand-offs, and the record waits when questions arrive."
+            slides={useCaseSlides}
+            labels={useCaseSlides.map((slide) => slide.stamp)}
+            mode="step"
           />
         );
       case 'properties':

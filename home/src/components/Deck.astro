@@ -81,9 +81,23 @@ interface Props {
   // A deck whose figure is the content itself may take the room the frame has
   // instead of the shared box, because a diagram does not compress to a cap.
   size?: 'box' | 'stage';
+  // How the slides advance: by the page's own scroll over the held stage, or by
+  // its own previous and next controls without holding the page scroll.
+  mode?: 'scroll' | 'step';
 }
 
-const { id, eyebrow, title, lede, slides, labels, footnote, size = 'box', reference } = Astro.props;
+const {
+  id,
+  eyebrow,
+  title,
+  lede,
+  slides,
+  labels,
+  footnote,
+  size = 'box',
+  mode = 'scroll',
+  reference,
+} = Astro.props;
 
 // A figure the model cannot express arrives as a slot, so a page can pass its own
 // component without the deck learning what the figure says. Rendered here because
@@ -115,6 +129,7 @@ const splitMetric = (value: string) => {
   class:list={['deck', footnote && 'deck--noted', size === 'stage' && 'deck--stage-size']}
   id={id}
   data-deck
+  data-deck-mode={mode}
   style={`--steps: ${slides.length}`}
 >
   <div class="deck__stage">
@@ -274,6 +289,16 @@ const splitMetric = (value: string) => {
                 </div>
               )}
               <div class="deck__rail"><span class="deck__bar" data-slide-bar /></div>
+              <div class="deck__pager">
+                <button type="button" class="deck__cue" data-deck-prev aria-label="Previous slide">
+                  <span class="deck__cue-arrow" aria-hidden="true">&#8592;</span>
+                  Prev
+                </button>
+                <button type="button" class="deck__cue" data-deck-next aria-label="Next slide">
+                  Next
+                  <span class="deck__cue-arrow" aria-hidden="true">&#8594;</span>
+                </button>
+              </div>
             </>
           )
         }
@@ -799,7 +824,7 @@ const splitMetric = (value: string) => {
     color: var(--fg-3);
   }
 
-  .deck:not(.is-live) .deck__foot {
+  .deck:not(.is-live):not(.is-step) .deck__foot {
     display: none;
   }
 
@@ -880,18 +905,47 @@ const splitMetric = (value: string) => {
     transition: color 200ms var(--ease);
   }
 
-  .deck__cue:hover,
-  .deck__cue:focus-visible {
+  .deck__cue:not(:disabled):hover,
+  .deck__cue:not(:disabled):focus-visible {
     color: var(--accent);
+  }
+
+  .deck__cue:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .deck__pager {
+    display: none;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .deck.is-step .deck__pager {
+    display: inline-flex;
+  }
+
+  .deck.is-step [data-deck-skip] {
+    display: none;
   }
 
   .deck__cue-arrow {
     transition: transform 200ms var(--ease);
   }
 
-  .deck__cue:hover .deck__cue-arrow,
-  .deck__cue:focus-visible .deck__cue-arrow {
+  .deck__cue:not(:disabled):hover .deck__cue-arrow,
+  .deck__cue:not(:disabled):focus-visible .deck__cue-arrow {
     transform: translateY(2px);
+  }
+
+  .deck__pager .deck__cue:not(:disabled):hover .deck__cue-arrow,
+  .deck__pager .deck__cue:not(:disabled):focus-visible .deck__cue-arrow {
+    transform: translateX(2px);
+  }
+
+  .deck__pager [data-deck-prev]:not(:disabled):hover .deck__cue-arrow,
+  .deck__pager [data-deck-prev]:not(:disabled):focus-visible .deck__cue-arrow {
+    transform: translateX(-2px);
   }
 
   .deck__note {
@@ -989,13 +1043,15 @@ const splitMetric = (value: string) => {
     }
   }
 
-  .deck.is-live .deck__list {
+  .deck.is-live .deck__list,
+  .deck.is-step .deck__list {
     align-content: center;
   }
 
   /* The turn: a slide enters from below, the one it replaced leaves upward, and the
      list waits below the heading until the section is close. */
-  .deck.is-live .slide {
+  .deck.is-live .slide,
+  .deck.is-step .slide {
     grid-area: 1 / 1;
     margin: 0;
     opacity: 0;
@@ -1006,13 +1062,15 @@ const splitMetric = (value: string) => {
       transform 820ms var(--ease-deck);
   }
 
-  .deck.is-live .slide.is-active {
+  .deck.is-live .slide.is-active,
+  .deck.is-step .slide.is-active {
     opacity: 1;
     transform: none;
     pointer-events: auto;
   }
 
-  .deck.is-live .slide.is-past {
+  .deck.is-live .slide.is-past,
+  .deck.is-step .slide.is-past {
     opacity: 0;
     transform: translateY(-28px);
   }
@@ -1102,6 +1160,10 @@ const splitMetric = (value: string) => {
       order: 3;
       display: inline-flex;
       flex: 0 0 auto;
+    }
+
+    .deck__pager {
+      order: 3;
     }
 
     /* The labels sit on their own line under the count and the rail when the row
@@ -1238,6 +1300,9 @@ const splitMetric = (value: string) => {
     const bar = deck.querySelector<HTMLElement>('[data-slide-bar]');
     const now = deck.querySelector<HTMLElement>('[data-slide-now]');
     const tabs = Array.from(deck.querySelectorAll<HTMLButtonElement>('[data-slide-tab]'));
+    const prevButton = deck.querySelector<HTMLButtonElement>('[data-deck-prev]');
+    const nextButton = deck.querySelector<HTMLButtonElement>('[data-deck-next]');
+    const stepMode = deck.dataset.deckMode === 'step';
     if (slides.length === 0) return;
 
     // The slide arrives whole: its bars fill and its numbers roll together.
@@ -1267,9 +1332,40 @@ const splitMetric = (value: string) => {
       if (slide && deck.classList.contains('is-revealed')) play(slide);
     };
 
+    let stepIndex = 0;
+    let autoTimer: number | null = null;
+
+    const clearAuto = () => {
+      if (autoTimer !== null) {
+        window.clearTimeout(autoTimer);
+        autoTimer = null;
+      }
+    };
+
+    const setStep = (index: number) => {
+      stepIndex = Math.max(0, Math.min(slides.length - 1, index));
+      show(stepIndex);
+      if (bar) bar.style.transform = `scaleX(${(stepIndex + 1) / slides.length})`;
+      if (prevButton) prevButton.disabled = stepIndex === 0;
+      if (nextButton) nextButton.disabled = stepIndex === slides.length - 1;
+      clearAuto();
+      if (deck.classList.contains('is-step') && slides.length > 1) {
+        autoTimer = window.setTimeout(() => {
+          autoTimer = null;
+          if (!deck.classList.contains('is-step')) return;
+          setStep((stepIndex + 1) % slides.length);
+        }, 3000);
+      }
+    };
+
     // A label jumps to its slide: in the deck the target is that slide's share of the
-    // section's scroll range, and in the stacked state it is the slide itself.
+    // section's scroll range, in the step mode it is the slide itself, and in the
+    // stacked state it is the slide element.
     const jump = (index: number) => {
+      if (deck.classList.contains('is-step')) {
+        setStep(index);
+        return;
+      }
       const motion = reduce.matches ? 'auto' : 'smooth';
       if (!deck.classList.contains('is-live')) {
         slides[index]?.scrollIntoView({ behavior: motion, block: 'start' });
@@ -1281,6 +1377,8 @@ const splitMetric = (value: string) => {
     };
 
     tabs.forEach((tab, index) => tab.addEventListener('click', () => jump(index)));
+    prevButton?.addEventListener('click', () => setStep(stepIndex - 1));
+    nextButton?.addEventListener('click', () => setStep(stepIndex + 1));
 
 
 
@@ -1324,7 +1422,8 @@ const splitMetric = (value: string) => {
       trigger = null;
       reveal?.disconnect();
       reveal = null;
-      deck.classList.remove('is-live', 'is-revealed');
+      clearAuto();
+      deck.classList.remove('is-live', 'is-step', 'is-revealed');
       // Stacked, every slide is on the page, so none of them is hidden or held back.
       slides.forEach((slide) => {
         slide.classList.add('is-active');
@@ -1380,7 +1479,14 @@ const splitMetric = (value: string) => {
       });
     };
 
+    const startStep = () => {
+      stack();
+      deck.classList.add('is-step', 'is-revealed');
+      setStep(0);
+    };
+
     let live = false;
+    let stepping = false;
     let queued = false;
     let lastWidth = 0;
 
@@ -1394,10 +1500,13 @@ const splitMetric = (value: string) => {
       lastWidth = width;
       measureViewport();
       const short = smallViewport <= 559 || (width <= 359 && smallViewport <= 620);
-      const next = !reduce.matches && !short;
-      if (next === live) return;
-      live = next;
-      if (next) start();
+      const nextStep = stepMode && !reduce.matches;
+      const nextLive = !stepMode && !reduce.matches && !short;
+      if (nextStep === stepping && nextLive === live) return;
+      stepping = nextStep;
+      live = nextLive;
+      if (nextStep) startStep();
+      else if (nextLive) start();
       else stack();
       // Every deck below, and the page's pin, were measured against the height this one
       // has just changed.

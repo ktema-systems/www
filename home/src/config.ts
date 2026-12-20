@@ -8,9 +8,9 @@ export const site = {
   // it carries this qualifier. The preprints use the same one on the affiliation
   // line.
   legalStatus: 'pre-incorporation',
-  tagline: 'Every autonomous act, answerable.',
+  tagline: 'Every autonomous act, accounted for.',
   description:
-    'Ktema Systems makes every autonomous act answerable: three stacks for record, execution, and governance, running from OS-less edges and standard platforms to datacenters.',
+    'Ktema Systems makes every autonomous act accountable: three stacks for record, execution, and governance, running from OS-less edges and standard platforms to datacenters.',
   github: 'https://github.com/ktema-systems',
   docs: 'https://docs.ktema.systems',
   // The address published on the documentation footer.
