@@ -7,7 +7,7 @@ import { getDeclarations } from '../data/declarations';
 import { getItems } from '../data/source';
 import Shell from '../layouts/Shell.astro';
 import PageHead from '../components/PageHead.astro';
-import { IMPLEMENTATIONS, SURFACES, isImplementation, isSurface } from '../data/taxonomy';
+import { BASIS, SURFACES, isBasis, isSurface } from '../data/taxonomy';
 
 interface Kind {
   key: string;
@@ -45,7 +45,7 @@ interface CorpusRecord {
   claim: string;
   content_hash: string;
   surfaces?: string[];
-  implementations?: string[];
+  basis?: string[];
   establishes?: { part: string; cell: string }[];
 }
 
@@ -505,10 +505,10 @@ A matrix of parts against simulated or real-world scenarios, paired with the rec
                       <dd>{record.surfaces.map((name) => (isSurface(name) ? SURFACES[name].label : name)).join(', ')}</dd>
                     </div>
                   ) : null}
-                  {record.implementations?.length ? (
+                  {record.basis?.length ? (
                     <div>
-                      <dt>Implementations</dt>
-                      <dd>{record.implementations.map((name) => (isImplementation(name) ? IMPLEMENTATIONS[name].label : name)).join(', ')}</dd>
+                      <dt>Basis</dt>
+                      <dd>{record.basis.map((name) => (isBasis(name) ? BASIS[name].label : name)).join(', ')}</dd>
                     </div>
                   ) : null}
                   <div>

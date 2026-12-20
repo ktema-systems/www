@@ -1,7 +1,7 @@
 ---
 // The center's row: the shared board frame on its side, with the center's own vocabulary on it.
 import SharedRow from '../../../lib/site/Row.astro';
-import { IMPLEMENTATIONS, platformOf, SURFACES, type Implementation, type Platform, type Surface } from '../data/taxonomy';
+import { BASIS, platformOf, SURFACES, type Basis, type Platform, type Surface } from '../data/taxonomy';
 import { CATEGORY_TAGS, type Category } from '../data/kinds';
 
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
   products?: string[];
   platforms?: Platform[];
   surfaces?: Surface[];
-  implementations?: Implementation[];
+  basis?: Basis[];
   summary: string;
   poster?: string;
   posterAlt?: string;
@@ -26,7 +26,7 @@ interface Props {
   filterable?: boolean;
 }
 
-const { category, products = [], platforms = [], surfaces = [], implementations = [], ...rest } = Astro.props;
+const { category, products = [], platforms = [], surfaces = [], basis = [], ...rest } = Astro.props;
 const badge = category ? CATEGORY_TAGS[category].label : undefined;
 const badgeTitle = category ? CATEGORY_TAGS[category].title : undefined;
 ---
@@ -40,7 +40,7 @@ const badgeTitle = category ? CATEGORY_TAGS[category].title : undefined;
   tags={[
     ...platforms.map((name) => platformOf(name).label),
     ...surfaces.map((name) => SURFACES[name].label),
-    ...implementations.map((name) => IMPLEMENTATIONS[name].label),
+    ...basis.map((name) => BASIS[name].label),
   ]}
   dataCategory={category}
   dataProducts={products}

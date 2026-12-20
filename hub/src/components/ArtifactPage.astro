@@ -10,7 +10,7 @@ import { type Artifact } from '../data/artifacts';
 import { getNotes } from '../data/source';
 import { type Surface } from '../data/surfaces';
 import { noteFor } from '../data/posts';
-import { IMPLEMENTATIONS, PLATFORMS, SURFACES } from '../data/taxonomy';
+import { BASIS, PLATFORMS, SURFACES } from '../data/taxonomy';
 import Shell from '../layouts/Shell.astro';
 import Relations from './Relations.astro';
 import Live from '../kinds/Live.astro';
@@ -76,8 +76,8 @@ if (artifact && !ArtifactBody) throw new Error(`the center draws no page for a $
       {artifact?.surfaces?.map((name) => (
         <span class="platform-tag" title={SURFACES[name].title}>{SURFACES[name].label}</span>
       ))}
-      {artifact?.implementations?.map((name) => (
-        <span class="platform-tag" title={IMPLEMENTATIONS[name].title}>{IMPLEMENTATIONS[name].label}</span>
+      {artifact?.basis?.map((name) => (
+        <span class="platform-tag" title={BASIS[name].title}>{BASIS[name].label}</span>
       ))}
       {products.map((name) => (
         <span class="product-tag">{name}</span>

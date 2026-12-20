@@ -17,8 +17,8 @@ export interface RecordEntry {
   ext?: { planned?: boolean };
   /** The integration surfaces the run crossed, as the volume writes them. */
   surfaces?: string[];
-  /** The implementations the claim rests on, as the volume writes them. */
-  implementations?: string[];
+  /** The basis the claim rests on, as the volume writes them. */
+  basis?: string[];
   /** The build-space cells this record is evidence for, as the volume writes them. */
   establishes?: { part: string; cell: string }[];
 }

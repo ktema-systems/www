@@ -1,8 +1,8 @@
 {
   "format": "ktema-corpus/0.5",
-  "revision": "538a401+",
+  "revision": "152702c+",
   "source_digest": "sha256:ad2cb239c55eef42a2e79cf56649a3b4afe3ea308a95277fe0c1ba7de43dfcc4",
-  "digest": "sha256:46315e0cccb023f0fcaf10d41669965fba8ae962c08b6c3e2059cd0e46d9e067",
+  "digest": "sha256:cf03cae4eccbaaf7358e83794b308801adf45fe3aad2307a361ff64d9b9e1873",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -531,7 +531,7 @@
       "class": "partial",
       "claim": "A RISC-V device tier and the host write the same volume, byte for byte: 0x299bd5d0e1821fab on both.",
       "content_hash": "sha256:e9c0394931ce798ed95a5de3c0b8714f025826a4d0f80e3e442073edf2725cd2",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -551,7 +551,7 @@
       "class": "partial",
       "claim": "The log is cut at each byte of its last record and every sixty-fourth byte after it. Every run opens, and none finds a record that was not there.",
       "content_hash": "sha256:f5c656bad8dbb81c5ace26876de38a32813bcdd5ee74ccef84e563eb0c4bb5bd",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -572,7 +572,7 @@
       "claim": "The same C test body linked from C and run under QEMU on a Cortex-M4 and a RISC-V core, with the same fifteen measurements on both.",
       "content_hash": "sha256:8b2ac00d76dd7af4a727393ea695d30a2e5291bc63a18cf6eee78a0e21ecfbfe",
       "surfaces": [
-        "c-abi"
+        "abi"
       ],
       "kind": "fact",
       "establishes": [
@@ -605,7 +605,7 @@
       "class": "partial",
       "claim": "A medium that refuses a write, a worn medium, and a channel that holds a write past the end of the run.",
       "content_hash": "sha256:e28a8c8e8d60621b80ef9da8e9a8d8791aa62759294f1759fbc748e802fd50ec",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -625,7 +625,7 @@
       "class": "exhaustive",
       "claim": "the record layer's shape under an audit: the limit, the intent, and the fact at one address, read six months later with no network, with the die refusing a changed set",
       "content_hash": "sha256:06904caf76ae5f4488ca29b3dd3398dd3982da0a907d097181d792808719f0e9",
-      "implementations": [
+      "basis": [
         "gate"
       ],
       "kind": "fact",
@@ -652,9 +652,9 @@
       "claim": "the engine on the machine that wrote the record: the part keeps seventy-two records across a power cut, and a die that shares nothing with it but the identifiers recomputes them",
       "content_hash": "sha256:3106216ba3f8e4c45745b581b52d3c3a63d02fe60b4790b0ff1b202c0ccfc570",
       "surfaces": [
-        "c-abi"
+        "abi"
       ],
-      "implementations": [
+      "basis": [
         "gate"
       ],
       "kind": "fact",
@@ -780,7 +780,7 @@
       "claim": "the tree at 0cdab34 publishes abi 7, format 0.1, 33 entry points, 20 crates, and 259 declared cases",
       "content_hash": "sha256:f7a24833b298af30427d5647276d71d62504df8abc3378ab9c26ec5a6b7472e2",
       "surfaces": [
-        "c-abi",
+        "abi",
         "cli"
       ],
       "kind": "fact"
@@ -796,7 +796,7 @@
       "claim": "the tree at fbc32ca publishes abi 7, format 0.1, 33 entry points, 20 crates, and 259 declared cases",
       "content_hash": "sha256:7b6fcb0c64ac98164396d2d5f0d17477a6cdd314bb2a3af5a7eb744701c1df45",
       "surfaces": [
-        "c-abi",
+        "abi",
         "cli"
       ],
       "kind": "fact"
@@ -907,7 +907,7 @@
       "class": "exhaustive",
       "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures, folding to 0x1a0dc56456e0d569, over a 65536-byte region with 9514 used",
       "content_hash": "sha256:239c483cd2c1b18ec96a7d713b1020ac8a1e81e132082159d69723c35385d4aa",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -943,7 +943,7 @@
       "class": "exhaustive",
       "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures, folding to 0x1a0dc56456e0d569, over a 65536-byte region with 9514 used",
       "content_hash": "sha256:f2726b2617bfd20802771782aa1e0fec3cc6a80556067ed9d8345ef36949d184",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -965,7 +965,7 @@
       "claim": "the C package builds for 3 of 4 available targets; no artifact for xtensa-esp32s3-none-elf",
       "content_hash": "sha256:ca8c7405b4d77e5828ded5e7abdc57dd7eb28cefee62d667d0ded76b8d2afa67",
       "surfaces": [
-        "c-abi",
+        "abi",
         "cli"
       ],
       "kind": "fact",
@@ -1010,7 +1010,7 @@
       "claim": "the spindle scenario on the host writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
       "content_hash": "sha256:340b9f68be1040fc47325ec1fc9bd484d2cff8a4abb6077f506c7152a6551dc7",
       "target": "aarch64-apple-darwin",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact"
@@ -1026,7 +1026,7 @@
       "claim": "the spindle scenario in a Linux aarch64 container writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
       "content_hash": "sha256:340b9f68be1040fc47325ec1fc9bd484d2cff8a4abb6077f506c7152a6551dc7",
       "target": "aarch64-unknown-linux-gnu",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1048,7 +1048,7 @@
       "claim": "the spindle scenario in a Linux x86-64 container under emulation writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
       "content_hash": "sha256:340b9f68be1040fc47325ec1fc9bd484d2cff8a4abb6077f506c7152a6551dc7",
       "target": "x86_64-unknown-linux-gnu",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1085,7 +1085,7 @@
       "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures, folding to 0x1a0dc56456e0d569, over a 65536-byte region with 9514 used",
       "content_hash": "sha256:f2726b2617bfd20802771782aa1e0fec3cc6a80556067ed9d8345ef36949d184",
       "target": "riscv32imac-unknown-none-elf",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1107,7 +1107,7 @@
       "claim": "the spindle scenario on the host writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
       "content_hash": "sha256:340b9f68be1040fc47325ec1fc9bd484d2cff8a4abb6077f506c7152a6551dc7",
       "target": "aarch64-apple-darwin",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact"
@@ -1123,7 +1123,7 @@
       "claim": "the spindle scenario in a Linux aarch64 container writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
       "content_hash": "sha256:340b9f68be1040fc47325ec1fc9bd484d2cff8a4abb6077f506c7152a6551dc7",
       "target": "aarch64-unknown-linux-gnu",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1145,7 +1145,7 @@
       "claim": "the spindle scenario in a Linux x86-64 container under emulation writes 6 records in 18 steps and folds to 0x1a0dc56456e0d569, the digest the device tier pins",
       "content_hash": "sha256:340b9f68be1040fc47325ec1fc9bd484d2cff8a4abb6077f506c7152a6551dc7",
       "target": "x86_64-unknown-linux-gnu",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1167,7 +1167,7 @@
       "claim": "the C package builds for 3 of 4 available targets; no artifact for xtensa-esp32s3-none-elf",
       "content_hash": "sha256:611b9cce8b81b483416bd142baea48fbcb8a98199626f74adf5bbb076c5ff04b",
       "surfaces": [
-        "c-abi",
+        "abi",
         "cli"
       ],
       "kind": "fact",
@@ -1212,7 +1212,7 @@
       "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
       "content_hash": "sha256:e45acfb8e87914b3197d46704ce38282411b9c5d9725ccf4a7ee1ac18456ecd6",
       "target": "riscv32imac-unknown-none-elf",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1253,7 +1253,7 @@
       "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
       "content_hash": "sha256:e45acfb8e87914b3197d46704ce38282411b9c5d9725ccf4a7ee1ac18456ecd6",
       "target": "riscv32imac-unknown-none-elf",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1324,7 +1324,7 @@
       "claim": "a volume on an ESP32-C6 whose power is switched off mid-write opens on the next boot with 73 records, folding to 0x206a7e7b44491ec2, and every one of the 30 the reader saw named is among them",
       "content_hash": "sha256:cde1cdea517d3f427dd99bc6763c8869bd729cf692892a03b81853eee1980381",
       "target": "riscv32imac-unknown-none-elf",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1380,7 +1380,7 @@
       "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
       "content_hash": "sha256:df76d0f88582f68460e4d86f6f1d22f9b1268e99a3a51b07942e3900a4ec9565",
       "target": "riscv32imac-unknown-none-elf",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1402,7 +1402,7 @@
       "claim": "a volume on an ESP32-C6 whose power is switched off mid-write opens on the next boot with 73 records, folding to 0x206a7e7b44491ec2, and every one of the 30 the reader saw named is among them",
       "content_hash": "sha256:978d9a5bbb2b604ad6fb71f0050e7817e71e81bf0a26a88543deb1e7772554cf",
       "target": "riscv32imac-unknown-none-elf",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1439,7 +1439,7 @@
       "claim": "the spindle scenario on an ESP32-C6 with no operating system writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
       "content_hash": "sha256:e3cde71cd5e9dc89900f84bd0ad5299e22019c01c0fb20bf1a7540157f3530ec",
       "target": "riscv32imac-unknown-none-elf",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1461,7 +1461,7 @@
       "claim": "a volume on an ESP32-C6 whose power is switched off mid-write opens on the next boot with 73 records, folding to 0x206a7e7b44491ec2, and every one of the 30 the reader saw named is among them",
       "content_hash": "sha256:e32845184bc80d47a77854593be7a212249497d3f2b5f9658248b6e3f2e07f4f",
       "target": "riscv32imac-unknown-none-elf",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1483,7 +1483,7 @@
       "claim": "the spindle scenario on a physical ESP32-C6 (part esp32c6 mac ac:eb:e6:d2:8a:68) writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
       "content_hash": "sha256:e3cde71cd5e9dc89900f84bd0ad5299e22019c01c0fb20bf1a7540157f3530ec",
       "target": "riscv32imac-unknown-none-elf",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1505,7 +1505,7 @@
       "claim": "a volume on a physical ESP32-C6 (part esp32c6 mac ac:eb:e6:d2:8a:68) whose power is switched off mid-write opens on the next boot with 73 records, folding to 0x206a7e7b44491ec2, and every one of the 30 the reader saw named is among them",
       "content_hash": "sha256:62e48c4db26f03177e07397c010838d587f879d50b2d297181f13adda27c40cc",
       "target": "riscv32imac-unknown-none-elf",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1542,7 +1542,7 @@
       "claim": "the spindle scenario on a physical ESP32-C6 (die ac:eb:e6:d2:8a:68) writes 6 records in 18 steps with 0 failures into the module's SPI flash, and the next boot reads all 6 back by address and folds to 0x1a0dc56456e0d569",
       "content_hash": "sha256:e3cde71cd5e9dc89900f84bd0ad5299e22019c01c0fb20bf1a7540157f3530ec",
       "target": "riscv32imac-unknown-none-elf",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1564,7 +1564,7 @@
       "claim": "a volume on a physical ESP32-C6 (die ac:eb:e6:d2:8a:68) whose power is switched off mid-write opens on the next boot with 73 records, folding to 0x206a7e7b44491ec2, and every one of the 30 the reader saw named is among them",
       "content_hash": "sha256:62e48c4db26f03177e07397c010838d587f879d50b2d297181f13adda27c40cc",
       "target": "riscv32imac-unknown-none-elf",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1600,7 +1600,7 @@
       "class": "exhaustive",
       "claim": "A record written on an STM32F7 survives a power cut and is read at the same addresses by an\nESP32-C6 and an ESP32-S3, while an ECP5 that runs none of the engine recomputes the value behind\nevery identifier the writer printed.",
       "content_hash": "sha256:841cc34b2934d652e3adfd246d21e6b6de972099a0dacf030445b3e8558d5aad",
-      "implementations": [
+      "basis": [
         "reference",
         "gate"
       ],
@@ -1639,7 +1639,7 @@
       "class": "exhaustive",
       "claim": "A record written on an STM32F7 survives a power cut and is read at the same addresses by an\nESP32-C6 and an ESP32-S3, while an ECP5 that runs none of the engine recomputes the value behind\nevery identifier the writer printed.",
       "content_hash": "sha256:2cf583a10fb44d59ae336c940f78f072a83adf541a26f5bc597f3e3f994ea4e6",
-      "implementations": [
+      "basis": [
         "reference",
         "gate"
       ],
@@ -1678,7 +1678,7 @@
       "class": "exhaustive",
       "claim": "A record written on an STM32F7 survives a power cut and is read at the same addresses by an\nESP32-C6 and an ESP32-S3, while an ECP5 that runs none of the engine recomputes the value behind\nevery identifier the writer printed.",
       "content_hash": "sha256:c404a1255d758a0d47398db0a03863c89eaf1ab09833cca45b79f050a403b896",
-      "implementations": [
+      "basis": [
         "reference",
         "gate"
       ],
@@ -1718,7 +1718,7 @@
       "claim": "the spindle scenario on a physical STM32F7 (uid 003900383335511334323931) writes 6 records in 18 steps with 0 failures into its own flash, and a physical nRF52840 XIAO reads all 6 at the same addresses and folds to 0x1a0dc56456e0d569, with no scenario run on the reader",
       "content_hash": "sha256:d106d97d1f7e6cde162969ee84d6aaa07b22462ca79d5a426d548c6668e2779c",
       "target": "thumbv7em-none-eabihf",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1739,7 +1739,7 @@
       "class": "exhaustive",
       "claim": "A volume of six records held in an nRF52840 XIAO's own flash is served over an IEEE 802.15.4\nradio link bridged by an ESP32-C6, and the host reads the same six records and folds the same\ndigest with no filesystem, index, or server in the path.",
       "content_hash": "sha256:867e271a17f3cbf9bce01c5ed84da49f136301c7022170f81b559f5088ca5054",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1799,7 +1799,7 @@
       "class": "exhaustive",
       "claim": "A volume of six records held in an nRF52840 XIAO's own flash is served over an IEEE 802.15.4\nradio link bridged by an ESP32-C6, and the host reads the same six records and folds the same\ndigest with no filesystem, index, or server in the path.",
       "content_hash": "sha256:e996d4a26d1a982daac145936ecaf1f66428367b602c97cc7362dd7e9a61a69d",
-      "implementations": [
+      "basis": [
         "reference"
       ],
       "kind": "fact",
@@ -1838,7 +1838,7 @@
       "claim": "A volume of six records held in a LiteWing ESP32-S3 drone's own flash, running on its battery, is\nserved over an ESP-NOW radio link bridged by an ESP32-C6, and the host reads the same six records\nand folds the same digest with no filesystem, index, or server in the path.",
       "content_hash": "sha256:f37413d6e58964bf54ca9c3811c259839c405ae7b67adedab52cce496d673914",
       "surfaces": [
-        "c-abi"
+        "abi"
       ],
       "kind": "fact",
       "establishes": [
@@ -1876,7 +1876,7 @@
       "claim": "A volume of six records held in a LiteWing ESP32-S3 drone's own flash, running on its battery, is\nserved over an ESP-NOW radio link bridged by an ESP32-C6, and the host reads the same six records\nand folds the same digest with no filesystem, index, or server in the path.",
       "content_hash": "sha256:8c98fdfb714aee46e589811b65c21ecba7495973a9aa792319a2e1017b0fb1c5",
       "surfaces": [
-        "c-abi"
+        "abi"
       ],
       "kind": "fact",
       "establishes": [
@@ -1914,7 +1914,7 @@
       "claim": "A volume of six records held in a LiteWing ESP32-S3 drone's own flash, running on its battery, is\nserved over an ESP-NOW radio link bridged by an ESP32-C6, and the host reads the same six records\nand folds the same digest with no filesystem, index, or server in the path.",
       "content_hash": "sha256:0e2b3c1d4d70b4f1ea8fa3e8f00fbe36e7ff4836af86a239e00e77724646d968",
       "surfaces": [
-        "c-abi"
+        "abi"
       ],
       "kind": "fact",
       "establishes": [

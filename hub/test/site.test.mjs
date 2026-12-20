@@ -110,16 +110,16 @@ const stateText = (cell) => {
 };
 
 const SURFACE_LABELS = {
-  'c-abi': 'ABI',
+  abi: 'ABI',
   cli: 'CLI',
   ui: 'UI',
 };
-const IMPLEMENTATION_LABELS = {
+const BASIS_LABELS = {
   reference: 'Ref',
   gate: 'Gate',
 };
 const surfaceTokens = Object.keys(SURFACE_LABELS);
-const implementationTokens = Object.keys(IMPLEMENTATION_LABELS);
+const basisTokens = Object.keys(BASIS_LABELS);
 const anchorOf = (key) =>
   `record-${key.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`;
 
@@ -222,20 +222,18 @@ describe('proofs page', { skip }, () => {
       const record = byAnchor.get(listed.id);
       assert.ok(record, `${listed.id} is listed and the snapshot does not name it`);
       const surfaces = (record.surfaces ?? []).map((token) => SURFACE_LABELS[token] ?? token).join(', ');
-      const implementations = (record.implementations ?? [])
-        .map((token) => IMPLEMENTATION_LABELS[token] ?? token)
-        .join(', ');
+      const basis = (record.basis ?? []).map((token) => BASIS_LABELS[token] ?? token).join(', ');
       assert.equal(
         listed.facts.Surfaces ?? '',
         surfaces,
         `${listed.id} states surfaces for a record that declares "${surfaces}"`,
       );
       assert.equal(
-        listed.facts.Implementations ?? '',
-        implementations,
-        `${listed.id} states implementations for a record that declares "${implementations}"`,
+        listed.facts.Basis ?? '',
+        basis,
+        `${listed.id} states a basis for a record that declares "${basis}"`,
       );
-      if (surfaces || implementations) shown += 1;
+      if (surfaces || basis) shown += 1;
     }
     assert.ok(shown > 0, 'no case states the tag it exercised');
   });
@@ -398,7 +396,7 @@ describe('coverage export', { skip }, () => {
     assert.ok(snapshot, 'hub/src/data/corpus.json is missing: run npm run corpus:sync');
     const held = snapshot.records ?? [];
     assert.ok(held.length > 0, 'the snapshot holds no record');
-    const layers = { surfaces: surfaceTokens, implementations: implementationTokens };
+    const layers = { surfaces: surfaceTokens, basis: basisTokens };
     for (const record of held) {
       for (const [layer, allowed] of Object.entries(layers)) {
         const tokens = record[layer];
@@ -410,28 +408,24 @@ describe('coverage export', { skip }, () => {
         assert.equal(new Set(tokens).size, tokens.length, `${record.key} repeats a ${layer} token`);
       }
       assert.ok(
-        (record.surfaces ?? []).length + (record.implementations ?? []).length > 0,
+        (record.surfaces ?? []).length + (record.basis ?? []).length > 0,
         `${record.key} states no tag`,
       );
     }
     const witness = held.find((record) => record.subject === 'esp32s3_fpga-litewing_icesugarpro-witness');
     assert.ok(witness, 'the snapshot holds no witness record');
-    assert.deepEqual(witness.surfaces, ['c-abi'], 'the witness record does not state the ABI surface');
-    assert.deepEqual(witness.implementations, ['gate'], 'the witness record does not state the gate implementation');
+    assert.deepEqual(witness.surfaces, ['abi'], 'the witness record does not state the ABI surface');
+    assert.deepEqual(witness.basis, ['gate'], 'the witness record does not state the gate basis');
     const radio = held.filter((record) => record.subject === 'mcu-litewing_esp32c6-radio');
     assert.ok(radio.length > 0, 'the snapshot holds no radio record');
     for (const record of radio) {
-      assert.deepEqual(record.surfaces, ['c-abi'], `${record.key} does not state the ABI surface`);
-      assert.ok(!record.implementations?.length, `${record.key} states an implementation and no gate ran`);
+      assert.deepEqual(record.surfaces, ['abi'], `${record.key} does not state the ABI surface`);
+      assert.ok(!record.basis?.length, `${record.key} states a basis and no gate ran`);
     }
     const device = held.find((record) => record.subject === 'device');
     assert.ok(device, 'the snapshot holds no device record');
     assert.ok(!device.surfaces?.length, 'the device record states a surface it did not cross');
-    assert.deepEqual(
-      device.implementations,
-      ['reference'],
-      'the device record does not state the reference implementation',
-    );
+    assert.deepEqual(device.basis, ['reference'], 'the device record does not state the reference basis');
   });
 });
 
@@ -458,7 +452,7 @@ describe('build', { skip }, () => {
     assert.match(page('index.html'), /<span class="tile__tag">ABI<\/span>/, 'the grid draws no surface tag');
     assert.match(
       page('witness/index.html'),
-      /<span class="platform-tag" title="links ktema\.h and libktema_capi\.a">ABI<\/span>/,
+      /<span class="platform-tag" title="foreign-function boundary">ABI<\/span>/,
       'the witness page does not draw the ABI tag',
     );
     assert.match(
@@ -473,7 +467,7 @@ describe('build', { skip }, () => {
     );
     assert.match(
       page('record-over-radio/index.html'),
-      /<span class="platform-tag" title="links ktema\.h and libktema_capi\.a">ABI<\/span>/,
+      /<span class="platform-tag" title="foreign-function boundary">ABI<\/span>/,
       'the radio page does not draw the ABI tag',
     );
     assert.match(
