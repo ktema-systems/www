@@ -90,6 +90,16 @@ function sourceOf() {
   return local;
 }
 
+/** An export names a clean commit, not a dirty tree whose delta has no revision of its own. */
+function assertCleanRevision(file) {
+  const document = JSON.parse(readFileSync(file, 'utf8'));
+  const revision = document.revision;
+  if (typeof revision !== 'string' || !revision.trim()) fail(`${file} states no revision`);
+  if (revision.endsWith('+')) {
+    fail(`${file} was exported from a dirty ktema tree (${revision}): commit the ktema changes and export again`);
+  }
+}
+
 /** The export the snapshot was copied from, checked against its digest before anything is written. */
 function source() {
   const from = sourceOf();
@@ -99,6 +109,7 @@ function source() {
   if (now !== declared) {
     fail(`${from} does not match its digest: ${declared.slice(0, 12)}, and its contents digest to ${now.slice(0, 12)}`);
   }
+  assertCleanRevision(file);
   say(`corpus: the source matches its digest (${declared.slice(0, 12)})`);
   return from;
 }
@@ -138,6 +149,10 @@ function sync() {
   if (!process.env.CORPUS_SOURCE) {
     const exporter = join(ktema, 'corpus/assembly/export.sh');
     if (!existsSync(exporter)) fail(`no ktema checkout at ${ktema}: set KTEMA_DIR, or CORPUS_SOURCE to an export`);
+    const status = spawnSync('git', ['-C', ktema, 'status', '--porcelain', '--untracked-files=no'], { encoding: 'utf8' });
+    if (status.error) fail(`git could not read ${ktema}: ${status.error.message}`);
+    if (status.status !== 0) fail(`git could not read ${ktema}: ${(status.stderr ?? '').trim()}`);
+    if (status.stdout.trim()) fail(`the ktema checkout at ${ktema} has changes: commit or discard them before syncing`);
     say('collecting intents from the hub documents');
     if (
       exec(process.execPath, [join(ROOT, 'tools', 'intents.mjs'), '--out', join(ktema, 'corpus', 'intents.json')], {
@@ -169,6 +184,7 @@ function check() {
   if (now !== declared) {
     fail(`${file} does not match its digest: ${declared.slice(0, 12)}, and its contents digest to ${now.slice(0, 12)}`);
   }
+  assertCleanRevision(file);
   say(`corpus: the snapshot matches its digest (${declared.slice(0, 12)})`);
   for (const script of [
     ['tools/corpus.mjs', '--check'],

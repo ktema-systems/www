@@ -10,9 +10,8 @@
 #
 # This repository is a view. It owns its documents under hub/src, its blog, and the page
 # templates. The corpus snapshot under hub/src/data is committed, so a local build and the CI
-# deploy read the same bytes. A sync reaches outside: it runs the sibling ktema checkout's export,
-# copies the export into the snapshot, and regenerates Space. A plain run syncs before serving;
-# --sync runs the same sync and exits without starting servers.
+# deploy read the same bytes. A plain run serves that snapshot; --sync reaches outside: it runs
+# the sibling ktema checkout's export, copies the export into the snapshot, and regenerates Space.
 #
 # Environment, all optional:
 #   NODE          the interpreter to run the servers with, chosen automatically when unset
@@ -40,7 +39,7 @@ usage() {
   cat <<'USAGE'
 run.sh: serve the sites locally, sync the corpus snapshot, or publish from this checkout.
 
-  ./run.sh                 sync the corpus snapshot and serve the sites
+  ./run.sh                 serve the sites from the committed corpus snapshot
   ./run.sh --sync          sync the corpus snapshot and regenerate Space, without servers
   ./run.sh --verify        verify and build all four surfaces, and publish nothing
   ./run.sh --deploy        verify, build, and publish all four surfaces
@@ -179,6 +178,7 @@ verify_all() {
 }
 
 deploy_all() {
+  [ -z "$(git status --porcelain)" ] || die '--deploy needs a clean working tree: commit or discard the changes first'
   verify_all
 
   npx --yes wrangler@4 whoami >/dev/null 2>&1 ||
@@ -190,16 +190,16 @@ deploy_all() {
   viewer_project=${DELTA_PAGES_PROJECT:-ktema-corpus-viewer}
 
   say "publishing the homepage to Cloudflare Pages ($home_project)"
-  npx --yes wrangler@4 pages deploy dist --project-name="$home_project" --commit-dirty=true ||
+  npx --yes wrangler@4 pages deploy dist --project-name="$home_project" ||
     die 'the homepage did not publish'
   say "publishing the blog to Cloudflare Pages ($blog_project)"
-  npx --yes wrangler@4 pages deploy blog-dist --project-name="$blog_project" --commit-dirty=true ||
+  npx --yes wrangler@4 pages deploy blog-dist --project-name="$blog_project" ||
     die 'the blog did not publish'
   say "publishing the corpus hub to Cloudflare Pages ($hub_project)"
-  npx --yes wrangler@4 pages deploy hub-dist --project-name="$hub_project" --commit-dirty=true ||
+  npx --yes wrangler@4 pages deploy hub-dist --project-name="$hub_project" ||
     die 'the corpus hub did not publish'
   say "publishing Space to Cloudflare Pages ($viewer_project)"
-  (cd space && npx --yes wrangler@4 pages deploy dist --project-name="$viewer_project" --commit-dirty=true) ||
+  (cd space && npx --yes wrangler@4 pages deploy dist --project-name="$viewer_project") ||
     die 'Space did not publish'
 
   say 'published the homepage, blog, hub, and Space'
@@ -333,8 +333,7 @@ fi
 
 clear_state
 
-say 'syncing the corpus snapshot from ktema'
-npm run corpus:sync || die 'the corpus did not sync'
+say 'serving the committed corpus snapshot; ./run.sh --sync refreshes it from ktema'
 
 [ -x "$ROOT/space/node_modules/.bin/vite" ] || die 'Space is not installed: run (cd space && npm install)'
 

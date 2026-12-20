@@ -29,6 +29,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -107,6 +109,8 @@ jobs:
             project: ktema-corpus-viewer
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Read the built sites
         uses: actions/download-artifact@v4

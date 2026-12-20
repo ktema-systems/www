@@ -1,8 +1,8 @@
 {
   "format": "ktema-corpus/0.5",
-  "revision": "152702c+",
+  "revision": "4c19812",
   "source_digest": "sha256:ad2cb239c55eef42a2e79cf56649a3b4afe3ea308a95277fe0c1ba7de43dfcc4",
-  "digest": "sha256:cf03cae4eccbaaf7358e83794b308801adf45fe3aad2307a361ff64d9b9e1873",
+  "digest": "sha256:6bf5f427f72aaabe6ef13791eac305aba0502f4d0bd9fd16f4f3bde8a49887f9",
   "properties": [
     {
       "id": "record-on-the-machine",
