@@ -1,8 +1,8 @@
 {
   "format": "ktema-corpus/0.5",
-  "revision": "adf1442",
+  "revision": "bfcea8d",
   "source_digest": "sha256:ad2cb239c55eef42a2e79cf56649a3b4afe3ea308a95277fe0c1ba7de43dfcc4",
-  "digest": "sha256:8dd2f3c2633b91e25f0afb9fcaff7d510e3b731d3d03a3070728d2169f1dbce7",
+  "digest": "sha256:0dd1137156df2c521927b302d0a62f8a097960752f7477770e186659a460364b",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -258,8 +258,8 @@
     },
     {
       "id": "query-on-a-coin-sized-part",
-      "title": "One node, any scale",
-      "claim": "A microcontroller answers a range query over more than one axis of its stored history through the C surface, with no database, index server, or operating system under the records, and keeps its working memory bounded as the history fills and wraps.",
+      "title": "A coin-sized spatiotemporal database",
+      "claim": "A coin-sized microcontroller answers a query over a span of time and a range of place from its own flash through the C surface, with no database server, index, or operating system under the records, and keeps its working memory bounded as the history fills and wraps.",
       "awaits": "query-on-a-coin-sized-part",
       "line": "cost-stays-flat",
       "products": [

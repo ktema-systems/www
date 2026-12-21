@@ -536,8 +536,8 @@
     },
     {
       "id": "query-on-a-coin-sized-part",
-      "title": "One node, any scale",
-      "claim": "A microcontroller answers a range query over more than one axis of its stored history through the C surface, with no database, index server, or operating system under the records, and keeps its working memory bounded as the history fills and wraps.",
+      "title": "A coin-sized spatiotemporal database",
+      "claim": "A coin-sized microcontroller answers a query over a span of time and a range of place from its own flash through the C surface, with no database server, index, or operating system under the records, and keeps its working memory bounded as the history fills and wraps.",
       "awaits": "query-on-a-coin-sized-part",
       "line": "cost-stays-flat",
       "products": [
