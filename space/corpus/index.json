@@ -536,8 +536,8 @@
     },
     {
       "id": "query-on-a-coin-sized-part",
-      "title": "A coin-sized spatiotemporal database",
-      "claim": "A coin-sized microcontroller answers a query over a span of time and a range of place from its own flash through the C surface, with no database server, index, or operating system under the records, and keeps its working memory bounded as the history fills and wraps.",
+      "title": "Database-grade spatiotemporal queries on a nail-sized chip",
+      "claim": "With no OS or database stack, a nail-sized XIAO nRF52840 answers database-grade spatiotemporal range queries straight from its own flash over the C ABI while a host verifies the exact same bytes; the take prints the live record count, working-memory peak, and query latency beside the answer.",
       "awaits": "query-on-a-coin-sized-part",
       "line": "cost-stays-flat",
       "products": [
