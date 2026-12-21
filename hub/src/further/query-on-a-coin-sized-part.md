@@ -55,7 +55,8 @@ engine's Rust API.
 5. Load the identifiers the host reference read from the dump into SQLite on a Raspberry Pi 5, build an
    index for the axes the box constrains, and ask the same range. Compare the count, fold, first,
    and last identifiers with the device answer, and print the device and SQLite footprints and
-   query times beside the answer.
+   query times beside the answer. The Raspberry Pi 5 is recorded as its own console take, with its
+   prompt, model, and SQLite version, separate from the console that carries the XIAO.
 6. Multiply the measured per-device working memory, image size, and region by the fleet size, and
    print the fleet working memory beside SQLite's engine memory, the one image every device
    carries, the fixed region per device, and the number of box shapes over the coordinate's
