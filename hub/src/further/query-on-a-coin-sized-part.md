@@ -86,8 +86,10 @@ with the verdict held at the end.
 ## Verification
 
 The returned records are compared with a host reference over the same history and with SQLite on
-the Raspberry Pi 5 over the same live records. The device's memory and latency figures come from the
-part's own counters, and SQLite's from its own allocator status and a repeated timing. The fleet
+the Raspberry Pi 5 over the same live records. The device's memory and latency figures come from
+the part's own counters, and SQLite's from its own allocator status and a repeated timing. Each
+query also prints its clock cycles, CPU time, the host's process RSS, the index byte growth for
+the box shape, and the presence or absence of an OS, database, filesystem, and index. The fleet
 totals are arithmetic over the measured per-device figures and the shape count is the number of
 non-empty axis subsets of the twenty-axis coordinate. The take states the live record count,
 working-memory peak, and box and point query latency beside the answer, states the total written
