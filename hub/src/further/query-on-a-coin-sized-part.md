@@ -2,7 +2,7 @@
 title: "The same spatiotemporal query as SQLite, on a fleet of nail-sized edges"
 description: >-
   No OS, no database. A XIAO nRF52840 answers a spatiotemporal range query from its own flash
-  over the C ABI with the same identifiers and digest as SQLite on a Linux host, at 4,976 bytes
+  over the C ABI with the same identifiers and digest as SQLite on a Raspberry Pi 5, at 4,976 bytes
   of working memory per device, and three hundred thousand edges carry one firmware image and
   one key layout with no database to maintain.
 ktma:
@@ -12,7 +12,7 @@ ktma:
   platforms: ["bare-metal"]
   shows: >-
     A nail-sized XIAO nRF52840 with no OS or database answers the same spatiotemporal range query
-    as SQLite on a Linux host, returning the same identifiers and digest from its own flash over
+    as SQLite on a Raspberry Pi 5, returning the same identifiers and digest from its own flash over
     the C ABI while a host verifies the exact same bytes; the take prints both footprints, the
     fleet totals at three hundred thousand devices, and the million box shapes one key layout
     answers without an index.
@@ -52,7 +52,7 @@ engine's Rust API.
 4. Dump the region over the console and open the same bytes on the host with no board in the path.
    The host reference answers the box again and compares the sets; the retired window returns no
    record while the live window matches.
-5. Load the identifiers the host reference read from the dump into SQLite on a Linux host, build an
+5. Load the identifiers the host reference read from the dump into SQLite on a Raspberry Pi 5, build an
    index for the axes the box constrains, and ask the same range. Compare the count, fold, first,
    and last identifiers with the device answer, and print the device and SQLite footprints and
    query times beside the answer.
@@ -69,7 +69,7 @@ engine's Rust API.
 - A coordinate layout with time and at least one place axis.
 - A host query tool and volume builder for the small, full, and wrapped histories, the region dump,
   and the reference comparison over the same bytes.
-- A Linux host with Python 3 and SQLite, reachable from the take's console by ssh and named by
+- A Raspberry Pi 5 with Python 3 and SQLite, reachable from the take's console by ssh and named by
   `SQLITE_HOST`. The comparison holds the same live records the dump holds and one box query.
 - A measured NVMC write and erase rate, so the record count and the turn count in the take come
   from the part's own throughput.
@@ -78,12 +78,14 @@ engine's Rust API.
 
 A take of the spatiotemporal query running on the part through the C surface, with the returned
 identifiers, live count, working-memory figures, query latency, ring retirement, the host reference
-verdict, the SQLite comparison, and the fleet totals and shape count on screen.
+verdict, the SQLite comparison, and the fleet totals and shape count on screen. The XIAO's
+three-in-one LED and the Raspberry Pi 5's ACT and PWR LEDs show the same moment for each event,
+with the verdict held at the end.
 
 ## Verification
 
 The returned records are compared with a host reference over the same history and with SQLite on
-the Linux host over the same live records. The device's memory and latency figures come from the
+the Raspberry Pi 5 over the same live records. The device's memory and latency figures come from the
 part's own counters, and SQLite's from its own allocator status and a repeated timing. The fleet
 totals are arithmetic over the measured per-device figures and the shape count is the number of
 non-empty axis subsets of the twenty-axis coordinate. The take states the live record count,
