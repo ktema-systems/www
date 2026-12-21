@@ -486,9 +486,9 @@ describe('build', { skip }, () => {
       'the witness page does not draw the gate tag',
     );
     assert.match(
-      page('device/index.html'),
+      page('record-outlives-part/index.html'),
       /<span class="platform-tag" title="reference implementation using the Rust engine crate">Ref<\/span>/,
-      'the device page does not draw the reference tag',
+      'the reference page does not draw the reference tag',
     );
     assert.match(
       page('record-over-radio/index.html'),

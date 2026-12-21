@@ -536,8 +536,8 @@
     },
     {
       "id": "query-on-a-coin-sized-part",
-      "title": "The range query on a coin-sized part",
-      "claim": "A microcontroller answers a range query over more than one axis of its stored history within a measured power budget, with no database, index server, or operating system under the records.",
+      "title": "One node, any scale",
+      "claim": "A microcontroller answers a range query over more than one axis of its stored history through the C surface, with no database, index server, or operating system under the records, and keeps its working memory bounded as the history fills and wraps.",
       "awaits": "query-on-a-coin-sized-part",
       "line": "cost-stays-flat",
       "products": [
