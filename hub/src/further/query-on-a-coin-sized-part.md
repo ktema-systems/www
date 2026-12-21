@@ -1,9 +1,10 @@
 ---
-title: "The same spatiotemporal query as SQLite, from a nail-sized chip"
+title: "The same spatiotemporal query as SQLite, on a fleet of nail-sized edges"
 description: >-
   No OS, no database. A XIAO nRF52840 answers a spatiotemporal range query from its own flash
   over the C ABI with the same identifiers and digest as SQLite on a Linux host, at 4,976 bytes
-  of working memory while the host verifies the exact same bytes.
+  of working memory per device, and three hundred thousand edges carry one firmware image and
+  one key layout with no database to maintain.
 ktma:
   order: 5
   line: "cost-stays-flat"
@@ -12,20 +13,26 @@ ktma:
   shows: >-
     A nail-sized XIAO nRF52840 with no OS or database answers the same spatiotemporal range query
     as SQLite on a Linux host, returning the same identifiers and digest from its own flash over
-    the C ABI while a host verifies the exact same bytes; the take prints both query times and
-    the working-memory figures beside the answer.
+    the C ABI while a host verifies the exact same bytes; the take prints both footprints, the
+    fleet totals at three hundred thousand devices, and the million box shapes one key layout
+    answers without an index.
 ---
 
 ## Purpose
 
 To establish that a nail-sized part answers the same spatiotemporal range query as a standard
-embedded database without a database stack: time and place are axes in the record's coordinate,
-the history stays in its own flash, and a host asks for the records in a window of time and a
-range of place through the C surface. No OS, database server, index, host process, or filesystem
-sits under the records. The comparison is SQLite on a Linux host holding the same live records:
-the count, the fold, and the endpoint identifiers must match, and the take prints both query
-times and both memory figures. The part prints its working memory and latency beside the answer,
-and the host reference over the dumped bytes is the verdict.
+embedded database without a database stack, and that the property scales: time and place are
+axes in the record's coordinate, the history stays in its own flash, and a host asks for the
+records in a window of time and a range of place through the C surface. No OS, database server,
+index, host process, or filesystem sits under the records. The comparison is SQLite on a Linux
+host holding the same live records: the count, the fold, and the endpoint identifiers must
+match, and the take prints both footprints.
+
+The value is the fleet and the dimension surface rather than one query's speed. The working set
+is bytes, the region is fixed and retires its oldest records, and the coordinate layout answers
+any combination of axes in one key pass with no index. The take multiplies the measured
+per-device figures by three hundred thousand devices and states the number of box shapes over
+the coordinate's twenty axes against the indices a relational schema would choose for them.
 
 The node is the XIAO nRF52840, the smallest host in the claim. The customer path is the C
 boundary: a C firmware includes `ktema.h` and links `libktema_capi.a`; it does not call the
@@ -47,8 +54,12 @@ engine's Rust API.
    record while the live window matches.
 5. Load the identifiers the host reference read from the dump into SQLite on a Linux host, build an
    index for the axes the box constrains, and ask the same range. Compare the count, fold, first,
-   and last identifiers with the device answer, and print the device and SQLite query times and
-   memory figures side by side.
+   and last identifiers with the device answer, and print the device and SQLite footprints and
+   query times beside the answer.
+6. Multiply the measured per-device working memory, image size, and region by the fleet size, and
+   print the fleet working memory beside SQLite's engine memory, the one image every device
+   carries, the fixed region per device, and the number of box shapes over the coordinate's
+   twenty axes against the index a relational schema needs for each shape.
 
 ## Preconditions
 
@@ -67,14 +78,16 @@ engine's Rust API.
 
 A take of the spatiotemporal query running on the part through the C surface, with the returned
 identifiers, live count, working-memory figures, query latency, ring retirement, the host reference
-verdict, and the SQLite comparison on screen.
+verdict, the SQLite comparison, and the fleet totals and shape count on screen.
 
 ## Verification
 
 The returned records are compared with a host reference over the same history and with SQLite on
 the Linux host over the same live records. The device's memory and latency figures come from the
-part's own counters, and SQLite's from its own allocator status and a repeated timing. The take
-states the live record count, working-memory peak, and box and point query latency beside the
-answer, states the total written and the live count rather than claiming the part holds unbounded
-history, and prints the host query time beside the device's rather than claiming the chip is
-faster. The host reference over the dumped bytes is the verdict.
+part's own counters, and SQLite's from its own allocator status and a repeated timing. The fleet
+totals are arithmetic over the measured per-device figures and the shape count is the number of
+non-empty axis subsets of the twenty-axis coordinate. The take states the live record count,
+working-memory peak, and box and point query latency beside the answer, states the total written
+and the live count rather than claiming the part holds unbounded history, and prints the host
+query time beside the device's rather than claiming the chip is faster. The host reference over
+the dumped bytes is the verdict.
