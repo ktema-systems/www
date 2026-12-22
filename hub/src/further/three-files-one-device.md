@@ -1,9 +1,8 @@
 ---
 title: "Three files, one device"
 description: >-
-  Each artifact in a multi-domain build passes the check its own tool runs, and the assembled device can
-  still make no sense. The check that holds is one invariant every layer answers, read back from the
-  part.
+  Individually passing artifacts can still assemble into a device that fails, until one invariant
+  is read back from the part.
 ktma:
   order: 19
   line: "the-assembly-is-the-check"

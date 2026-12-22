@@ -1,8 +1,8 @@
 ---
 title: "One test body, two architectures"
 description: >-
-  The same product code runs on two different chip families with the same result, so adopting the
-  record layer does not tie a product to one vendor.
+  One test body runs on two chip families with the same result, keeping the record layer
+  independent of one vendor.
 ktma:
   kind: "run"
   line: "attaches-to-what-a-team-ships"

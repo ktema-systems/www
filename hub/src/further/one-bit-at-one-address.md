@@ -1,8 +1,7 @@
 ---
 title: "One bit, named at one address"
 description: >-
-  A single bit is flipped in a stored record while a reader fetches the history, and the reader
-  refuses that record at the coordinate where it happened instead of accepting it.
+  A flipped bit in a stored record is refused at the coordinate where it happened.
 ktma:
   order: 26
   line: "second-reader"

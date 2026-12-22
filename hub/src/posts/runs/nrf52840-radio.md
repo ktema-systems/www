@@ -1,9 +1,8 @@
 ---
 title: "The record answers over the radio"
 description: >-
-  A terminal session reading the XIAO nRF52840's own flash over IEEE 802.15.4 through an ESP32-C6
-  bridge: the host lists the records, folds the writer's digest, and reports the RSSI span of the
-  replies.
+  A host reads records from the XIAO nRF52840's own flash over an ESP32-C6 radio bridge and
+  verifies the same digest.
 ktma:
   id: "mcu-nrf52840_esp32c6-radio"
   kind: "run"

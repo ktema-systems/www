@@ -1,9 +1,8 @@
 ---
 title: "The key opens the room"
 description: >-
-  A holder presents a key at the gate, the door opens, and the presentation is written into the
-  record as proof of who entered; a missing or wrong key is refused and the refusal is recorded
-  too.
+  A presented key opens the door and is written as proof of entry; a missing or wrong key is
+  refused and recorded too.
 ktma:
   order: 28
   line: "cockpit-over-the-record"

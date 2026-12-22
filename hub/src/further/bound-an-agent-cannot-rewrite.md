@@ -1,8 +1,8 @@
 ---
 title: "The bound an agent cannot rewrite"
 description: >-
-  An agent's decision, the limit that governed it, the action it produced, and the physical outcome
-  at one address, with a witness separate from the actuator.
+  An agent's decision, limit, action, and physical outcome share one address, with a witness
+  separate from the actuator.
 ktma:
   order: 21
   line: "cockpit-over-the-record"

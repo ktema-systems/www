@@ -1,9 +1,8 @@
 ---
 title: "The record outlives the chip"
 description: >-
-  A recording of four boards on one bench: after the power is cut by hand and restored, other
-  microcontrollers and a coreless FPGA read and verify the same raw bytes, with no state rebuilt
-  and no format converted.
+  After a power cut, Arm, RISC-V, Xtensa, and a coreless FPGA read and verify the same record
+  bytes with no recovery step.
 ktma:
   id: "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record"
   line: "medium-survives-the-cut"

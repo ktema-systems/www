@@ -1,6 +1,8 @@
 ---
 title: "The record round trip"
-description: "A short walk through writing, querying by time, and listing a record, ending at the same result the device check reaches."
+description: >-
+  Write, query by time, and list in one short round trip, ending at the same result the device
+  check reaches.
 ktma:
   kind: "run"
   line: "record-on-the-machine"

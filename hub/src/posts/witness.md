@@ -1,9 +1,8 @@
 ---
 title: "One record set, two readers, one power cut"
 description: >-
-  A recording of a drone's flight controller and a small FPGA board on one bench: the controller
-  writes its flight record into its own storage, the board verifies it and lights green or red, and
-  the drone's power is cut and restored while the board keeps its answer.
+  A drone's flight controller records its flight, a separate FPGA verifies it, and the answer
+  survives a power cut.
 ktma:
   id: "esp32s3_fpga-litewing_icesugarpro-witness"
   line: "second-reader"

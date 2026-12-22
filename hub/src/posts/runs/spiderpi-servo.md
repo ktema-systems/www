@@ -1,8 +1,8 @@
 ---
 title: "The machine is its own host"
 description: >-
-  The record runs on the robot's own computer rather than an external bench, and keeps the machine's
-  history through the loss of a joint rail.
+  The record runs on the robot's own computer and keeps the machine's history through the loss of
+  a joint rail.
 ktma:
   kind: "run"
   order: 0

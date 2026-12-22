@@ -1,8 +1,7 @@
 ---
 title: "The image is a payload"
 description: >-
-  A display's pixel bytes are hashed and addressed in gates, so the identity of an image is
-  recomputed from the bytes on the wire and a one-bit change is refused.
+  A display's pixel bytes are hashed and addressed in gates, so a one-bit change is refused.
 ktma:
   order: 30
   line: "second-reader"

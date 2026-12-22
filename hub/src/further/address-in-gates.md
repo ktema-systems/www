@@ -1,8 +1,8 @@
 ---
 title: "Address derivation in gates"
 description: >-
-  The place a record belongs is worked out again in hardware, with no processor in the path, so the
-  answer can be checked by a second method.
+  Hardware derives a record's address with no processor in the path, giving a second way to check
+  where it belongs.
 ktma:
   order: 14
   line: "second-reader"

@@ -1,9 +1,8 @@
 ---
 title: "The state crosses without a parser"
 description: >-
-  One architecture's history becomes queryable state on another with no schema, serializer,
-  parser, or database between them: the same coordinates answer the same bytes where the record
-  lands.
+  State from one architecture becomes queryable on another without a schema, serializer, parser,
+  or database.
 ktma:
   order: 24
   line: "second-reader"

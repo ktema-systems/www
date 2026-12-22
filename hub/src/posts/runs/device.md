@@ -1,8 +1,8 @@
 ---
 title: "The device and the host agree"
 description: >-
-  A device and a host write the same history byte for byte, so a record made on a machine can be
-  checked on another.
+  A device and a host write the same history byte for byte, so a record made on one can be checked
+  on the other.
 ktma:
   kind: "run"
   line: "record-on-the-machine"

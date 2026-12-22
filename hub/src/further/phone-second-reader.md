@@ -1,9 +1,8 @@
 ---
 title: "The phone as a second reader"
 description: >-
-  A phone held beside a bare-metal machine reads a part's raw volume bytes over BLE, opens
-  them as a Ktema volume on the phone, and names any record or node that disagrees, with no
-  server in the path.
+  A phone beside a bare-metal machine reads the raw volume over BLE and names any record or node
+  that disagrees.
 ktma:
   order: 22
   line: "second-reader"

@@ -1,8 +1,8 @@
 ---
 title: "The release that checks itself"
 description: >-
-  What a product team receives when it adopts the record layer: one package that builds and checks
-  itself on its own targets before anything is linked into a product.
+  A product team receives one self-checking release built for its own targets before linking the
+  record layer.
 ktma:
   order: 15
   line: "attaches-to-what-a-team-ships"

@@ -1,8 +1,8 @@
 ---
 title: Measurements
 description: >-
-  What it costs to keep a machine's history as it grows: the storage, the opening, one lookup, and
-  the index each approach has to hold.
+  What it costs to keep a machine's history as it grows: storage, opening, one lookup, and the
+  index each store must hold.
 ktma:
   line: "cost-stays-flat"
   order: 4

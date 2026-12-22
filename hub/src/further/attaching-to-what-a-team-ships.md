@@ -1,9 +1,8 @@
 ---
 title: "Attaching to what a team ships"
 description: >-
-  A product that already runs an RTOS adds the record layer as one module and one storage
-  partition without rewriting its drivers, and a certified kernel adds it through a written
-  boundary that keeps its certificate with its owner.
+  An RTOS adds the record layer as one module and one storage partition, and a certified kernel
+  adds it through a written boundary.
 ktma:
   order: 16
   line: "attaches-to-what-a-team-ships"

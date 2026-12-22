@@ -1,9 +1,8 @@
 ---
 title: "Fleet operations"
 description: >-
-  The operating view of a fleet: a drill, the machines in it, the ground they cover and the people
-  running them appear on one screen, and every step traces back to a single record. Read-only, on a
-  synthetic data set.
+  The fleet operating view: drills, machines, coverage, and operators on one screen, with every
+  step traceable to one record.
 ktma:
   line: "cockpit-over-the-record"
   order: 2

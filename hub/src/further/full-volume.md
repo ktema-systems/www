@@ -1,8 +1,8 @@
 ---
 title: "Reclaiming a full volume"
 description: >-
-  A machine that records for years never runs out of room to explain itself: the newest records
-  are kept, the oldest are retired, and a reader is told what was retired.
+  A machine that records for years keeps its newest records, retires the oldest, and tells a
+  reader what was retired.
 ktma:
   order: 13
   line: "record-on-the-machine"

@@ -1,8 +1,8 @@
 ---
 title: "Steer and replay the run"
 description: >-
-  An operator observes a live run in one space, steers one step, and replays the same run on
-  another machine from the record alone, with every step, reading, and reach at one address.
+  An operator observes a live run, steers one step, and replays it on another machine from the
+  record alone.
 ktma:
   order: 29
   line: "cockpit-over-the-record"

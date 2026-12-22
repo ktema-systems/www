@@ -1,9 +1,8 @@
 ---
 title: "The red light on a wrong value"
 description: >-
-  A recording of an audit on a terminal beside a small FPGA board: the station's hour and the
-  incident resolve at one address six months later, and the board's light turns red on a value the
-  system could never have written and green on the station's own values.
+  An audit resolves a six-month-old incident at one address, and an FPGA lights red on a value the
+  system could never have written.
 ktma:
   id: "fpga-icesugarpro-audit"
   line: "second-reader"

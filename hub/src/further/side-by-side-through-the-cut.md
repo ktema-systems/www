@@ -1,9 +1,8 @@
 ---
 title: "Side by side through the cut"
 description: >-
-  A split bench cuts power to two recorders in the middle of work: one keeps a log in a filesystem
-  and database and has to recover before it answers, and one keeps its records in its own storage
-  and answers by address as soon as power returns.
+  Power is cut mid-work to two recorders: one recovers a filesystem and database before answering,
+  and the other answers by address as soon as power returns.
 ktma:
   order: 23
   line: "medium-survives-the-cut"

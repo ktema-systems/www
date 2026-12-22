@@ -1,6 +1,8 @@
 ---
 title: Two readers, one power cut
-description: A flight controller with no operating system records a flight, independent hardware verifies the record without sharing the writer's software, and the power is cut between the two.
+description: >-
+  A flight controller without an OS records a flight, independent hardware verifies it, and the
+  power is cut between the two.
 date: "2026-11-17"
 ktma:
   platforms: [bare-metal, fpga]

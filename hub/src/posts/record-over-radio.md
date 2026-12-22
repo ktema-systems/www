@@ -1,9 +1,8 @@
 ---
 title: "End-to-end proof survives the air link"
 description: >-
-  A split-screen recording: console on the left, two camera views stacked on the right. A
-  battery-powered drone answers a host from its own flash over ESP-NOW, a second part forwards
-  frames without reading the record, and the host verifies the bytes by coordinate.
+  A field machine answers a host from its own flash over its own radio link, a second part
+  forwards frames without reading the record, and the host verifies the same bytes.
 ktma:
   id: "mcu-litewing_esp32c6-radio"
   line: "record-crosses-the-link"

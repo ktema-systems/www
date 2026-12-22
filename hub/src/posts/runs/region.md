@@ -1,8 +1,8 @@
 ---
 title: "The power cut at every byte"
 description: >-
-  Power is cut at every byte of the last record and across the rest of the history. Every run
-  opens, and none finds a record that was not there.
+  Power is cut at every byte of the last record; every run opens and finds no record that was not
+  there.
 ktma:
   kind: "run"
   line: "medium-survives-the-cut"

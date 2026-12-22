@@ -1,8 +1,8 @@
 ---
 title: "The medium read off the device"
 description: >-
-  A machine's storage is copied off and opened on another computer, so an auditor can read the
-  history without the machine or a network.
+  A copy of a machine's storage opens on another computer so an auditor can read the history
+  without the machine or a network.
 ktma:
   order: 11
   line: "medium-survives-the-cut"

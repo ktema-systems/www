@@ -1,6 +1,8 @@
 ---
 title: The light for a value outside the alphabet
-description: Months after a field incident, the record is still at one address, and independent hardware confirms the values were not altered, refusing one the system could never have written.
+description: >-
+  Months later, the record is still at one address, and independent hardware confirms its values
+  while refusing one the system could never have written.
 date: "2026-11-15"
 ktma:
   platforms: [fpga]

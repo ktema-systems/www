@@ -1,8 +1,8 @@
 ---
 title: "The record a power cut leaves"
 description: >-
-  Power is cut in the middle of writing. When it returns, the machine opens its own storage and
-  keeps every record that was written before the cut, with no index to repair.
+  A power cut during a write leaves every record written before the cut readable at the next
+  start, with no index to repair.
 ktma:
   kind: "run"
   line: "medium-survives-the-cut"

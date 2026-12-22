@@ -1,8 +1,8 @@
 ---
 title: "Continue the run on another machine"
 description: >-
-  An operator steps into a running job on one machine and continues it on a second from the same
-  record address, with the request, progress, and limits intact.
+  An operator steps into a running job from a second machine at the same record address, with
+  request, progress, and limits intact.
 ktma:
   order: 27
   line: "cockpit-over-the-record"
