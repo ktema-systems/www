@@ -33,7 +33,7 @@ ktma:
     - label: "Region"
       value: "484 KiB, fixed per part, holding a live window as old records retire in place"
     - label: "Agreement"
-      value: "same count, fold, first, and last identifiers as SQLite on the same live records"
+      value: "same count, fold, first, and last identifiers as SQLite 3.40.1 on a Raspberry Pi 5 over the same live records"
     - label: "Latency"
       value: "106.7 ms on the part against 245 us for SQLite on a Raspberry Pi 5"
     - label: "SQLite footprint"
@@ -107,21 +107,19 @@ database, filesystem, index, or host process; the Raspberry Pi 5 carries all of 
 
 ## The fleet arithmetic, in numbers
 
-The per-part figures come from the take. The fleet column multiplies them by 300,000 parts and the
-shape count is the number of non-empty subsets of the coordinate's 20 axes.
+The per-part figures come from the take. The fleet column multiplies them by 300,000 parts.
 
 | Measure | One part | 300,000 parts |
 | --- | ---: | ---: |
 | Working memory peak | 4.4 KiB | 1.26 GiB |
 | Fixed region | 484 KiB | 138.5 GiB |
 | SQLite engine high-water | 251 KiB | 71.9 GiB |
-| Non-empty axis shapes one layout answers | 1,048,575 | 1,048,575 per part |
-| Index size if a relational schema kept one 64 KiB index per shape | 64 KiB per shape | 64 GiB |
 
-A real relational schema builds the indexes its queries need, so the last row is the upper bound
-over the coordinate surface rather than a claim that every database carries every index. The live
-query costs about the same at two result sizes: 210 records answered in 106.7 ms and 88 records in
-104.0 ms, which places the cost on the coordinate walk rather than on the number of hits.
+The coordinate's 20 axes give 1,048,575 non-empty shapes. One layout answers all of them, while
+a relational schema that kept a 64 KiB index for every shape would hold 64 GiB of indexes per
+part. A real schema builds the indexes its queries need, so that figure is the upper bound over
+the coordinate surface. The live query takes 106.7 ms for 210 hits and 104.0 ms for 88 hits, so
+the time does not scale with the number of hits.
 
 ## Scope and technical references
 
@@ -130,7 +128,7 @@ query costs about the same at two result sizes: 210 records answered in 106.7 ms
   SQLite comparison over the same live records on a Raspberry Pi 5.
 - The part is slower than SQLite in raw query time: 106.7 ms against 245 us. The take states both
   figures and claims the fixed kilobyte working set, the absence of a database stack, the dimension
-  surface, and the fleet maintenance saving.
+  surface, and the fleet maintenance saving. The recorded board is physical and runs on USB serial.
 - The part holds a fixed 484 KiB region, so old records leave the live window. The take
   reports the live and retired counts rather than claiming an unbounded history on one part.
 - No power meter is attached, so no energy figure is claimed. The path is USB serial: there is no
