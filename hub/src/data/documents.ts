@@ -16,6 +16,8 @@ export interface Ktma {
   kind?: string;
   products?: unknown;
   platforms?: unknown;
+  surfaces?: unknown;
+  basis?: unknown;
   shows?: unknown;
   evidence?: unknown;
   source?: unknown;

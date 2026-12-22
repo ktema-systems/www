@@ -8,6 +8,7 @@ ktma:
   line: "attaches-to-what-a-team-ships"
   products: ["Ktema"]
   platforms: ["host"]
+  surfaces: ["abi"]
   command: "hub/tools/record/proof-capi-arch.sh"
   href: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-c-abi/20261201-233400.mp4"
   poster: "/proofs/c-abi.png"

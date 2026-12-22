@@ -27,46 +27,53 @@ Each step reads what the step before it wrote, so the order is fixed.
    the upload prints becomes the article's `source`.
 
 2. Render and commit the poster under `hub/public/proofs/<name>.jpg`, 1280x720, and state it in the
-   article as the root-absolute path `/proofs/<name>.jpg`. The reference style is
-   `record-outlives-part.jpg`: a 16:9 still rendered through `hub/tools/poster` on the shared black
-   field, with no overlay. Add `src/<name>.jpg` (1920x1080 for a 1920x1240 take, cropped above the
-   caption strip), a `<name>.html` that loads it through `poster.css`, a row in the poster README,
-   and a publish mapping in `poster.sh`; render with `./poster.sh --publish <name>`.
+   article as the root-absolute path `/proofs/<name>.jpg`. Existing posters are examples rather than
+   required layouts: use a 16:9 still from the take, rendered through `hub/tools/poster` on the
+   shared black field, showing the subject and the moment the demo exists for. Add `src/<name>.jpg`,
+   a `<name>.html` that loads it through `poster.css`, a row in the poster README, and a publish
+   mapping in `poster.sh`; render with `./poster.sh --publish <name>`.
 
 3. Write the hub article at `hub/src/posts/<slug>.md`. A planned demonstration lives at
    `hub/src/further/<slug>.md`; recording the take moves the document into `hub/src/posts`, and the
    file name keeps the same address. The next sync collects `hub/src/further` into the corpus
-   intent inventory, so moving the document removes the intent and adds the record. The reference
-   article is `hub/src/posts/record-outlives-part.md`; a new case is written to that level. The
-   frontmatter holds the machine-readable case:
+   intent inventory, so moving the document removes the intent and adds the record. Existing
+   articles are examples, not templates: match their depth and rigor, and shape the sections around
+   the demo's own subject and audience. The frontmatter holds the machine-readable case and all of
+   the item's attributes, the single source the build reads:
 
    | Field | Holds |
    |---|---|
    | `title` | the name a reader scans for |
-   | `description` | for a video take, what the recording shows, because it is the caption under the video; for any other page, the reader's summary |
+   | `description` | the item's summary in one or two lines: the field scenario and what the result means for a buyer; leave recording layout and production detail out |
    | `ktma.id` | the package name, which is also the record subject |
    | `ktma.line` | the property id from the corpus |
    | `ktma.order` | the position in the hub grid, lowest first; the new take takes the lowest value so it leads the Curated order (ties break by id) |
    | `ktma.kind` | `video` for a recorded take |
-   | `ktma.products`, `ktma.platforms` | the product and platform tags |
+   | `ktma.products`, `ktma.platforms` | the item's product and platform attributes |
+   | `ktma.surfaces`, `ktma.basis` | optional item attribute lists from the taxonomy: the integration surfaces and the basis the claim rests on |
    | `ktma.shows`, `ktma.evidence` | the value the take shows, shown first under the title; and the single take behind it |
    | `ktma.source` | the uploaded video address |
    | `ktma.poster`, `ktma.posterAlt` | the committed poster and its description |
    | `ktma.facts` | the measured facts a buyer needs, one label and value each |
 
+   The item attributes describe the demo's subject, not a comparison target that the take happened
+   to run beside it. Keep all of them in this document; the build reads them from here and never
+   needs a copy from the corpus export or another data file.
+
    Every page, recorded or planned, opens in the language a buyer or an authority reads first: the
    field scenario and what the result means for the operator. Technical detail follows under the
    meaning it supports. Open `ktma.shows` and the first body paragraph with the field scenario and
-   what the result means for the operator or buyer. For a video take, the description names the
-   recording itself: the screens and action the viewer sees under the video. Name a board only in
-   the technical detail that needs it, never in the opening.
+   what the result means for the operator or buyer. The description is the thumbnail summary, not
+   a description of the video's panels: one or two lines carrying the demo's core value. Name a
+   board only in the technical detail that needs it, never in the opening.
 
-   The body carries:
+   The body is composed for the demo's attributes and audience, which includes business readers as
+   well as engineers. Headings and order may vary; these sections are common, not mandatory:
 
    - the field need or failure the take answers, opening with the operational problem;
    - what the system gets, as outcomes a buyer of the product cares about;
    - what happens in the take as numbered steps;
-   - a table of what the parts share and do not share;
+   - the key quantitative comparison or measurement that makes the demo's value concrete;
    - the scope and limits, with links to related takes and specifications;
    - the questions a reader raises, including the ones a buyer asks about cost, deployment, and
      what the take does not prove.

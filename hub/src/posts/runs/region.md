@@ -8,6 +8,7 @@ ktma:
   line: "medium-survives-the-cut"
   products: ["Ktema"]
   platforms: ["bare-metal", "host"]
+  basis: ["reference"]
   command: "verify/region/check.sh"
   href: "https://asciinema.org/a/tdsX5GReAen6H0ua"
   poster: "/proofs/region.png"

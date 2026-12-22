@@ -11,6 +11,7 @@ ktma:
   kind: "video"
   products: ["Ktema"]
   platforms: ["bare-metal", "fpga"]
+  basis: ["reference", "gate"]
   shows: >-
     Even if a machine loses power or dies in the field, its operational history stays readable and
     verifiable on other hardware, with no database to recover, no index to rebuild, and no format

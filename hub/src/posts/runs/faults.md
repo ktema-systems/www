@@ -8,6 +8,7 @@ ktma:
   line: "medium-survives-the-cut"
   products: ["Ktema"]
   platforms: ["host"]
+  basis: ["reference"]
   command: "verify/faults/check.sh"
   href: "https://asciinema.org/a/8QtqYOV6IhY6CIXY"
   poster: "/proofs/faults.png"

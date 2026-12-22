@@ -41,7 +41,7 @@ export interface Artifact {
   products: string[];
   /** Where the property is checked, drawn as the second tag row. A demonstration that spans two environments carries two. */
   platforms: Platform[];
-  /** The integration surfaces the record crossed, drawn beside the platform tags. */
+  /** The integration surfaces the demo subject crossed, drawn beside the platform tags. */
   surfaces?: SurfaceTag[];
   /** The basis the claim rests on, drawn beside the surface tags. */
   basis?: BasisTag[];
@@ -164,8 +164,8 @@ function artifactOf(document: Document, liveSource?: string): Artifact | undefin
   }
 
   const targets = targetsOf(subject);
-  const surfaces = (record?.surfaces ?? []).filter(isSurfaceTag);
-  const basis = (record?.basis ?? []).filter(isBasisTag);
+  const surfaces = strings(artifact.surfaces).filter(isSurfaceTag);
+  const basis = strings(artifact.basis).filter(isBasisTag);
 
   return {
     id: document.id,

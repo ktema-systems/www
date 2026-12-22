@@ -11,6 +11,7 @@ ktma:
   kind: "video"
   products: ["Ktema"]
   platforms: ["fpga"]
+  basis: ["gate"]
   shows: >-
     Months after a field incident, an operator can pull its record from one address and have a
     separate piece of hardware confirm the values by different arithmetic, rejecting a value the

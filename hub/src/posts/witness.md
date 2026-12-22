@@ -11,6 +11,8 @@ ktma:
   kind: "video"
   products: ["Ktema"]
   platforms: ["bare-metal", "fpga"]
+  surfaces: ["abi"]
+  basis: ["gate"]
   shows: >-
     Even when a field machine loses power, the record of what it did survives, and an independent
     piece of hardware confirms every value without sharing the writer's software.

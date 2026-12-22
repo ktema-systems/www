@@ -10,6 +10,7 @@ ktma:
   id: "aarch64"
   products: ["Ktema", "Kletos"]
   platforms: ["host"]
+  surfaces: ["cli"]
   command: "hub/tools/record/robot-session.sh"
   href: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-robot/20261203-1319.mp4"
   poster: "/proofs/spiderpi-pro.webp"

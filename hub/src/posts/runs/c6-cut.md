@@ -8,6 +8,7 @@ ktma:
   line: "medium-survives-the-cut"
   products: ["Ktema"]
   platforms: ["bare-metal"]
+  basis: ["reference"]
   command: "verify/c6/cut.sh"
   source: "verify/c6"
   href: "https://asciinema.org/a/9AEGofoKPedipAZp"

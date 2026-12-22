@@ -11,6 +11,7 @@ ktma:
   kind: "video"
   products: ["Aether", "Ktema"]
   platforms: ["bare-metal"]
+  surfaces: ["abi"]
   shows: >-
     Field history stays on the device and is read and verified over the radio it already carries,
     with no enclosure to open, no service port, no filesystem, index, database, or server.

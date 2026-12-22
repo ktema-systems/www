@@ -6,6 +6,7 @@ ktma:
   line: "record-on-the-machine"
   products: ["Ktema"]
   platforms: ["host"]
+  surfaces: ["cli"]
   command: "target/debug/ktema-sim verify/scenarios/smoke.txt target/demo/smoke --reset"
   href: "https://asciinema.org/a/mysRyRmijvsN4OKB"
   poster: "/proofs/smoke.png"

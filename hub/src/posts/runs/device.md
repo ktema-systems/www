@@ -8,6 +8,7 @@ ktma:
   line: "record-on-the-machine"
   products: ["Ktema"]
   platforms: ["bare-metal", "host"]
+  basis: ["reference"]
   command: "verify/device/check.sh"
   href: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/run-device/20261201-233400.mp4"
   poster: "/proofs/device.png"

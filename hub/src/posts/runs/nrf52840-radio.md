@@ -10,6 +10,7 @@ ktma:
   line: "record-crosses-the-link"
   products: ["Aether", "Ktema"]
   platforms: ["bare-metal"]
+  basis: ["reference"]
   command: "python3 aether-mvp/host.py --link ieee802154"
   source: "aether-mvp"
   href: "https://asciinema.org/a/W0G0uqE7yDo2QkMC"
