@@ -96,6 +96,7 @@ digraph DOTGraph {
 
 ## Git
 
+- Commit at meaningful checkpoints, not per small change.
 - Do not push.
 - Do not merge a pull request or any branch.
 - When starting a new task subject:
