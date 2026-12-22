@@ -1,5 +1,5 @@
 ---
-title: "The same spatiotemporal query as SQLite, on a nail-sized part"
+title: "Spatiotemporal queries from a nail-sized part's own flash"
 description: >-
   A split-screen recording with the console on the left and two insets on the right: a nail-sized
   part with no operating system or database answers a spatiotemporal box from its own flash over
@@ -21,12 +21,10 @@ ktma:
     One take: the part writes a history that wraps its ring, answers the box through the C ABI, and
     the host verifies the same bytes; SQLite 3.40.1 on a Raspberry Pi 5 answers the same box from the
     same live records.
-  source: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840-spatiotemporal/20261222-010703.mp4"
+  source: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840-spatiotemporal/20261222-010703-v2.mp4"
   poster: "/proofs/query-on-a-coin-sized-part.jpg"
   posterAlt: >-
-    A split screen: the console on the left, the XIAO nRF52840 board in the upper-right inset, the
-    Raspberry Pi 5 SQLite console in the lower-right inset with a small hardware thumbnail, and a
-    comparison strip along the bottom.
+    A XIAO nRF52840 on a dark bench lit by a green LED, with its USB cable extending to the left.
   facts:
     - label: "Answer on the part"
       value: "a spatiotemporal box answered from its own flash over the C ABI, with no OS, database, filesystem, or index"

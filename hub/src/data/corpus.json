@@ -1,8 +1,8 @@
 {
   "format": "ktema-corpus/0.5",
-  "revision": "df4321b",
+  "revision": "74d325a",
   "source_digest": "sha256:ad2cb239c55eef42a2e79cf56649a3b4afe3ea308a95277fe0c1ba7de43dfcc4",
-  "digest": "sha256:d175c18b4964ce6b51a7f582941d33b147af66648c2917f5790a808ee1501f24",
+  "digest": "sha256:8d500170f6f18059c95e217ae85661fa03d5ee68b2d37a0f625d4fcc67bb1d4f",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -1939,7 +1939,7 @@
       "created": "2026-12-22T01:07:03Z",
       "class": "exhaustive",
       "claim": "With no OS or database stack, a nail-sized XIAO nRF52840 answers from its own flash over the C ABI the same spatiotemporal range query as SQLite on a Raspberry Pi 5, at 4,512 bytes of working memory and one fixed 484 KiB region per device, so three hundred thousand edges carry one firmware image and one key layout for every box shape without a database to maintain.",
-      "content_hash": "sha256:1ccbeacdc82b9e96d3a7579d33390b9206c1c6b88d5850ac61cac674078b10e4",
+      "content_hash": "sha256:99b4fe4a4a16314c4f06062a619607333c21cee5e87b06cabaeed9b9d84d2629",
       "surfaces": [
         "abi"
       ],
@@ -1954,9 +1954,9 @@
         }
       ],
       "object": {
-        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840-spatiotemporal/20261222-010703.mp4",
-        "bytes": 20420980,
-        "digest": "sha256:40d7dd68009e366b3a2633f9e82471353596ac41419d65a3b2b9688efdda465e"
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840-spatiotemporal/20261222-010703-v2.mp4",
+        "bytes": 9796687,
+        "digest": "sha256:372494cbea286c55d9eb1ec54e5ef7ffbec4745942e4e2aa5e5eb5f0d6e93e9b"
       }
     }
   ],

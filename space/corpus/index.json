@@ -254,9 +254,9 @@
         "demo/2ce90b4/bare-metal/mcu-nrf52840-spatiotemporal/2026-12-22T01:07:03Z"
       ],
       "object": {
-        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840-spatiotemporal/20261222-010703.mp4",
-        "bytes": 20420980,
-        "digest": "sha256:40d7dd68009e366b3a2633f9e82471353596ac41419d65a3b2b9688efdda465e"
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840-spatiotemporal/20261222-010703-v2.mp4",
+        "bytes": 9796687,
+        "digest": "sha256:372494cbea286c55d9eb1ec54e5ef7ffbec4745942e4e2aa5e5eb5f0d6e93e9b"
       }
     },
     {
