@@ -126,9 +126,12 @@ the time does not scale with the number of hits.
 - Covered here: one part with its own flash region, a ring that retires old records, a
   spatiotemporal box answer through the C ABI, a host verification over the dumped bytes, and a
   SQLite comparison over the same live records on a Raspberry Pi 5.
-- The part is slower than SQLite in raw query time: 106.7 ms against 245 us. The take states both
-  figures and claims the fixed kilobyte working set, the absence of a database stack, the dimension
-  surface, and the fleet maintenance saving. The recorded board is physical and runs on USB serial.
+- The part is slower than SQLite in raw query time: 106.7 ms against 245 us. The 106.7 ms figure
+  measures the on-device query and audit path over the flash region, separate from control-loop
+  timing. All figures in this page come from the one recorded take on the physical board and the
+  Raspberry Pi 5. The claim rests on the fixed kilobyte working set, the absence of a database
+  stack, the dimension surface, and the fleet maintenance saving. The recorded board runs on USB
+  serial.
 - The part holds a fixed 484 KiB region, so old records leave the live window. The take
   reports the live and retired counts rather than claiming an unbounded history on one part.
 - No power meter is attached, so no energy figure is claimed. The path is USB serial: there is no
