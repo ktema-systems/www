@@ -378,6 +378,28 @@
   text-underline-offset: 3px;
 }
 
+/* A static case chart is drawn inline at the page's measure. */
+.bench__fit .case-chart {
+  margin: 0 0 22px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-2);
+}
+
+.bench__fit .case-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bench__fit .case-chart figcaption {
+  margin-top: 10px;
+  color: var(--fg-3);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
 /* A chart carries one unit and no decoration that does not hold a number. */
 /* The gap above a chart belongs to the block it sits in, not to the chart: every chart on this site is a child of
    `.bench__fit`, which gives each child the same step. */
