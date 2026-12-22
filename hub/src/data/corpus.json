@@ -1,8 +1,8 @@
 {
   "format": "ktema-corpus/0.5",
-  "revision": "430d2c8",
+  "revision": "df4321b",
   "source_digest": "sha256:ad2cb239c55eef42a2e79cf56649a3b4afe3ea308a95277fe0c1ba7de43dfcc4",
-  "digest": "sha256:f954d03b6ea1f2003c4ca87a916f808293554b98e74e99245d6b77016668a29c",
+  "digest": "sha256:d175c18b4964ce6b51a7f582941d33b147af66648c2917f5790a808ee1501f24",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -47,7 +47,8 @@
       "title": "Cost stays flat as the volume grows",
       "states": "The read follows the depth of the coordinate rather than the size of the volume, measured from a thousand records to a million.",
       "subjects": [
-        "volume-sweep"
+        "volume-sweep",
+        "mcu-nrf52840-spatiotemporal"
       ]
     },
     {
@@ -101,7 +102,8 @@
       "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record"
     ],
     "cost-stays-flat": [
-      "volume-sweep"
+      "volume-sweep",
+      "mcu-nrf52840-spatiotemporal"
     ],
     "record-crosses-the-link": [
       "mcu-litewing_esp32c6-radio",
@@ -254,19 +256,6 @@
       "platforms": [
         "bare-metal",
         "host"
-      ]
-    },
-    {
-      "id": "query-on-a-coin-sized-part",
-      "title": "Database-grade spatiotemporal queries on a nail-sized chip",
-      "claim": "With no OS or database stack, a nail-sized XIAO nRF52840 answers database-grade spatiotemporal range queries straight from its own flash over the C ABI while a host verifies the exact same bytes; the take prints the live record count, working-memory peak, and query latency beside the answer.",
-      "awaits": "query-on-a-coin-sized-part",
-      "line": "cost-stays-flat",
-      "products": [
-        "Ktema"
-      ],
-      "platforms": [
-        "bare-metal"
       ]
     },
     {
@@ -1939,6 +1928,35 @@
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-litewing_esp32c6-radio/20261217-162442.mp4",
         "bytes": 15446472,
         "digest": "sha256:270f44f5ada26832ac22c6f5b5fd57880f3fe70e7d9510e50ce8dc825b43cb64"
+      }
+    },
+    {
+      "key": "demo/2ce90b4/bare-metal/mcu-nrf52840-spatiotemporal/2026-12-22T01:07:03Z",
+      "activity": "demo",
+      "subject": "mcu-nrf52840-spatiotemporal",
+      "platform": "bare-metal",
+      "revision": "2ce90b4",
+      "created": "2026-12-22T01:07:03Z",
+      "class": "exhaustive",
+      "claim": "With no OS or database stack, a nail-sized XIAO nRF52840 answers from its own flash over the C ABI the same spatiotemporal range query as SQLite on a Raspberry Pi 5, at 4,512 bytes of working memory and one fixed 484 KiB region per device, so three hundred thousand edges carry one firmware image and one key layout for every box shape without a database to maintain.",
+      "content_hash": "sha256:1ccbeacdc82b9e96d3a7579d33390b9206c1c6b88d5850ac61cac674078b10e4",
+      "surfaces": [
+        "abi"
+      ],
+      "basis": [
+        "reference"
+      ],
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "nrf52840",
+          "cell": "hw"
+        }
+      ],
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840-spatiotemporal/20261222-010703.mp4",
+        "bytes": 20420980,
+        "digest": "sha256:40d7dd68009e366b3a2633f9e82471353596ac41419d65a3b2b9688efdda465e"
       }
     }
   ],
@@ -4594,6 +4612,7 @@
             "provisional": false,
             "records": [
               "verify/0d9ae96+/bare-metal/nrf52840/2026-12-14T13:01:27Z",
+              "demo/2ce90b4/bare-metal/mcu-nrf52840-spatiotemporal/2026-12-22T01:07:03Z",
               "demo/0ac01a0/bare-metal/mcu-nrf52840_esp32c6-radio/2026-12-16T00:13:20Z"
             ]
           },

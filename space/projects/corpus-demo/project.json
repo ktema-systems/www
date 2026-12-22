@@ -110,6 +110,15 @@
           ]
         },
         {
+          "member": "mcu-nrf52840-spatiotemporal",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "bare-metal 261222:2ce90b4"
+            }
+          ]
+        },
+        {
           "member": "region",
           "kind": "mock",
           "tree": [
@@ -374,11 +383,33 @@
               }
             ]
           },
-          "region": {
+          "mcu-nrf52840-spatiotemporal": {
             "icon": "workspace",
             "at": {
               "record": [
                 211,
+                526
+              ]
+            },
+            "views": [
+              {
+                "id": "mcu-nrf52840-spatiotemporal-take",
+                "kind": "media",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840-spatiotemporal/20261222-010703.mp4",
+                "medium": "video",
+                "cells": [
+                  1.2,
+                  0.75
+                ],
+                "poster": "https://hub.ktema.systems/proofs/query-on-a-coin-sized-part.jpg"
+              }
+            ]
+          },
+          "region": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                380,
                 526
               ]
             },
@@ -400,7 +431,7 @@
             "icon": "workspace",
             "at": {
               "record": [
-                380,
+                549,
                 526
               ]
             },

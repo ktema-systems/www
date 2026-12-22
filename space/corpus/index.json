@@ -17,7 +17,8 @@
       "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record"
     ],
     "cost-stays-flat": [
-      "volume-sweep"
+      "volume-sweep",
+      "mcu-nrf52840-spatiotemporal"
     ],
     "record-crosses-the-link": [
       "mcu-litewing_esp32c6-radio",
@@ -239,6 +240,23 @@
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840_esp32c6-radio/20261216-001320.mp4",
         "bytes": 30567683,
         "digest": "sha256:dddc8bd1545f3f27ea1b505d799a4fd46862a1ee001fca917ca1fe5c208516be"
+      }
+    },
+    {
+      "id": "mcu-nrf52840-spatiotemporal",
+      "activity": "demo",
+      "category": "demonstration",
+      "claim": "With no OS or database stack, a nail-sized XIAO nRF52840 answers from its own flash over the C ABI the same spatiotemporal range query as SQLite on a Raspberry Pi 5, at 4,512 bytes of working memory and one fixed 484 KiB region per device, so three hundred thousand edges carry one firmware image and one key layout for every box shape without a database to maintain.",
+      "revision": "2ce90b4",
+      "created": "2026-12-22T01:07:03Z",
+      "class": "exhaustive",
+      "records": [
+        "demo/2ce90b4/bare-metal/mcu-nrf52840-spatiotemporal/2026-12-22T01:07:03Z"
+      ],
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840-spatiotemporal/20261222-010703.mp4",
+        "bytes": 20420980,
+        "digest": "sha256:40d7dd68009e366b3a2633f9e82471353596ac41419d65a3b2b9688efdda465e"
       }
     },
     {
@@ -532,19 +550,6 @@
       "platforms": [
         "bare-metal",
         "host"
-      ]
-    },
-    {
-      "id": "query-on-a-coin-sized-part",
-      "title": "Database-grade spatiotemporal queries on a nail-sized chip",
-      "claim": "With no OS or database stack, a nail-sized XIAO nRF52840 answers database-grade spatiotemporal range queries straight from its own flash over the C ABI while a host verifies the exact same bytes; the take prints the live record count, working-memory peak, and query latency beside the answer.",
-      "awaits": "query-on-a-coin-sized-part",
-      "line": "cost-stays-flat",
-      "products": [
-        "Ktema"
-      ],
-      "platforms": [
-        "bare-metal"
       ]
     },
     {
