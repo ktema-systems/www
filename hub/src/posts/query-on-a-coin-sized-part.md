@@ -19,7 +19,7 @@ ktma:
   evidence: >-
     One take: the part writes a history that wraps its ring, answers the box over the C ABI, and
     the host verifies the same bytes; SQLite 3.40.1 on a Raspberry Pi 5 returns the same records.
-  source: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840-spatiotemporal/20261222-010703-v2.mp4"
+  source: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840-spatiotemporal/20261222-010703-v3.mp4"
   poster: "/proofs/query-on-a-coin-sized-part.jpg"
   posterAlt: >-
     A XIAO nRF52840 on a dark bench lit by a green LED, with its USB cable extending to the left.

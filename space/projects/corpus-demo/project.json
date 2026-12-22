@@ -114,7 +114,7 @@
           "kind": "mock",
           "tree": [
             {
-              "name": "bare-metal 261222:2ce90b4"
+              "name": "bare-metal 261222:c80aa4e"
             }
           ]
         },
@@ -395,7 +395,7 @@
               {
                 "id": "mcu-nrf52840-spatiotemporal-take",
                 "kind": "media",
-                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840-spatiotemporal/20261222-010703-v2.mp4",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840-spatiotemporal/20261222-010703-v3.mp4",
                 "medium": "video",
                 "cells": [
                   1.2,

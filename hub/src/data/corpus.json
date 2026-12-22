@@ -1,8 +1,8 @@
 {
   "format": "ktema-corpus/0.5",
-  "revision": "74d325a",
+  "revision": "40461e1",
   "source_digest": "sha256:ad2cb239c55eef42a2e79cf56649a3b4afe3ea308a95277fe0c1ba7de43dfcc4",
-  "digest": "sha256:8d500170f6f18059c95e217ae85661fa03d5ee68b2d37a0f625d4fcc67bb1d4f",
+  "digest": "sha256:8cf36cac2fd5e8ec08661d422e758e7e9544061d52d4f4f966601518237aaa4c",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -1931,15 +1931,15 @@
       }
     },
     {
-      "key": "demo/2ce90b4/bare-metal/mcu-nrf52840-spatiotemporal/2026-12-22T01:07:03Z",
+      "key": "demo/c80aa4e/bare-metal/mcu-nrf52840-spatiotemporal/2026-12-22T01:07:03Z",
       "activity": "demo",
       "subject": "mcu-nrf52840-spatiotemporal",
       "platform": "bare-metal",
-      "revision": "2ce90b4",
+      "revision": "c80aa4e",
       "created": "2026-12-22T01:07:03Z",
       "class": "exhaustive",
       "claim": "With no OS or database stack, a nail-sized XIAO nRF52840 answers from its own flash over the C ABI the same spatiotemporal range query as SQLite on a Raspberry Pi 5, at 4,512 bytes of working memory and one fixed 484 KiB region per device, so three hundred thousand edges carry one firmware image and one key layout for every box shape without a database to maintain.",
-      "content_hash": "sha256:99b4fe4a4a16314c4f06062a619607333c21cee5e87b06cabaeed9b9d84d2629",
+      "content_hash": "sha256:9966113fbf855ade1f76b4a856846b9ad59b1aa014628c162d7f48937c58977a",
       "surfaces": [
         "abi"
       ],
@@ -1954,9 +1954,9 @@
         }
       ],
       "object": {
-        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840-spatiotemporal/20261222-010703-v2.mp4",
-        "bytes": 9796687,
-        "digest": "sha256:372494cbea286c55d9eb1ec54e5ef7ffbec4745942e4e2aa5e5eb5f0d6e93e9b"
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840-spatiotemporal/20261222-010703-v3.mp4",
+        "bytes": 9553015,
+        "digest": "sha256:c6cf1b5f331cc4daa018f7bfc7520dc7dc65877488994ea684563a8683c3f66e"
       }
     }
   ],
@@ -4612,7 +4612,7 @@
             "provisional": false,
             "records": [
               "verify/0d9ae96+/bare-metal/nrf52840/2026-12-14T13:01:27Z",
-              "demo/2ce90b4/bare-metal/mcu-nrf52840-spatiotemporal/2026-12-22T01:07:03Z",
+              "demo/c80aa4e/bare-metal/mcu-nrf52840-spatiotemporal/2026-12-22T01:07:03Z",
               "demo/0ac01a0/bare-metal/mcu-nrf52840_esp32c6-radio/2026-12-16T00:13:20Z"
             ]
           },
