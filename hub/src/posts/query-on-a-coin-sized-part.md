@@ -29,19 +29,19 @@ ktma:
     - label: "Answer on the part"
       value: "a spatiotemporal box answered from its own flash over the C ABI, with no OS, database, filesystem, or index"
     - label: "Working memory"
-      value: "4,512 bytes peak while the history fills and the ring retires records"
+      value: "4.4 KiB peak while the history fills and the ring retires records"
     - label: "Region"
-      value: "495,616 bytes, fixed per part, holding a live window as old records retire in place"
+      value: "484 KiB, fixed per part, holding a live window as old records retire in place"
     - label: "Agreement"
       value: "same count, fold, first, and last identifiers as SQLite on the same live records"
     - label: "Latency"
       value: "106.7 ms on the part against 245 us for SQLite on a Raspberry Pi 5"
     - label: "SQLite footprint"
-      value: "257,264-byte engine high-water, 172,032-byte database, 65,536-byte index, 15,360 kB process RSS"
+      value: "251 KiB engine high-water, 168 KiB database, 64 KiB index, 15 MB process RSS"
     - label: "One layout"
       value: "one key layout answers every one of the coordinate's 1,048,575 non-empty axis shapes"
     - label: "Fleet"
-      value: "300,000 parts carry one firmware image and one layout, with 1,353,600,000 bytes of working memory and no database to maintain"
+      value: "300,000 parts carry one firmware image and one layout, with 1.26 GiB of working memory and no database to maintain"
 ---
 
 ## When the record has to answer where it sits
@@ -83,7 +83,7 @@ tracks the part and the Raspberry Pi 5 as the run measures them.
    and place directly from the mapped flash region.
 3. **The ring fills and retires.** The take writes until the ring wraps and retires its oldest
    slots. The live count settles at 842, the ring reports 16 retired, and the working-memory peak
-   stays at 4,512 bytes.
+   stays at 4.4 KiB.
 4. **The live window answers again.** The part answers the box over the live window and checks a
    retired point and the newest point. The retired point is absent and the newest point is present.
 5. **The host verifies the bytes.** The host dumps the region and asks the same box with the
@@ -112,11 +112,11 @@ shape count is the number of non-empty subsets of the coordinate's 20 axes.
 
 | Measure | One part | 300,000 parts |
 | --- | ---: | ---: |
-| Working memory peak | 4,512 bytes | 1,353,600,000 bytes |
-| Fixed region | 495,616 bytes | 148,684,800,000 bytes |
-| SQLite engine high-water | 257,264 bytes | 77,179,200,000 bytes |
+| Working memory peak | 4.4 KiB | 1.26 GiB |
+| Fixed region | 484 KiB | 138.5 GiB |
+| SQLite engine high-water | 251 KiB | 71.9 GiB |
 | Non-empty axis shapes one layout answers | 1,048,575 | 1,048,575 per part |
-| Index bytes if a relational schema kept one 65,536-byte index per shape | 65,536 bytes per shape | 68,719,411,200 bytes |
+| Index size if a relational schema kept one 64 KiB index per shape | 64 KiB per shape | 64 GiB |
 
 A real relational schema builds the indexes its queries need, so the last row is the upper bound
 over the coordinate surface rather than a claim that every database carries every index. The live
@@ -131,7 +131,7 @@ query costs about the same at two result sizes: 210 records answered in 106.7 ms
 - The part is slower than SQLite in raw query time: 106.7 ms against 245 us. The take states both
   figures and claims the fixed kilobyte working set, the absence of a database stack, the dimension
   surface, and the fleet maintenance saving.
-- The part holds a fixed 495,616-byte region, so old records leave the live window. The take
+- The part holds a fixed 484 KiB region, so old records leave the live window. The take
   reports the live and retired counts rather than claiming an unbounded history on one part.
 - No power meter is attached, so no energy figure is claimed. The path is USB serial: there is no
   radio, encryption, or multi-peer route in this take.
@@ -148,8 +148,8 @@ No. The firmware opens its flash region directly, keeps the ring in that region,
 through the C ABI. There is no filesystem, index, database server, or host process under the record.
 
 **How does the part fit history that keeps growing?**
-It does not. The region is fixed at 495,616 bytes and the ring retires its oldest records in place,
-so the live window moves while the working-memory peak stays at 4,512 bytes.
+It does not. The region is fixed at 484 KiB and the ring retires its oldest records in place,
+so the live window moves while the working-memory peak stays at 4.4 KiB.
 
 **Is the chip faster than SQLite?**
 SQLite on the Raspberry Pi 5 answers in 245 us and the part takes 106.7 ms. The take shows the same
@@ -159,7 +159,7 @@ the difference is visible.
 **What does one coordinate layout save?**
 The coordinate's 20 axes give 1,048,575 non-empty query shapes. One layout answers all of them
 without an index per shape; a relational schema chooses an index for each shape it needs, and the
-upper-bound figure for one 65,536-byte index per shape is 68,719,411,200 bytes.
+upper-bound figure for one 64 KiB index per shape is 64 GiB.
 
 **What does the 300,000-part figure mean?**
 It is arithmetic over the measured per-part working memory, region, and SQLite engine memory. The
