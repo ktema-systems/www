@@ -154,9 +154,9 @@ for (const record of allCitedRecords) {
 const cited = allCited.filter(
   (entry) => keptBySubject.get(entry.record.subject)?.key === entry.record.key,
 );
-const citedRecords = allCitedRecords.filter(
-  (record) => keptBySubject.get(record.subject)?.key === record.key,
-);
+const citedRecords = allCitedRecords
+  .filter((record) => keptBySubject.get(record.subject)?.key === record.key)
+  .sort((a, b) => b.created.localeCompare(a.created) || a.subject.localeCompare(b.subject));
 
 const casesOf = (part: Part, kindKey: string) => {
   const cell = part.cells.find((entry) => entry.kind === kindKey);

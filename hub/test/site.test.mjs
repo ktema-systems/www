@@ -172,6 +172,16 @@ describe('proofs page', { skip }, () => {
     assert.equal(new Set(records.map((record) => record.id)).size, records.length, 'two cases share an anchor');
   });
 
+  test('the case list is ordered newest first', () => {
+    assert.ok(snapshot, 'hub/src/data/corpus.json is missing: run npm run corpus:sync');
+    const byAnchor = new Map((snapshot.records ?? []).map((record) => [anchorOf(record.key), record.created]));
+    const created = records.map((record) => byAnchor.get(record.id));
+    for (const [index, record] of records.entries()) {
+      assert.ok(created[index], `${record.id} is listed and the snapshot does not date it`);
+    }
+    assert.deepEqual(created, [...created].sort().reverse(), `the case list is not ordered newest first: ${created.join(', ')}`);
+  });
+
   test('a cell states how many cases its link reveals', () => {
     const several = cells.filter((cell) => cell.kind !== null);
     assert.ok(several.length > 0, 'no cell carries more than one case');

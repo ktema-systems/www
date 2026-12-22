@@ -88,16 +88,17 @@ Each step reads what the step before it wrote, so the order is fixed.
    business statement names the mechanism the take shows rather than a number the take did not
    measure.
 
-4. Sync the export snapshot and deploy:
+4. Sync the export snapshot and verify:
 
    ```sh
    ./run.sh --sync
-   ./run.sh --deploy
+   ./run.sh --verify
    ```
 
    `--sync` runs the product export, writes the snapshot under `hub/src/data/`, and regenerates
-   Space. `--deploy` builds and publishes the site and the viewer from that snapshot, and CI runs
-   the same build from the same committed files.
+   Space. `--verify` is the CI gate; CI publishes from the same committed files after a push.
+   A local publish uses `./run.sh --deploy` only on an explicit request, and a local publish and a
+   later push to `main` are two separate deployments.
 
 5. Verify the published surfaces: the hub tile and the `/<slug>/` case page, `/proofs/` with the
    cells linked, `/properties/` listing the property and its case, and the site build and tests

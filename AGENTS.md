@@ -89,6 +89,11 @@ digraph DOTGraph {
 - A document states `href` (asciinema), `video` (bucket), and `poster` (committed still), and the run is published through the corpus flow, not by uploading a file on its own.
 - The procedure, the traps, and the field map are `hub/tools/record/README.md`.
 
+## Publishing
+
+- Run `./run.sh --deploy` only when the user explicitly asks for a local publish; use `./run.sh --verify` otherwise.
+- Keep the local deploy path; local and CI publishes are separate deployments (`docs/publishing-a-take.md`).
+
 ## Git
 
 - Do not push.
