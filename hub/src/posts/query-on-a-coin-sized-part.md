@@ -1,5 +1,5 @@
 ---
-title: "Spatiotemporal queries from a nail-sized part's own flash"
+title: "Spatiotemporal queries from a nail-sized chip"
 description: >-
   A split-screen recording with the console on the left and two insets on the right: a nail-sized
   part with no operating system or database answers a spatiotemporal box from its own flash over
