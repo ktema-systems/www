@@ -267,7 +267,7 @@ Every line comes from the image and the published format. A reader that trusts n
 ## Don't take our word for it, inspect the records
 
 * [Corpus Hub](https://hub.ktema.systems/) holds the public demonstrations and measurements, and what each run costs in compute and memory.
-* [Release Space](https://hub.ktema.systems/release/) holds the pre-commercial evaluation build, supported targets, and terms.
+* [Releases](https://hub.ktema.systems/release/) holds the pre-commercial evaluation build, supported targets, and terms.
 * [Product Pages](https://ktema.systems/ktema) describe what each layer is built to solve.
 * [Documentation](https://docs.ktema.systems) holds the technical specs.
 
