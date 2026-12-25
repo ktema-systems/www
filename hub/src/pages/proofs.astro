@@ -315,8 +315,6 @@ A matrix of parts against simulated or real-world scenarios, paired with the rec
       ))}
     </dl>
 
-    <h2></h2>
-
     <div class="lattice-wrap">
       <table class="lattice">
         <caption class="sr-only">The state of every part and kind of evidence</caption>
@@ -355,7 +353,13 @@ A matrix of parts against simulated or real-world scenarios, paired with the rec
                   )}
                   <span class="lattice__class">{part.class}</span>
                   {part.note ? <span class="lattice__note">{part.note}</span> : null}
-                  {part.target ? <code class="lattice__target">{part.target}</code> : null}
+                  {part.target ? (
+                    <code class="lattice__target">{part.target}</code>
+                  ) : (
+                    <span class="lattice__target" title="Synthesized from a design; this tree compiles no Rust for it">
+                      synthesized (FPGA)
+                    </span>
+                  )}
                 </th>
                 {aggregatedKinds.map((kind) => {
                   const cell =

@@ -1,8 +1,8 @@
 {
   "format": "ktema-corpus/0.5",
   "revision": "40461e1",
-  "source_digest": "sha256:ad2cb239c55eef42a2e79cf56649a3b4afe3ea308a95277fe0c1ba7de43dfcc4",
-  "digest": "sha256:8cf36cac2fd5e8ec08661d422e758e7e9544061d52d4f4f966601518237aaa4c",
+  "source_digest": "sha256:63601ee2aa4e7df19c9fdf2c28d6883b6b5a993157e3af1366a4ce4d1356ea6a",
+  "digest": "sha256:afb18c27961fc903c79a798bce7e8bfd7ec5a8e6468731d2f18c3b67faf66593",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -4150,9 +4150,9 @@
           "daemon"
         ],
         "parts": [
-          "ventuno-q",
+          "qcs8275",
           "aarch64",
-          "jetson"
+          "rk3588"
         ],
         "established": [
           "pkg",
@@ -4362,7 +4362,7 @@
           "example"
         ],
         "parts": [
-          "am64x"
+          "rm57l"
         ],
         "established": [
           "pkg"
@@ -4433,7 +4433,7 @@
       {
         "id": "esp32-s3",
         "name": "ESP32-S3",
-        "note": null,
+        "note": "LiteWing",
         "class": "bare metal",
         "target": "xtensa-esp32s3-none-elf",
         "cells": [
@@ -4500,7 +4500,7 @@
       {
         "id": "esp32-c6",
         "name": "ESP32-C6",
-        "note": null,
+        "note": "ESP32-C6-DevKitC-1",
         "class": "bare metal",
         "target": "riscv32imac-unknown-none-elf",
         "cells": [
@@ -4596,7 +4596,7 @@
       {
         "id": "nrf52840",
         "name": "nRF52840",
-        "note": null,
+        "note": "XIAO nRF52840",
         "class": "bare metal",
         "target": "thumbv7em-none-eabihf",
         "cells": [
@@ -4662,7 +4662,7 @@
       {
         "id": "stm32f4",
         "name": "STM32F4",
-        "note": null,
+        "note": "QEMU (emu baseline)",
         "class": "bare metal",
         "target": "thumbv7em-none-eabihf",
         "cells": [
@@ -4716,8 +4716,8 @@
       },
       {
         "id": "stm32f7",
-        "name": "STM32F7 and H7",
-        "note": null,
+        "name": "STM32F7",
+        "note": "NUCLEO-F767ZI",
         "class": "bare metal",
         "target": "thumbv7em-none-eabihf",
         "cells": [
@@ -4774,7 +4774,7 @@
       {
         "id": "stm32h5",
         "name": "STM32H5",
-        "note": null,
+        "note": "Arduino VENTUNO Q",
         "class": "bare metal",
         "target": "thumbv8m.main-none-eabihf",
         "cells": [
@@ -4823,8 +4823,8 @@
         ]
       },
       {
-        "id": "am64x",
-        "name": "AM64x / RM57L",
+        "id": "rm57l",
+        "name": "RM57L",
         "note": null,
         "class": "bare metal",
         "target": "armv7r-none-eabihf",
@@ -4874,9 +4874,9 @@
         ]
       },
       {
-        "id": "ventuno-q",
-        "name": "Arduino VENTUNO Q",
-        "note": null,
+        "id": "qcs8275",
+        "name": "QCS8275",
+        "note": "Arduino VENTUNO Q",
         "class": "hosted",
         "target": "aarch64-unknown-linux-gnu",
         "cells": [
@@ -4927,7 +4927,7 @@
       {
         "id": "ecp5",
         "name": "ECP5-25F",
-        "note": null,
+        "note": "iCESugar-Pro",
         "class": "bare metal",
         "target": null,
         "cells": [
@@ -4982,7 +4982,7 @@
       },
       {
         "id": "x86-64",
-        "name": "x86_64 Linux",
+        "name": "x86_64",
         "note": null,
         "class": "hosted",
         "target": "x86_64-unknown-linux-gnu",
@@ -5043,8 +5043,8 @@
       },
       {
         "id": "aarch64",
-        "name": "aarch64 Linux",
-        "note": null,
+        "name": "aarch64",
+        "note": "Raspberry Pi 5",
         "class": "hosted",
         "target": "aarch64-unknown-linux-gnu",
         "cells": [
@@ -5103,8 +5103,8 @@
       },
       {
         "id": "riscv64",
-        "name": "riscv64 Linux",
-        "note": null,
+        "name": "riscv64",
+        "note": "VF2 (VisionFive 2)",
         "class": "hosted",
         "target": "riscv64gc-unknown-linux-gnu",
         "cells": [
@@ -5153,8 +5153,8 @@
         ]
       },
       {
-        "id": "jetson",
-        "name": "Jetson Orin / RK3588",
+        "id": "rk3588",
+        "name": "RK3588",
         "note": null,
         "class": "hosted",
         "target": "aarch64-unknown-linux-gnu",
