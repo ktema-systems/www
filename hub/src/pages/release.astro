@@ -128,8 +128,7 @@ const carried = (target: Target) => target.ships;
   description="The Ktema record engine: the targets it runs on, what arrives, and the terms it is sent under."
   crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Releases' }]}
 >
-  <PageHead title="Releases" product="Ktema" version={version} updated={updated} label="By invitation">
-    · <a href={contact}>Request a demo</a> for scoped evaluations, pilots, and joint case studies.
+  <PageHead title="Releases" product="Ktema" version={version} updated={updated} label=""> <a href={contact}>Request a demo</a> for scoped evaluations, pilots, and joint case studies.
   </PageHead>
 
   <section class="page-section">
@@ -142,7 +141,7 @@ const carried = (target: Target) => target.ships;
       <dt>Check</dt>
       <dd>
         The archive carries a digest for every file, a signature over that list, the public key, and the SHA-256
-        fingerprint of that key.
+        fingerprint of that key. The fingerprint is sent separately in the invitation message.
       </dd>
     </dl>
   </section>
@@ -227,8 +226,7 @@ const carried = (target: Target) => target.ships;
       </table>
     </div>
     <p class="page-note">
-      Static and bare-metal targets omit Shr, Bind, and Dmn. Run proofs for each part and kind are on the
-      <a href="/proofs/">run proofs page</a>.
+      Static and bare-metal targets omit Shr, Bind, and Dmn. Run proofs for each part and kind are on the <a href="/proofs/">run proofs page</a>.
     </p>
     {
       unlisted.length > 0 && (
@@ -243,7 +241,7 @@ const carried = (target: Target) => target.ships;
   <section class="page-section">
     <h2>Terms</h2>
     <p class="page-section__lede">
-      The build is sent under an evaluation agreement for the term its licence states. You may unpack, read, and run it
+      The build is sent under an evaluation agreement for the term its license states. You may unpack, read, and run it
       on a machine you control. Linking it into a product, redistributing it, or publishing a benchmark needs a written
       agreement. An NDA is available before anything is shared, and the terms travel in the archive as <code>LICENSE</code>.
     </p>
@@ -256,15 +254,11 @@ const carried = (target: Target) => target.ships;
   <section class="page-section">
     <h2>Requesting it</h2>
     <p class="page-section__lede">
-      Send the target you need. The reply is technical and names the package and its terms.
+      Send the target you need; the reply names the package and its terms.
     </p>
     <div class="close">
       <p class="call">
         <a class="btn btn--accent" href={contact}>Request a demo</a>
-      </p>
-      <p class="footnote">
-        The fingerprint is sent separately in the invitation message, so what arrives can be checked against what was
-        signed.
       </p>
     </div>
   </section>
@@ -469,12 +463,6 @@ const carried = (target: Target) => target.ships;
     margin: 0;
   }
 
-  .footnote {
-    margin: 0;
-    color: var(--fg-3);
-    font-size: 0.88em;
-    max-inline-size: 64ch;
-  }
 
   @media (max-width: 640px) {
     /* The bar takes a second or third row here, so a link to the table clears the taller bar. */

@@ -15,10 +15,7 @@ const { title, product, version = null, revision = null, updated = null, label }
 
 <header class="page__head">
   <h1>{title}</h1>
-  <p class="phase">
-    {label && <span class="phase__label">{label}</span>}
-    <slot />
-  </p>
+  
   <div class="page__meta">
     <span class="product-tag">{product}</span>
     {
@@ -36,6 +33,7 @@ const { title, product, version = null, revision = null, updated = null, label }
         </p>
       )
     }
+    |
     {
       updated && (
         <p class="page-stamp">
@@ -44,4 +42,9 @@ const { title, product, version = null, revision = null, updated = null, label }
       )
     }
   </div>
+
+  <p class="phase">
+    {label && <span class="phase__label">{label}</span>}
+    <slot />
+  </p>
 </header>
