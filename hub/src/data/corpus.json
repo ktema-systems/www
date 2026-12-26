@@ -1,8 +1,9 @@
 {
   "format": "ktema-corpus/0.5",
+  "version": "0.5.0",
   "revision": "40461e1",
-  "source_digest": "sha256:63601ee2aa4e7df19c9fdf2c28d6883b6b5a993157e3af1366a4ce4d1356ea6a",
-  "digest": "sha256:afb18c27961fc903c79a798bce7e8bfd7ec5a8e6468731d2f18c3b67faf66593",
+  "source_digest": "sha256:5917b5b160f0ca9e3292b5889a9162a77645a17c56b2216807408eb863de7317",
+  "digest": "sha256:6a8cc15bb391ea51f59df0bd3df980008b9df55c716ef34f975ef1ed6466b7a0",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -4402,8 +4403,8 @@
         "id": "thumbv8m.base-none-eabi",
         "class": "bare metal",
         "package": {
-          "state": "unavailable",
-          "provisional": false
+          "state": "available",
+          "provisional": true
         },
         "ships": [
           "Header",

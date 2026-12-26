@@ -4,11 +4,13 @@
 interface Props {
   title: string;
   product: string;
+  version?: string | null;
+  revision?: string | null;
   updated?: string | null;
   label?: string;
 }
 
-const { title, product, updated = null, label } = Astro.props;
+const { title, product, version = null, revision = null, updated = null, label } = Astro.props;
 ---
 
 <header class="page__head">
@@ -19,6 +21,21 @@ const { title, product, updated = null, label } = Astro.props;
   </p>
   <div class="page__meta">
     <span class="product-tag">{product}</span>
+    {
+      (version || revision) && (
+        <p class="page-stamp">
+          {version ? (
+            <>
+              Version <code>{version}</code>
+            </>
+          ) : (
+            <>
+              Revision <code>{revision}</code>
+            </>
+          )}
+        </p>
+      )
+    }
     {
       updated && (
         <p class="page-stamp">

@@ -569,14 +569,24 @@
    the same tier, so a reader learns both before the body. */
 .page__meta {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 9px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
   margin-block-start: 18px;
+  font-size: 10.5px;
 }
 
+.page__meta .product-tag,
 .page__meta .page-stamp {
   margin: 0;
+  font-size: inherit;
+}
+
+.page-stamp code {
+  font: inherit;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  color: var(--fg-2);
 }
 
 /* The phase is a status, not a sentence: a label in the mono face, then what the label means. */
@@ -585,6 +595,17 @@
   color: var(--fg-3);
   font-size: 0.9em;
   max-inline-size: 64ch;
+}
+
+.phase a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.phase a:hover,
+.phase a:focus-visible {
+  color: var(--fg);
 }
 
 .phase__label {

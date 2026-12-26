@@ -5,7 +5,7 @@
 // stops, what arrives, and what is owed on both sides before it travels. The build is not offered as a
 // download: it is sent under an evaluation agreement, so the page states the terms and asks for the
 // call. Every number and every mark is read from the export, which is generated from the
-// declaration. The evidence itself is the proofs page, and the table links to it.
+// declaration. The evidence itself is the proofs page, and a note beneath the table links to it.
 import Shell from '../layouts/Shell.astro';
 import PageHead from '../components/PageHead.astro';
 import corpus from '../data/corpus.json';
@@ -13,6 +13,7 @@ import { updatedAt } from '../data/records';
 
 const coverage = corpus.coverage;
 
+const version = corpus.version;
 const updated = updatedAt();
 
 const contact = 'mailto:demo@ktema.systems';
@@ -28,26 +29,43 @@ const packageKind = kinds[0];
 
 const hasPackage = (target: Target) => target.package.state === 'available';
 
-// The target is the row a partner orders against, so the table carries one row per target and names no
-// machine: which parts a class compiles for is the proofs page's reading of the corpus. The host
+// The table carries the targets with a package; a target the coverage lattice declares without one is
+// named in the note below the table instead of occupying a row.
+const offered = targets.filter(hasPackage);
+const unlisted = targets
+  .filter((target) => !hasPackage(target))
+  .map((target) => target.id)
+  .sort();
+const unlistedText =
+  unlisted.length <= 1
+    ? unlisted.join('')
+    : unlisted.length === 2
+      ? unlisted.join(' and ')
+      : `${unlisted.slice(0, -1).join(', ')}, and ${unlisted[unlisted.length - 1]}`;
+
+// The target is the row a partner orders against, so the table carries one row per offered target and
+// names no machine: which parts a class compiles for is the proofs page's reading of the corpus. The host
 // classes lead, because whether the build runs on the machine a partner already has is the first question;
-// the device classes follow. Inside a rank, a class keeps its alphabetical order, a target with a package
-// comes before one without, and the ids are alphabetical.
+// the device classes follow. Inside a rank, a class keeps its alphabetical order and the ids are
+// alphabetical.
 const rankOf = (target: Target) => (target.class === 'hosted' || target.class === 'static' ? 0 : 1);
-const rows = [...targets].sort((a, b) => {
+const rows = [...offered].sort((a, b) => {
   if (rankOf(a) !== rankOf(b)) return rankOf(a) - rankOf(b);
   if (a.class !== b.class) return a.class.localeCompare(b.class);
-  if (hasPackage(a) !== hasPackage(b)) return hasPackage(a) ? -1 : 1;
   return a.id.localeCompare(b.id);
 });
+
+// A class opens a group in the table, so a stronger rule and extra room mark where the next class starts.
+const groupedRows = rows.map((target, index) => ({
+  target,
+  groupStart: index > 0 && rows[index - 1].class !== target.class,
+}));
 
 // The artifacts the offer can carry, in the order the class declares them: the Ships column is one cell per
 // artifact, so the offer and the package are read in one row.
 const artifacts = [...new Set(targets.flatMap((target: Target) => target.ships))];
-const carries = (target: Target, artifact: string) => {
-  if (!target.ships.includes(artifact)) return 'impossible';
-  return hasPackage(target) ? 'done' : 'none';
-};
+const carries = (target: Target, artifact: string) =>
+  target.ships.includes(artifact) ? 'done' : 'impossible';
 
 // A column holds one mark, so its heading is at most four characters; the line under the marks
 // spells each one out, and the artifact's own name stays on the cell and in the accessible text.
@@ -68,7 +86,7 @@ const ARTIFACT_NOTES: Record<string, string> = {
   'static library': 'the engine a build links',
   example: 'a worked use of the surface, built and run',
   'shared object': 'the same engine as a loadable object',
-  Binding: 'the Python binding over the C surface',
+  Binding: 'language bindings over the C surface (Rust-backed; included subset varies by target)',
   daemon: 'a process that answers queries on a socket',
 };
 
@@ -77,12 +95,12 @@ const ARTIFACT_NOTES: Record<string, string> = {
 const TARGET_DOMAINS: Record<string, string> = {
   'aarch64-linux-android': 'Field terminals',
   'aarch64-unknown-linux-gnu': 'Robotics',
-  'aarch64-unknown-linux-musl': 'Container edge',
+  'aarch64-unknown-linux-musl': 'Edge containers',
   'aarch64-unknown-none': 'Boot firmware',
   'armv7-unknown-linux-gnueabihf': 'Gateways',
   'armv7r-none-eabihf': 'Safety control',
   'riscv32imac-unknown-none-elf': 'Wireless sensors',
-  'riscv32imc-unknown-none-elf': 'Wireless sensors',
+  'riscv32imc-unknown-none-elf': 'Battery sensors',
   'riscv64gc-unknown-linux-gnu': 'Edge gateways',
   'thumbv6m-none-eabi': 'Low-power nodes',
   'thumbv7em-none-eabihf': 'Motion control',
@@ -90,7 +108,7 @@ const TARGET_DOMAINS: Record<string, string> = {
   'thumbv8m.base-none-eabi': 'Secure entry',
   'thumbv8m.main-none-eabihf': 'Secure nodes',
   'x86_64-unknown-linux-gnu': 'HMI / SCADA',
-  'x86_64-unknown-linux-musl': 'Container edge',
+  'x86_64-unknown-linux-musl': 'CI containers',
   'xtensa-esp32s3-none-elf': 'Drone flight',
 };
 const domainOf = (target: Target) => TARGET_DOMAINS[target.id];
@@ -101,13 +119,7 @@ for (const target of targets) {
 
 // The table carries every artifact a class ships, so a class that lacks one shows it as not built
 // rather than hiding the common ones in a line under the table.
-const carried = (target: Target) => (hasPackage(target) ? target.ships : []);
-
-// A hosted target without a package is a build away, so the row says how it is obtained rather than
-// leaving the package cell and the ships cells to read as an omission. A bare-metal target without a
-// package needs a port, and the offer does not promise one.
-const noteOf = (target: Target) =>
-  target.class === 'hosted' && !hasPackage(target) ? 'Built to order' : undefined;
+const carried = (target: Target) => target.ships;
 
 ---
 
@@ -116,31 +128,23 @@ const noteOf = (target: Target) =>
   description="The Ktema record engine: the targets it runs on, what arrives, and the terms it is sent under."
   crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Releases' }]}
 >
-  <PageHead title="Releases" product="Ktema" updated={updated} label="By invitation">
-    The full package is sent by invitation through <a href={contact}>Request a demo</a>, and covers the supported
-    targets below.
+  <PageHead title="Releases" product="Ktema" version={version} updated={updated} label="By invitation">
+    · <a href={contact}>Request a demo</a> for scoped evaluations, pilots, and joint case studies.
   </PageHead>
 
   <section class="page-section">
     <h2>What you receive</h2>
     <dl class="ready">
       <dt>Package</dt>
-      <dd>
-        The table names what arrives for each target. A target outside the table, or a board with its own storage, is
-        built to order.
-      </dd>
+      <dd>The table below lists the artifacts for each target.</dd>
       <dt>Specification</dt>
-      <dd>
-        The specification travels with the build: the format the artifact writes and the medium contract under it, so a
-        volume can be read without the tree it was built from.
-      </dd>
+      <dd>The format and medium contract travel with the build, so a volume needs no source tree.</dd>
       <dt>Check</dt>
       <dd>
-        A digest for every file in the archive, a signature over that list, and the fingerprint of the key that made
-        it.
+        The archive carries a digest for every file, a signature over that list, the public key, and the SHA-256
+        fingerprint of that key.
       </dd>
     </dl>
-
   </section>
 
   <section class="page-section">
@@ -153,6 +157,11 @@ const noteOf = (target: Target) =>
         </div>
       ))}
     </dl>
+
+    <ul class="legend" aria-label="Legend">
+      <li><span class="mark mark--done" aria-hidden="true" /> In the package</li>
+      <li><span class="mark mark--none" aria-hidden="true" /> Not offered for this class</li>
+    </ul>
 
     <div class="matrix-wrap" id="table">
       <table class="matrix">
@@ -176,101 +185,113 @@ const noteOf = (target: Target) =>
           </tr>
         </thead>
         {
-          rows.map((target) => {
-            const note = noteOf(target);
-            const packageNote = hasPackage(target)
-              ? 'Trial build'
-              : note
-                ? 'No package; built to order'
-                : 'No package';
-            return (
-              <tbody>
-                <tr
-                  id={`target-${target.id}`}
-                  class:list={['row-target', hasPackage(target) ? 'row-target--on' : 'row-target--off']}
-                >
-                  <th scope="rowgroup">
-                    <code>{target.id}</code>
-                    <span class="kind">{target.class}</span>
-                    {note && <span class="order-note">{note}</span>}
-                  </th>
-                  <td class="pkg" title={packageNote}>
-                    {hasPackage(target) ? <span class="mark mark--done" aria-hidden="true" /> : null}
-                    <span class="sr-only">{packageNote}</span>
-                  </td>
-                  {artifacts.map((artifact) => {
-                    const state = carries(target, artifact);
-                    const text =
-                      state === 'done'
-                        ? 'in the package'
-                        : state === 'impossible'
-                          ? 'not built for this class'
-                          : 'no package';
-                    return (
-                      <td class="ship-cell" title={`${target.id}: ${artifact}, ${text}`}>
-                        {state === 'none' ? null : (
-                          <span
-                            class:list={['mark', state === 'done' ? 'mark--done' : 'mark--none']}
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span class="sr-only">
-                          {artifact}: {text}
-                        </span>
-                      </td>
-                    );
-                  })}
-                  <td class="domain">{domainOf(target)}</td>
+          groupedRows.map(({ target, groupStart }) => (
+            <tbody>
+              <tr
+                id={`target-${target.id}`}
+                class:list={['row-target', groupStart && 'row-target--group-start']}
+              >
+                <th scope="rowgroup">
+                  <code>{target.id}</code>
+                  <span class="kind">{target.class}</span>
+                </th>
+                <td class="pkg" title="Trial build">
+                  <span class="mark mark--done" aria-hidden="true" />
+                  <span class="sr-only">Trial build</span>
+                </td>
+                {artifacts.map((artifact) => {
+                  const state = carries(target, artifact);
+                  const text = state === 'done' ? 'in the package' : 'not built for this class';
+                  return (
+                    <td class="ship-cell" title={`${target.id}: ${artifact}, ${text}`}>
+                      <span
+                        class:list={['mark', state === 'done' ? 'mark--done' : 'mark--none']}
+                        aria-hidden="true"
+                      />
+                      <span class="sr-only">
+                        {artifact}: {text}
+                      </span>
+                    </td>
+                  );
+                })}
+                <td class="domain">{domainOf(target)}</td>
+              </tr>
+              {carried(target).length ? (
+                <tr class="row-ships">
+                  <td colspan={artifacts.length + 3}>{carried(target).join(', ')}</td>
                 </tr>
-                {carried(target).length ? (
-                  <tr class="row-ships">
-                    <td colspan={artifacts.length + 3}>{carried(target).join(', ')}</td>
-                  </tr>
-                ) : null}
-              </tbody>
-            );
-          })
+              ) : null}
+            </tbody>
+          ))
         }
       </table>
     </div>
     <p class="page-note">
-      The evidence recorded per part and kind is the <a href="/proofs/">proofs page</a>.
+      Static and bare-metal targets omit Shr, Bind, and Dmn. Run proofs for each part and kind are on the
+      <a href="/proofs/">run proofs page</a>.
     </p>
+    {
+      unlisted.length > 0 && (
+        <p class="page-note">
+          Unlisted targets (including {unlistedText}) are omitted from this release; requested build targets are
+          reviewed on inquiry.
+        </p>
+      )
+    }
   </section>
 
   <section class="page-section">
     <h2>Terms</h2>
     <p class="page-section__lede">
-      The build is sent under an evaluation agreement for the term its licence states. It may be unpacked, read, and run
+      The build is sent under an evaluation agreement for the term its licence states. You may unpack, read, and run it
       on a machine you control. Linking it into a product, redistributing it, or publishing a benchmark needs a written
-      agreement. An NDA is available before anything is shared, and the terms travel in the archive as
-      <code>LICENSE</code>.
+      agreement. An NDA is available before anything is shared, and the terms travel in the archive as <code>LICENSE</code>.
     </p>
     <p class="page-note">
-      A board with its own storage supplies what the header asks a medium for, including the critical-section hooks, and
-      the header is the contract an integrator matches.
+      A board with its own storage supplies the medium and critical-section hooks the header asks for; the header is
+      the contract. Commercial PoCs and custom board builds are scoped separately where agreed.
     </p>
   </section>
 
   <section class="page-section">
     <h2>Requesting it</h2>
     <p class="page-section__lede">
-      The build that matches your target is sent on request, under an evaluation agreement. The reply is technical and
-      names the package and its terms.
+      Send the target you need. The reply is technical and names the package and its terms.
     </p>
     <div class="close">
       <p class="call">
-        <a class="btn btn--accent" href={contact}>Write to us</a>
+        <a class="btn btn--accent" href={contact}>Request a demo</a>
       </p>
       <p class="footnote">
-        The archive travels with its digest, and the fingerprint is sent the same way, so what arrives can be checked
-        against what was signed.
+        The fingerprint is sent separately in the invitation message, so what arrives can be checked against what was
+        signed.
       </p>
     </div>
   </section>
 </Shell>
 
 <style>
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 1.5rem;
+    margin-block: 1.1rem 0;
+    padding: 0;
+    list-style: none;
+    font-size: 11px;
+    color: var(--fg-3);
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .legend + .matrix-wrap {
+    margin-block-start: 1.1rem;
+  }
+
   /* One table for the offer: one row a target, and the Ships columns read the artifact the
      package carries. */
   .matrix-wrap {
@@ -326,6 +347,13 @@ const noteOf = (target: Target) =>
     padding-block-start: 0.6rem;
   }
 
+  /* A class opens a group, so its first row takes a stronger rule and the room above it. */
+  .matrix .row-target--group-start th,
+  .matrix .row-target--group-start td {
+    border-top: 1px solid var(--line-2);
+    padding-block-start: 1.35rem;
+  }
+
   .matrix .row-target code {
     font-family: var(--mono);
     font-size: 13px;
@@ -358,29 +386,6 @@ const noteOf = (target: Target) =>
     letter-spacing: 0.06em;
     line-height: 1.3;
     text-transform: uppercase;
-    color: var(--fg-3);
-  }
-
-  /* A hosted target with no package is a build away, and the note sits where a reader stops on the row,
-     so the empty package and ships cells read as a fact rather than as an unfinished table. */
-  .matrix .order-note {
-    display: block;
-    margin-block-start: 0.1rem;
-    font-family: var(--mono);
-    font-size: 9.5px;
-    letter-spacing: 0.06em;
-    line-height: 1.3;
-    text-transform: uppercase;
-    color: var(--fg-3);
-  }
-
-  /* A platform the build reaches carries a white name; one it does not carries a dim one. The
-     package square on the target row is the same fact, repeated where the row begins. */
-  .matrix .row-target--off code {
-    color: var(--fg-2);
-  }
-
-  .matrix .row-target--off .kind {
     color: var(--fg-3);
   }
 
