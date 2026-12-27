@@ -21,7 +21,7 @@ ktma:
     One take: one power cut inside an in-flight write on one Arduino VENTUNO Q, with the
     bare-metal STM32H5 and an MPU running a file log and SQLite on the same event sequence, both
     sides answering on the next boot and the host and the MPU auditing the dumped region.
-  source: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261227-144549.mp4"
+  source: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261227-144549-v2.mp4"
   poster: "/proofs/side-by-side-through-the-cut.jpg"
   posterAlt: >-
     The Arduino VENTUNO Q on a dark bench after the cut, its four LEDs green and the blue 8x13

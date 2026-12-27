@@ -265,16 +265,16 @@
       "activity": "demo",
       "category": "demonstration",
       "claim": "On one Arduino VENTUNO Q, a power cut during an in-flight write puts a conventional file and SQLite recorder on the MPU beside the bare-metal STM32H5 recorder: the MPU recovers or loses its write in flight before it answers, the STM32H5 answers its committed records by address on the next boot with no repair step, and the host audit opens the dumped region and agrees with the STM32H5 on the same address, count, fold, and payload.",
-      "revision": "9a800b5",
+      "revision": "ac09ab8",
       "created": "2026-12-27T14:45:49Z",
       "class": "exhaustive",
       "records": [
-        "demo/9a800b5/bare-metal/mcu-ventunoq-cut/2026-12-27T14:45:49Z"
+        "demo/ac09ab8/bare-metal/mcu-ventunoq-cut/2026-12-27T14:45:49Z"
       ],
       "object": {
-        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261227-144549.mp4",
-        "bytes": 29982338,
-        "digest": "sha256:b4b47b0e9549d331abbbc3ab1eba40fdc82a1783bba904cb97e42d13f940df7b"
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261227-144549-v2.mp4",
+        "bytes": 29922044,
+        "digest": "sha256:8d4c87be6750c425134ef523a439402367239f923f2ea0b90187105df5249a19"
       }
     },
     {
