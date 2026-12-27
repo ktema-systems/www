@@ -378,9 +378,11 @@
   text-underline-offset: 3px;
 }
 
-/* A static case chart is drawn inline at the page's measure. */
+/* A static case chart is drawn inline at the page's measure. The container owns the step above and
+   below it, as it does for every chart; the block sets only the inline margin. */
 .bench__fit .case-chart {
-  margin: 0 0 22px;
+  margin-inline: 0;
+  margin-block-end: 0;
   padding: 14px 16px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
