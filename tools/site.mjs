@@ -2,6 +2,7 @@
 //
 //   npm run corpus:sync    run the ktema export, copy it into the site snapshot, regenerate Space
 //   npm run corpus:check   verify the committed snapshot and Space against it
+//   npm run version:sync   update the release version in the snapshot from ktema's core identity
 //   npm run space:build    build Space from the committed snapshot
 //   npm run package:sync   refresh the release bundle snapshot from the ktema build
 //
@@ -17,7 +18,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -114,6 +115,37 @@ function source() {
   return from;
 }
 
+/** The identity ktema's content closure gives the release: the value its corpus export states as `version`. */
+function coreVersion() {
+  const ktema = resolve(ROOT, process.env.KTEMA_DIR ?? '../ktema');
+  const script = join(ktema, 'scripts', 'core-digest.py');
+  if (!existsSync(script)) fail(`no core identity script at ${script}: set KTEMA_DIR to the ktema checkout`);
+  const result = spawnSync(script, ['--short', '16'], { cwd: ktema, encoding: 'utf8' });
+  if (result.error) fail(`core-digest.py did not run: ${result.error.message}`);
+  if (result.status !== 0) fail(`core-digest.py failed: ${(result.stderr ?? '').trim()}`);
+  const core = result.stdout.trim();
+  if (!/^[0-9a-f]{16}$/.test(core)) fail(`core-digest.py printed '${core}', not a 16-digit identity`);
+  return core;
+}
+
+/** Write the core identity into the corpus snapshot, so the release page reads it from one file. */
+function updateVersion() {
+  const file = join(ROOT, 'hub/src/data/corpus.json');
+  const core = coreVersion();
+  const document = JSON.parse(readFileSync(file, 'utf8'));
+  if (document.version === core) {
+    say(`version: ${core} is current`);
+    return;
+  }
+  const previous = document.version ?? 'none';
+  document.version = core;
+  document.digest = '';
+  const blank = `${JSON.stringify(document, null, 2)}\n`;
+  document.digest = `sha256:${sha256(Buffer.from(blank))}`;
+  writeFileSync(file, `${JSON.stringify(document, null, 2)}\n`);
+  say(`version: ${previous} -> ${core}`);
+}
+
 /** Copy the export into the committed snapshot. */
 function corpus() {
   const exported = source();
@@ -166,6 +198,7 @@ function sync() {
     if (exec('bash', [exporter], { cwd: ktema, stdio: 'inherit' }) !== 0) fail('the ktema export did not finish');
   }
   corpus();
+  if (!process.env.CORPUS_SOURCE) updateVersion();
   viewer();
   check();
 }
@@ -205,6 +238,13 @@ function take() {
   check();
 }
 
+/** Refresh only the release version from ktema's core identity, then regenerate Space and check both. */
+function version() {
+  updateVersion();
+  viewer();
+  check();
+}
+
 /** Build Space from the committed snapshot. */
 function viewerBuild() {
   say('building Space');
@@ -225,8 +265,10 @@ if (mode === 'sync') {
   viewerBuild();
 } else if (mode === 'take') {
   take();
+} else if (mode === 'version') {
+  version();
 } else if (mode === 'check') {
   check();
 } else {
-  fail(`unknown command '${mode}': use sync, corpus, viewer, viewer-build, take, or check`);
+  fail(`unknown command '${mode}': use sync, corpus, viewer, viewer-build, take, version, or check`);
 }

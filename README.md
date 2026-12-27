@@ -45,6 +45,7 @@ npm run test:hub
 npm run test:packages
 npm run corpus:sync
 npm run corpus:check
+npm run version:sync
 npm run package:sync
 npm run published:sync
 ```
@@ -55,7 +56,7 @@ Outputs are `dist/` for home, `hub-dist/` for hub, `blog-dist/` for blog, and `s
 
 `ktema` owns the volume, assembly, and export. This repository owns the view and reads a committed snapshot. A sync collects the intent inventory from the documents under `hub/src/further` into `ktema/corpus/intents.json`, runs `ktema`'s export, verifies its digest, copies `corpus.json` into `hub/src/data/`, and regenerates Space from that snapshot and the documents under `hub/src/`. Presentation declarations (`collections.json`), the release bundle snapshot (`package-bundle.json`), and the published media manifest (`published.json`) live here.
 
-`npm run corpus:check` verifies the committed snapshot, rejects a revision exported from a dirty `ktema` tree, and checks Space's generated files. Local builds and CI read those same bytes, and CI checks out no product repository. `npm run package:sync` refreshes the release bundle snapshot from `ktema/dist`, and `npm run published:sync` refreshes the media manifest from the product checkout's `corpus/out`; both run on their own so a sync never changes bytes that CI cannot reproduce.
+`npm run corpus:check` verifies the committed snapshot, rejects a revision exported from a dirty `ktema` tree, and checks Space's generated files. Local builds and CI read those same bytes, and CI checks out no product repository. The release page's version is the core identity from `ktema`'s `scripts/core-digest.py`; `npm run version:sync` refreshes it in the snapshot and Space without a full export, and `./run.sh --sync` applies it after the export. `npm run package:sync` refreshes the release bundle snapshot from `ktema/dist`, and `npm run published:sync` refreshes the media manifest from the product checkout's `corpus/out`; both run on their own so a sync never changes bytes that CI cannot reproduce.
 
 While the hub dev server runs, `hub/corpus-watch.mjs` watches the `ktema` corpus declarations, `corpus/vol`, and `corpus/assembly`. On a change it runs the export, refreshes the snapshot and Space sources, rebuilds Space, and reloads the page. Documents under `hub/src/posts`, `hub/src/local`, `hub/src/further`, and `blog/src/posts` are Astro content and reload natively.
 
