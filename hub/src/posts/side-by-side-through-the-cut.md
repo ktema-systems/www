@@ -1,10 +1,8 @@
 ---
 title: "The record answers without the recovery path"
 description: >-
-  A power cut lands inside an in-flight write on one board: the controller's committed records
-  are readable by address 4.784 s after reset, with no filesystem, database open, or host in the
-  path. The file log and SQLite stack the board already runs is the control, and its answer
-  waits for Linux boot, journal rollback, and the integrity check.
+  After a power cut, a bare-metal controller reads its committed history back by address on the
+  next boot, with no filesystem, database, or host to recover.
 ktma:
   id: "mcu-ventunoq-cut"
   line: "medium-survives-the-cut"
@@ -28,8 +26,8 @@ ktma:
   source: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261227-144549-v2.mp4"
   poster: "/proofs/side-by-side-through-the-cut.jpg"
   posterAlt: >-
-    The Arduino VENTUNO Q on a dark bench after the cut, its four LEDs green and the blue 8x13
-    matrix lit with the two recorders' answers.
+    The Arduino VENTUNO Q with the iCESugar-Pro on a dark bench after the cut, its LEDs lit and
+    the blue 8x13 matrix showing the controller's 868 committed records.
   facts:
     - label: "Controller answer after the cut"
       value: "4.784 s from reset: committed records read by address, with no filesystem, database open, or host"
