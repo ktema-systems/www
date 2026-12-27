@@ -1,9 +1,9 @@
 {
   "format": "ktema-corpus/0.5",
   "version": "378f5ed8794dc9fc",
-  "revision": "ab5f4b8",
+  "revision": "ac09ab8",
   "source_digest": "sha256:057f693f0d9da04c34d5114ef70872cb2ed94063f4510bc4ff1f52910210710f",
-  "digest": "sha256:b6850c8a627e227055dee76de59c18b6bb0562222d05a75592a0b4a65411f4b7",
+  "digest": "sha256:a96ca86ce80d83210b4ecafd7f5432da50223e25d0c524d13db08fb7973bc558",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -1951,15 +1951,15 @@
       }
     },
     {
-      "key": "demo/c197a31/bare-metal/mcu-ventunoq-cut/2026-12-26T19:17:36Z",
+      "key": "demo/9a800b5/bare-metal/mcu-ventunoq-cut/2026-12-27T14:45:49Z",
       "activity": "demo",
       "subject": "mcu-ventunoq-cut",
       "platform": "bare-metal",
-      "revision": "c197a31",
-      "created": "2026-12-26T19:17:36Z",
+      "revision": "9a800b5",
+      "created": "2026-12-27T14:45:49Z",
       "class": "exhaustive",
       "claim": "On one Arduino VENTUNO Q, a power cut during an in-flight write puts a conventional file and SQLite recorder on the MPU beside the bare-metal STM32H5 recorder: the MPU recovers or loses its write in flight before it answers, the STM32H5 answers its committed records by address on the next boot with no repair step, and the host audit opens the dumped region and agrees with the STM32H5 on the same address, count, fold, and payload.",
-      "content_hash": "sha256:fd237fe4ab434705dfa7a079fe2917c4970511d76e5777ddc4379aad19c3bd29",
+      "content_hash": "sha256:35c6d2e040ca136f7e1624c54f23b502cd447dfbe358da438b5c5be4d9286828",
       "surfaces": [
         "abi"
       ],
@@ -1978,9 +1978,9 @@
         }
       ],
       "object": {
-        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261226-191736-v2.mp4",
-        "bytes": 21240557,
-        "digest": "sha256:6c6902bf7bf58fdcee8a3fcc87e2989497dfd0640f5c82b5d4285e2604737a32"
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261227-144549.mp4",
+        "bytes": 29982338,
+        "digest": "sha256:b4b47b0e9549d331abbbc3ab1eba40fdc82a1783bba904cb97e42d13f940df7b"
       }
     }
   ],
@@ -4814,7 +4814,7 @@
             "state": "established",
             "provisional": false,
             "records": [
-              "demo/c197a31/bare-metal/mcu-ventunoq-cut/2026-12-26T19:17:36Z"
+              "demo/9a800b5/bare-metal/mcu-ventunoq-cut/2026-12-27T14:45:49Z"
             ]
           },
           {
@@ -4920,7 +4920,7 @@
             "state": "established",
             "provisional": false,
             "records": [
-              "demo/c197a31/bare-metal/mcu-ventunoq-cut/2026-12-26T19:17:36Z"
+              "demo/9a800b5/bare-metal/mcu-ventunoq-cut/2026-12-27T14:45:49Z"
             ]
           },
           {

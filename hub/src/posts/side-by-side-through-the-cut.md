@@ -21,7 +21,7 @@ ktma:
     One take: one power cut inside an in-flight write on one Arduino VENTUNO Q, with the
     bare-metal STM32H5 and an MPU running a file log and SQLite on the same event sequence, both
     sides answering on the next boot and the host and the MPU auditing the dumped region.
-  source: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261226-191736-v2.mp4"
+  source: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261227-144549.mp4"
   poster: "/proofs/side-by-side-through-the-cut.jpg"
   posterAlt: >-
     The Arduino VENTUNO Q on a dark bench after the cut, its four LEDs green and the blue 8x13
@@ -30,15 +30,15 @@ ktma:
     - label: "What survives"
       value: "every record committed before the cut, answered by address on the next boot"
     - label: "First answer, bare metal"
-      value: "1.734 s from reset, with no repair step"
+      value: "4.784 s from reset, with no repair step"
     - label: "First answer, file and SQLite"
-      value: "37.83 s of uptime, after journal recovery and the integrity check"
+      value: "31.64 s of uptime, after journal rollback and the integrity check"
     - label: "The write in flight"
-      value: "kept in the log and recovered at boot; the database already held every acknowledged event"
+      value: "event 2,982 in the log and not in SQLite, recovered at boot; the database already held every acknowledged event"
     - label: "The agreement"
       value: "host and processor audits open the dumped region and report the same count, fold, and payload as the controller"
     - label: "The cut"
-      value: "one power cut inside an in-flight write; the board was dark about 5.2 s, the processor answered again 49.4 s later"
+      value: "one power cut inside an in-flight write; the rail was down 10.3 s, the processor answered ssh 42 s after it returned"
     - label: "Board composition"
       value: "one VENTUNO Q: a QCS8275 host with an NPU and a bare-metal STM32H5, each with its own storage path"
 ---
@@ -95,9 +95,9 @@ the same board.
 | | Bare-metal controller | Conventional recorder |
 | --- | --- | --- |
 | Where the record lives | 2 MiB region of the controller's internal flash | a file log and SQLite on the processor |
-| Committed before the cut | 334 records, oldest index 0, next event 334 absent | 2,847 acknowledged events, contiguous, indices 0 to 2846 |
-| Write in flight | absent at the next address | event 2,847 in the log, absent from SQLite, recovered at boot |
-| First answer | 1.734 s from reset at 32 MHz | 37.83 s of uptime from kernel start |
+| Committed before the cut | 868 records, oldest index 0, next event 868 absent | 2,982 acknowledged events, contiguous, indices 0 to 2981 |
+| Write in flight | absent at the next address | event 2,982 in the log, absent from SQLite, recovered at boot |
+| First answer | 4.784 s from reset at 32 MHz | 31.64 s of uptime from kernel start |
 | Answer path | read by address, no repair step | journal recovery and integrity check first |
 | Verified by | the controller's report, the processor audit, and the host audit on the dumped region | the same audits on the same shared event |
 
@@ -105,8 +105,8 @@ The controller answers from its own storage as soon as it boots. The conventiona
 bring its journal back and confirm the database before it can answer, and in this take it kept
 every event it had acknowledged and recovered the write in flight from its log.
 
-The two answer clocks do not share an origin: 1.734 s is the controller's elapsed cycles from
-reset at 32 MHz to its report, and 37.83 s is the processor's uptime from kernel start to its
+The two answer clocks do not share an origin: 4.784 s is the controller's elapsed cycles from
+reset at 32 MHz to its report, and 31.64 s is the processor's uptime from kernel start to its
 report. The processor's report times the SQLite hot-journal rollback and the integrity check and
 row read separately, so boot and driver setup is the remainder of the uptime. The take compares
 the answer boundary, and the two numbers are not a subtraction.
@@ -118,8 +118,8 @@ retry counters, the witness capture reference, the edge and window times, and th
 clock bases. The footage's dark window and the console's two witness lines are verified at
 render time to agree within one frame.
 
-The two recorders also write at different rates in this take: the controller committed 334
-records while the processor acknowledged 2,847 events over the same window, about one to 8.5. The
+The two recorders also write at different rates in this take: the controller committed 867
+records while the processor acknowledged 2,982 events over the same window, about one to 3.4. The
 shared history is the prefix both hold. An equal-rate comparison at saturated queues is a
 separate tagged run, so contention and drop sensitivity are not read off this take.
 
@@ -151,13 +151,13 @@ No. The controller reads its committed records from its own flash by address at 
 The host and the processor only open the dumped bytes to verify the answer.
 
 **What did the conventional stack lose?**
-In this take it lost none of the events it had acknowledged: the file log and SQLite held all 2,847
+In this take it lost none of the events it had acknowledged: the file log and SQLite held all 2,982
 after recovery. The write in flight was in the log and not in the database, and the recorder
 recovered it at boot.
 
 **Why does the conventional side take longer to answer?**
-Its uptime at the answer is 37.83 s: the processor boots Linux, recovers the SQLite journal,
-checks integrity, and reads both stores. The controller answers 1.734 s after reset.
+Its uptime at the answer is 31.64 s: the processor boots Linux, rolls back the SQLite journal,
+checks integrity, and reads both stores. The controller answers 4.784 s after reset.
 
 **Do the host and the board agree on the bytes?**
 Yes. The host and the MPU open the same dumped region with the same audit tool, and both agree
