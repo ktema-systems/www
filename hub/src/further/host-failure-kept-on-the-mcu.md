@@ -1,73 +1,71 @@
 ---
-title: "The host's failure point, kept on the MCU"
+title: "The host's broken state, restored by the MCU"
 description: >-
-  A companion MCU records a host's failure point as it happens, restarts the host at the last
-  good event, and an FPGA confirms the data chain and the restore point are valid.
+  A power cut leaves the host's database inconsistent; the companion MCU holds the chain and the
+  restore point, the host rebuilds from it, and an FPGA confirms the result.
 ktma:
   order: 11
   line: "medium-survives-the-cut"
   products: ["Ktema", "Dokime"]
   platforms: ["host", "bare-metal", "fpga"]
   shows: >-
-    When the host side of a dual NPU-and-MCU board fails in the middle of work, the MCU black box
-    beside it keeps the failure point in real time and gives back the last good event, while an
-    FPGA captures the failure edge and confirms the existing data chain and the restore point.
+    After a power cut breaks the host's database on a dual NPU-and-MCU board, the MCU's own flash
+    names the last valid event and the restore point, the host rebuilds to it, and an FPGA
+    independently confirms the chain, the restore point, and the restored state.
 ---
 
 ## Purpose
 
-To put a witness beside the host that does not depend on the host coming back. A host
-processor with an NPU fails in the middle of work, whether the process stops, the system
-crashes, or its rail drops. A bare-metal MCU on the same board records the host's steps and the
-failure point into its own flash as they happen. An FPGA on its own clock latches the failure
-edge and the return edge, so the capture is independent of both sides' software clocks. On
-restart the MCU answers the last valid event at once, the host resumes from that restore point,
-and the FPGA independently confirms that the data chain the host had written and the restore
-point the MCU names are valid.
+To close the loop between a broken host and an independent copy of its history. Both sides
+run at the same event rate: the host writes the event sequence into its file log and SQLite,
+and the bare-metal MCU on the same board writes the same sequence into its own flash. A
+power cut lands inside a write, and the host's database is left broken or behind while the
+MCU holds the chain to its last valid event. The FPGA latches the rail's fall and return in
+its own clock. The host is restored from the chain to the MCU's restore point, and the FPGA
+confirms the chain, the restore point, and the restored state on its own arithmetic.
 
 ## Procedure
 
-1. Run a workload on the host that writes its steps into a record chain and keeps a restore
-   point at the last good event.
-2. Have the MCU record the host's progress in real time, and the FPGA latch the rail's down and
-   up edges in its own clock. The console prints those edge times as its power lines, and the
-   footage's dark window and the console's cut and return lines must land within one frame of
-   each other.
-3. Print one ledger line per run with a cut id, the last valid index on each side, the drop and
-   retry counters, the capture reference to the FPGA's edge record, and the answer boundaries:
-   the MCU's reset-to-answer cycles, and the host's boot and driver setup split from the
-   journal replay and the integrity check.
-4. Fail the host while a write is in flight, once with a process stop, once with a system
-   crash, and once with the host rail cut.
-5. Restart the host; the MCU answers the failure point and the restore point from its own flash
-   before the host's stack is up, and the host resumes the chain from the restore point.
-6. Hand the chain and the restore point to the FPGA, which recomputes their addresses and
-   refuses a restore point or a chain link that does not hold.
-7. Repeat at the same event rate with both write queues saturated, under its own tag with the
-   same ledger line, and link the failure and partial-commit cases to the sweep runs under the
-   same audit schema.
+1. Run both recorders at the same event rate, so the two chains cover the same events and
+   the comparison is by index on equal ground. The host writes the file log and SQLite; the
+   MCU writes the same events into its flash.
+2. Cut the host rail while a write is in flight. The FPGA latches the rail's fall and return
+   in its own 25 MHz clock and the console prints those edge times as its power lines.
+3. Show the divergence: the host's SQL count, fold, and integrity against the MCU's chain
+   and last valid index. The in-flight event is absent from the database and the journal is
+   hot; the MCU's chain ends at its last valid event.
+4. Restore: the MCU answers the failure point and the restore point from its own flash, and
+   the host rebuilds its SQL state from the record chain up to that restore point. Print
+   the restored count, fold, and integrity beside the broken ones.
+5. Confirm on the FPGA: it recomputes the chain's addresses and the restore point from the
+   record, checks the restored host matches, and refuses a tampered restore point.
+6. Print one ledger line with the cut id, the FPGA edge times and capture reference, the
+   broken and restored indices on each side, the restore point, the drop and retry counters,
+   and the verdicts.
+7. Repeat at the same rate with the queues saturated under its own tag, and link the sweep
+   and partial-commit cases under the same audit schema.
 
 ## Preconditions
 
-- A board with a host processor (NPU SoC) and a bare-metal companion MCU on one board, and an
-  FPGA reader beside them on its own clock.
-- A record chain on the host with a restore point the MCU can name.
-- A recording path on the MCU that runs while the host is down.
-- An FPGA witness that latches the rail edges and an FPGA reader that recomputes the chain's
-  addresses and the restore point from the record.
+- A board with a host processor (NPU SoC) and a bare-metal companion MCU on one board, and
+  an FPGA on its own clock beside them.
+- The same event rate on both sides, so one chain is the full copy of the other.
+- A record chain the host can rebuild its SQL state from, and a restore point the MCU can
+  name.
+- An FPGA that latches the rail's edges and recomputes the chain's addresses and the
+  restore point from the record.
 - A failure injection that reaches the host while a write is in flight.
 
 ## Deliverable
 
-A take of the host's failure, the MCU's answer from its own flash, the host's restore to the
-last good event, and the FPGA's verdict on the existing data chain and the restore point, with
-the ledger line, the FPGA edge capture, and the two rates shown together.
+A take of the broken host state, the MCU's restore point, the restore, and the FPGA's
+verdict on the chain, the restore point, and the restored state, with the ledger line and
+the witness capture shown together.
 
 ## Verification
 
-The last valid index, the failure point, and the restore point agree across the MCU, the host
-after restart, and the FPGA. The FPGA edge times bracket both sides' last valid commits, and
-the console's cut and return lines match the footage's dark and return frames within one frame.
-Every
-chain link and the restore point recompute to their addresses, a tampered restore point is
-refused, and the ledger line is the same schema across the rates and the sweep links.
+The MCU's last valid index, the restore point, and the restored host agree in count, fold,
+and integrity, and the FPGA recomputes every chain link and the restore point to their
+addresses. A tampered restore point is refused. The FPGA edge times bracket the last valid
+commits on both sides, and the console's cut and return lines match the footage's dark and
+return frames within one frame.

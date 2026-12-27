@@ -1,9 +1,9 @@
 {
   "format": "ktema-corpus/0.5",
   "version": "378f5ed8794dc9fc",
-  "revision": "fb10887",
+  "revision": "ab5f4b8",
   "source_digest": "sha256:057f693f0d9da04c34d5114ef70872cb2ed94063f4510bc4ff1f52910210710f",
-  "digest": "sha256:020b0bd3c4f8d26d31b332fb014bd3089be8c7baf0eb48bf7f8aaa4883c6bdc1",
+  "digest": "sha256:b6850c8a627e227055dee76de59c18b6bb0562222d05a75592a0b4a65411f4b7",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -205,8 +205,8 @@
     },
     {
       "id": "host-failure-kept-on-the-mcu",
-      "title": "The host's failure point, kept on the MCU",
-      "claim": "When the host side of a dual NPU-and-MCU board fails in the middle of work, the MCU black box beside it keeps the failure point in real time and gives back the last good event, while an FPGA captures the failure edge and confirms the existing data chain and the restore point.",
+      "title": "The host's broken state, restored by the MCU",
+      "claim": "After a power cut breaks the host's database on a dual NPU-and-MCU board, the MCU's own flash names the last valid event and the restore point, the host rebuilds to it, and an FPGA independently confirms the chain, the restore point, and the restored state.",
       "awaits": "host-failure-kept-on-the-mcu",
       "line": "medium-survives-the-cut",
       "products": [
