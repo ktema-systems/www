@@ -69,7 +69,8 @@ neither lost an acknowledged event, and the gap is what runs before the history 
 ## What happens in the demo
 
 The take runs on one Arduino VENTUNO Q: a QCS8275 host with an NPU running Ubuntu Linux, a file
-log, and SQLite, and a bare-metal STM32H5 with its own flash on the same board.
+log and SQLite on the eMMC behind ext4, and a bare-metal STM32H5 with its own flash on the same
+board.
 
 1. **Arm both recorders.** The processor's recorder writes into the file log and SQLite; the
    controller opens its flash region and stands by.
@@ -82,7 +83,8 @@ log, and SQLite, and a bare-metal STM32H5 with its own flash on the same board.
 4. **Answer after power returns.** The controller reports its live records, the fold, a box, the
    newest record read by address, and the absence of the next event, with elapsed cycles since
    reset. The processor reports its uptime, the rollback and integrity timings, its acknowledged
-   set, and the outcome of the write in flight.
+   set with the SQLite readback matching the acknowledged fold and passing the integrity check,
+   and the outcome of the write in flight.
 5. **Compare one shared event.** The event both recorders hold reads the same payload in the file
    log and in SQLite.
 6. **Open the dump on two machines.** The host reads the controller's region over the debug port;
@@ -93,7 +95,7 @@ log, and SQLite, and a bare-metal STM32H5 with its own flash on the same board.
 
 | | Bare-metal controller | Conventional recorder |
 | --- | --- | --- |
-| Storage | 2 MiB region of the controller's internal flash | a file log and SQLite on the processor |
+| Storage | 2 MiB region of the controller's internal flash | a file log and SQLite on the processor's eMMC behind ext4 |
 | Committed before the cut | 868 records, indices 0 to 867, next event 868 absent | 2,982 acknowledged events, contiguous, indices 0 to 2,981 |
 | Write in flight | absent at the next address | event 2,982 in the log, absent from SQLite, recovered at boot |
 | What had to run first | boot and record read | Linux boot, journal rollback, integrity check |

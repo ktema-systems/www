@@ -1,9 +1,9 @@
 {
   "format": "ktema-corpus/0.5",
   "version": "378f5ed8794dc9fc",
-  "revision": "36f891f",
-  "source_digest": "sha256:057f693f0d9da04c34d5114ef70872cb2ed94063f4510bc4ff1f52910210710f",
-  "digest": "sha256:f2cf590547988aa85fe5e2427d1dafd96c269682b81744809ca8fae41ac47bed",
+  "revision": "640edee",
+  "source_digest": "sha256:81bac007537511addcfc1f9fa5946dc9ad5466d1567d41089e3f01a90c93d1da",
+  "digest": "sha256:6379e593339f7e6640a91ab8e8d759e3a4df1f5cdf46d147723af17295bf326c",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -1975,6 +1975,10 @@
         {
           "part": "qcs8275",
           "cell": "hw"
+        },
+        {
+          "part": "qcs8275",
+          "cell": "blk"
         }
       ],
       "object": {
@@ -4129,8 +4133,8 @@
       }
     ],
     "counts": {
-      "established": 17,
-      "planned": 54,
+      "established": 18,
+      "planned": 53,
       "impossible": 7
     },
     "targets": [
@@ -4180,7 +4184,8 @@
         ],
         "established": [
           "pkg",
-          "hw"
+          "hw",
+          "blk"
         ]
       },
       {
@@ -4937,7 +4942,11 @@
           },
           {
             "kind": "blk",
-            "state": "planned"
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "demo/ac09ab8/bare-metal/mcu-ventunoq-cut/2026-12-27T14:45:49Z"
+            ]
           },
           {
             "kind": "nor",
@@ -5313,6 +5322,13 @@
         ]
       }
     ],
-    "runs": []
+    "runs": [
+      {
+        "part": "stm32h5",
+        "axis": "pwr",
+        "verdict": "accepted",
+        "record": "demo/ac09ab8/bare-metal/mcu-ventunoq-cut/2026-12-27T14:45:49Z"
+      }
+    ]
   }
 }
