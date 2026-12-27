@@ -1,9 +1,9 @@
 ---
-title: "Side by side through the cut"
+title: "The record answers before the repair"
 description: >-
-  Power is cut mid-work to two recorders: the bare-metal controller answers its records by address
-  on the next boot, while the file log and SQLite stack answers only after boot, journal rollback,
-  and an integrity check.
+  A power cut lands inside an in-flight write on one board: the bare-metal controller answers its
+  committed records by address 4.784 s from reset, with no journal to roll back, while the file
+  log and SQLite stack answers at 31.64 s of uptime.
 ktma:
   id: "mcu-ventunoq-cut"
   line: "medium-survives-the-cut"
@@ -43,10 +43,11 @@ ktma:
       value: "one VENTUNO Q: a QCS8275 host with an NPU and a bare-metal STM32H5, each with its own storage path"
 ---
 
-Power is cut while both recorders write. On the next boot the bare-metal controller answers its
-committed records by address; the file log and SQLite stack beside it answers only after Linux
-boots, its journal rolls back, and its integrity check passes. Nothing acknowledged was lost on
-either side. What separates them is when the history becomes readable and what has to run first.
+Power fails mid-write and the history goes unreadable for as long as recovery takes. On one
+Arduino VENTUNO Q this take cuts the rail inside an in-flight write to two recorders. The
+bare-metal STM32H5 answers its committed records by address 4.784 s from reset, with no journal to
+roll back and no database to open. The file log and SQLite stack answers at 31.64 s of uptime;
+neither lost an acknowledged event, and the gap is what runs before the history is readable.
 
 ## What your system gets
 
