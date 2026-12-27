@@ -93,6 +93,7 @@ digraph DOTGraph {
 
 - Run `./run.sh --deploy` only when the user explicitly asks for a local publish; use `./run.sh --verify` otherwise.
 - Keep the local deploy path; local and CI publishes are separate deployments (`docs/publishing-a-take.md`).
+- A recorded take consumes its planned `further` document, and a new plan replaces a related `further` document, so the plan list does not grow.
 
 ## Git
 

@@ -1,9 +1,9 @@
 {
   "format": "ktema-corpus/0.5",
   "version": "378f5ed8794dc9fc",
-  "revision": "73344a0",
+  "revision": "fb10887",
   "source_digest": "sha256:057f693f0d9da04c34d5114ef70872cb2ed94063f4510bc4ff1f52910210710f",
-  "digest": "sha256:180b0c775f51532bcb0c16d7af26bf0795919120b751e81305f4a6baa9e697ce",
+  "digest": "sha256:020b0bd3c4f8d26d31b332fb014bd3089be8c7baf0eb48bf7f8aaa4883c6bdc1",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -204,6 +204,22 @@
       ]
     },
     {
+      "id": "host-failure-kept-on-the-mcu",
+      "title": "The host's failure point, kept on the MCU",
+      "claim": "When the host side of a dual NPU-and-MCU board fails in the middle of work, the MCU black box beside it keeps the failure point in real time and gives back the last good event, while an FPGA captures the failure edge and confirms the existing data chain and the restore point.",
+      "awaits": "host-failure-kept-on-the-mcu",
+      "line": "medium-survives-the-cut",
+      "products": [
+        "Ktema",
+        "Dokime"
+      ],
+      "platforms": [
+        "host",
+        "bare-metal",
+        "fpga"
+      ]
+    },
+    {
       "id": "media-fact",
       "title": "The image is a payload",
       "claim": "An image's content identity is derived and checked at the display boundary itself, with no operating system, media database, or network in the path.",
@@ -215,19 +231,6 @@
       ],
       "platforms": [
         "fpga"
-      ]
-    },
-    {
-      "id": "medium-image",
-      "title": "The medium read off the device",
-      "claim": "A history copied off a device can be read on another machine, and one address returns the record with the time the device wrote it.",
-      "awaits": "medium-image",
-      "line": "medium-survives-the-cut",
-      "products": [
-        "Ktema"
-      ],
-      "platforms": [
-        "host"
       ]
     },
     {
@@ -1955,8 +1958,8 @@
       "revision": "c197a31",
       "created": "2026-12-26T19:17:36Z",
       "class": "exhaustive",
-      "claim": "On one Arduino VENTUNO Q, a barrel power cut during an in-flight write puts a conventional file and SQLite recorder on the MPU beside the bare-metal STM32H5 recorder: the MPU recovers or loses its write in flight before it answers, the STM32H5 answers its committed records by address on the next boot with no repair step, and the host audit opens the dumped region and agrees with the STM32H5 on the same address, count, fold, and payload.",
-      "content_hash": "sha256:1044c164273fd23236b891deb05215496938991bb5b0a15388db2754c34ff6e7",
+      "claim": "On one Arduino VENTUNO Q, a power cut during an in-flight write puts a conventional file and SQLite recorder on the MPU beside the bare-metal STM32H5 recorder: the MPU recovers or loses its write in flight before it answers, the STM32H5 answers its committed records by address on the next boot with no repair step, and the host audit opens the dumped region and agrees with the STM32H5 on the same address, count, fold, and payload.",
+      "content_hash": "sha256:fd237fe4ab434705dfa7a079fe2917c4970511d76e5777ddc4379aad19c3bd29",
       "surfaces": [
         "abi"
       ],
@@ -1975,9 +1978,9 @@
         }
       ],
       "object": {
-        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261226-191736.mp4",
-        "bytes": 21243527,
-        "digest": "sha256:287b91a8c2156bcc2bfdf1896aef5b76776c525c8bcaf8cf0833973dd2ab2c59"
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261226-191736-v2.mp4",
+        "bytes": 21240557,
+        "digest": "sha256:6c6902bf7bf58fdcee8a3fcc87e2989497dfd0640f5c82b5d4285e2604737a32"
       }
     }
   ],

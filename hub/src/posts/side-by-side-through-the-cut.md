@@ -18,10 +18,10 @@ ktma:
     and answers by address on the next boot, while a conventional stack beside it must recover or
     lose the write in flight.
   evidence: >-
-    One take: one barrel power cut inside an in-flight write on one Arduino VENTUNO Q, with the
+    One take: one power cut inside an in-flight write on one Arduino VENTUNO Q, with the
     bare-metal STM32H5 and an MPU running a file log and SQLite on the same event sequence, both
     sides answering on the next boot and the host and the MPU auditing the dumped region.
-  source: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261226-191736.mp4"
+  source: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261226-191736-v2.mp4"
   poster: "/proofs/side-by-side-through-the-cut.jpg"
   posterAlt: >-
     The Arduino VENTUNO Q on a dark bench after the cut, its four LEDs green and the blue 8x13
@@ -38,7 +38,9 @@ ktma:
     - label: "The agreement"
       value: "host and processor audits open the dumped region and report the same count, fold, and payload as the controller"
     - label: "The cut"
-      value: "one barrel power cut inside an in-flight write; the processor was away 49.4 s"
+      value: "one power cut inside an in-flight write; the board was dark about 5.2 s, the processor answered again 49.4 s later"
+    - label: "Board composition"
+      value: "one VENTUNO Q: a QCS8275 host with an NPU and a bare-metal STM32H5, each with its own storage path"
 ---
 
 A machine that keeps its history in a file log and a database meets a power cut by deciding what
@@ -63,8 +65,9 @@ open the bytes the controller holds and read the same answer.
 
 ## What happens in the demo
 
-The take runs on one Arduino VENTUNO Q: a bare-metal STM32H5 with its own flash, and an MPU
-running Ubuntu Linux with a file log and SQLite.
+The take runs on one Arduino VENTUNO Q, a dual-composition board: a QCS8275 host with an NPU
+running Ubuntu Linux, a file log, and SQLite, and a bare-metal STM32H5 with its own flash on
+the same board.
 
 1. **Arm both recorders.** The processor's recorder writes into the file log and SQLite; the
    controller opens its flash region and stands by. The matrix on the board shows the
@@ -72,9 +75,10 @@ running Ubuntu Linux with a file log and SQLite.
 2. **Write one event sequence on both.** The two recorders write the same events, sharing index,
    identifier, and payload. They run at different rates, so the history they share is the prefix
    both hold, and the comparison is by index.
-3. **Cut the power.** One barrel power cut lands inside an in-flight write. The console reports the
-   processor leaving and returning 49.4 s later, and the controller's reset cause reports a
-   brown-out and pin reset.
+3. **Cut the power.** One power cut lands inside an in-flight write. The footage shows the
+   board dark for about 5.2 s. The console's ssh probe loses the processor and answers again
+   49.4 s later, after Linux boots, and the controller's reset cause reports a brown-out and
+   pin reset.
 4. **Answer after power returns.** The controller reports its live records, the fold over every
    identifier, a box, the newest record read by address, and the absence of the next event, with
    the elapsed cycles since reset. The processor reports the journal recovery, the integrity
@@ -90,8 +94,8 @@ running Ubuntu Linux with a file log and SQLite.
 | | Bare-metal controller | Conventional recorder |
 | --- | --- | --- |
 | Where the record lives | 2 MiB region of the controller's internal flash | a file log and SQLite on the processor |
-| State before the cut | 334 committed records, oldest index 0, none retired | 2,847 acknowledged events, contiguous |
-| Write in flight | not committed, absent at the next address | event 2,847 in the log, absent from SQLite, recovered at boot |
+| Committed before the cut | 334 records, oldest index 0, next event 334 absent | 2,847 acknowledged events, contiguous, indices 0 to 2846 |
+| Write in flight | absent at the next address | event 2,847 in the log, absent from SQLite, recovered at boot |
 | First answer | 1.734 s from reset at 32 MHz | 37.83 s of uptime from kernel start |
 | Answer path | read by address, no repair step | journal recovery and integrity check first |
 | Verified by | the controller's report, the processor audit, and the host audit on the dumped region | the same audits on the same shared event |
@@ -100,17 +104,32 @@ The controller answers from its own storage as soon as it boots. The conventiona
 bring its journal back and confirm the database before it can answer, and in this take it kept
 every event it had acknowledged and recovered the write in flight from its log.
 
+The two answer clocks do not share an origin: 1.734 s is the controller's elapsed cycles from
+reset at 32 MHz to its report, and 37.83 s is the processor's uptime from kernel start to its
+report, which includes Linux boot, device setup, the SQLite journal recovery, and the integrity
+check. The take compares the answer boundary, and the two numbers are not a subtraction.
+
+The two recorders also write at different rates in this take: the controller committed 334
+records while the processor acknowledged 2,847 events over the same window, about one to 8.5. The
+shared history is the prefix both hold; the take does not measure contention at an equal event
+rate.
+
 ## Scope and limits
 
-- One take holds one barrel cut, a single point in time. The sweep that cuts every byte of a last
-  record is [The power cut at every byte](/runs/region/), and the cold-boot case is [The record a
-  power cut leaves](/runs/c6-cut/).
+- One take holds one power cut, a single point in time. The sweep that cuts every byte of a last
+  record covers the boundary cases under the same audit: [The power cut at every
+  byte](/runs/region/), and [The record a power cut leaves](/runs/c6-cut/).
 - The host agreement is over the bytes the controller holds, read out over the debug port, and
   not a separately written volume image.
 - The two recorders run at different rates and share the prefix of the event sequence they both
   hold; the comparison is by index.
 - The 49.4 s is the time until the processor returned to the console, Linux boot included. The
-  footage shows the board dark for about 5.2 s.
+  console line states the ssh probe's view, not the rail state; on the next take the FPGA
+  witness records the rail's down and up edges, and the console's cut and return lines and the
+  footage's dark window land within one frame of each other.
+- The take's console carries no drop or retry counters and no separate power-rail capture. The
+  cut is read from the controller's reset cause, the processor leaving and returning, and the
+  audit of the dumped region.
 - The controller's region is 2 MiB and holds about 2,010 records before the oldest is retired; this
   take leaves none retired.
 - Related takes: [The record outlives the chip](/record-outlives-part/) and [Spatiotemporal queries

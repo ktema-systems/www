@@ -264,7 +264,7 @@
       "id": "mcu-ventunoq-cut",
       "activity": "demo",
       "category": "demonstration",
-      "claim": "On one Arduino VENTUNO Q, a barrel power cut during an in-flight write puts a conventional file and SQLite recorder on the MPU beside the bare-metal STM32H5 recorder: the MPU recovers or loses its write in flight before it answers, the STM32H5 answers its committed records by address on the next boot with no repair step, and the host audit opens the dumped region and agrees with the STM32H5 on the same address, count, fold, and payload.",
+      "claim": "On one Arduino VENTUNO Q, a power cut during an in-flight write puts a conventional file and SQLite recorder on the MPU beside the bare-metal STM32H5 recorder: the MPU recovers or loses its write in flight before it answers, the STM32H5 answers its committed records by address on the next boot with no repair step, and the host audit opens the dumped region and agrees with the STM32H5 on the same address, count, fold, and payload.",
       "revision": "c197a31",
       "created": "2026-12-26T19:17:36Z",
       "class": "exhaustive",
@@ -272,9 +272,9 @@
         "demo/c197a31/bare-metal/mcu-ventunoq-cut/2026-12-26T19:17:36Z"
       ],
       "object": {
-        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261226-191736.mp4",
-        "bytes": 21243527,
-        "digest": "sha256:287b91a8c2156bcc2bfdf1896aef5b76776c525c8bcaf8cf0833973dd2ab2c59"
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261226-191736-v2.mp4",
+        "bytes": 21240557,
+        "digest": "sha256:6c6902bf7bf58fdcee8a3fcc87e2989497dfd0640f5c82b5d4285e2604737a32"
       }
     },
     {
@@ -513,6 +513,22 @@
       ]
     },
     {
+      "id": "host-failure-kept-on-the-mcu",
+      "title": "The host's failure point, kept on the MCU",
+      "claim": "When the host side of a dual NPU-and-MCU board fails in the middle of work, the MCU black box beside it keeps the failure point in real time and gives back the last good event, while an FPGA captures the failure edge and confirms the existing data chain and the restore point.",
+      "awaits": "host-failure-kept-on-the-mcu",
+      "line": "medium-survives-the-cut",
+      "products": [
+        "Ktema",
+        "Dokime"
+      ],
+      "platforms": [
+        "host",
+        "bare-metal",
+        "fpga"
+      ]
+    },
+    {
       "id": "media-fact",
       "title": "The image is a payload",
       "claim": "An image's content identity is derived and checked at the display boundary itself, with no operating system, media database, or network in the path.",
@@ -524,19 +540,6 @@
       ],
       "platforms": [
         "fpga"
-      ]
-    },
-    {
-      "id": "medium-image",
-      "title": "The medium read off the device",
-      "claim": "A history copied off a device can be read on another machine, and one address returns the record with the time the device wrote it.",
-      "awaits": "medium-image",
-      "line": "medium-survives-the-cut",
-      "products": [
-        "Ktema"
-      ],
-      "platforms": [
-        "host"
       ]
     },
     {
