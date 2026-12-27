@@ -75,10 +75,11 @@ the same board.
 2. **Write one event sequence on both.** The two recorders write the same events, sharing index,
    identifier, and payload. They run at different rates, so the history they share is the prefix
    both hold, and the comparison is by index.
-3. **Cut the power.** One power cut lands inside an in-flight write. The footage shows the
-   board dark for about 5.2 s. The console's ssh probe loses the processor and answers again
-   49.4 s later, after Linux boots, and the controller's reset cause reports a brown-out and
-   pin reset.
+3. **Cut the power.** One power cut lands inside an in-flight write. An iCESugar-Pro on the
+   host's USB power runs from its own 25 MHz clock and latches the board rail's fall and
+   return; the console prints those two edge times at the moment the witness sees them, and
+   the footage's dark window and the two console lines are checked to fall within one frame of
+   each other. The controller's reset cause reports a brown-out and pin reset.
 4. **Answer after power returns.** The controller reports its live records, the fold over every
    identifier, a box, the newest record read by address, and the absence of the next event, with
    the elapsed cycles since reset. The processor reports the journal recovery, the integrity
@@ -106,13 +107,21 @@ every event it had acknowledged and recovered the write in flight from its log.
 
 The two answer clocks do not share an origin: 1.734 s is the controller's elapsed cycles from
 reset at 32 MHz to its report, and 37.83 s is the processor's uptime from kernel start to its
-report, which includes Linux boot, device setup, the SQLite journal recovery, and the integrity
-check. The take compares the answer boundary, and the two numbers are not a subtraction.
+report. The processor's report times the SQLite hot-journal rollback and the integrity check and
+row read separately, so boot and driver setup is the remainder of the uptime. The take compares
+the answer boundary, and the two numbers are not a subtraction.
+
+The cut is bound to the report as well. The witness latches the rail's fall and return in its
+own clock and the console prints those edge times as its power lines; one ledger line joins the
+witness frame with the two reports: the cut id, the last valid event on each side, the drop and
+retry counters, the witness capture reference, the edge and window times, and the answer
+clock bases. The footage's dark window and the console's two witness lines are verified at
+render time to agree within one frame.
 
 The two recorders also write at different rates in this take: the controller committed 334
 records while the processor acknowledged 2,847 events over the same window, about one to 8.5. The
-shared history is the prefix both hold; the take does not measure contention at an equal event
-rate.
+shared history is the prefix both hold. An equal-rate comparison at saturated queues is a
+separate tagged run, so contention and drop sensitivity are not read off this take.
 
 ## Scope and limits
 
@@ -122,14 +131,13 @@ rate.
 - The host agreement is over the bytes the controller holds, read out over the debug port, and
   not a separately written volume image.
 - The two recorders run at different rates and share the prefix of the event sequence they both
-  hold; the comparison is by index.
-- The 49.4 s is the time until the processor returned to the console, Linux boot included. The
-  console line states the ssh probe's view, not the rail state; on the next take the FPGA
-  witness records the rail's down and up edges, and the console's cut and return lines and the
-  footage's dark window land within one frame of each other.
-- The take's console carries no drop or retry counters and no separate power-rail capture. The
-  cut is read from the controller's reset cause, the processor leaving and returning, and the
-  audit of the dumped region.
+  hold; the comparison is by index, and the equal-rate run is a separate tag.
+- The witness samples the rail's logic level, not its analog waveform: each edge is a threshold
+  crossing at 320 ns resolution in the witness clock. The processor's ssh answer line is its
+  own boundary and is kept apart from the rail's edge times.
+- The processor's uptime is one clock from kernel start; the report splits the SQLite rollback
+  and the integrity read out of it, and boot and driver setup remain the rest. The controller's
+  clock starts at reset and has no bootloader or driver stage to split.
 - The controller's region is 2 MiB and holds about 2,010 records before the oldest is retired; this
   take leaves none retired.
 - Related takes: [The record outlives the chip](/record-outlives-part/) and [Spatiotemporal queries
@@ -155,6 +163,13 @@ checks integrity, and reads both stores. The controller answers 1.734 s after re
 Yes. The host and the MPU open the same dumped region with the same audit tool, and both agree
 with the controller on the box count, the full count and fold, the newest address, and the shared
 event's payload.
+
+**How is the cut time matched to the hardware?**
+An FPGA on the host's USB power runs independently of the board rail, latches the rail's fall and
+return in its own 25 MHz clock, and reports the edge times over the debugger's GPIO. The console
+prints them as its power lines, the ledger names the capture, and the footage's dark window is
+checked against those lines within one frame at render time. The processor's ssh answer line is
+kept separate and never represents the rail.
 
 **What does adopting the bare-metal side require?**
 A flash partition of its own and the C surface linked into the firmware. The drivers, scheduler,
