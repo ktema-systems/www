@@ -9,7 +9,8 @@
     "medium-survives-the-cut": [
       "esp32s3_fpga-litewing_icesugarpro-witness",
       "c6-cut",
-      "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record"
+      "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record",
+      "mcu-ventunoq-cut"
     ],
     "second-reader": [
       "esp32s3_fpga-litewing_icesugarpro-witness",
@@ -257,6 +258,23 @@
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840-spatiotemporal/20261222-010703-v3.mp4",
         "bytes": 9553015,
         "digest": "sha256:c6cf1b5f331cc4daa018f7bfc7520dc7dc65877488994ea684563a8683c3f66e"
+      }
+    },
+    {
+      "id": "mcu-ventunoq-cut",
+      "activity": "demo",
+      "category": "demonstration",
+      "claim": "On one Arduino VENTUNO Q, a barrel power cut during an in-flight write puts a conventional file and SQLite recorder on the MPU beside the bare-metal STM32H5 recorder: the MPU recovers or loses its write in flight before it answers, the STM32H5 answers its committed records by address on the next boot with no repair step, and the host audit opens the dumped region and agrees with the STM32H5 on the same address, count, fold, and payload.",
+      "revision": "c197a31",
+      "created": "2026-12-26T19:17:36Z",
+      "class": "exhaustive",
+      "records": [
+        "demo/c197a31/bare-metal/mcu-ventunoq-cut/2026-12-26T19:17:36Z"
+      ],
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261226-191736.mp4",
+        "bytes": 21243527,
+        "digest": "sha256:287b91a8c2156bcc2bfdf1896aef5b76776c525c8bcaf8cf0833973dd2ab2c59"
       }
     },
     {
@@ -546,21 +564,6 @@
         "Ktema",
         "Aether",
         "Kletos"
-      ],
-      "platforms": [
-        "bare-metal",
-        "host"
-      ]
-    },
-    {
-      "id": "side-by-side-through-the-cut",
-      "title": "Side by side through the cut",
-      "claim": "After a sudden power cut, an operator can get the history back without waiting for a filesystem or database to repair: a bare-metal controller records into its own flash from an empty start and answers by address on the next boot, while a conventional stack beside it must recover or lose the write in flight.",
-      "awaits": "side-by-side-through-the-cut",
-      "line": "medium-survives-the-cut",
-      "products": [
-        "Ktema",
-        "Dokime"
       ],
       "platforms": [
         "bare-metal",

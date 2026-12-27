@@ -17,6 +17,7 @@ The local Chrome is the renderer. `CHROME` names another binary.
 | `src/record.jpg` | `record.html` | `hub/public/proofs/record-outlives-part.jpg` |
 | `src/radio-litewing.jpg`, `src/radio-c6.jpg` | `radio.html` | `hub/public/proofs/record-over-radio.jpg` |
 | `src/query-on-a-coin-sized-part.jpg` | `query-on-a-coin-sized-part.html` | `hub/public/proofs/query-on-a-coin-sized-part.jpg` |
+| `src/side-by-side-through-the-cut.jpg` | `side-by-side-through-the-cut.html` | `hub/public/proofs/side-by-side-through-the-cut.jpg` |
 
 Each source is a 16:9 still. The radio poster places the sender and receiver side by side with an
 arrow between them; the other two fill the card with one still.

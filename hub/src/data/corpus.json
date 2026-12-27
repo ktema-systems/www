@@ -1,9 +1,9 @@
 {
   "format": "ktema-corpus/0.5",
-  "version": "0.5.0",
-  "revision": "40461e1",
-  "source_digest": "sha256:5917b5b160f0ca9e3292b5889a9162a77645a17c56b2216807408eb863de7317",
-  "digest": "sha256:6a8cc15bb391ea51f59df0bd3df980008b9df55c716ef34f975ef1ed6466b7a0",
+  "version": "378f5ed8794dc9fc",
+  "revision": "73344a0",
+  "source_digest": "sha256:057f693f0d9da04c34d5114ef70872cb2ed94063f4510bc4ff1f52910210710f",
+  "digest": "sha256:180b0c775f51532bcb0c16d7af26bf0795919120b751e81305f4a6baa9e697ce",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -21,7 +21,8 @@
       "subjects": [
         "esp32s3_fpga-litewing_icesugarpro-witness",
         "c6-cut",
-        "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record"
+        "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record",
+        "mcu-ventunoq-cut"
       ]
     },
     {
@@ -95,7 +96,8 @@
     "medium-survives-the-cut": [
       "esp32s3_fpga-litewing_icesugarpro-witness",
       "c6-cut",
-      "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record"
+      "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record",
+      "mcu-ventunoq-cut"
     ],
     "second-reader": [
       "esp32s3_fpga-litewing_icesugarpro-witness",
@@ -253,21 +255,6 @@
         "Ktema",
         "Aether",
         "Kletos"
-      ],
-      "platforms": [
-        "bare-metal",
-        "host"
-      ]
-    },
-    {
-      "id": "side-by-side-through-the-cut",
-      "title": "Side by side through the cut",
-      "claim": "After a sudden power cut, an operator can get the history back without waiting for a filesystem or database to repair: a bare-metal controller records into its own flash from an empty start and answers by address on the next boot, while a conventional stack beside it must recover or lose the write in flight.",
-      "awaits": "side-by-side-through-the-cut",
-      "line": "medium-survives-the-cut",
-      "products": [
-        "Ktema",
-        "Dokime"
       ],
       "platforms": [
         "bare-metal",
@@ -1958,6 +1945,39 @@
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-nrf52840-spatiotemporal/20261222-010703-v3.mp4",
         "bytes": 9553015,
         "digest": "sha256:c6cf1b5f331cc4daa018f7bfc7520dc7dc65877488994ea684563a8683c3f66e"
+      }
+    },
+    {
+      "key": "demo/c197a31/bare-metal/mcu-ventunoq-cut/2026-12-26T19:17:36Z",
+      "activity": "demo",
+      "subject": "mcu-ventunoq-cut",
+      "platform": "bare-metal",
+      "revision": "c197a31",
+      "created": "2026-12-26T19:17:36Z",
+      "class": "exhaustive",
+      "claim": "On one Arduino VENTUNO Q, a barrel power cut during an in-flight write puts a conventional file and SQLite recorder on the MPU beside the bare-metal STM32H5 recorder: the MPU recovers or loses its write in flight before it answers, the STM32H5 answers its committed records by address on the next boot with no repair step, and the host audit opens the dumped region and agrees with the STM32H5 on the same address, count, fold, and payload.",
+      "content_hash": "sha256:1044c164273fd23236b891deb05215496938991bb5b0a15388db2754c34ff6e7",
+      "surfaces": [
+        "abi"
+      ],
+      "basis": [
+        "reference"
+      ],
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "stm32h5",
+          "cell": "hw"
+        },
+        {
+          "part": "qcs8275",
+          "cell": "hw"
+        }
+      ],
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261226-191736.mp4",
+        "bytes": 21243527,
+        "digest": "sha256:287b91a8c2156bcc2bfdf1896aef5b76776c525c8bcaf8cf0833973dd2ab2c59"
       }
     }
   ],
@@ -4106,8 +4126,8 @@
       }
     ],
     "counts": {
-      "established": 15,
-      "planned": 56,
+      "established": 17,
+      "planned": 54,
       "impossible": 7
     },
     "targets": [
@@ -4244,7 +4264,8 @@
           "stm32h5"
         ],
         "established": [
-          "pkg"
+          "pkg",
+          "hw"
         ]
       },
       {
@@ -4787,7 +4808,11 @@
           },
           {
             "kind": "hw",
-            "state": "planned"
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "demo/c197a31/bare-metal/mcu-ventunoq-cut/2026-12-26T19:17:36Z"
+            ]
           },
           {
             "kind": "emu",
@@ -4889,7 +4914,11 @@
           },
           {
             "kind": "hw",
-            "state": "planned"
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "demo/c197a31/bare-metal/mcu-ventunoq-cut/2026-12-26T19:17:36Z"
+            ]
           },
           {
             "kind": "emu",

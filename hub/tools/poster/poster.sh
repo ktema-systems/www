@@ -17,7 +17,7 @@ chrome=${CHROME:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
 
 publish=0
 [ "${1:-}" = "--publish" ] && { publish=1; shift; }
-names=${*:-"spiderpi record radio query-on-a-coin-sized-part"}
+names=${*:-"spiderpi record radio query-on-a-coin-sized-part side-by-side-through-the-cut"}
 
 [ -x "$chrome" ] || { echo "poster: no Chrome at $chrome; set CHROME" >&2; exit 1; }
 
@@ -35,6 +35,7 @@ if [ "$publish" = 1 ]; then
       record) magick "$here/record.png" -quality 92 "$here/../../public/proofs/record-outlives-part.jpg" ;;
       radio) magick "$here/radio.png" -quality 92 "$here/../../public/proofs/record-over-radio.jpg" ;;
       query-on-a-coin-sized-part) magick "$here/query-on-a-coin-sized-part.png" -quality 92 "$here/../../public/proofs/query-on-a-coin-sized-part.jpg" ;;
+      side-by-side-through-the-cut) magick "$here/side-by-side-through-the-cut.png" -quality 92 "$here/../../public/proofs/side-by-side-through-the-cut.jpg" ;;
       *) printf 'poster: no published proof for %s\n' "$name" >&2 ;;
     esac
   done

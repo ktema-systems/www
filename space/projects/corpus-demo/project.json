@@ -119,6 +119,15 @@
           ]
         },
         {
+          "member": "mcu-ventunoq-cut",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "bare-metal 261226:c197a31"
+            }
+          ]
+        },
+        {
           "member": "region",
           "kind": "mock",
           "tree": [
@@ -190,7 +199,7 @@
             "at": {
               "record": [
                 211,
-                34
+                -72
               ]
             },
             "views": [
@@ -212,7 +221,7 @@
             "at": {
               "record": [
                 380,
-                34
+                -72
               ]
             },
             "views": [
@@ -234,7 +243,7 @@
             "at": {
               "record": [
                 549,
-                34
+                -72
               ]
             },
             "views": [
@@ -256,7 +265,7 @@
             "at": {
               "record": [
                 211,
-                140
+                34
               ]
             },
             "views": [
@@ -278,7 +287,7 @@
             "at": {
               "record": [
                 380,
-                140
+                34
               ]
             },
             "views": [
@@ -300,7 +309,7 @@
             "at": {
               "record": [
                 549,
-                140
+                34
               ]
             },
             "views": [
@@ -322,7 +331,7 @@
             "at": {
               "record": [
                 211,
-                420
+                140
               ]
             },
             "views": [
@@ -343,7 +352,7 @@
             "icon": "workspace",
             "at": {
               "record": [
-                380,
+                211,
                 420
               ]
             },
@@ -365,7 +374,7 @@
             "icon": "workspace",
             "at": {
               "record": [
-                549,
+                380,
                 420
               ]
             },
@@ -387,8 +396,8 @@
             "icon": "workspace",
             "at": {
               "record": [
-                211,
-                526
+                549,
+                420
               ]
             },
             "views": [
@@ -402,6 +411,28 @@
                   0.75
                 ],
                 "poster": "https://hub.ktema.systems/proofs/query-on-a-coin-sized-part.jpg"
+              }
+            ]
+          },
+          "mcu-ventunoq-cut": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                211,
+                526
+              ]
+            },
+            "views": [
+              {
+                "id": "mcu-ventunoq-cut-take",
+                "kind": "media",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261226-191736.mp4",
+                "medium": "video",
+                "cells": [
+                  1.2,
+                  0.75
+                ],
+                "poster": "https://hub.ktema.systems/proofs/side-by-side-through-the-cut.jpg"
               }
             ]
           },
