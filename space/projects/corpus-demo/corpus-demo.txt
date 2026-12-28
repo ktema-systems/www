@@ -27,6 +27,7 @@ intent full-volume full-volume full-volume
 intent host-failure-kept-on-the-mcu host-failure-kept-on-the-mcu host-failure-kept-on-the-mcu
 intent media-fact media-fact media-fact
 intent one-bit-at-one-address one-bit-at-one-address one-bit-at-one-address
+intent os-rpi5-spiderpi-agent os-rpi5-spiderpi-agent os-rpi5-spiderpi-agent
 intent phone-second-reader phone-second-reader phone-second-reader
 intent state-crosses-without-a-parser state-crosses-without-a-parser state-crosses-without-a-parser
 intent steer-and-replay-the-run steer-and-replay-the-run steer-and-replay-the-run

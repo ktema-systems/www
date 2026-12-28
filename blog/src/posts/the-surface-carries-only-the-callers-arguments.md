@@ -1,25 +1,25 @@
 ---
 title: "The surface carries only the caller's arguments"
-description: "A thin C boundary over a Rust engine looks finished until it begins answering questions that belong to the caller. What a surface may own, what it must pass through, and what changes while the interface is still unpublished."
+description: "A thin C boundary over a Rust engine looks finished until it begins answering questions that belong to the caller. What a surface may own, what it must pass through, and where the line between them belongs."
 date: 2026-12-28
 ---
 
 A C ABI is supposed to be the quiet part of a system. It takes a call, carries values across a language boundary, and returns what the engine said. It has no opinion, no hidden policy, and no second copy of the rules.
 
-Ours was not that quiet. The C surface is a thin layer over a Rust engine: it lets firmware written in C call code whose source of truth is Rust. Three kinds of decisions sat one layer away from their proper place: identity, time, and refusal. Each belongs to the caller or the engine, and the boundary is tested so both sides tell the same story.
+A C surface over a Rust engine is not always that quiet. It lets firmware written in C call code whose source of truth is Rust. Three kinds of decisions can sit one layer away from their proper place: identity, time, and refusal. Each belongs to the caller or the engine, and the boundary is tested so both sides tell the same story.
 
-## What the surface had taken
+## What the surface should not own
 
 Identity and time enter through the open call:
 
 ```text
-before:  open()                  identity and clock came from the surface
-after:   open(project, clock)    identity and clock come from the caller
+surface-owned:  open()                  identity and clock from the surface
+caller-owned:   open(project, clock)    identity and clock from the caller
 ```
 
-Identity had a default inside the surface. The open path carried a compiled-in project name, so the adapter had already answered a question that belongs to the caller; the call now carries that name.
+A default project name inside the surface answers a question that belongs to the caller. The caller names the project, and the open call carries that name.
 
-Time and refusal had moved into the surface as well. A fixed clock was written into the library, and a few malformed inputs were refused before the engine saw them: an empty identifier, an impossible count, a value outside the engine's range, and a query in the wrong form. Each refusal was a second implementation of an engine rule, with its own wording. The surface keeps no default clock and refuses no input on the engine's behalf. The caller supplies the clock, and the engine alone refuses a call and says why.
+A fixed clock in the library and a few malformed inputs refused before the engine sees them put engine rules on the surface: an empty identifier, an impossible count, a value outside the engine's range, and a query in the wrong form. Each refusal is a second implementation of an engine rule, with its own wording. The surface keeps no default clock and refuses no input on the engine's behalf. The caller supplies the clock, and the engine alone refuses a call and says why.
 
 ## A membrane with one job
 
@@ -68,9 +68,9 @@ A rule kept at the boundary exists twice. The copies agree in the tests and drif
 
 ## Break it while it is free
 
-The surface had never been released to an integrator, so no compatibility promise bound it. An interface with a version number does not yet carry a promise.
+An interface without a consumer carries no compatibility promise. A version number alone does not make one.
 
-The unpublished surface is version zero. No compatibility shim stands for a caller that does not exist; a shim would preserve the mistake, and a migration path would carry the old shape into the first release. The cheapest moment to break an interface is before the first consumer pins it.
+A compatibility shim preserves an old shape, and a migration path carries it into the first release. The cheapest moment to break an interface is before the first consumer pins it.
 
 ## Proof at the boundary
 
@@ -111,7 +111,7 @@ Thin is a property of the design, so the tests hold the boundary to its own fail
 
 ## The checks in practice
 
-Three jobs hold the four checks, run against the packaged artifact: `include/abi.h` and `lib/libengine_capi.a`. The names and paths above are a generalized reproduction of the jobs, not the build's own source.
+Three jobs hold the four checks, run against the packaged artifact: `include/abi.h` and `lib/libengine_capi.a`.
 
 ```sh
 # The header compiles as C and as C++.
@@ -121,7 +121,7 @@ printf '#include "abi.h"\n' \
   | c++ -std=c++17 -Wall -Wextra -Werror -I include -x c++ -c - -o /tmp/header.cxx.o
 
 # The header's entry points and the library's exports are one set.
-# The two critical hooks are supplied by the integrator, not the library.
+# The two critical hooks belong to the platform, not the library.
 grep -E '^[A-Za-z_][A-Za-z0-9_ *]*abi_[a-z0-9_]*\(' include/abi.h \
   | sed -E 's/.*[ *](abi_[a-z0-9_]+)\(.*/\1/' \
   | grep -v -x -F -e abi_enter_critical -e abi_exit_critical \
@@ -144,12 +144,12 @@ assert_eq!(code, ABI_ERR_ENGINE);
 assert_eq!(c_last_error(), reason);
 ```
 
-The full job also compares the image both paths leave behind. 
+The full job also compares the image both paths leave behind. The names and paths above are a generalized reproduction of the jobs, not the build's own source.
 
 ## What the caller holds
 
-The caller supplies the project and the clock when it opens a session. Handles remain opaque, errors remain the engine's, and the host stack keeps its own storage and its own path. What comes back is a surface with fewer places to disagree with the engine.
+The caller supplies the project and the clock when it opens a session. Handles remain opaque, errors remain the engine's, and the host stack keeps its own storage and its own path. A surface shaped this way has fewer places to disagree with the engine.
 
 A good C ABI is small in the way a good contract is small. It names the parties, moves the values, and records what each side said. The moment it starts answering for the engine, it becomes a second product with a second set of bugs.
 
-The surface is thinner now.
+A boundary shaped this way is thinner. That is the whole improvement.

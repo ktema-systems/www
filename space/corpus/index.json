@@ -558,6 +558,20 @@
       ]
     },
     {
+      "id": "os-rpi5-spiderpi-agent",
+      "title": "A decision and a camera frame, recorded on the robot",
+      "claim": "A robot's own computer writes the agent's decision, the limit that refuses a command, the motion it accepts, the posture it observes, and a camera frame's hash into its own volume, and its own reader verifies each record at its address without a network.",
+      "awaits": "os-rpi5-spiderpi-agent",
+      "line": "cockpit-over-the-record",
+      "products": [
+        "Ktema",
+        "Kletos"
+      ],
+      "platforms": [
+        "host"
+      ]
+    },
+    {
       "id": "phone-second-reader",
       "title": "The phone as a second reader",
       "claim": "A phone beside the machine reads the raw volume bytes several bare-metal parts keep over BLE, verifies every record on the phone, and names the part that disagrees, with no server or upload in the path.",
