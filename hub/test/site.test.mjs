@@ -616,10 +616,10 @@ describe('build', { skip }, () => {
     );
   });
 
-  test('a Markdown video link keeps the video page shape', () => {
+  test('the cut video page keeps the default player shape', () => {
     const page = readFileSync(join(DIST, 'side-by-side-through-the-cut/index.html'), 'utf8');
     const players = page.match(/<video\b/g) ?? [];
-    assert.equal(players.length, 2, 'the page should draw the page player and the extra Markdown link player');
+    assert.equal(players.length, 1, 'the page should draw one default page player');
     const figure = /<figure class="video"[^>]*>([\s\S]*?)<\/figure>/.exec(page)?.[0] ?? '';
     assert.ok(figure, 'the page draws no video figure');
     for (const attr of ['controls', 'autoplay', 'muted', 'loop', 'playsinline', 'preload="metadata"']) {
@@ -631,16 +631,7 @@ describe('build', { skip }, () => {
     const figureAt = page.indexOf('<figure class="video"');
     const sectionAt = page.indexOf('<section class="bench__fit"');
     assert.ok(headerEnd < figureAt && figureAt < sectionAt, 'the player is not the page figure above the body');
-    assert.match(
-      page.slice(sectionAt),
-      /<figure class="video"><video[^>]*src="https:\/\/pub-[^"]+\.mp4"/,
-      'the extra Markdown video link did not render in the body',
-    );
-  });
-
-  test('the cut document keeps its video link in Markdown', () => {
-    const source = readFileSync(join(ROOT, 'hub/src/posts/side-by-side-through-the-cut.md'), 'utf8');
-    assert.match(source, /\]\(https:\/\/pub-[^)]+\.mp4\)/, 'the document carries no Markdown video link');
+    assert.ok(!/<figure class="video"/.test(page.slice(sectionAt)), 'the body draws a second video figure');
   });
 
   test('every video page draws the default source player above the body', () => {

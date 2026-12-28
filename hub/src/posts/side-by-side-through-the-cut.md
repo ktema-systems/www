@@ -48,6 +48,11 @@ mount, database open, or host in the path. The host's file log and SQLite reach 
 31.79 s of uptime. Whether the host comes back clean, broken, or late does not enter the
 controller's answer. The history is already there.
 
+A file logger writes events through an OS path to mount, open, index, and query later. This record
+is a committed unit in a fixed address space in the controller's own flash, read by address outside
+the OS boot path, and the same dumped image is audited on the MPU and on the host until count,
+fold, newest, and the shared payload agree.
+
 ## What your system gets
 
 - **An answer before the OS boots:** the controller serves its committed records from its own
