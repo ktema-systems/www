@@ -6,6 +6,7 @@
 // measure; the numbers get a table of their own, because a value in a header cut would be set as a column label rather
 // than a number.
 import type { Artifact } from '../data/artifacts';
+import { stripVideoLink } from '../../../lib/site/markdown';
 import Markdown from '../components/Markdown.astro';
 
 interface Props {
@@ -13,6 +14,10 @@ interface Props {
 }
 
 const { artifact } = Astro.props;
+
+// The page draws its own player from the artifact, so a Markdown video link for the same file is dropped
+// from the body: the document keeps the link for readers outside the site and the page keeps one player.
+const body = artifact.body ? stripVideoLink(artifact.body, artifact.source) : undefined;
 ---
 
 <figure class="video">
@@ -28,7 +33,7 @@ const { artifact } = Astro.props;
   {artifact.summary !== artifact.statement && <figcaption>{artifact.summary}</figcaption>}
 </figure>
 
-{artifact.body && <section class="bench__fit"><Markdown source={artifact.body} /></section>}
+{body && <section class="bench__fit"><Markdown source={body} /></section>}
 
 {
   artifact.facts && (

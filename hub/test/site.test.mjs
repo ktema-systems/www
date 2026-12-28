@@ -10,9 +10,11 @@
  */
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createSatteriMarkdownProcessor } from '@astrojs/markdown-satteri';
+import { markdownOptions, stripVideoLink } from '../../lib/site/markdown.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const DIST = join(ROOT, 'hub-dist');
@@ -464,6 +466,108 @@ describe('coverage export', { skip }, () => {
   });
 });
 
+describe('markdown media policy', () => {
+  const sample = readFileSync(join(ROOT, 'hub/test/fixtures/media.md'), 'utf8');
+  const body = sample.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n+/, '');
+  const processor = createSatteriMarkdownProcessor(markdownOptions);
+  const rendered = processor.then(async (ready) => (await ready.render(body)).code);
+  const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  test('the sample document is present with frontmatter and a heading', () => {
+    assert.match(sample, /^---\n/);
+    assert.ok(body.startsWith('# Media renderer master sample'));
+  });
+
+  test('a Markdown video link renders as a player in any document', async () => {
+    const code = await rendered;
+    assert.match(code, /<figure class="video"><video[^>]*src="https:\/\/media\.example\/format\/video\/sample\.mp4"/);
+    assert.match(code, /<figcaption>Sample video mp4<\/figcaption>/);
+    for (const src of ['query.mp4?token=1#t=2', 'upper.MP4']) {
+      assert.match(
+        code,
+        new RegExp(`<figure class="video"><video[^>]*src="https://media\\.example/scenario/${escape(src)}"`),
+        `${src} did not render as video`,
+      );
+    }
+  });
+
+  test('a Markdown video link can carry a poster image and caption', async () => {
+    const code = await rendered;
+    assert.match(code, /<video[^>]*src="https:\/\/media\.example\/scenario\/poster\.mp4"[^>]*poster="\/media\/poster\.jpg"/);
+    assert.match(code, /aria-label="Poster still at the bench"/);
+    assert.match(code, /<figcaption>Poster video<\/figcaption>/);
+  });
+
+  test('every web media format renders through its matching element', async () => {
+    const code = await rendered;
+    const formats = {
+      video: ['mp4', 'm4v', 'webm', 'ogv', 'mov'],
+      image: ['apng', 'avif', 'bmp', 'gif', 'ico', 'jfif', 'jpeg', 'jpg', 'png', 'svg', 'webp'],
+      audio: ['aac', 'flac', 'm4a', 'mp3', 'oga', 'ogg', 'opus', 'wav', 'weba'],
+    };
+    const tags = { video: 'video', image: 'img', audio: 'audio' };
+    for (const [kind, extensions] of Object.entries(formats)) {
+      for (const ext of extensions) {
+        const src = `https://media.example/format/${kind}/sample.${ext}`;
+        const tag = tags[kind];
+        assert.match(
+          code,
+          new RegExp(`<figure class="${kind}"><${tag}[^>]*src="${escape(src)}"`),
+          `${ext} did not render as ${kind}`,
+        );
+        assert.match(code, new RegExp(`<figcaption>Sample ${kind} ${ext}<\/figcaption>`), `${ext} lost its caption`);
+      }
+    }
+  });
+
+  test('a Markdown image or audio link renders media with a caption', async () => {
+    const code = await rendered;
+    assert.match(code, /<figure class="image"><img[^>]*src="https:\/\/media\.example\/scenario\/photo\.png"/);
+    assert.match(code, /<img[^>]*alt="Photo caption"/);
+    assert.match(code, /<figcaption>Photo caption<\/figcaption>/);
+    assert.match(code, /<figure class="audio"><audio[^>]*src="https:\/\/media\.example\/scenario\/take\.opus"/);
+    assert.match(code, /<audio[^>]*controls/);
+    assert.match(code, /<figcaption>Take caption<\/figcaption>/);
+  });
+
+  test('a direct Markdown image keeps its standard image output', async () => {
+    const code = await rendered;
+    assert.match(code, /<p><img[^>]*src="https:\/\/media\.example\/scenario\/direct\.webp"/);
+    assert.match(code, /<img[^>]*alt="Direct alt text"/);
+    const figures = [...code.matchAll(/<figure\b[\s\S]*?<\/figure>/g)].map(([figure]) => figure);
+    assert.ok(
+      !figures.some((figure) => figure.includes('scenario/direct.webp')),
+      'the direct image was wrapped in a media figure',
+    );
+  });
+
+  test('inline media links and non-media links stay links', async () => {
+    const code = await rendered;
+    assert.match(code, /<a href="https:\/\/media\.example\/scenario\/inline\.mp4">the inline recording<\/a>/);
+    assert.match(code, /<a href="https:\/\/media\.example\/scenario\/inline\.png">the inline diagram<\/a>/);
+    assert.match(code, /<a href="https:\/\/example\.com\/page">Page link<\/a>/);
+    const figures = [...code.matchAll(/<figure\b[\s\S]*?<\/figure>/g)].map(([figure]) => figure);
+    assert.ok(
+      !figures.some((figure) => figure.includes('scenario/inline.')),
+      'an inline media link was transformed into a media figure',
+    );
+  });
+
+  test('only the first standalone paragraph for the page source is dropped', () => {
+    const source = body;
+    const repeated = 'https://media.example/repeated/source.mp4';
+    const kept = stripVideoLink(source, 'https://media.example/absent.mp4');
+    assert.equal(kept, source, 'a link for another file was dropped');
+    const once = stripVideoLink(source, repeated);
+    assert.ok(!once.includes('[First repeated]'), 'the first matching video link was left in the body');
+    assert.ok(once.includes(`[Second repeated](${repeated})`), 'a later video link was dropped');
+    assert.match(once, /Before the repeated link\./);
+    assert.match(once, /Middle paragraph between repeated links\./);
+    assert.match(once, /After the repeated links\./);
+    assert.match(once, /\[Sample video mp4\]\(https:\/\/media\.example\/format\/video\/sample\.mp4\)/);
+  });
+});
+
 describe('build', { skip }, () => {
   const manifest = existsSync(join(DIST, 'pages.json'))
     ? JSON.parse(readFileSync(join(DIST, 'pages.json'), 'utf8'))
@@ -510,6 +614,60 @@ describe('build', { skip }, () => {
       /<span class="platform-tag" title="independent gate-level or format-level implementation">Gate<\/span>/,
       'the note page does not draw the gate tag',
     );
+  });
+
+  test('a Markdown video link keeps the video page shape', () => {
+    const page = readFileSync(join(DIST, 'side-by-side-through-the-cut/index.html'), 'utf8');
+    const players = page.match(/<video\b/g) ?? [];
+    assert.equal(players.length, 2, 'the page should draw the page player and the extra Markdown link player');
+    const figure = /<figure class="video"[^>]*>([\s\S]*?)<\/figure>/.exec(page)?.[0] ?? '';
+    assert.ok(figure, 'the page draws no video figure');
+    for (const attr of ['controls', 'autoplay', 'muted', 'loop', 'playsinline', 'preload="metadata"']) {
+      assert.ok(figure.includes(attr), `the player lost ${attr}`);
+    }
+    assert.match(figure, /poster="\/proofs\/side-by-side-through-the-cut\.jpg"/);
+    assert.match(figure, /src="https:\/\/pub-[^"]+\.mp4"/);
+    const headerEnd = page.indexOf('</header>');
+    const figureAt = page.indexOf('<figure class="video"');
+    const sectionAt = page.indexOf('<section class="bench__fit"');
+    assert.ok(headerEnd < figureAt && figureAt < sectionAt, 'the player is not the page figure above the body');
+    assert.match(
+      page.slice(sectionAt),
+      /<figure class="video"><video[^>]*src="https:\/\/pub-[^"]+\.mp4"/,
+      'the extra Markdown video link did not render in the body',
+    );
+  });
+
+  test('the cut document keeps its video link in Markdown', () => {
+    const source = readFileSync(join(ROOT, 'hub/src/posts/side-by-side-through-the-cut.md'), 'utf8');
+    assert.match(source, /\]\(https:\/\/pub-[^)]+\.mp4\)/, 'the document carries no Markdown video link');
+  });
+
+  test('every video page draws the default source player above the body', () => {
+    const posts = readdirSync(join(ROOT, 'hub/src/posts')).filter((name) => name.endsWith('.md'));
+    const videos = posts.filter((name) => {
+      const source = readFileSync(join(ROOT, 'hub/src/posts', name), 'utf8');
+      return /^\s+kind:\s*["']?video["']?\s*$/m.test(source);
+    });
+    assert.ok(videos.length > 0, 'the corpus holds no video post');
+    for (const name of videos) {
+      const sourceText = readFileSync(join(ROOT, 'hub/src/posts', name), 'utf8');
+      const src = /^\s+source:\s*["']?([^"'\n]+)["']?\s*$/m.exec(sourceText)?.[1] ?? '';
+      assert.ok(src, `${name} states no source`);
+      const slug = name.replace(/\.md$/, '');
+      const page = readFileSync(join(DIST, slug, 'index.html'), 'utf8');
+      const players = page.match(/<video\b/g) ?? [];
+      if (!sourceText.includes(`](${src})`)) {
+        assert.equal(players.length, 1, `${name} draws ${players.length} video players without a body link`);
+      }
+      const figure = /<figure class="video"[^>]*>([\s\S]*?)<\/figure>/.exec(page)?.[0] ?? '';
+      assert.ok(figure.includes(`src="${src}"`), `${name} does not draw the source player`);
+      const figureAt = page.indexOf('<figure class="video"');
+      const sectionAt = page.indexOf('<section class="bench__fit"');
+      if (sectionAt >= 0) {
+        assert.ok(figureAt < sectionAt, `${name} moved the player below the body`);
+      }
+    }
   });
 
   test('the text surfaces a reader and an agent read are written', () => {

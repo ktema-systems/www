@@ -14,6 +14,38 @@ strong {
   margin-bottom: 24px;
 }
 
+/* A media link in Markdown renders as its media element with a frame and caption. */
+.video,
+.image,
+.audio {
+  margin: 0;
+}
+
+.video video,
+.image img,
+.audio audio {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line-2);
+  background: var(--bg-2);
+}
+
+.video video {
+  background: #000;
+}
+
+.image img {
+  height: auto;
+}
+
+.video figcaption,
+.image figcaption,
+.audio figcaption {
+  margin-top: 14px;
+  color: var(--fg-2);
+  font-size: 16px;
+}
+
 /* ── a list of writing ─────────────────────────────────────────────────── */
 
 /* The row view. The date is fixed width so the titles line up down the page, which is the only reason a list

@@ -5,6 +5,7 @@
 // stops when the document no longer states it. That is what keeps a heading rename from leaving a figure with no
 // argument above it.
 import { createSatteriMarkdownProcessor } from '@astrojs/markdown-satteri';
+import { markdownOptions } from '../../../lib/site/markdown';
 import { filled, sectionsOf } from '../data/bindings';
 
 interface Props {
@@ -22,7 +23,7 @@ if (!found) {
   throw new Error(`the document states no section named "${name}": ${sectionsOf(source).map((s) => s.name).join(', ')}`);
 }
 
-const processor = await createSatteriMarkdownProcessor({});
+const processor = await createSatteriMarkdownProcessor(markdownOptions);
 const { code } = await processor.render(filled(found.body, values));
 ---
 
