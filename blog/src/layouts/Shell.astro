@@ -22,10 +22,30 @@ interface Props {
   imageAlt?: string;
   imageWidth?: number;
   imageHeight?: number;
+  /** `article` adds publication metadata and a BlogPosting node to the page. */
+  type?: 'website' | 'article';
+  /** The day the post was published. */
+  published?: string;
+  /** The day the post was updated, when it states one. */
+  modified?: string;
 }
 
-const { title, description, crumbs = [{ label: 'Blog' }], image, imageAlt, imageWidth, imageHeight } =
-  Astro.props;
+const {
+  title,
+  description,
+  crumbs = [{ label: 'Blog' }],
+  image,
+  imageAlt,
+  imageWidth,
+  imageHeight,
+  type = 'website',
+  published,
+  modified,
+} = Astro.props;
+
+const pageType = type === 'article' ? 'article' : 'website';
+const publishedAt = pageType === 'article' ? published : undefined;
+const modifiedAt = pageType === 'article' ? (modified ?? published) : undefined;
 
 const pageTitle = title === 'Blog' ? 'Ktema Systems Blog' : `${title} | Ktema Systems Blog`;
 const pageDescription =
@@ -51,25 +71,48 @@ const actions = [
   { label: 'Request a demo', href: 'mailto:demo@ktema.systems', tone: 'demo' as const },
 ];
 
+const organizationId = new URL('/#organization', company).href;
+const websiteId = new URL('/#website', origin).href;
+
+const graph: Array<Record<string, unknown>> = [
+  {
+    '@type': 'Organization',
+    '@id': organizationId,
+    name: 'Ktema Systems',
+    url: company,
+    logo: new URL('/favicon.svg', company).href,
+  },
+  {
+    '@type': 'WebSite',
+    '@id': websiteId,
+    name: 'Ktema Systems Blog',
+    url: origin.href,
+    inLanguage: 'en',
+    publisher: { '@id': organizationId },
+  },
+];
+
+if (pageType === 'article') {
+  graph.push({
+    '@type': 'BlogPosting',
+    '@id': `${canonical.href}#article`,
+    headline: title,
+    description: pageDescription,
+    ...(publishedAt ? { datePublished: publishedAt } : {}),
+    ...(modifiedAt ? { dateModified: modifiedAt } : {}),
+    author: { '@id': organizationId },
+    publisher: { '@id': organizationId },
+    image: ogImage,
+    url: canonical.href,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': canonical.href },
+    inLanguage: 'en',
+    isPartOf: { '@id': websiteId },
+  });
+}
+
 const structuredData = {
   '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Organization',
-      '@id': new URL('/#organization', company).href,
-      name: 'Ktema Systems',
-      url: company,
-      logo: new URL('/favicon.svg', company).href,
-    },
-    {
-      '@type': 'WebSite',
-      '@id': new URL('/#website', origin).href,
-      name: 'Ktema Systems Blog',
-      url: origin.href,
-      inLanguage: 'en',
-      publisher: { '@id': new URL('/#organization', company).href },
-    },
-  ],
+  '@graph': graph,
 };
 ---
 
@@ -86,12 +129,14 @@ const structuredData = {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#131210" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={pageType} />
     <meta property="og:site_name" content="Ktema Systems Blog" />
     <meta property="og:locale" content="en" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
     <meta property="og:url" content={canonical} />
+    {publishedAt && <meta property="article:published_time" content={publishedAt} />}
+    {modifiedAt && <meta property="article:modified_time" content={modifiedAt} />}
     <meta property="og:image" content={ogImage} />
     {ogType && <meta property="og:image:type" content={ogType} />}
     {ogWidth && <meta property="og:image:width" content={String(ogWidth)} />}

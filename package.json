@@ -30,6 +30,7 @@
     "space:build": "node tools/site.mjs viewer-build",
     "space:test": "npm --prefix space test",
     "test:packages": "node --test packages/*/index.test.mjs",
+    "test:blog": "node --test blog/test/*.test.mjs",
     "test:hub": "node --test hub/test/*.test.mjs"
   },
   "dependencies": {

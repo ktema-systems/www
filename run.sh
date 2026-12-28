@@ -154,6 +154,9 @@ verify_all() {
   posts=$(find blog-dist -mindepth 2 -name index.md | wc -l | tr -d ' ')
   [ "$posts" -gt 0 ] || die 'the blog build has no post markdown'
 
+  say 'testing the blog build'
+  npm run test:blog || die 'the blog build tests failed'
+
   say 'checking types for the hub'
   "$astro" check --root hub --minimumFailingSeverity warning || die 'the hub check failed'
 

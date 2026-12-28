@@ -11,9 +11,8 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 
-// A vector still is rasterised at build time to the raster card social crawlers read.
-const isSvg = post.poster?.toLowerCase().endsWith('.svg') ?? false;
-const shareImage = post.poster ? (isSvg ? `/og/${post.id}.png` : post.poster) : undefined;
+// Every post has its own 1200 by 675 share card, generated from its still or its text.
+const shareImage = `/og/${post.id}.png`;
 ---
 
 <Shell
@@ -22,8 +21,10 @@ const shareImage = post.poster ? (isSvg ? `/og/${post.id}.png` : post.poster) : 
   crumbs={[{ label: 'Blog', href: '/' }, { label: post.title }]}
   image={shareImage}
   imageAlt={post.posterAlt ?? post.title}
-  imageWidth={isSvg ? 1200 : undefined}
-  imageHeight={isSvg ? 675 : undefined}
+  imageWidth={1200}
+  imageHeight={675}
+  type="article"
+  published={post.date}
 >
   <header class="page__head">
     <h1>{post.title}</h1>
