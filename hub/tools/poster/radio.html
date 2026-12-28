@@ -2,46 +2,36 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>The record crosses the link over the air poster</title>
+    <title>End-to-end proof survives the air link poster</title>
     <link rel="stylesheet" href="poster.css" />
     <style>
-      .pair__photo {
+      .poster__main {
         position: absolute;
+        left: 40px;
         top: 0;
-        width: 640px;
-        height: 720px;
-        background-repeat: no-repeat;
-        background-size: cover;
-        background-position: center;
-      }
-      .pair__photo--sender {
-        left: 0;
-        background-image: url('src/radio-litewing.jpg');
-      }
-      .pair__photo--receiver {
-        left: 640px;
-        background-image: url('src/radio-c6.jpg');
+        height: 100%;
+        width: auto;
+        display: block;
       }
 
-      .pair__arrow {
+      .poster__inset {
         position: absolute;
-        left: 588px;
-        top: 308px;
-        width: 104px;
-        height: 104px;
+        right: 44px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 480px;
+        height: auto;
+        display: block;
+        box-sizing: border-box;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
       }
     </style>
   </head>
   <body>
     <div class="poster">
-      <div class="pair__photo pair__photo--sender"></div>
-      <div class="pair__photo pair__photo--receiver"></div>
-      <svg class="pair__arrow" viewBox="0 0 104 104" aria-hidden="true">
-        <circle cx="52" cy="52" r="44" fill="#000" opacity="0.72" />
-        <path d="M36 28 L16 52 L36 76 Z" fill="#8aa0cf" />
-        <rect x="34" y="48" width="36" height="8" fill="#8aa0cf" />
-        <path d="M68 28 L88 52 L68 76 Z" fill="#8aa0cf" />
-      </svg>
+      <img class="poster__main" src="src/radio-litewing.jpg" alt="" />
+      <img class="poster__inset" src="src/radio-c6.jpg" alt="" />
     </div>
   </body>
 </html>

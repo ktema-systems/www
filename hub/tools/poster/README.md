@@ -19,6 +19,6 @@ The local Chrome is the renderer. `CHROME` names another binary.
 | `src/query-on-a-coin-sized-part.jpg` | `query-on-a-coin-sized-part.html` | `hub/public/proofs/query-on-a-coin-sized-part.jpg` |
 | `src/side-by-side-through-the-cut.jpg` | `side-by-side-through-the-cut.html` | `hub/public/proofs/side-by-side-through-the-cut.jpg` |
 
-Each source is a 16:9 still. The radio poster places the sender and receiver side by side with an
-arrow between them; the other two fill the card with one still.
+Each source is a 16:9 still. The radio poster sets the drone as the main image and overlays the
+bridge inset at the lower right; the other two fill the card with one still.
 The card below the poster carries the title and the summary.
