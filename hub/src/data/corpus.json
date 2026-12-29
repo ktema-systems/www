@@ -1,9 +1,9 @@
 {
   "format": "ktema-corpus/0.5",
   "version": "39091ea0543a49ca",
-  "revision": "fafe4f8",
+  "revision": "2c1965d",
   "source_digest": "sha256:c28c827367ac43d6940985e8e62632807e77391e0ba73ab0d1740abe32043124",
-  "digest": "sha256:347c2755a21ccbc299cf0b8f85dcaffd18dbac120321b96aadc13a98a2536155",
+  "digest": "sha256:cf61977fb80b98b7859a2f1e80400c11168c4771e30da71d4dce2a3ffeaa371b",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -251,7 +251,7 @@
     {
       "id": "os-rpi5-spiderpi-agent",
       "title": "A robot's action as a chain of points",
-      "claim": "A robot's own computer writes the agent's decision, the limit that refuses a command, the motion it accepts, the point the body and the arm describe, and the chain of joint posture points with the host computer's own state into its own volume, and its own reader answers each record at its address without a network.",
+      "claim": "A hexapod's own computer records the agent's decision, the limit that refuses a command, the gait it accepts, the chain of joint points over the body and the arm, and the host computer's own state. The action is that chain, and a query on its addresses reproduces it without a network.",
       "awaits": "os-rpi5-spiderpi-agent",
       "line": "cockpit-over-the-record",
       "products": [

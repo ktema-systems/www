@@ -1,37 +1,42 @@
 ---
 title: "A robot's action as a chain of points"
 description: >-
-  On a battery-powered Raspberry Pi 5 hexapod, an agent's decision, the limit that refuses one
-  command, the point the whole body and arm describe, and the chain of joint posture points with
-  the host computer's own state are recorded and answered on the robot itself.
+  On a battery-powered Raspberry Pi 5 hexapod, the action is the chain of joint, host, and sensor
+  points over time; a camera frame is optional input, and an address fixes the readback that
+  reproduces it on the robot itself.
 ktma:
   order: 31
   line: "cockpit-over-the-record"
   products: ["Ktema", "Kletos"]
   platforms: ["host"]
   shows: >-
-    A robot's own computer writes the agent's decision, the limit that refuses a command, the motion
-    it accepts, the point the body and the arm describe, and the chain of joint posture points
-    with the host computer's own state into its own volume, and its own reader answers each record
-    at its address without a network.
+    A hexapod's own computer records the agent's decision, the limit that refuses a command, the
+    gait it accepts, the chain of joint points over the body and the arm, and the host computer's
+    own state. The action is that chain, and a query on its addresses reproduces it without a
+    network.
 ---
 
 ## Purpose
 
 To establish that the machine doing the work keeps the record of it, and that the record of a
-robot's action is the chain of its state points. A hexapod running on a battery carries a
-Raspberry Pi 5 and its own servo bus. The agent's decision, the floor the device's manifest puts
+robot's action is the chain of its state points over time. A hexapod running on a battery carries
+a Raspberry Pi 5 and its own servo bus. The agent's decision, the floor the device's manifest puts
 on a command, the refusal that follows, the gait the robot performs, and the points the robot's
 own recorder writes as its joint values change are written into a volume on the robot, with the
 host computer's internal state beside them; the robot's own engine reads them back and answers
 each at its address.
 
-One posture is one point where the joint values meet: every axis the controller answers, at one
-time, under one address. The chain is the points in time order, and the execution record cites the
-point it rested on. The action point reads the whole body and the arm: the eighteen leg servos,
-the arm's four, and the gripper at one instant. A sensor axis, the camera included, is another
-record in the chain when a take names it; the camera is off by default and one frame joins the
-chain when the take enables it.
+The action is the chain, not any one query of it. One posture is one point where the joint values
+meet: every axis the controller answers, at one time, under one address. The points in time order,
+with the host computer's own state and any sensor axis the take reads, are the trajectory, and the
+execution record cites the point it rested on. A query or readback is not a second action: it
+fixes an address and reproduces a view of the chain that already exists, and the audit unit is
+the pair of the chain and the address-fixed readback of it. The action point reads the whole body
+and the arm: the eighteen leg servos, the arm's four, and the gripper at one instant.
+
+The camera is a choice input rather than the body of the audit. It is off by default; when a take
+enables it, one frame joins the chain as one more point, and the core remains the continuous
+trajectory and the address-fixed reproduction of it.
 
 The edge is the point: the machine is powered by its own battery, moves on its own servos, and
 keeps its record where it runs. No network service, database server, or media database stands
