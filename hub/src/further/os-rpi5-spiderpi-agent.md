@@ -50,15 +50,17 @@ between the decision and the record.
    robot's recorder, and show the address the recorder returns.
 3. Send a move that crosses the manifest's declared floor and show the refusal, written as an
    outcome at its own address.
-4. Send the accepted gait and let the robot walk. The robot's recorder writes a posture point as
-   the joint values change, and the execution record cites the reading it rested on.
-5. Read every joint of the body and the arm at one instant and write the point; read the posture
-   points in time order and show the joint vector at the action point; write the host computer's
-   internal state (load, memory, CPU temperature, kernel, uptime) as a fact at the declared
-   moment. With the camera enabled, one frame's hash joins the chain.
+4. Play the movement plan: the agent writes the decision naming the plan by its digest before
+   anything moves, and the robot runs the plan's movements in order: rise, run, walk, squat and
+   spring, turn, and the arm's work with the gripper. After every movement all twenty-three joints
+   are read at one instant and written as one point naming the plan, the step, and the call.
+5. Write the host computer's internal state (load, memory, CPU temperature, kernel, uptime) as a
+   fact at the declared moment; read the points in time order as the chain, and rebuild the
+   movement timeline from the records alone. With the camera enabled, one frame's hash joins the
+   chain.
 6. Read the volume back on the robot from the starting count and name the new records in order.
-7. Run the audit reader on the robot over the same volume and answer the intent, the refusal, the
-   gait, a posture point, and the host state by address, with its integrity check.
+7. Run the audit reader on the robot over the same volume and answer the intent, the refusal, one
+   movement point, and the host state by address, with its integrity check.
 
 ## Preconditions
 
@@ -66,14 +68,15 @@ between the decision and the record.
   a controller whose servo bus answers.
 - The robot's own recorder active on its volume, and the audit reader built for the robot's
   architecture.
-- The body-and-arm point reads the servos through the vendor SDK, so the controller's two services
-  stop for that read and start again after it. The camera is optional and off unless enabled.
+- The movement plan owns the servo bus while it plays, so the controller's service stops for the
+  sequence and starts again after the last snapshot. The camera is optional and off unless enabled.
 
 ## Deliverable
 
-A take of the decision, the refusal, the accepted gait, the chain of posture points over the body
-and the arm, and the host computer's state written into the robot's own volume, and the robot's own
-reader and audit tool answering each at its address.
+A take of the decision naming the plan, the refusal, the plan's movements with one point per
+movement, the chain of points and the host computer's state written into the robot's own volume,
+the timeline rebuilt from the records alone, and the robot's own reader and audit tool answering
+each at its address.
 
 ## Verification
 
