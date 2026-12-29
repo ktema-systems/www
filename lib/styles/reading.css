@@ -140,6 +140,24 @@ strong {
   font-size: 1.15rem;
 }
 
+/* A code block sits on the page surface, scrolls inside the column, and keeps the same step
+   above and below as a table. */
+.note pre {
+  margin-block: 22px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.note pre code {
+  font-family: inherit;
+}
+
 /* A table in a piece is read as prose with rows, so it keeps the site's hairlines and the column rhythm. */
 .note table {
   width: 100%;
