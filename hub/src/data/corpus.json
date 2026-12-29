@@ -1,9 +1,9 @@
 {
   "format": "ktema-corpus/0.5",
   "version": "39091ea0543a49ca",
-  "revision": "61aa8b7",
+  "revision": "bb4a84c",
   "source_digest": "sha256:c28c827367ac43d6940985e8e62632807e77391e0ba73ab0d1740abe32043124",
-  "digest": "sha256:6c8c818cf4e825b087d017b9a5d77f71e9340548b8bdc34a23b29a514b1370af",
+  "digest": "sha256:6a48ec68da8f6b1f0ee252398d44294ed8f306074260893b3e26496004b67e9c",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -250,8 +250,8 @@
     },
     {
       "id": "os-rpi5-spiderpi-agent",
-      "title": "A decision and a camera frame, recorded on the robot",
-      "claim": "A robot's own computer writes the agent's decision, the limit that refuses a command, the motion it accepts, the posture it observes, and a camera frame's hash into its own volume, and its own reader verifies each record at its address without a network.",
+      "title": "A robot's action as a chain of points",
+      "claim": "A robot's own computer writes the agent's decision, the limit that refuses a command, the motion it accepts, and the chain of joint posture points with the host computer's own state into its own volume, and its own reader answers each record at its address without a network.",
       "awaits": "os-rpi5-spiderpi-agent",
       "line": "cockpit-over-the-record",
       "products": [

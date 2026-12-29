@@ -559,8 +559,8 @@
     },
     {
       "id": "os-rpi5-spiderpi-agent",
-      "title": "A decision and a camera frame, recorded on the robot",
-      "claim": "A robot's own computer writes the agent's decision, the limit that refuses a command, the motion it accepts, the posture it observes, and a camera frame's hash into its own volume, and its own reader verifies each record at its address without a network.",
+      "title": "A robot's action as a chain of points",
+      "claim": "A robot's own computer writes the agent's decision, the limit that refuses a command, the motion it accepts, and the chain of joint posture points with the host computer's own state into its own volume, and its own reader answers each record at its address without a network.",
       "awaits": "os-rpi5-spiderpi-agent",
       "line": "cockpit-over-the-record",
       "products": [
