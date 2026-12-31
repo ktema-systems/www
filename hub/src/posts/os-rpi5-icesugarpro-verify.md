@@ -91,8 +91,20 @@ answer is the response; the other part's answer is the verification.
 | Host | Reads the identifiers from the robot's engine, derives the die's lines, and builds the images | Host | `values` and the shared take tools |
 
 The die shares no code with the robot: the robot answers what it wrote, and the die recomputes the
-values it did not write. Both files print the same total, `212018304`, and the die refuses the
-exchanged one.
+values it did not write.
+
+## How the die checks the chain
+
+Each record address is a sequence of small values. The host writes every value as a line carrying
+the value and the short three-part code it decodes to.
+
+The die has no processor and no program. It walks the lines from its own memory, rebuilds each
+code from its value in gates, and compares it with the code on the same line. One mismatched line
+is enough for its output pin to answer 0.
+
+Swapping the codes of two lines leaves the total of the codes unchanged, `212018304`, so a sum
+over the set still adds up. The line-by-line comparison sees the two lines that moved, refuses
+that file, and answers 1 for the robot's chain.
 
 ## Scope and limits
 
