@@ -24,6 +24,7 @@
     "preview:blog": "astro preview --root blog",
     "corpus:sync": "node tools/site.mjs sync",
     "corpus:check": "node tools/site.mjs check",
+    "hooks:install": "git config core.hooksPath .githooks",
     "intents:sync": "node tools/site.mjs intents",
     "space:sync": "node tools/site.mjs space",
     "version:sync": "node tools/site.mjs version",

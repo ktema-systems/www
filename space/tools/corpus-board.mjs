@@ -571,7 +571,9 @@ for (const [path, text] of files) {
   const now = existsSync(full) ? readFileSync(full, 'utf8') : '';
   if (process.argv.includes('--check')) {
     if (now !== text) {
-      console.error(`${path} is not what the index and the documents say: run \`node tools/corpus-board.mjs\``);
+      console.error(
+        `${path} is not what the index and the documents say: run \`./run.sh --sync\` (or \`npm run space:sync\`) and commit the regenerated files`,
+      );
       drift += 1;
     }
     continue;

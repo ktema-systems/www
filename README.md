@@ -45,6 +45,7 @@ npm run test:hub
 npm run test:packages
 npm run corpus:sync
 npm run corpus:check
+npm run hooks:install
 npm run intents:sync
 npm run space:sync
 npm run version:sync
@@ -53,6 +54,8 @@ npm run published:sync
 ```
 
 Outputs are `dist/` for home, `hub-dist/` for hub, `blog-dist/` for blog, and `space/dist/` for Space.
+
+The repository ships a tracked pre-push hook in `.githooks/pre-push`; `npm run hooks:install` points Git at it. The hook refuses a push while tracked changes are uncommitted, then runs `npm run corpus:check`, so a stale snapshot or Space board fails before CI.
 
 ## Corpus snapshot
 

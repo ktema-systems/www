@@ -1,0 +1,21 @@
+#!/bin/sh
+# Refuse a push when the snapshot or the Space board is not what the committed tree says.
+# Enabled by `npm run hooks:install` (git config core.hooksPath .githooks).
+set -e
+
+if [ "$#" -ge 2 ] && command -v git-lfs >/dev/null 2>&1; then
+    git lfs pre-push "$@"
+fi
+
+# The check reads the working tree; a tracked change would hide a stale file in the commit.
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+    echo "pre-push: tracked changes are uncommitted; commit or stash them before pushing" >&2
+    exit 1
+fi
+
+if ! command -v node >/dev/null 2>&1; then
+    echo "pre-push: node is not on PATH; run npm run corpus:check before pushing" >&2
+    exit 1
+fi
+
+node tools/site.mjs check
