@@ -15,7 +15,8 @@
     "second-reader": [
       "esp32s3_fpga-litewing_icesugarpro-witness",
       "fpga-icesugarpro-audit",
-      "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record"
+      "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record",
+      "os_fpga-rpi5_icesugarpro-verify"
     ],
     "cost-stays-flat": [
       "volume-sweep",
@@ -207,6 +208,23 @@
       }
     },
     {
+      "id": "mcu_fpga-ventunoq_icesugarpro-verify",
+      "activity": "demo",
+      "category": "demonstration",
+      "claim": "The bare-metal STM32H5 writes records into its own flash; the host reads the region out and the host and MPU audits agree with the part; an ECP5 with no processor core recomputes the value behind every identifier and refuses an exchanged pair whose sum is unchanged.",
+      "revision": "640edee",
+      "created": "2026-12-28T00:37:39Z",
+      "class": "exhaustive",
+      "records": [
+        "demo/640edee/bare-metal/mcu_fpga-ventunoq_icesugarpro-verify/2026-12-28T00:37:39Z"
+      ],
+      "object": {
+        "path": "corpus/out/demo/mcu_fpga-ventunoq_icesugarpro-verify/20261228-003739/demo.mp4",
+        "bytes": 10549879,
+        "digest": "sha256:f3ecd48b8aeb6ff0a1ad7efa6315c5f78d154b07ab8c1c1cbfb30b8bc6023537"
+      }
+    },
+    {
       "id": "mcu-litewing_esp32c6-radio",
       "activity": "demo",
       "category": "demonstration",
@@ -288,6 +306,26 @@
       "records": [
         "verify/0d9ae96+/bare-metal/nrf52840/2026-12-14T13:01:27Z"
       ]
+    },
+    {
+      "id": "os_fpga-rpi5_icesugarpro-verify",
+      "activity": "demo",
+      "category": "demonstration",
+      "claim": "The Raspberry Pi 5 robot keeps its chain in its own volume and its own audit reader answers every record at its address on the robot; an ECP5 with no processor core recomputes the value behind every identifier the robot wrote and refuses an exchanged pair whose sum is unchanged.",
+      "revision": "e4bfce7",
+      "created": "2026-12-31T19:38:00Z",
+      "class": "exhaustive",
+      "records": [
+        "demo/caff845/host/os_fpga-rpi5_icesugarpro-verify/2026-12-29T15:12:16Z",
+        "demo/47910c3/host/os_fpga-rpi5_icesugarpro-verify/2026-12-29T21:44:17Z",
+        "demo/0cd008c/host/os_fpga-rpi5_icesugarpro-verify/2026-12-29T22:47:30Z",
+        "demo/e4bfce7/host/os_fpga-rpi5_icesugarpro-verify/2026-12-31T19:38:00Z"
+      ],
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/os_fpga-rpi5_icesugarpro-verify/20261231-193800.mp4",
+        "bytes": 84878373,
+        "digest": "sha256:62ef21c68f6e8a26465939914926191aa68641fe771c6728a2365ca39ba0b577"
+      }
     },
     {
       "id": "peer-baselines",
@@ -555,21 +593,6 @@
       "platforms": [
         "bare-metal",
         "host"
-      ]
-    },
-    {
-      "id": "os-rpi5-icesugarpro-verify",
-      "title": "The chain the robot keeps, checked off the robot",
-      "claim": "The robot's own audit reader answers its volume on the robot, and an ECP5 recomputes the value behind every identifier the robot wrote, with an exchanged pair refused.",
-      "awaits": "os-rpi5-icesugarpro-verify",
-      "line": "second-reader",
-      "products": [
-        "Ktema",
-        "Kletos"
-      ],
-      "platforms": [
-        "host",
-        "fpga"
       ]
     },
     {

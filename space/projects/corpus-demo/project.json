@@ -83,6 +83,15 @@
           ]
         },
         {
+          "member": "mcu_fpga-ventunoq_icesugarpro-verify",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "bare-metal 261228:640edee"
+            }
+          ]
+        },
+        {
           "member": "mcu-litewing_esp32c6-radio",
           "kind": "mock",
           "tree": [
@@ -124,6 +133,24 @@
           "tree": [
             {
               "name": "bare-metal 261227:ac09ab8"
+            }
+          ]
+        },
+        {
+          "member": "os_fpga-rpi5_icesugarpro-verify",
+          "kind": "mock",
+          "tree": [
+            {
+              "name": "host 261229:caff845"
+            },
+            {
+              "name": "host 261229:47910c3"
+            },
+            {
+              "name": "host 261229:0cd008c"
+            },
+            {
+              "name": "host 261231:e4bfce7"
             }
           ]
         },
@@ -348,6 +375,15 @@
               }
             ]
           },
+          "mcu_fpga-ventunoq_icesugarpro-verify": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                380,
+                140
+              ]
+            }
+          },
           "mcu-litewing_esp32c6-radio": {
             "icon": "workspace",
             "at": {
@@ -436,11 +472,32 @@
               }
             ]
           },
-          "region": {
+          "os_fpga-rpi5_icesugarpro-verify": {
             "icon": "workspace",
             "at": {
               "record": [
                 380,
+                526
+              ]
+            },
+            "views": [
+              {
+                "id": "os_fpga-rpi5_icesugarpro-verify-take",
+                "kind": "media",
+                "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/os_fpga-rpi5_icesugarpro-verify/20261231-193800.mp4",
+                "medium": "video",
+                "cells": [
+                  1.2,
+                  0.75
+                ]
+              }
+            ]
+          },
+          "region": {
+            "icon": "workspace",
+            "at": {
+              "record": [
+                549,
                 526
               ]
             },
@@ -462,8 +519,8 @@
             "icon": "workspace",
             "at": {
               "record": [
-                549,
-                526
+                211,
+                632
               ]
             },
             "views": [

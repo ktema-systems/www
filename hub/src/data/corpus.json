@@ -1,9 +1,9 @@
 {
   "format": "ktema-corpus/0.5",
   "version": "39091ea0543a49ca",
-  "revision": "2c1965d",
-  "source_digest": "sha256:c28c827367ac43d6940985e8e62632807e77391e0ba73ab0d1740abe32043124",
-  "digest": "sha256:962d51ca194f6525171694d3a0d31cf2b5e7c030d12954454af3e3dd992d386d",
+  "revision": "5516bd4",
+  "source_digest": "sha256:626b22e8df9aa05af1f1563f051169cddadfe93955addd22e206a20d977fd4cc",
+  "digest": "sha256:51c2ac12b1b6f9372679522fcc188709a3c4f469e94e52e96ac553e4286f7b35",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -41,7 +41,8 @@
       "subjects": [
         "esp32s3_fpga-litewing_icesugarpro-witness",
         "fpga-icesugarpro-audit",
-        "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record"
+        "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record",
+        "os_fpga-rpi5_icesugarpro-verify"
       ]
     },
     {
@@ -102,7 +103,8 @@
     "second-reader": [
       "esp32s3_fpga-litewing_icesugarpro-witness",
       "fpga-icesugarpro-audit",
-      "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record"
+      "mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record",
+      "os_fpga-rpi5_icesugarpro-verify"
     ],
     "cost-stays-flat": [
       "volume-sweep",
@@ -246,21 +248,6 @@
       "platforms": [
         "bare-metal",
         "host"
-      ]
-    },
-    {
-      "id": "os-rpi5-icesugarpro-verify",
-      "title": "The chain the robot keeps, checked off the robot",
-      "claim": "The robot's own audit reader answers its volume on the robot, and an ECP5 recomputes the value behind every identifier the robot wrote, with an exchanged pair refused.",
-      "awaits": "os-rpi5-icesugarpro-verify",
-      "line": "second-reader",
-      "products": [
-        "Ktema",
-        "Kletos"
-      ],
-      "platforms": [
-        "host",
-        "fpga"
       ]
     },
     {
@@ -2014,6 +2001,173 @@
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu-ventunoq-cut/20261227-144549-v2.mp4",
         "bytes": 29922044,
         "digest": "sha256:8d4c87be6750c425134ef523a439402367239f923f2ea0b90187105df5249a19"
+      }
+    },
+    {
+      "key": "demo/640edee/bare-metal/mcu_fpga-ventunoq_icesugarpro-verify/2026-12-28T00:37:39Z",
+      "activity": "demo",
+      "subject": "mcu_fpga-ventunoq_icesugarpro-verify",
+      "platform": "bare-metal",
+      "revision": "640edee",
+      "created": "2026-12-28T00:37:39Z",
+      "class": "exhaustive",
+      "claim": "The bare-metal STM32H5 writes records into its own flash; the host reads the region out and the host and MPU audits agree with the part; an ECP5 with no processor core recomputes the value behind every identifier and refuses an exchanged pair whose sum is unchanged.",
+      "content_hash": "sha256:19a51497b633d94f514a52a8f8677549602545e10090b577cb3b220d12c3327c",
+      "surfaces": [
+        "abi",
+        "cli"
+      ],
+      "basis": [
+        "gate",
+        "reference"
+      ],
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "stm32h5",
+          "cell": "hw"
+        },
+        {
+          "part": "ecp5",
+          "cell": "hw"
+        }
+      ],
+      "object": {
+        "path": "corpus/out/demo/mcu_fpga-ventunoq_icesugarpro-verify/20261228-003739/demo.mp4",
+        "bytes": 10549879,
+        "digest": "sha256:f3ecd48b8aeb6ff0a1ad7efa6315c5f78d154b07ab8c1c1cbfb30b8bc6023537"
+      }
+    },
+    {
+      "key": "demo/caff845/host/os_fpga-rpi5_icesugarpro-verify/2026-12-29T15:12:16Z",
+      "activity": "demo",
+      "subject": "os_fpga-rpi5_icesugarpro-verify",
+      "platform": "host",
+      "revision": "caff845",
+      "created": "2026-12-29T15:12:16Z",
+      "class": "exhaustive",
+      "claim": "The Raspberry Pi 5 robot keeps its chain in its own volume and its own audit reader answers every record at its address on the robot; an ECP5 with no processor core recomputes the value behind every identifier the robot wrote and refuses an exchanged pair whose sum is unchanged.",
+      "content_hash": "sha256:7eec98918dad199fae22f88c808f392a7f61e14da51effc29806be2aa06ddf6a",
+      "surfaces": [
+        "cli"
+      ],
+      "basis": [
+        "gate"
+      ],
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "bcm2712",
+          "cell": "hw"
+        },
+        {
+          "part": "ecp5",
+          "cell": "hw"
+        }
+      ],
+      "object": {
+        "path": "corpus/out/demo/os_fpga-rpi5_icesugarpro-verify/20261229-151216/demo.mp4",
+        "bytes": 7625591,
+        "digest": "sha256:ff03b8dc4c6df3073f124a463b2adb5bdcd9bfadc86061af75d7d3ffa24d52ad"
+      }
+    },
+    {
+      "key": "demo/47910c3/host/os_fpga-rpi5_icesugarpro-verify/2026-12-29T21:44:17Z",
+      "activity": "demo",
+      "subject": "os_fpga-rpi5_icesugarpro-verify",
+      "platform": "host",
+      "revision": "47910c3",
+      "created": "2026-12-29T21:44:17Z",
+      "class": "exhaustive",
+      "claim": "The Raspberry Pi 5 robot keeps its chain in its own volume and its own audit reader answers every record at its address on the robot; an ECP5 with no processor core recomputes the value behind every identifier the robot wrote and refuses an exchanged pair whose sum is unchanged.",
+      "content_hash": "sha256:977fe5e4c1e350670edc3214933461c05a8781421c44576a7131b82e33343f55",
+      "surfaces": [
+        "cli"
+      ],
+      "basis": [
+        "gate"
+      ],
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "bcm2712",
+          "cell": "hw"
+        },
+        {
+          "part": "ecp5",
+          "cell": "hw"
+        }
+      ],
+      "object": {
+        "path": "corpus/out/demo/os_fpga-rpi5_icesugarpro-verify/20261229-214417/demo.mp4",
+        "bytes": 7906623,
+        "digest": "sha256:b84be9762e4285831a6ff5e351764161b9606e64234ec44728e1f56f4eab2a31"
+      }
+    },
+    {
+      "key": "demo/0cd008c/host/os_fpga-rpi5_icesugarpro-verify/2026-12-29T22:47:30Z",
+      "activity": "demo",
+      "subject": "os_fpga-rpi5_icesugarpro-verify",
+      "platform": "host",
+      "revision": "0cd008c",
+      "created": "2026-12-29T22:47:30Z",
+      "class": "exhaustive",
+      "claim": "The Raspberry Pi 5 robot keeps its chain in its own volume and its own audit reader answers every record at its address on the robot; an ECP5 with no processor core recomputes the value behind every identifier the robot wrote and refuses an exchanged pair whose sum is unchanged.",
+      "content_hash": "sha256:916f2914bc5d123879e66e7c6447337e07f0e5baf4680ce7763fbca2ba399c3d",
+      "surfaces": [
+        "cli"
+      ],
+      "basis": [
+        "gate"
+      ],
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "bcm2712",
+          "cell": "hw"
+        },
+        {
+          "part": "ecp5",
+          "cell": "hw"
+        }
+      ],
+      "object": {
+        "path": "corpus/out/demo/os_fpga-rpi5_icesugarpro-verify/20261229-224730/final.mp4",
+        "bytes": 90607507,
+        "digest": "sha256:7455185728c128c30812f0916512e84e74ac1aadbffefc4203f4168a02632d87"
+      }
+    },
+    {
+      "key": "demo/e4bfce7/host/os_fpga-rpi5_icesugarpro-verify/2026-12-31T19:38:00Z",
+      "activity": "demo",
+      "subject": "os_fpga-rpi5_icesugarpro-verify",
+      "platform": "host",
+      "revision": "e4bfce7",
+      "created": "2026-12-31T19:38:00Z",
+      "class": "exhaustive",
+      "claim": "The Raspberry Pi 5 robot keeps its chain in its own volume and its own audit reader answers every record at its address on the robot; an ECP5 with no processor core recomputes the value behind every identifier the robot wrote and refuses an exchanged pair whose sum is unchanged.",
+      "content_hash": "sha256:3af4f3545a636eb68f6ca0f3891f188a06d744f47412867fe62ad5c1c128a099",
+      "surfaces": [
+        "cli"
+      ],
+      "basis": [
+        "gate"
+      ],
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "bcm2712",
+          "cell": "hw"
+        },
+        {
+          "part": "ecp5",
+          "cell": "hw"
+        }
+      ],
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/os_fpga-rpi5_icesugarpro-verify/20261231-193800.mp4",
+        "bytes": 84878373,
+        "digest": "sha256:62ef21c68f6e8a26465939914926191aa68641fe771c6728a2365ca39ba0b577"
       }
     }
   ],
@@ -4162,8 +4316,8 @@
       }
     ],
     "counts": {
-      "established": 18,
-      "planned": 59,
+      "established": 19,
+      "planned": 58,
       "impossible": 7
     },
     "targets": [
@@ -4849,7 +5003,8 @@
             "state": "established",
             "provisional": false,
             "records": [
-              "demo/ac09ab8/bare-metal/mcu-ventunoq-cut/2026-12-27T14:45:49Z"
+              "demo/ac09ab8/bare-metal/mcu-ventunoq-cut/2026-12-27T14:45:49Z",
+              "demo/640edee/bare-metal/mcu_fpga-ventunoq_icesugarpro-verify/2026-12-28T00:37:39Z"
             ]
           },
           {
@@ -5014,7 +5169,12 @@
             "records": [
               "demo/383443a/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T13:54:23Z",
               "demo/d821994/fpga/fpga-icesugarpro-audit/2026-11-15T08:35:00Z",
+              "demo/0cd008c/host/os_fpga-rpi5_icesugarpro-verify/2026-12-29T22:47:30Z",
+              "demo/caff845/host/os_fpga-rpi5_icesugarpro-verify/2026-12-29T15:12:16Z",
               "demo/8a21c1e/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T21:06:58Z",
+              "demo/640edee/bare-metal/mcu_fpga-ventunoq_icesugarpro-verify/2026-12-28T00:37:39Z",
+              "demo/47910c3/host/os_fpga-rpi5_icesugarpro-verify/2026-12-29T21:44:17Z",
+              "demo/e4bfce7/host/os_fpga-rpi5_icesugarpro-verify/2026-12-31T19:38:00Z",
               "demo/7e6c87f/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-11T23:39:01Z"
             ]
           },
@@ -5188,7 +5348,14 @@
           },
           {
             "kind": "hw",
-            "state": "planned"
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "demo/0cd008c/host/os_fpga-rpi5_icesugarpro-verify/2026-12-29T22:47:30Z",
+              "demo/caff845/host/os_fpga-rpi5_icesugarpro-verify/2026-12-29T15:12:16Z",
+              "demo/47910c3/host/os_fpga-rpi5_icesugarpro-verify/2026-12-29T21:44:17Z",
+              "demo/e4bfce7/host/os_fpga-rpi5_icesugarpro-verify/2026-12-31T19:38:00Z"
+            ]
           },
           {
             "kind": "emu",
