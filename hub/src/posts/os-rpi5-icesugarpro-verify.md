@@ -104,8 +104,8 @@ exchanged one.
   than its record contents.
 - The take shows one chain on one robot. The movement it covers is the fieldwork plan the package
   holds, and it makes no claim about locomotion beyond the movement shown.
-- The bench is filmed with two phones recording through LensLink. The camera is the record of the
-  take; it takes no part in the chain.
+- The bench is filmed with two phone cameras. The camera is the record of the take; it takes no
+  part in the chain.
 - Related takes: [the robot record on its own computer](/runs/spiderpi-servo/) and [the fieldwork
   plan that precedes this chain](/os-rpi5-spiderpi-agent/).
 
