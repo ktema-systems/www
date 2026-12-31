@@ -3,7 +3,7 @@
   "version": "39091ea0543a49ca",
   "revision": "2c1965d",
   "source_digest": "sha256:c28c827367ac43d6940985e8e62632807e77391e0ba73ab0d1740abe32043124",
-  "digest": "sha256:cf61977fb80b98b7859a2f1e80400c11168c4771e30da71d4dce2a3ffeaa371b",
+  "digest": "sha256:962d51ca194f6525171694d3a0d31cf2b5e7c030d12954454af3e3dd992d386d",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -246,6 +246,21 @@
       "platforms": [
         "bare-metal",
         "host"
+      ]
+    },
+    {
+      "id": "os-rpi5-icesugarpro-verify",
+      "title": "The chain the robot keeps, checked off the robot",
+      "claim": "The robot's own audit reader answers its volume on the robot, and an ECP5 recomputes the value behind every identifier the robot wrote, with an exchanged pair refused.",
+      "awaits": "os-rpi5-icesugarpro-verify",
+      "line": "second-reader",
+      "products": [
+        "Ktema",
+        "Kletos"
+      ],
+      "platforms": [
+        "host",
+        "fpga"
       ]
     },
     {

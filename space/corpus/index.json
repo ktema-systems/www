@@ -558,6 +558,21 @@
       ]
     },
     {
+      "id": "os-rpi5-icesugarpro-verify",
+      "title": "The chain the robot keeps, checked off the robot",
+      "claim": "The robot's own audit reader answers its volume on the robot, and an ECP5 recomputes the value behind every identifier the robot wrote, with an exchanged pair refused.",
+      "awaits": "os-rpi5-icesugarpro-verify",
+      "line": "second-reader",
+      "products": [
+        "Ktema",
+        "Kletos"
+      ],
+      "platforms": [
+        "host",
+        "fpga"
+      ]
+    },
+    {
       "id": "os-rpi5-spiderpi-agent",
       "title": "A robot's action as a chain of points",
       "claim": "A hexapod's own computer records the agent's decision, the limit that refuses a command, the gait it accepts, the chain of joint points over the body and the arm, and the host computer's own state. The action is that chain, and a query on its addresses reproduces it without a network.",
