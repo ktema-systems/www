@@ -4,7 +4,7 @@ description: >-
   A robot answers for its own work on the machine that did it, and a part with no processor core
   checks that answer, refusing a false chain that keeps the same total.
 ktma:
-  id: "os_fpga-rpi5-icesugarpro-verify"
+  id: "os_fpga-rpi5_icesugarpro-verify"
   line: "second-reader"
   order: -4
   kind: "video"
