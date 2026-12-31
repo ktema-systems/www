@@ -24,6 +24,8 @@
     "preview:blog": "astro preview --root blog",
     "corpus:sync": "node tools/site.mjs sync",
     "corpus:check": "node tools/site.mjs check",
+    "intents:sync": "node tools/site.mjs intents",
+    "space:sync": "node tools/site.mjs space",
     "version:sync": "node tools/site.mjs version",
     "package:sync": "node tools/package.mjs",
     "published:sync": "bash tools/published.sh",

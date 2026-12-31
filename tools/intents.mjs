@@ -12,16 +12,6 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = join(ROOT, 'hub', 'src', 'further');
 
-const args = process.argv.slice(2);
-const at = args.indexOf('--out');
-const out = at >= 0
-  ? resolve(args[at + 1] ?? '')
-  : resolve(ROOT, process.env.KTEMA_DIR ?? '../ktema', 'corpus', 'intents.json');
-if (at >= 0 && !args[at + 1]) {
-  console.error('intents: --out needs a file');
-  process.exit(2);
-}
-
 /** A document's frontmatter, flat: a top-level key or a `ktma:` key at two spaces. */
 function frontmatter(text) {
   const lines = text.split('\n');
@@ -62,7 +52,7 @@ function listOf(value) {
   }
 }
 
-function collect() {
+export function collect() {
   if (!existsSync(DOCS)) return [];
   const intents = [];
   for (const file of readdirSync(DOCS).filter((name) => name.endsWith('.md')).sort()) {
@@ -88,15 +78,28 @@ function collect() {
   return intents.sort((a, b) => a.id.localeCompare(b.id));
 }
 
-const intents = collect();
-const text = `${JSON.stringify(
-  {
-    format: 'corpus-intents/0.1',
-    note: 'Planned demonstrations, declared as intents and never landed as records. Each intent names the subject a record would have in awaits.',
-    intents,
-  },
-  null,
-  2,
-)}\n`;
-writeFileSync(out, text);
-console.log(`intents: collected ${intents.length} intent(s) from ${relative(ROOT, DOCS)} into ${out}`);
+function main() {
+  const args = process.argv.slice(2);
+  const at = args.indexOf('--out');
+  const out = at >= 0
+    ? resolve(args[at + 1] ?? '')
+    : resolve(ROOT, process.env.KTEMA_DIR ?? '../ktema', 'corpus', 'intents.json');
+  if (at >= 0 && !args[at + 1]) {
+    console.error('intents: --out needs a file');
+    process.exit(2);
+  }
+  const intents = collect();
+  const text = `${JSON.stringify(
+    {
+      format: 'corpus-intents/0.1',
+      note: 'Planned demonstrations, declared as intents and never landed as records. Each intent names the subject a record would have in awaits.',
+      intents,
+    },
+    null,
+    2,
+  )}\n`;
+  writeFileSync(out, text);
+  console.log(`intents: collected ${intents.length} intent(s) from ${relative(ROOT, DOCS)} into ${out}`);
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) main();

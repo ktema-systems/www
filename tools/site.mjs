@@ -2,6 +2,8 @@
 //
 //   npm run corpus:sync    run the ktema export, copy it into the site snapshot, regenerate Space
 //   npm run corpus:check   verify the committed snapshot and Space against it
+//   npm run intents:sync   refresh the intent inventory in the snapshot from the hub documents
+//   npm run space:sync     regenerate Space from the committed snapshot and documents
 //   npm run version:sync   update the release version in the snapshot from ktema's core identity
 //   npm run space:build    build Space from the committed snapshot
 //   npm run package:sync   refresh the release bundle snapshot from the ktema build
@@ -21,6 +23,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { collect as collectIntents } from './intents.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const VIEWER = join(ROOT, 'space');
@@ -128,6 +131,23 @@ function coreVersion() {
   return core;
 }
 
+/** Write the snapshot with its digest recomputed over the bytes the file now holds. */
+function writeSnapshot(document) {
+  document.digest = '';
+  const blank = `${JSON.stringify(document, null, 2)}\n`;
+  document.digest = `sha256:${sha256(Buffer.from(blank))}`;
+  writeFileSync(join(ROOT, 'hub/src/data/corpus.json'), `${JSON.stringify(document, null, 2)}\n`);
+}
+
+/** JSON with object keys sorted, so two values compare by content rather than key order. */
+function canonical(value) {
+  return JSON.stringify(value, (key, item) =>
+    item && typeof item === 'object' && !Array.isArray(item)
+      ? Object.fromEntries(Object.keys(item).sort().map((name) => [name, item[name]]))
+      : item,
+  );
+}
+
 /** Write the core identity into the corpus snapshot, so the release page reads it from one file. */
 function updateVersion() {
   const file = join(ROOT, 'hub/src/data/corpus.json');
@@ -139,10 +159,7 @@ function updateVersion() {
   }
   const previous = document.version ?? 'none';
   document.version = core;
-  document.digest = '';
-  const blank = `${JSON.stringify(document, null, 2)}\n`;
-  document.digest = `sha256:${sha256(Buffer.from(blank))}`;
-  writeFileSync(file, `${JSON.stringify(document, null, 2)}\n`);
+  writeSnapshot(document);
   say(`version: ${previous} -> ${core}`);
 }
 
@@ -203,6 +220,30 @@ function sync() {
   check();
 }
 
+/** Whether the snapshot's intent inventory is the one the hub documents declare. */
+function checkIntents(document) {
+  const expected = collectIntents();
+  const held = document.intents ?? [];
+  const heldById = new Map(held.map((intent) => [intent.id, intent]));
+  const expectedById = new Map(expected.map((intent) => [intent.id, intent]));
+  const missing = [...expectedById.keys()].filter((id) => !heldById.has(id));
+  const extra = [...heldById.keys()].filter((id) => !expectedById.has(id));
+  const changed = [...expectedById.keys()].filter(
+    (id) => heldById.has(id) && canonical(heldById.get(id)) !== canonical(expectedById.get(id)),
+  );
+  if (missing.length || extra.length || changed.length) {
+    const detail = [
+      missing.length ? `missing ${missing.join(', ')}` : '',
+      extra.length ? `extra ${extra.join(', ')}` : '',
+      changed.length ? `changed ${changed.join(', ')}` : '',
+    ]
+      .filter(Boolean)
+      .join('; ');
+    fail(`the snapshot intent inventory is not what hub/src/further declares (${detail}): run npm run intents:sync`);
+  }
+  say(`corpus: the snapshot carries the ${expected.length} intent(s) the documents declare`);
+}
+
 /**
  * Whether the committed snapshot is intact and the viewer was generated from it.
  *
@@ -219,16 +260,41 @@ function check() {
   }
   assertCleanRevision(file);
   say(`corpus: the snapshot matches its digest (${declared.slice(0, 12)})`);
+  checkIntents(JSON.parse(readFileSync(file, 'utf8')));
   for (const script of [
     ['tools/corpus.mjs', '--check'],
     ['tools/corpus-board.mjs', '--check'],
     ['tools/board.mjs', '--set', 'corpus', '--check'],
   ]) {
     if (exec('node', script, { cwd: VIEWER, stdio: 'inherit' }) !== 0) {
-      fail(`Space is not the snapshot: run npm run corpus:sync`);
+      fail(`Space is not the snapshot or the hub documents: run npm run space:sync`);
     }
   }
   say('corpus: the hub and Space are the snapshot');
+}
+
+/** Refresh the snapshot's intent inventory from the hub documents, regenerate Space, and check both. */
+function intentsSync() {
+  const file = join(ROOT, 'hub/src/data/corpus.json');
+  if (!existsSync(file)) fail(`${file} is not there: run npm run corpus:sync`);
+  const document = JSON.parse(readFileSync(file, 'utf8'));
+  const expected = collectIntents();
+  if (canonical(document.intents ?? []) === canonical(expected)) {
+    say(`intents: the ${expected.length} intent(s) are current`);
+  } else {
+    const previous = (document.intents ?? []).length;
+    document.intents = expected;
+    writeSnapshot(document);
+    say(`intents: ${previous} -> ${expected.length} entries from hub/src/further`);
+  }
+  viewer();
+  check();
+}
+
+/** Regenerate Space from the committed snapshot and documents, then check both. */
+function spaceSync() {
+  viewer();
+  check();
 }
 
 /** Copy the named export into the snapshot, regenerate Space, and check both. */
@@ -263,6 +329,10 @@ if (mode === 'sync') {
   viewer();
 } else if (mode === 'viewer-build') {
   viewerBuild();
+} else if (mode === 'intents') {
+  intentsSync();
+} else if (mode === 'space') {
+  spaceSync();
 } else if (mode === 'take') {
   take();
 } else if (mode === 'version') {
@@ -270,5 +340,5 @@ if (mode === 'sync') {
 } else if (mode === 'check') {
   check();
 } else {
-  fail(`unknown command '${mode}': use sync, corpus, viewer, viewer-build, take, version, or check`);
+  fail(`unknown command '${mode}': use sync, corpus, viewer, viewer-build, intents, space, take, version, or check`);
 }
