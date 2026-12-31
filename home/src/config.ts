@@ -10,21 +10,21 @@ export const site = {
   legalStatus: 'pre-incorporation',
   tagline: 'Every autonomous act, accounted for.',
   description:
-    'Ktema Systems makes every autonomous act accountable: three stacks for record, execution, and governance, running from OS-less edges and standard platforms to datacenters.',
+    'Ktema Systems makes every autonomous act accountable: three stacks for state, execution, and governance, running from OS-less edges and standard platforms to datacenters.',
   github: 'https://github.com/ktema-systems',
   docs: 'https://docs.ktema.systems',
   // The address published on the documentation footer.
   contact: 'hello@ktema.systems',
 } as const;
 
-// The storage engine, which is the first product and the one with a page of its
+// The state engine, which is the first product and the one with a page of its
 // own. Its description is the engine's own statement, and it is what the product page
 // publishes in its metadata.
 export const product = {
   name: 'Ktema',
   href: '/ktema',
   description:
-    'Ktema is a portable multi-dimensional query engine: working memory does not grow with the log, and a question is answered without an index to maintain.',
+    "Ktema is a deterministic state engine: each record's contents determine its address, a commit writes state directly there in raw memory, and queries need no index, database, or server.",
 } as const;
 
 export const aether = {
@@ -63,14 +63,14 @@ export const dokime = {
 // The products the strip's Products item opens. Every product has a page of its
 // own, so the menu is the way between them.
 export const productMenu: readonly NavLink[] = [
-  { label: 'Ktema', note: 'Record', href: product.href, is_core: true },
-  { label: 'Aether', note: 'Transport', href: aether.href },
-  { label: 'Kletos', note: 'Execution', href: '/kletos', is_core: true },
-  { label: 'Delta', note: 'Operation', href: delta.href },
-  { label: 'Telos', note: 'Continuity', href: '/telos' },
-  { label: 'Krisis', note: 'Governance', href: '/krisis', is_core: true },
-  { label: 'Kleis', note: 'Security', href: '/kleis' },
-  { label: 'Dokime', note: 'Validation', href: dokime.href },
+  { label: 'Ktema', note: 'Deterministic State Engine', href: product.href, is_core: true },
+  { label: 'Aether', note: 'Address-Preserving Transport', href: aether.href },
+  { label: 'Kletos', note: 'Intent Execution Runtime', href: '/kletos', is_core: true },
+  { label: 'Delta', note: 'Operations Cockpit', href: delta.href },
+  { label: 'Telos', note: 'State Handoff Runtime', href: '/telos' },
+  { label: 'Krisis', note: 'Policy Enforcement Engine', href: '/krisis', is_core: true },
+  { label: 'Kleis', note: 'Cryptographic Gatekeeper', href: '/kleis' },
+  { label: 'Dokime', note: 'Hardware Verification Station', href: dokime.href },
 ];
 
 // The fallback strip for a page that carries no nav of its own. The homepage passes

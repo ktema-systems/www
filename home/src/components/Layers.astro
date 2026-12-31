@@ -15,13 +15,14 @@ const stacks = [
   {
     area: 'ktema',
     name: 'Ktema',
-    role: 'Record',
+    role: 'Deterministic State Engine',
     href: '/ktema',
-    body: 'Deterministic, coordinate-addressed state with no database or server in the path.',
+    body:
+      "Commits each state record directly at its content-derived address in raw memory, then reads it there without an index, database, or server.",
     aux: [
       {
         name: 'Aether',
-        role: 'Transport',
+        role: 'Address-Preserving Transport',
         href: '/aether',
         body: 'Moves records between devices and hosts over any link. Same bytes, same address, ready to verify on arrival.',
         area: 'aether',
@@ -31,22 +32,22 @@ const stacks = [
   {
     area: 'kletos',
     name: 'Kletos',
-    role: 'Execution',
+    role: 'Intent Execution Runtime',
     href: '/kletos',
-    body: 'Binds intent, action, and outcome into one verifiable execution record.',
+    body: 'Owns the intent lifecycle from submitted to concluded, with approval gates, stop, and one outcome record on conclusion.',
     aux: [
       {
         name: 'Delta',
-        role: 'Operation',
+        role: 'Operations Cockpit',
         href: '/delta',
         body: 'The cockpit to observe, steer, and replay runs across fleets, agents, and campaigns in one space.',
         area: 'delta',
       },
       {
         name: 'Telos',
-        role: 'Continuity',
+        role: 'State Handoff Runtime',
         href: '/telos',
-        body: 'Hand off a live run to another machine from the exact same record address, with state and limits intact.',
+        body: 'Carries a live run to another machine from the exact same record address, with state and limits intact.',
         area: 'telos',
       },
     ],
@@ -54,20 +55,20 @@ const stacks = [
   {
     area: 'krisis',
     name: 'Krisis',
-    role: 'Governance',
+    role: 'Policy Enforcement Engine',
     href: '/krisis',
     body: 'Policy limits, approval rules, and machine-level enforcement that halt invalid transitions before they execute.',
     aux: [
       {
         name: 'Kleis',
-        role: 'Security',
+        role: 'Cryptographic Gatekeeper',
         href: '/kleis',
         body: 'Cryptographic gatekeeping on record access. Grants or refusals are bound to identity and written as proof.',
         area: 'kleis',
       },
       {
         name: 'Dokime',
-        role: 'Validation',
+        role: 'Hardware Verification Station',
         href: '/dokime',
         body: 'Tests real hardware under real faults, cross-checks runs on independent hardware, and anchors the verdict to the record address.',
         area: 'dokime',
@@ -80,8 +81,8 @@ const stacks = [
 <Section
   id={id}
   label={eyebrow}
-  title="Verifiable execution across three stacks."
-  lede="Built for systems that cannot afford drift. Record, execution, and governance compose under one record contract, with zero glue."
+  title="Modular stacks, one record contract."
+  lede="A deterministic state engine, an intent execution runtime, and a policy enforcement engine compose under one record contract, with zero glue."
 >
   <div class="stacks">
     {

@@ -627,11 +627,14 @@
   color: var(--accent);
 }
 
-/* A page section, a prose body, and a run's body share one primitive: the rule above, the heading
-   rhythm, and the gap each child owns. The measure is the only thing they do not share. */
+/* A hub section owns the step above it, and a prose body inside it keeps the heading rhythm and
+   the gap each child owns. The measure is the only thing the section classes do not share. */
 .page-section,
-.bench__fit {
-  margin-block-start: 40px;
+.bench__fit,
+.further,
+.properties-section,
+.views > .section-head {
+  margin-block-start: clamp(64px, 8vw, 96px);
 }
 
 .page-section > * + *,
@@ -744,12 +747,6 @@ tbody tr:target > :first-child {
   margin: 0;
 }
 
-/* The section that carries the demonstrations not yet recorded stands off the grid above it by the
-   same step the properties page uses between its own blocks. */
-.further,
-.properties-section {
-  margin-top: clamp(64px, 8vw, 96px);
-}
 
 .coverage {
   margin: 22px 0 0;

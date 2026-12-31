@@ -20,7 +20,7 @@ const productNav: readonly NavItem[] = [
 ---
 
 <Base
-  title={`${product.name}: coordinate-addressed storage engine`}
+  title={`${product.name}: deterministic state engine`}
   description={product.description}
   nav={productNav}
   cta={demoCta}
@@ -30,7 +30,7 @@ const productNav: readonly NavItem[] = [
 >
   <Hero
     title="A record you can find again, on any machine, from silicon to server."
-    subline="The record engine for low-power devices and the hosts that collect their history."
+    subline="The deterministic state engine for low-power devices and the hosts that collect their history."
     lede="Ktema computes a record's address from what the record says. The engine writes and queries operational records directly from silicon, and the same address holds across different architectures and on a host. A reader computes the address from the record itself; the writer need not be present."
     body="Deterministic, low-power coordinate lookups at the edge. One consistent history when those records reach a larger system. Multi-dimensional queries over stored coordinates, tamper-evident history, and one record contract from the smallest target to the server."
   >
@@ -64,12 +64,12 @@ const productNav: readonly NavItem[] = [
     id="what"
     label="What it does"
     title="What Ktema is, and where it runs."
-    lede="A record engine with a direct address and a bounded working set, running the same format from silicon to host."
+    lede="A direct address and a bounded working set, running the same format from silicon to host."
   >
     <dl class="spec">
       <dt>Coordinate-addressed record model</dt>
       <dd>
-        Stores immutable operational records, from readings and inspection results to agent state, as facts, intent, and context under one coordinate-addressed format.
+        Each record's contents determine its address. A commit writes the record directly at that address in raw memory, from readings and inspection results to agent state, as facts, intent, and context.
       </dd>
       <dt>Direct multi-dimensional queries</dt>
       <dd>
