@@ -1,8 +1,8 @@
 ---
 title: "The robot answers its own history, and a die checks it"
 description: >-
-  A field robot answers the history of its movements on its own computer, and a part with no
-  processor core recomputes every record it wrote, refusing a false chain that keeps the same total.
+  A robot answers for its own work on the machine that did it, and a part with no processor core
+  checks that answer, refusing a false chain that keeps the same total.
 ktma:
   id: "os_fpga-rpi5-icesugarpro-verify"
   line: "second-reader"
@@ -41,19 +41,22 @@ ktma:
       value: "Raspberry Pi 5 (BCM2712) holds the volume and the audit reader; iCESugar-Pro ECP5-25F carries the die"
 ---
 
-## A machine that can be asked to explain itself
+## A robot that can prove what it did
+
+A robot can keep the proof of its own work on the machine that did it, and have a second device
+that shares none of its code check that proof. That is what this take shows.
 
 A robot works where the bench computer that programmed it is not. When its owner, its insurer, or
 an auditor later asks what it did, the answer has to come from the machine itself and be checkable
 without trusting the machine's own software. A log written to a workstation can be rewritten there.
 A record that only the writer can read gives no second opinion.
 
-This take closes that gap on a walking robot. Each movement of its fieldwork plan ends at one point
-of all twenty-three joints, body and arm, at one instant, written at an address derived from it,
-and the intent that names the plan goes into the same volume. The robot's own reader answers that
-chain on the robot. A part that carries no processor core and shares no code with the robot
-recomputes the value behind every identifier the robot printed and answers on one pin. The robot's
-answer is the response; the other part's answer is the verification.
+Each movement of the fieldwork plan ends at one point of all twenty-three joints, body and arm, at
+one instant, written at an address derived from it, and the intent that names the plan goes into
+the same volume. The robot's own reader answers that chain on the robot. A part that carries no
+processor core and shares no code with the robot recomputes the value behind every identifier the
+robot printed and answers on one pin. The robot's answer is the response; the other part's answer
+is the verification.
 
 ## What your system gets
 
