@@ -586,6 +586,19 @@ describe('build', { skip }, () => {
     }
   });
 
+  test('the Runs and Releases pages state the newest record date', () => {
+    const newest = (snapshot?.records ?? []).reduce(
+      (latest, record) => (record.created > latest ? record.created : latest),
+      '',
+    );
+    for (const page of ['proofs', 'release']) {
+      const source = readFileSync(join(DIST, page, 'index.html'), 'utf8');
+      const match = /Updated\s*<time datetime="([^"]+)"/.exec(source);
+      assert.ok(match, `${page} page states no updated date`);
+      assert.equal(match[1], newest, `${page} page does not state the newest record date`);
+    }
+  });
+
   test('a page draws the tag layers its record declares', () => {
     const page = (path) => readFileSync(join(DIST, path), 'utf8');
     assert.match(page('index.html'), /<span class="tile__tag">ABI<\/span>/, 'the grid draws no surface tag');
