@@ -1,9 +1,9 @@
 ---
-title: "The request, the bound, and the record across a power cut"
+title: "The record an agent cannot rewrite, and the readers that check it"
 description: >-
-  An agent's request is judged before the robot moves, the robot enforces the limit the agent
-  cannot rewrite, and the record of that decision survives a power cut and is checked without
-  trusting the machine that wrote it.
+  An agent's log is a claim its writer can change. This take keeps the decision, the limit, and
+  the record on hardware the agent does not run on, and re-checks them without the model across a
+  power cut and a single changed byte.
 ktma:
   id: "mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound"
   line: "cockpit-over-the-record"
@@ -14,152 +14,153 @@ ktma:
   surfaces: ["cli"]
   basis: ["reference", "gate"]
   shows: >-
-    An agent's request to lower a robot into a stand is judged by the controller's own model and
-    policy before anything moves, enforced on the robot by a limit the agent cannot rewrite, and
-    kept as one record through a power cut, so an operator can answer what was asked, what was
-    allowed, and what actually ran.
+    When an agent commands equipment, the proof that the command was allowed has to come from a
+    part the agent cannot edit and from readers that share none of the writer's code: after a
+    power cut and after one byte of the approval count changes, independent parts still recompute
+    the verdict and the addresses and agree.
   evidence: >-
-    One take: the VENTUNO Q's model turns a natural-language request into a symbol and rates the
-    move high risk; the policy holds the symbol with one approval and allows it with two; the
-    verdict crosses the Ethernet bus to the robot, whose executing part accepts the routine and
-    refuses a stand of no duration; the controller's STM32H5 keeps the control event through a
-    power cut; a NUCLEO carrier verifies the record's content, a reader recomputes the verdict and
-    the bound, and an ECP5 recomputes the addresses.
-  source: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound/20270102-102655.mp4"
+    One take: a controller's model and policy judge a natural-language request for a posture
+    change, the robot's executing part enforces the bound and refuses a stand of no duration, the
+    controller's STM32H5 keeps the control event through a power cut, and three readers that share
+    no code with the writer check the record: a NUCLEO-F767ZI carrier verifies content hashes, a
+    host reader applies the record contracts and recomputes the verdict without the model, and an
+    iCESugar-Pro ECP5-25F with no processor core recomputes the addresses.
+  source: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound/20270102-102655-v2.mp4"
   poster: "/proofs/mcu-os-fpga-ventunoq-bound.jpg"
   posterAlt: >-
     Three boards on a dark bench: the VENTUNO Q controller with its red and yellow status lights
     and its lit matrix, a white STM32 board, and a green iCESugar-Pro board.
   facts:
-    - label: "Judgment"
-      value: "the controller's own model translates the request into a symbol and rates it high risk; the policy holds the symbol with one approval and allows it with two"
-    - label: "Bound"
-      value: "the robot's executing part enforces the limit: it accepts the routine's commands and refuses a stand of no duration before the servo bus"
+    - label: "Verification without the model"
+      value: "the verdict and the bound are recomputed from the policy and the cited records, on the robot and on the host; the model runs once, when the request becomes a symbol"
+    - label: "Three readers, no shared code"
+      value: "a NUCLEO-F767ZI carrier verifies each record's content hash, a host reader applies the record contracts, a part with no processor core recomputes the addresses"
+    - label: "One byte cannot hide"
+      value: "changing one byte of the approval count from two to one still decodes; the content hash, the contract, and the carrier all report it"
+    - label: "Refusal at the executing boundary"
+      value: "the robot's executing part, in a process separate from the agent, refuses a stand of no duration with its own code and bound digest before the servo bus"
     - label: "Across the cut"
-      value: "the controller's STM32H5 keeps the control event through a power cut; the record carries its intent and its bound constraint at the same address"
-    - label: "Second readers"
-      value: "a carrier verifies the record's content and names one altered byte; a reader recomputes the verdict and the bound; a part with no processor core recomputes the addresses"
-    - label: "Boundary"
-      value: "the model turns the request into a symbol for the judgment; the verdict is recomputed from the policy and the records, without the model"
+      value: "431 committed control events read back after the power is cut during the write; the interrupted next event is not on the medium"
     - label: "Platforms"
       value: "VENTUNO Q (QCS8275, STM32H5); Raspberry Pi 5 (BCM2712); NUCLEO-F767ZI (STM32F7); iCESugar-Pro (ECP5-25F)"
 ---
 
-## An agent that has to answer for what it did
+## An agent's log is a claim. Independent hardware is a check.
 
-A robot on an inspection bench is driven by an agent that reads a request in plain language and
-turns it into commands. When something goes wrong on that bench, the question the operator, the
-site owner, or the insurer asks is not which lines a log printed. The question is who asked for
-what, what was allowed to happen, what actually ran, and what record proves it when the machine
-that did the work may be switched off or damaged.
+An agent's log can say whatever its writer wants. The process that made a decision holds the
+record of it, and the limit it reports having obeyed may have been changed before the write.
+What a site owner, a safety officer, or an insurer can act on is a record the agent cannot
+rewrite and a check made by parts that share none of the agent's code.
 
-Three things usually fail that question. A log kept on a workstation can be rewritten by whoever
-holds the workstation. A limit kept in the same process as the agent can be changed by the agent.
-And a record that only the writer can read gives no second opinion when the writer is the thing
-under suspicion.
+This take separates those three things and puts each where the agent does not run. The limit is
+enforced on the robot's executing part, in a process separate from the agent, which refuses a
+command before it reaches the servo bus. The record is kept by the controller's microcontroller
+in its own flash. Verification is split across readers that share no code with the writer: a
+NUCLEO-F767ZI carrier verifies the content hash of every record in a slice, a host reader applies
+the record contracts and recomputes the verdict and the bound, and an iCESugar-Pro ECP5-25F with
+no processor core recomputes the addresses.
 
-This take puts the judgment, the limit, and the record on the parts that hold them: the
-controller's own model and policy judge the request on the controller, the robot's executing part
-enforces the limit on the robot, the controller's microcontroller keeps the control event in its
-own flash across a power cut, and readers that share no code with the writer check what was kept.
+The verdict is recomputed from the policy and the records it cites, on the robot and on the
+host, with no call to the model. The model ran once, when the request became a symbol.
+
+## What the take checks, and what it does not yet
+
+- **Checked:** a verbatim record of the decision, the limit, the action, and the refusal, each
+  verified by a reader that shares no code with its writer; a single-byte change to the approval
+  count; a power cut in the middle of the write.
+- **Not yet checked:** a witness of the physical outcome on a path separate from the actuator,
+  a second link, and a second cut. The physical outcome here is the robot's own joint readings.
 
 ## What your system gets
 
-- **A judgment before motion.** The controller's own model turns the request into one symbol from a
-  closed vocabulary, and a policy on the controller decides it. Nothing reaches the servo bus until
-  the verdict allows it.
-- **A limit the agent cannot rewrite.** The robot's executing part holds the bound and answers
-  every command against it. A command outside the bound is refused with its own code before it
-  reaches the actuators, and the refusal is recorded.
-- **A record that survives the power.** The control event is a field map the controller's
-  microcontroller writes into its own flash. The power is cut while it writes, and the events it
-  committed are the events that read back.
-- **Answers that do not rest on the writer.** One device verifies the record's content hash, a
-  reader recomputes the verdict and the bound from the policy and the records the bound record
-  cites, and a part with no processor core recomputes the addresses.
+- **A verdict that does not rest on the model.** The robot and the host recompute the same verdict
+  record from the policy and the cited records. A model that misread the request stays visible in
+  the record as the symbol it produced, and the verdict itself is a function of records.
+- **A limit at the executing boundary.** The bound lives on the robot's executing part, not in
+  the agent's process. A command outside it is refused with its own code and the bound digest
+  before anything reaches the servo bus, and the refusal is written.
+- **Readers that share no code with the writer.** Content hash, record contract, and address
+  are three different checks on three different parts. A reader that verifies one does not stand
+  in for the others, and the part that recomputes addresses holds no payload bytes and no CPU.
+- **A change that cannot hide.** One changed byte still decodes as a valid field map. The content
+  hash, the content contract, and the carrier each report it anyway.
+- **A record that outlives the write.** The power is removed while the controller is writing;
+  the events it committed read back after the cut and the interrupted next event is not on the
+  medium.
 
-## What happens in the take
+## One changed byte: the approval count
 
-1. The agent's request, lowering the robot into a standing posture for an inspection, is written
-   as an intent with the accepted stand and a request id into the robot's own volume before
-   anything moves.
-2. The controller's model reads the request into the symbol `posture.stand` and rates the move
-   high risk. The policy holds the symbol with one approval and allows it with two.
-3. The verdict leaves the controller over the Ethernet bus to the robot, and the robot recomputes
-   the same verdict record from the policy without the model. A frame whose digest does not match
-   its payload is rejected and recorded as a rejection.
-4. The robot's executing part answers its bound table. It accepts the commands of the walk and
-   three arm pick-and-place cycles, writes a posture point of all twenty-three joints at one
-   instant, and refuses a stand of no duration with its own code before anything reaches the
-   servo bus.
-5. The controller's STM32H5 writes the control event stream with the request id. The power is cut
-   while it writes; after the cut the controller answers the events it committed and the
-   controller's computer reports the events its own recorder kept.
-6. The controller's record is read as a field map under the take's content contract: the command
-   it admitted, the policy version, the bound digest, two approvals against two required, and the
-   outcome. Its intent and its bound constraint sit at the same address. The same contract
-   applied to one altered byte of the approval count reports that the record states an admission
-   its own counts no longer make.
-7. A NUCLEO carrier opens the controller's slice on its own flash and verifies every record's
-   content hash: intact for the original slice, and one altered record named for the changed one.
-8. A reader writes the bound record citing the decision, the bound, the action, the refusal, and
-   the controller's record, recomputes the verdict and the bound from the policy and the cited
-   records without the model, and applies the record contracts. A part with no processor core
-   recomputes the address of the bound record, the controller record, and every record the bound
-   record cites, and refuses a file whose exchanged pair keeps the same total.
+The controller's control event is a field map under the take's content contract: the command it
+admitted, the policy version, the bound digest, the approval count, the required count, the
+comparison, and the outcome. The record states `approvals = 2`, `required = 2`, `admitted = yes`.
 
-## The parts and what each one answers
+One byte of the approval count is changed from two to one. The record still decodes as the same
+field map, and three checks report it:
+
+- the content hash no longer matches the recorded one;
+- the NUCLEO carrier, which opens the slice from its own flash and verifies every record, reports
+  112 records, 111 intact, 1 altered, and names the record;
+- the content contract, applied to the changed bytes, reports that the record states an admission
+  its own counts no longer make.
+
+## One power cut: the write is interrupted
+
+The controller's STM32H5 writes the control event stream with the request id into its own flash.
+The power is cut while it writes and restored three seconds later. After the cut the controller
+answers the events it committed, 431 of them, the newest carrying the request id, and the next
+event, the one the cut interrupted, is not on the medium. The controller's computer reports the
+events its own recorder kept beside it.
+
+## Three readers, three jobs
+
+| Reader | What it holds | What it does | What it does not do |
+| --- | --- | --- | --- |
+| NUCLEO-F767ZI carrier | A slice of the controller's region in its own flash | Verifies each record's content hash; names the altered record | Recompute addresses or apply contracts |
+| Host reader | The policy, the bound record, and every record it cites | Applies the klet and krisis record contracts; recomputes the verdict and the bound without the model | Read the controller's flash |
+| iCESugar-Pro (ECP5-25F) | Lines derived from the records' addresses | Recomputes each address in gates; refuses an exchanged pair that keeps the same total | Read the payload or hold a CPU |
+
+The die's control is the exchanged pair: two packs are exchanged between lines and keep the
+same total, so a sum over the set adds up. The die compares each line with the code it recomputes
+and answers 0 for the exchanged file and 1 for the take's records, on one pin.
+
+## The parts, as the take ran them
 
 | Hardware | Role | Architecture | Toolchain |
 | --- | --- | --- | --- |
 | Arduino VENTUNO Q (QCS8275) | The controller: the model turns the request into a symbol, the policy judges it, the verdict crosses the bus | QCS8275, Arm | Judge, policy, and the model on the board's NPU |
 | Arduino VENTUNO Q (STM32H5) | The record keeper: the control event in its own flash across the cut | STM32H5, Cortex-M33 | Bare-metal firmware |
-| SpiderPi Pro (Raspberry Pi 5) | Executes: enforces the bound, runs the walk and the arm cycles, writes the posture point and the bound record | BCM2712, Cortex-A76 | Kletos control, Ktema engine and audit reader on aarch64 |
-| NUCLEO-F767ZI | Second reader of content: carries a slice of the controller's region and verifies each record's hash | STM32F7 | Carrier firmware over read-only flash |
-| iCESugar-Pro | Second reader of address: recomputes each address in gates | ECP5-25F, no processor core | Gate flow |
-| Host | Applies the record contracts, writes the bound record, derives the die's lines | Host | Record audit reader and value tools |
+| SpiderPi Pro (Raspberry Pi 5) | Executes: enforces the bound, runs the routine, writes the posture point and the bound record | BCM2712, Cortex-A76 | Kletos control, Ktema engine and audit reader on aarch64 |
+| NUCLEO-F767ZI | Content reader | STM32F7 | Carrier firmware over read-only flash |
+| iCESugar-Pro | Address reader | ECP5-25F, no processor core | Gate flow |
+| Host | Contract reader and bound record writer | Host | Record audit reader and value tools |
 
-## Two verdicts from one request
+The run: the agent's request to lower the robot into a standing posture is written as an intent
+with the accepted stand into the robot's own volume before anything moves. The controller's model
+turns the request into `posture.stand` and rates it high risk. The robot's executing part answers
+its bound table: it accepts the commands of a walk over a step and three arm pick-and-place
+cycles, writes one posture point of all twenty-three joints, and refuses a stand of no duration.
+The bound record cites the decision, the bound, the action, the refusal, and the controller's
+record, and the reader answers that they agree.
 
-The same request and the same policy produce two answers. With one approval the policy holds the
-symbol; with two it allows it. The hold and the allow are the same intent, the same policy
-version, and the same bound digest. What changes is the count the policy compares.
+## One request, the policy's count
 
-The model's share is narrow on purpose. It turns the request into one symbol from a closed
-vocabulary and rates the risk; the decision itself is a policy over that symbol, the actor, the
-resource, and the required permission. The robot then recomputes the same verdict record from the
-policy and the request without calling the model, so the verdict a robot obeys is a function of
-records rather than of an inference. A reading the model got wrong stays visible in the record as
-the symbol it produced.
-
-## The record across the power cut
-
-The controller keeps its control event as a field map in the STM32H5's own flash: the event kind,
-the request it serves, the admitted command, the policy version, the bound digest, the approval
-count, the required count, the comparison, the outcome, and the unit the counts are in. The power
-is removed while the stream is being written and restored three seconds later. The controller
-answers 431 committed events, the newest carries the request id, and the next event is not on the
-medium.
-
-The record is also what makes an altered byte visible. One byte of the first control event's
-approval count changes from two to one. The record still decodes, its content hash no longer
-matches, the carrier names it as the one altered record in the slice, and the content contract
-reports that the stated admission is not what the counts say.
+The take runs the same request twice with the same policy version and the same bound digest. With
+one approval the policy holds the symbol; with two it allows it. The difference is the count the
+policy compares, and the record states both counts and the outcome that follows from them. The
+robot recomputes the same verdict record from the policy and the request without calling the
+model.
 
 ## Scope and limits
 
-- Covered here: a natural-language request judged by a model and a policy on the controller, a
-  verdict recomputed on the robot without the model, a bound enforced on the executing part with
-  one refusal, and a control event kept in the controller's flash across a power cut, read under
-  a content contract and by two independent readers.
-- The die recomputes addresses and holds no payload bytes. The carrier verifies content hash,
-  and the host reader applies the contracts. No single reader does all three.
-- No witness separate from the actuator takes part. The physical outcome is the robot's own
-  joint positions, read by the same executing part that drove them; a sensor on another path
-  would be the next layer of evidence.
-- The take shows one controller, one robot, one link, and one cut. The bound cells it cites are
-  the Ethernet link between the controller and the robot, where a digest mismatch is recorded as
-  a rejection.
+- Covered here: a request judged by a model and a policy on the controller, a limit enforced and
+  refused on the executing part, a control event kept in the controller's flash across a cut, and
+  three readers that verify content, contract, and address without sharing the writer's code.
+- The physical outcome is the robot's own joint readings, taken by the executing part that drove
+  them. No sensor observes it on a separate path.
+- One controller, one robot, one link, and one cut. The bus cell it cites is the Ethernet link
+  between the controller and the robot, where a digest mismatch is recorded as a rejection.
+- The die recomputes addresses and holds no payload bytes; the carrier verifies content hash; the
+  host applies the contracts. None of the three alone is the answer.
 - Related takes: [the record across one power cut](/side-by-side-through-the-cut/), [a robot's
   chain checked by a die](/os-rpi5-icesugarpro-verify/), [the record outliving its part](/record-outlives-part/),
   and [two readers](/two-readers/).
@@ -168,8 +169,8 @@ reports that the stated admission is not what the counts say.
 
 **What if the model misreads the request?**
 The symbol the model produced is in the record, and the policy judges that symbol rather than the
-sentence. A misread symbol is therefore visible to whoever reads the record, and a policy can hold
-or refuse it. The record makes the reading checkable; it cannot say the reading is right.
+sentence. A reading the model got wrong stays visible to whoever reads the record, and a policy
+can hold or refuse it. The record makes the reading checkable; it cannot say the reading is right.
 
 **Who can rewrite the bound?**
 The bound sits on the robot's executing part and its digest is in the controller's control event.
@@ -177,18 +178,17 @@ The agent writes neither. A record that omits the bound digest, or states one th
 does not answer, is a finding under the record contracts.
 
 **Does the power cut lose the last event?**
-The events the STM32H5 committed before the cut read back after it, and the newest of them carries
-the request id. The next event, which the cut interrupted, is not on the medium.
+The events the STM32H5 committed before the cut read back after it, and the newest carries the
+request id. The event the cut interrupted is not on the medium.
 
 **What does the part with no processor core prove?**
-That the addresses are a second implementation rather than the writer's own arithmetic. A file
+That the addresses have a second implementation rather than the writer's own arithmetic. A file
 whose exchanged pair keeps the same total is still refused, because the die compares each line
 with the code it recomputes.
 
 **Does the verdict depend on the model at verification time?**
 No. The verdict record is recomputed from the policy and the request on the robot, and again on
-the host from the bound record and the records it cites. The model took part once, when the
-request became a symbol.
+the host from the bound record and the records it cites.
 
 **What does this not show?**
 That an independent observer saw the physical outcome. The next layer is a witness on a path
