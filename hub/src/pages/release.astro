@@ -4,10 +4,10 @@
 // It answers three questions in the order an evaluation program asks them: what runs here and where it
 // stops, what arrives, and what is owed on both sides before it travels. The build is not offered as a
 // download: it is sent under an evaluation agreement, so the page states the terms and asks for the
-// call. A trial PoC is a sidecar record path driven through real faults beside the stack that already
-// runs the machine, and the page names who that fits. Every number and every mark is read from the
-// export, which is generated from the declaration. The evidence itself is the proofs page, and a note
-// beneath the table links to it.
+// call. A trial PoC drives the record path through real faults, as the main path or beside the stack
+// that already runs the machine, and the page names who that fits. Every number and every mark is
+// read from the export, which is generated from the declaration. The evidence itself is the proofs
+// page, and a note beneath the table links to it.
 import Shell from '../layouts/Shell.astro';
 import PageHead from '../components/PageHead.astro';
 import corpus from '../data/corpus.json';
@@ -130,7 +130,7 @@ const carried = (target: Target) => target.ships;
   description="The Ktema record engine: the targets it runs on, what arrives, and the terms it is sent under. Open to trial PoC collaborations under power-loss and intermittent-link constraints."
   crumbs={[{ label: 'Corpus Hub', href: '/' }, { label: 'Releases' }]}
 >
-  <PageHead title="Releases" product="Ktema" version={version} updated={updated} label=""> <a href={contact}>Discuss a PoC</a> for a sidecar record path that leaves the running stack in place.
+  <PageHead title="Releases" product="Ktema" version={version} updated={updated} label=""> <a href={contact}>Discuss a PoC</a> to put the record path through real faults, as the main path or beside the stack already in place.
   </PageHead>
 
   <section class="page-section">
@@ -256,9 +256,9 @@ const carried = (target: Target) => target.ships;
   <section class="page-section">
     <h2>Discussing a PoC</h2>
     <p class="page-section__lede">
-      A trial PoC puts a sidecar record path beside the stack that already runs the machine, and drives it through the
-      faults the team already faces: power loss, a dropped link, a state that no longer matches. The stack itself
-      stays where it is.
+      A trial PoC puts the record path through the faults a team already faces: power loss, a dropped link, a state
+      that no longer matches. Portability comes first: the same stack can be the main path or run beside the system
+      already in place, and the trial takes whichever shape fits the machine.
     </p>
     <p class="page-section__lede">
       The path is the same at each stage, from a bench or field rig to a robot and an orbital payload. Send the
