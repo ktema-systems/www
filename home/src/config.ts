@@ -51,13 +51,13 @@ export type NavLink = { label: string; href: string; note?: string; is_core?: bo
 
 export type NavItem = { label: string; href: string; items?: readonly NavLink[] };
 
-// Dokime is the assurance product, a product of its own. It names no project: the station
-// and the corpus it keeps are the product, and Ktema Systems is their first customer.
+// Dokime is the verification gate under Krisis, a product of its own. A domain's obligations
+// arrive as a profile, checkers recompute the evidence, and the gate answers at an address.
 export const dokime = {
   name: 'Dokime',
   href: '/dokime',
   description:
-    'Dokime is a physical-critical verification station: real parts across media and faults, every run recomputed on independent hardware and written into a record a machine checks at an address.',
+    'Dokime is the verification gate under Krisis: a domain profile declares the evidence a judgement needs, checkers recompute it on real hardware or a verification process, and the gate answers pass, partial, or unattested at a record address.',
 } as const;
 
 // The products the strip's Products item opens. Every product has a page of its
@@ -70,7 +70,7 @@ export const productMenu: readonly NavLink[] = [
   { label: 'Telos', note: 'State Handoff Runtime', href: '/telos' },
   { label: 'Krisis', note: 'Policy Enforcement Engine', href: '/krisis', is_core: true },
   { label: 'Kleis', note: 'Cryptographic Gatekeeper', href: '/kleis' },
-  { label: 'Dokime', note: 'Hardware Verification Station', href: dokime.href },
+  { label: 'Dokime', note: 'Verification Gate', href: dokime.href },
 ];
 
 // The fallback strip for a page that carries no nav of its own. The homepage passes
