@@ -13,28 +13,27 @@ const blocks = [
     rows: [
       {
         k: 'Profile',
-        v: 'A regulation, a standard, or a domain declares the evidence a judgment needs and the checker that decides each part.',
+        v: 'A regulation, a standard, or a domain declares the evidence a judgment needs.',
       },
       {
-        k: 'Recompute',
-        v: 'Checkers recompute the evidence on real hardware or in a verification process, without trusting the process that wrote it.',
+        k: 'Recomputation',
+        v: 'Checkers decide each part of the evidence on real hardware or in a verification process, independent of the process that made the judgment.',
       },
       {
         k: 'Answer',
-        v: 'The gate answers pass, partial, or unattested, and names what it could not attest.',
+        v: 'The gate answers pass, partial, or unattested over the evidence it checked.',
       },
       {
         k: 'Record',
-        v: 'The answer is written at an address recomputed from its fields, so an altered value changes the address.',
+        v: 'The answer is written at an address recomputed from its fields, so any alteration changes the address.',
       },
     ],
-    note: 'The gate answers engineering evidence, never a compliance statement.',
   },
   {
     id: 'hardware',
     label: 'Hardware',
     title: 'The checkers that need a machine',
-    lede: 'Hardware checkers are plugins behind the gate: a carrier verifies content hashes from its own flash, a host applies the record contracts and recomputes the verdict, and a die with no processor core rebuilds the addresses.',
+    lede: 'Hardware checkers run behind the gate: a carrier verifies content hashes from its own flash, a host applies the record contracts and recomputes the verdict, and a die with no processor core rebuilds the addresses.',
     rows: [
       { k: 'Carrier', v: "Verifies each record's content hash from its own flash." },
       { k: 'Host', v: 'Applies the record contracts and recomputes the verdict without the model.' },
@@ -53,15 +52,15 @@ const blocks = [
     id: 'profiles',
     label: 'Profiles',
     title: 'A regulation is a plugin',
-    lede: 'A regulator, a domain, or an internal standard plugs in as a profile file. The engine and the contract name no regulation.',
+    lede: 'A regulator, a domain, or an internal standard arrives as a profile file that declares the evidence a judgment needs and the checkers that decide it.',
     rows: [
       {
         k: 'Profile file',
-        v: 'A versioned declaration of the evidence a judgment needs and the checker that decides each part.',
+        v: 'One regulation, domain, or standard, versioned, with the evidence it needs and the checkers that decide it.',
       },
       {
-        k: 'Second regime',
-        v: 'Another regulation, or an internal crosswalk, is another profile file over the same checkers.',
+        k: 'Another regime',
+        v: 'A second regulation, or an internal standard, is another profile file over the same checkers.',
       },
     ],
   },
@@ -77,23 +76,6 @@ const blocks = [
       },
       { k: 'Replay', v: 'A rerun after a power cut writes the same record at the same address, once.' },
       { k: 'Console', v: 'The station reports its state on its own console without a host.' },
-    ],
-  },
-  {
-    id: 'scope',
-    label: 'Scope',
-    title: 'What the gate answers, and what stays outside it',
-    lede: 'The gate answers over the evidence a profile declares, and names what it could not attest.',
-    rows: [
-      {
-        k: 'Engineering evidence',
-        v: 'Pass, partial, or unattested over the declared evidence; compliance and certification stay with the assessor.',
-      },
-      {
-        k: 'Physical outcome',
-        v: 'Read by the part that drove it; an independent sensor witness is outside this gate.',
-      },
-      { k: 'Declared gaps', v: 'What a profile does not cover, kept named in the answer.' },
     ],
   },
 ];
