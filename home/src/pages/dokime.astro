@@ -1,88 +1,126 @@
 ---
 import ProductPage from '../layouts/ProductPage.astro';
+import { dokime } from '../config';
 
+// The gate's page: a judgment becomes a check through a domain profile, and the gate
+// answers pass, partial, or unattested at a record address. No part of the build is named.
 const blocks = [
   {
     id: 'gap',
     label: 'Gap',
-    title: 'A digital twin is not a proof',
-    lede: 'A twin models behavior inside its assumptions. Fielded hardware fails outside them.',
+    title: 'A judgment is a claim until a check answers',
+    lede: 'A policy engine decides and records what it decided. The evidence behind the decision needs a check the deciding process does not run for itself.',
     rows: [
+      { k: 'Policy decision', v: 'States the limit and the outcome inside the process that made it.' },
       { k: 'Digital twin', v: 'Predicts behavior inside modeled conditions.' },
-      { k: 'Bench logs', v: 'Leaves pass marks and separate notes on setup, power, and commands.' },
+      { k: 'Target report', v: 'Reports a pass it did not reach.' },
       { k: 'Post-incident review', v: 'Reconstructs causes after the fact from disconnected records.' },
     ],
     note: 'A watched run is a witness. A recomputable record is a proof.',
   },
   {
-    id: 'record',
-    label: 'Record',
-    title: 'Claim, run, verdict, and address in one record',
-    lede: 'Addresses derive directly from record fields for index-free, independent verification.',
+    id: 'gate',
+    label: 'The gate',
+    title: 'A profile declares the evidence; checkers recompute it',
+    lede: 'Dokime sits under Krisis and turns a judgment into a check. The profile names the obligations of its domain, the evidence slot each one needs, and the checker that decides the slot.',
     rows: [
-      { k: 'Claim', v: 'Target hardware and property under test.' },
-      { k: 'Run', v: 'Applied stimuli, observed response, and reproduction command.' },
-      { k: 'Verdict', v: 'Engine evaluation carried inside the record.' },
-      { k: 'Address', v: 'Computed from the fields above so any alteration changes the address.' },
+      { k: 'Profile', v: 'A versioned declaration of obligations, with a digest and a scope claim.' },
+      {
+        k: 'Obligation',
+        v: 'One requirement the profile declares: the clause, its evidence slots, and the checker.',
+      },
+      {
+        k: 'Slot',
+        v: 'The evidence one obligation needs; a checker answers attested, missing, failed, or errored.',
+      },
+      {
+        k: 'Status',
+        v: 'Pass when every slot is attested, partial when some are, unattested when none are.',
+      },
+      {
+        k: 'Gate record',
+        v: 'The inputs, the slots, the status, and the engine, written at an address recomputed from its fields.',
+      },
+      {
+        k: 'Refused input',
+        v: 'A run or profile that does not satisfy the contract is refused before a gate record is written.',
+      },
     ],
-    note: 'Verified directly from fields and record; a host, database, or network is not mandatory.',
+    note: 'A checker that cannot run is a slot state with the reason named, never a gate status.',
+  },
+  {
+    id: 'profiles',
+    label: 'Profiles',
+    title: 'A regulation is a plugin',
+    lede: 'A regulator, a domain, or an internal standard supplies its obligations as a profile file. The contract and the engine name no regulation.',
+    rows: [
+      {
+        k: 'Profile file',
+        v: 'A versioned declaration: the clause, the evidence slots, and the checker each references.',
+      },
+      {
+        k: 'Named gaps',
+        v: 'Obligations the profile does not cover stay declared, from organizational process to reporting deadlines and an external physical witness.',
+      },
+      {
+        k: 'Second regime',
+        v: 'Another regulation, or an internal crosswalk over the same slots and checkers, is another profile file.',
+      },
+      {
+        k: 'Pinned checker',
+        v: 'Each checker is pinned by digest, so a profile states which code decided the slot.',
+      },
+    ],
+    note: 'The gate answers engineering evidence, never a compliance statement.',
   },
   {
     id: 'station',
     label: 'Station',
-    title: 'Hardware, media, faults, and an independent reader',
-    lede: 'Local execution without cloud dependency.',
+    title: 'A standing station that answers on its own',
+    lede: 'The gate runs as a station: boot to ready, a bounded queue of profiles and records, and a state a person reads without a host.',
     rows: [
-      { k: 'Targets', v: 'Bare-metal MCUs, flight or motor controllers, SoCs, and FPGAs.' },
-      { k: 'Media', v: 'Fieldbuses, radio links, block devices, and NOR flash.' },
-      { k: 'Faults', v: 'Hard rail cuts, bus arbitration faults, and page-boundary write interrupts.' },
-      { k: 'Second reader', v: 'Independent hardware recomputes the result outside the target under test.' },
+      {
+        k: 'Host and keeper',
+        v: 'A service on the host evaluates the gate, and a separate microcontroller keeps its gate records in its own flash.',
+      },
+      {
+        k: 'Bounded queue',
+        v: 'A job is keyed by the profile digest and the input digests, and a full queue refuses the job and names the refusal.',
+      },
+      { k: 'Replay', v: 'A replay after a cut writes the same record at the same address, once.' },
+      { k: 'Console', v: 'The station reports its state on its own console without a host.' },
     ],
-    note: 'External verification prevents a faulty target from certifying its own run.',
+    note: "Every gate record carries the station's engine id and version.",
   },
   {
-    id: 'used',
-    label: 'Domains',
-    title: 'Physical AI, robotics, and aerospace',
-    lede: 'For systems where state transitions carry physical or mission consequence.',
+    id: 'scope',
+    label: 'Scope',
+    title: 'What the gate answers, and what stays outside it',
+    lede: 'The gate reports what its checkers attested over the evidence they were given, and names what it could not attest.',
     rows: [
       {
-        k: 'Physical AI',
-        v: 'Embodied policies tested under latency spikes, sensor dropouts, and power cuts to isolate first divergence across revisions.',
+        k: 'Engineering evidence',
+        v: 'Pass, partial, or unattested over the declared slots; compliance and certification stay with the assessor.',
       },
       {
-        k: 'Industrial robotics',
-        v: 'Multi-axis cells, safety stops, and interrupted firmware updates verified as one record prior to release.',
+        k: 'Physical outcome',
+        v: 'Read by the part that drove it; a witness on a path separate from the actuator sits outside this gate.',
       },
-      {
-        k: 'Aerospace',
-        v: 'Flight controllers and buses exercised across link drops, power transients, and bus faults on isolated benches.',
-      },
+      { k: 'Declared gaps', v: 'Obligations a profile does not cover, kept named in the answer.' },
     ],
-    note: 'Campaigns accumulate across revisions, weights, and hardware steppings.',
-  },
-  {
-    id: 'oracle',
-    label: 'Proof',
-    title: 'Three states across every part-evidence pair',
-    lede: 'Explicitly separates established proof from gaps and exclusions.',
-    rows: [
-      { k: 'Established', v: 'Backed by a recorded run.' },
-      { k: 'Absent', v: 'Within scope, not yet recorded.' },
-      { k: 'Impossible', v: 'Outside what applies to the part.' },
-    ],
+    note: 'Every slot the profile declares appears in the answer with its state.',
   },
 ];
 ---
 
 <ProductPage
-  name="Dokime"
-  href="/dokime"
-  title="A digital twin is not a proof."
-  subline="Physical-critical test and independent verification."
-  description="Dokime is a physical-critical verification station where a digital twin is not treated as proof: real parts run across media and faults, independent hardware recomputes the run, and the result is checked at its address."
-  lede="A digital twin is not a proof. Dokime drives real parts across media and faults, recomputes each run on independent hardware, and records verifiable results at computed addresses."
+  name={dokime.name}
+  href={dokime.href}
+  title="A judgment becomes a check."
+  subline="The verification gate under Krisis."
+  description={dokime.description}
+  lede="Dokime turns a judgment into a check: a domain profile declares the evidence the judgment needs, checkers recompute it on real hardware or a verification process, and the gate answers pass, partial, or unattested at a record address."
   blocks={blocks}
   figure="dokime"
-  note="Test on real hardware. Verify by address."
+  note="A profile declares the evidence; the gate answers at a record address."
 />

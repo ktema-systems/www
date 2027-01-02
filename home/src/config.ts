@@ -57,7 +57,7 @@ export const dokime = {
   name: 'Dokime',
   href: '/dokime',
   description:
-    'Dokime is the verification gate under Krisis: a domain profile declares the evidence a judgement needs, checkers recompute it on real hardware or a verification process, and the gate answers pass, partial, or unattested at a record address.',
+    'Dokime is the verification gate under Krisis: a domain profile declares the evidence a judgment needs, checkers recompute it on real hardware or a verification process, and the gate answers pass, partial, or unattested at a record address.',
 } as const;
 
 // The products the strip's Products item opens. Every product has a page of its
