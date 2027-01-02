@@ -34,7 +34,7 @@ ktma:
     - label: "Verification without the model"
       value: "the verdict and the bound are recomputed from the policy and the cited records, on the robot and on the host; the model runs once, when the request becomes a symbol"
     - label: "Three readers, no shared code"
-      value: "a NUCLEO-F767ZI carrier verifies each record's content hash, a host reader applies the record contracts, a part with no processor core recomputes the addresses; each implements the same published rules in different code"
+      value: "a NUCLEO-F767ZI carrier verifies each record's content hash, a host reader applies the record contracts, a part with no processor core recomputes the addresses; each implements the same rules in different code"
     - label: "One byte cannot hide"
       value: "changing one byte of the approval count from two to one still decodes; the content hash, the contract, and the carrier all report it"
     - label: "Refusal at the executing boundary"
@@ -73,23 +73,6 @@ host, with no call to the model. The model ran once, when the request became a s
 - **Not yet checked:** a witness of the physical outcome on a path separate from the actuator,
   a second link, and a second cut. The physical outcome here is the robot's own joint readings.
 
-## What your system gets
-
-- **A verdict that does not rest on the model.** The robot and the host recompute the same verdict
-  record from the policy and the cited records. A model that misread the request stays visible in
-  the record as the symbol it produced, and the verdict itself is a function of records.
-- **A limit at the executing boundary.** The bound lives on the robot's executing part, not in
-  the agent's process. A command outside it is refused with its own code and the bound digest
-  before anything reaches the servo bus, and the refusal is written.
-- **Readers that share no code with the writer.** Content hash, record contract, and address
-  are three different checks on three different parts. A reader that verifies one does not stand
-  in for the others, and the part that recomputes addresses holds no payload bytes and no CPU.
-- **A change that cannot hide.** One changed byte still decodes as a valid field map. The content
-  hash, the content contract, and the carrier each report it anyway.
-- **A record that outlives the write.** The power is removed while the controller is writing;
-  the events it committed read back after the cut and the interrupted next event is not on the
-  medium.
-
 ## One changed byte: the approval count
 
 The controller's control event is a field map under the take's content contract: the command it
@@ -100,8 +83,9 @@ One byte of the approval count is changed from two to one. The record still deco
 field map, and three checks report it:
 
 - the content hash no longer matches the recorded one;
-- the NUCLEO carrier, which opens the slice from its own flash and verifies every record, reports
-  112 records, 111 intact, 1 altered, and names the record;
+- the NUCLEO carrier, which opens the first 512 KB of the controller's region from its own flash
+  and verifies every record in it, reports 112 records, 111 intact, 1 altered, and names the
+  record;
 - the content contract, applied to the changed byte, reports that the record states an admission
   its own counts no longer make.
 
@@ -110,29 +94,38 @@ field map, and three checks report it:
 The controller's STM32H5 writes the control event stream with the request id into its own flash.
 The power is cut while it writes and restored three seconds later. After the cut the controller
 answers the events it committed, 431 of them, the newest carrying the request id, and the next
-event, the one the cut interrupted, is not on the medium. The controller's computer reports the
-events its own recorder kept beside it.
+event, the one the cut interrupted, is not on the medium. A committed event is a record at its own
+address whose content hash verifies, and the address the cut interrupted holds nothing that reads
+back. The controller's computer reports the events its own recorder kept beside it.
+
+The controller's region is 2 MB and the carrier's slice is its first 512 KB, so the 112 records
+the carrier verifies are 112 of these 431.
 
 ## Three readers, three jobs
 
 | Reader | What it holds | What it does | What it does not do |
 | --- | --- | --- | --- |
-| NUCLEO-F767ZI carrier | A slice of the controller's region in its own flash | Verifies each record's content hash; names the altered record | Recompute addresses or apply contracts |
+| NUCLEO-F767ZI carrier | The first 512 KB of the controller's region in its own flash | Verifies each record's content hash; names the altered record | Recompute addresses or apply contracts |
 | Host reader | The policy, the bound record, and every record it cites | Applies the Kletos and Krisis record contracts; recomputes the verdict and the bound without the model | Read the controller's flash |
-| iCESugar-Pro (ECP5-25F) | Lines derived from the records' addresses | Recomputes each address in gates; refuses an exchanged pair that keeps the same total | Read the payload or hold a CPU |
+| iCESugar-Pro (ECP5-25F) | The lines of the 36 addresses: 720 lines, twenty a record | Rebuilds each line's pack from its value in gates and compares it with the pack on the line; refuses an exchanged pair that keeps the same total | Read the payload or hold a CPU |
 
-The die's control is the exchanged pair: two packs are exchanged between lines and keep the
-same total, so a sum over the set adds up. The die compares each line with the code it recomputes
-and answers on one pin: high for the take's records and low for the exchanged file. A low is the
-die's own comparison failing on the file it was handed.
+The die is handed lines and no payload: the 36 addresses become 720 lines, twenty per record, one
+per axis, and a line carries a value in bits 28..15 with the three-part pack it decodes to in
+bits 14..0. The die rebuilds each pack from its value in gates and compares it with the pack on
+the same line, line by line, and answers on one pin: high only when a full pass finishes with no
+mismatch and no line whose value is past what the decoder covers. The take's lines answer high
+and the exchanged file low; a low is the die's own comparison failing on the file it was handed.
+
+Its control is the exchanged pair: two packs are exchanged between lines and keep the same total,
+so a sum over the set still adds up and the per-line comparison refuses it.
 
 The authority on the bound is the robot's executing part, which admits or refuses a command. The
 host reader is the recomputation over the record: it answers whether the stored verdict and bound
 follow from the policy and the records the bound record cites. Neither stands in for the other.
 
-The three share no code with each other or with the writer, and they implement one published
-set of rules: the record types, the content contract, and the address derivation are a single
-specification. The independence is diversity of implementation over that contract.
+The three share no code with each other or with the writer, and they implement one set of rules:
+the record types, the content contract, and the address derivation are a single specification.
+The independence is diversity of implementation over that contract.
 
 ## The parts, as the take ran them
 
@@ -155,11 +148,12 @@ record, and the reader answers that they agree.
 
 ## One request, the policy's count
 
-The take runs the same request twice with the same policy version and the same bound digest. With
-one approval the policy holds the symbol; with two it allows it. The difference is the count the
-policy compares, and the record states both counts and the outcome that follows from them. The
-robot recomputes the same verdict record from the policy and the request without calling the
-model.
+The take runs the same request twice with the same policy version and the same bound digest. The
+policy is deterministic: the same request, version, and digest give the outcome the counts give,
+and the approval count is an input the caller supplies. With one approval the policy holds the
+symbol; with two it allows it. The record states both counts and the outcome that follows from
+them. The robot recomputes the same verdict record from the policy and the request without
+calling the model.
 
 ## Scope and limits
 
@@ -170,8 +164,11 @@ model.
   them. No sensor observes it on a separate path.
 - One controller, one robot, one link, and one cut. The bus cell it cites is the Ethernet link
   between the controller and the robot, where a digest mismatch is recorded as a rejection.
-- The die recomputes addresses and holds no payload bytes; the carrier verifies content hash; the
-  host applies the contracts. None of the three alone is the answer.
+- The die compares the address lines in gates and holds no payload bytes; the carrier verifies
+  content hash; the host applies the contracts. None of the three alone is the answer.
+- The contracts the readers apply (`control-event/0.1`, `klet-records/0.1`, `krisis-records/0.1`)
+  and the address rules are pre-release: the implementing source is shared under an NDA rather
+  than published, and what a reader can hold here is the record and the reports the parts printed.
 - Related takes: [the record across one power cut](/side-by-side-through-the-cut/), [a robot's
   chain checked by a die](/os-rpi5-icesugarpro-verify/), [the record outliving its part](/record-outlives-part/),
   and [two readers](/two-readers/).
@@ -194,13 +191,9 @@ request id. The event the cut interrupted is not on the medium.
 
 **What does the part with no processor core prove?**
 That the addresses have a second implementation rather than the writer's own arithmetic. A file
-whose exchanged pair keeps the same total is still refused, because the die compares each line
-with the code it recomputes.
+whose exchanged pair keeps the same total is still refused, because the die rebuilds each line's
+pack from its value in gates and compares it with the pack the line carries.
 
 **Does the verdict depend on the model at verification time?**
 No. The verdict record is recomputed from the policy and the request on the robot, and again on
 the host from the bound record and the records it cites.
-
-**What does this not show?**
-That an independent observer saw the physical outcome. The next layer is a witness on a path
-separate from the actuator, bound to the same address as the decision and the limit.
