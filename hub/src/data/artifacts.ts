@@ -37,7 +37,7 @@ export interface Artifact {
   id: string;
   /** What the surface is, rather than which product it belongs to. */
   title: string;
-  /** What the surface belongs to, drawn as small tags. A cockpit runs over every stack, so it can carry more than one. */
+  /** What the demonstration is about, drawn as small tags: the capability the take shows. */
   products: string[];
   /** Where the property is checked, drawn as the second tag row. A demonstration that spans two environments carries two. */
   platforms: Platform[];

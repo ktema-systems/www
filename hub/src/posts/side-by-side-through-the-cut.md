@@ -8,7 +8,7 @@ ktma:
   line: "medium-survives-the-cut"
   order: -3
   kind: "video"
-  products: ["Ktema", "Dokime"]
+  products: ["Ktema"]
   platforms: ["bare-metal", "host"]
   surfaces: ["abi"]
   basis: ["reference"]

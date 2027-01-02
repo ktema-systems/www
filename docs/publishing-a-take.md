@@ -49,7 +49,8 @@ Each step reads what the step before it wrote, so the order is fixed.
    | `ktma.line` | the property id from the corpus |
    | `ktma.order` | the position in the hub grid, lowest first; the new take takes the lowest value so it leads the Curated order (ties break by id) |
    | `ktma.kind` | `video` for a recorded take |
-   | `ktma.products`, `ktma.platforms` | the item's product and platform attributes |
+   | `ktma.products` | the products the demonstration is about: the capabilities its take shows |
+   | `ktma.platforms` | the environments the property is checked in |
    | `ktma.surfaces`, `ktma.basis` | optional item attribute lists from the taxonomy: the integration surfaces and the basis the claim rests on |
    | `ktma.shows`, `ktma.evidence` | the value the take shows, shown first under the title; and the single take behind it |
    | `ktma.source` | the uploaded video address |
@@ -59,6 +60,13 @@ Each step reads what the step before it wrote, so the order is fixed.
    The item attributes describe the demo's subject, not a comparison target that the take happened
    to run beside it. Keep all of them in this document; the build reads them from here and never
    needs a copy from the corpus export or another data file.
+
+   A product tag names a product the demonstration is about, so that filtering by that product
+   shows a demonstration of it. A part that only appears in the take, as a reader, a bus, or a
+   bench, does not earn its product's tag. Dokime is the case the rule was written for: the carrier
+   and the die sit in most takes, and the tag belongs to the demonstrations about the verification
+   station itself, where the reader answers on its own arithmetic, measures a fault, or refuses a
+   value. The same holds for every product: the tag is the capability the take shows.
 
    Every page, recorded or planned, opens in the language a buyer or an authority reads first: the
    field scenario and what the result means for the operator. Technical detail follows under the

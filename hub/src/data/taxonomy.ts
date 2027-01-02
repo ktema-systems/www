@@ -1,9 +1,10 @@
 // The words a demonstration is filed under.
 //
-// The product says whose surface it is; the platform says where the property is checked. They are two
-// axes rather than one because a product appears at several depths, and because the platform is
-// what decides what a demonstration may establish: a die with no processor cannot demonstrate a store,
-// and a laptop cannot demonstrate a cold boot.
+// The product says what the demonstration is about: the capability the take shows is the tagged
+// product's, and a part that only appears in the take does not earn its product's tag. The platform
+// says where the property is checked. They are two axes rather than one because a product appears
+// at several depths, and because the platform is what decides what a demonstration may establish:
+// a die with no processor cannot demonstrate a store, and a laptop cannot demonstrate a cold boot.
 //
 // A tag is one execution environment and nothing else, spelled the way the industry spells it.
 // Where a demonstration spans two of them it carries two tags rather than a compound label, so the
