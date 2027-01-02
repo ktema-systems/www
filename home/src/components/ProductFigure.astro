@@ -22,7 +22,7 @@ const captions: Record<Props['kind'], string> = {
   krisis: 'The request is judged, the terms are read, and the act either runs or is held.',
   telos: 'The operator stands in one runner node, and the goal lands in the other, where the workspace is built.',
   dokime:
-    'Each rectangle crosses a part with a kind of evidence. A combination with a record is established, a dashed one is possible and not yet proved, and a struck one does not hold.',
+    'Each row is a part (SoC, MCU, or FPGA) and each column a kind of evidence. A cell with a record at its address is established, a dashed one is absent, and a struck one is impossible.',
 };
 
 const text = caption ?? captions[kind];
