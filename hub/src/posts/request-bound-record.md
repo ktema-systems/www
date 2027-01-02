@@ -25,7 +25,7 @@ ktma:
     no code with the writer check the record: a NUCLEO-F767ZI carrier verifies content hashes, a
     host reader applies the record contracts and recomputes the verdict without the model, and an
     iCESugar-Pro ECP5-25F with no processor core recomputes the addresses.
-  source: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound/20270102-102655-v2.mp4"
+  source: "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound/20270102-102655-v3.mp4"
   poster: "/proofs/mcu-os-fpga-ventunoq-bound.jpg"
   posterAlt: >-
     Three boards on a dark bench: the VENTUNO Q controller with its red and yellow status lights
