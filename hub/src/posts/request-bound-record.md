@@ -9,7 +9,7 @@ ktma:
   line: "cockpit-over-the-record"
   order: -5
   kind: "video"
-  products: ["Ktema", "Kletos", "Krisis"]
+  products: ["Ktema", "Kletos", "Krisis", "Dokime"]
   platforms: ["bare-metal", "host", "fpga"]
   surfaces: ["cli"]
   basis: ["reference", "gate"]
@@ -51,8 +51,8 @@ ktma:
 
 An agent's log can say whatever its writer wants. The process that made a decision holds the
 record of it, and the limit it reports having obeyed may have been changed before the write.
-What a site owner, a safety officer, or an insurer can act on is a record the agent cannot
-hide and a check made by parts that share none of the agent's code.
+What a site owner, a safety officer, or an incident investigator can act on is a record the agent
+cannot hide and a check made by parts that share none of the agent's code.
 
 This take separates those three things and puts each where the agent does not run. The limit is
 enforced on the robot's executing part, in a process separate from the agent, which refuses a
@@ -123,9 +123,14 @@ The authority on the bound is the robot's executing part, which admits or refuse
 host reader is the recomputation over the record: it answers whether the stored verdict and bound
 follow from the policy and the records the bound record cites. Neither stands in for the other.
 
-The three share no code with each other or with the writer, and they implement one set of rules:
-the record types, the content contract, and the address derivation are a single specification.
-The independence is diversity of implementation over that contract.
+The carrier and the die share no code with each other or with the writer. The host reader is a
+recomputation over the record: 33 of the 35 records the bound record cites were written by other
+parts, and the bound record and the refusal record are its own writes.
+
+The three implement one set of rules: the record types, the content contract, and the address
+derivation are a single specification. Identifiers are twenty coordinates in base 11,172, written
+as sixty base-36 characters, and a record's frame carries the payload's SHA-256. The independence
+is diversity of implementation over that contract.
 
 ## The parts, as the take ran them
 
@@ -166,9 +171,11 @@ calling the model.
   between the controller and the robot, where a digest mismatch is recorded as a rejection.
 - The die compares the address lines in gates and holds no payload bytes; the carrier verifies
   content hash; the host applies the contracts. None of the three alone is the answer.
-- The contracts the readers apply (`control-event/0.1`, `klet-records/0.1`, `krisis-records/0.1`)
-  and the address rules are pre-release: the implementing source is shared under an NDA rather
-  than published, and what a reader can hold here is the record and the reports the parts printed.
+- Checkable from this page: the slice and its 112 records of the 431, the carrier's 111 intact and
+  1 altered, the die's 720 lines and its pin, the three contract versions (`control-event/0.1`,
+  `klet-records/0.1`, `krisis-records/0.1`), and the report each part printed.
+- Available to a PoC partner: the reader and gate sources, the full contract schemas, and the
+  reproduction harness, under an NDA.
 - Related takes: [the record across one power cut](/side-by-side-through-the-cut/), [a robot's
   chain checked by a die](/os-rpi5-icesugarpro-verify/), [the record outliving its part](/record-outlives-part/),
   and [two readers](/two-readers/).
