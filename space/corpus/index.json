@@ -25,6 +25,9 @@
     "record-crosses-the-link": [
       "mcu-litewing_esp32c6-radio",
       "mcu-nrf52840_esp32c6-radio"
+    ],
+    "cockpit-over-the-record": [
+      "mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound"
     ]
   },
   "subjects": [
@@ -222,6 +225,23 @@
         "path": "corpus/out/demo/mcu_fpga-ventunoq_icesugarpro-verify/20261228-003739/demo.mp4",
         "bytes": 10549879,
         "digest": "sha256:f3ecd48b8aeb6ff0a1ad7efa6315c5f78d154b07ab8c1c1cbfb30b8bc6023537"
+      }
+    },
+    {
+      "id": "mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound",
+      "activity": "demo",
+      "category": "demonstration",
+      "claim": "The VENTUNO Q controller's local model translates a natural-language request for a posture change into a symbol and rates the move high risk; the controller's policy holds the symbol with one approval and allows it with two, the verdict leaves the controller over the Ethernet bus for the robot's computer, whose executing part enforces the bound the agent cannot rewrite across a short walk over a step and three arm pick-and-place cycles and refuses a stand of no duration; the controller's STM32H5 keeps the control event through a power cut as a field map under the take's content contract, with the event's intent and its bound constraint at the same address, and a reader applies that contract to the record the cut left and to one altered byte of it: the record's stated admission follows from its own approval counts, and one approval instead of two contradicts it; a NUCLEO carrier verifies the content of the controller's record, a reader recomputes the verdict and the bound from one bound record with the policy and the records it cites, and an ECP5 recomputes the address of the bound record, the controller record, and every record the bound record cites.",
+      "revision": "1320a6a",
+      "created": "2027-01-02T10:26:55Z",
+      "class": "exhaustive",
+      "records": [
+        "demo/1320a6a/host/mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound/2027-01-02T10:26:55Z"
+      ],
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound/20270102-102655.mp4",
+        "bytes": 119865767,
+        "digest": "sha256:d510072ca58fb625555b906020479e699ca43fbd336e238a5f7ad5f4446d76d9"
       }
     },
     {
@@ -504,23 +524,6 @@
       ]
     },
     {
-      "id": "bound-an-agent-cannot-rewrite",
-      "title": "The bound an agent cannot rewrite",
-      "claim": "An agent's decision, the limit that governed it, the action it produced, and the physical outcome resolve at one address, and a witness separate from the actuator says the outcome happened.",
-      "awaits": "bound-an-agent-cannot-rewrite",
-      "line": "cockpit-over-the-record",
-      "products": [
-        "Ktema",
-        "Kletos",
-        "Delta",
-        "Krisis"
-      ],
-      "platforms": [
-        "host",
-        "bare-metal"
-      ]
-    },
-    {
       "id": "continue-on-another-machine",
       "title": "Continue the run on another machine",
       "claim": "An operator can take over a job already in progress on another machine and continue it from the same record, with no replay, no lost position, and no second history.",
@@ -684,6 +687,22 @@
       "platforms": [
         "host",
         "fpga"
+      ]
+    },
+    {
+      "id": "witness-separate-from-actuator",
+      "title": "A witness separate from the actuator",
+      "claim": "An agent's decision, the limit that governed it, the action it produced, and the physical outcome resolve at one address, and a witness that does not drive the actuator says the outcome happened.",
+      "awaits": "witness-separate-from-actuator",
+      "line": "cockpit-over-the-record",
+      "products": [
+        "Ktema",
+        "Kletos",
+        "Krisis"
+      ],
+      "platforms": [
+        "host",
+        "bare-metal"
       ]
     }
   ]

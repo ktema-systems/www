@@ -96,6 +96,15 @@
               ]
             },
             {
+              "member": "mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound",
+              "kind": "mock",
+              "tree": [
+                {
+                  "name": "host 270102:1320a6a"
+                }
+              ]
+            },
+            {
               "member": "mcu-litewing_esp32c6-radio",
               "kind": "mock",
               "tree": [
@@ -388,11 +397,33 @@
                   ]
                 }
               },
-              "mcu-litewing_esp32c6-radio": {
+              "mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound": {
                 "icon": "workspace",
                 "at": {
                   "record": [
                     211,
+                    420
+                  ]
+                },
+                "views": [
+                  {
+                    "id": "mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound-take",
+                    "kind": "media",
+                    "src": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound/20270102-102655.mp4",
+                    "medium": "video",
+                    "cells": [
+                      1.2,
+                      0.75
+                    ],
+                    "poster": "https://hub.ktema.systems/proofs/mcu-os-fpga-ventunoq-bound.jpg"
+                  }
+                ]
+              },
+              "mcu-litewing_esp32c6-radio": {
+                "icon": "workspace",
+                "at": {
+                  "record": [
+                    380,
                     420
                   ]
                 },
@@ -414,7 +445,7 @@
                 "icon": "workspace",
                 "at": {
                   "record": [
-                    380,
+                    549,
                     420
                   ]
                 },
@@ -436,8 +467,8 @@
                 "icon": "workspace",
                 "at": {
                   "record": [
-                    549,
-                    420
+                    211,
+                    526
                   ]
                 },
                 "views": [
@@ -458,7 +489,7 @@
                 "icon": "workspace",
                 "at": {
                   "record": [
-                    211,
+                    380,
                     526
                   ]
                 },
@@ -480,7 +511,7 @@
                 "icon": "workspace",
                 "at": {
                   "record": [
-                    380,
+                    549,
                     526
                   ]
                 },
@@ -502,8 +533,8 @@
                 "icon": "workspace",
                 "at": {
                   "record": [
-                    549,
-                    526
+                    211,
+                    632
                   ]
                 },
                 "views": [
@@ -524,7 +555,7 @@
                 "icon": "workspace",
                 "at": {
                   "record": [
-                    211,
+                    380,
                     632
                   ]
                 },

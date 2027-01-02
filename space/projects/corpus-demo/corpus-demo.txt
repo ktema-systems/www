@@ -13,6 +13,7 @@ fact faults 1 faults
 fact fpga-icesugarpro-audit 1 fpga-icesugarpro-audit
 fact mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record 1 mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record
 fact mcu_fpga-ventunoq_icesugarpro-verify 1 mcu_fpga-ventunoq_icesugarpro-verify
+fact mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound 1 mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound
 fact mcu-litewing_esp32c6-radio 1 mcu-litewing_esp32c6-radio
 fact mcu-nrf52840_esp32c6-radio 1 mcu-nrf52840_esp32c6-radio
 fact mcu-nrf52840-spatiotemporal 1 mcu-nrf52840-spatiotemporal
@@ -23,7 +24,6 @@ fact smoke 1 smoke
 intent address-in-gates address-in-gates address-in-gates
 intent archive archive archive
 intent attaching-to-what-a-team-ships attaching-to-what-a-team-ships attaching-to-what-a-team-ships
-intent bound-an-agent-cannot-rewrite bound-an-agent-cannot-rewrite bound-an-agent-cannot-rewrite
 intent continue-on-another-machine continue-on-another-machine continue-on-another-machine
 intent full-volume full-volume full-volume
 intent host-failure-kept-on-the-mcu host-failure-kept-on-the-mcu host-failure-kept-on-the-mcu
@@ -35,3 +35,4 @@ intent state-crosses-without-a-parser state-crosses-without-a-parser state-cross
 intent steer-and-replay-the-run steer-and-replay-the-run steer-and-replay-the-run
 intent the-key-opens-the-room the-key-opens-the-room the-key-opens-the-room
 intent three-files-one-device three-files-one-device three-files-one-device
+intent witness-separate-from-actuator witness-separate-from-actuator witness-separate-from-actuator

@@ -19,6 +19,7 @@ The local Chrome is the renderer. `CHROME` names another binary.
 | `src/query-on-a-coin-sized-part.jpg` | `query-on-a-coin-sized-part.html` | `hub/public/proofs/query-on-a-coin-sized-part.jpg` |
 | `src/side-by-side-through-the-cut.jpg` | `side-by-side-through-the-cut.html` | `hub/public/proofs/side-by-side-through-the-cut.jpg` |
 | `src/os-fpga-rpi5-icesugarpro-verify.jpg` | `os-fpga-rpi5-icesugarpro-verify.html` | `hub/public/proofs/os-fpga-rpi5-icesugarpro-verify.jpg` |
+| `src/mcu-os-fpga-ventunoq-bound.jpg` | `mcu-os-fpga-ventunoq-bound.html` | `hub/public/proofs/mcu-os-fpga-ventunoq-bound.jpg` |
 
 Each source is a 16:9 still. The radio poster sets the drone as the main image and overlays the
 bridge inset at the lower right; the other two fill the card with one still.

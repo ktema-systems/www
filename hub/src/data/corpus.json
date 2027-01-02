@@ -1,9 +1,9 @@
 {
   "format": "ktema-corpus/0.5",
-  "version": "39091ea0543a49ca",
-  "revision": "5df831b",
-  "source_digest": "sha256:626b22e8df9aa05af1f1563f051169cddadfe93955addd22e206a20d977fd4cc",
-  "digest": "sha256:5f0c2a33ac8d0a5586c11e1e7fe6c1850d52d451578155df8e7b88a7a52bb7b4",
+  "version": "99a6303fb189261c",
+  "revision": "da8c6f4",
+  "source_digest": "sha256:3f85a45518312ee545164e52684c25b72d28ab3eb12e870601fa52feba0f4a49",
+  "digest": "sha256:8ef8e898b577e1e2971b959be20098e8554bf1b8f5cff9fea7f7d6106fe0e536",
   "properties": [
     {
       "id": "record-on-the-machine",
@@ -64,7 +64,9 @@
       "id": "cockpit-over-the-record",
       "title": "The cockpit over the record",
       "states": "A fleet, a cell and the people running them are read in one space, and every step, reading and reach resolves at one address.",
-      "subjects": []
+      "subjects": [
+        "mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound"
+      ]
     },
     {
       "id": "the-assembly-is-the-check",
@@ -113,6 +115,9 @@
     "record-crosses-the-link": [
       "mcu-litewing_esp32c6-radio",
       "mcu-nrf52840_esp32c6-radio"
+    ],
+    "cockpit-over-the-record": [
+      "mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound"
     ]
   },
   "intents": [
@@ -156,23 +161,6 @@
       "platforms": [
         "rtos",
         "microkernel"
-      ]
-    },
-    {
-      "id": "bound-an-agent-cannot-rewrite",
-      "title": "The bound an agent cannot rewrite",
-      "claim": "An agent's decision, the limit that governed it, the action it produced, and the physical outcome resolve at one address, and a witness separate from the actuator says the outcome happened.",
-      "awaits": "bound-an-agent-cannot-rewrite",
-      "line": "cockpit-over-the-record",
-      "products": [
-        "Ktema",
-        "Kletos",
-        "Delta",
-        "Krisis"
-      ],
-      "platforms": [
-        "host",
-        "bare-metal"
       ]
     },
     {
@@ -339,6 +327,22 @@
       "platforms": [
         "host",
         "fpga"
+      ]
+    },
+    {
+      "id": "witness-separate-from-actuator",
+      "title": "A witness separate from the actuator",
+      "claim": "An agent's decision, the limit that governed it, the action it produced, and the physical outcome resolve at one address, and a witness that does not drive the actuator says the outcome happened.",
+      "awaits": "witness-separate-from-actuator",
+      "line": "cockpit-over-the-record",
+      "products": [
+        "Ktema",
+        "Kletos",
+        "Krisis"
+      ],
+      "platforms": [
+        "host",
+        "bare-metal"
       ]
     }
   ],
@@ -2168,6 +2172,64 @@
         "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/os_fpga-rpi5_icesugarpro-verify/20261231-193800.mp4",
         "bytes": 84878373,
         "digest": "sha256:62ef21c68f6e8a26465939914926191aa68641fe771c6728a2365ca39ba0b577"
+      }
+    },
+    {
+      "key": "demo/1320a6a/host/mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound/2027-01-02T10:26:55Z",
+      "activity": "demo",
+      "subject": "mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound",
+      "platform": "host",
+      "revision": "1320a6a",
+      "created": "2027-01-02T10:26:55Z",
+      "class": "exhaustive",
+      "claim": "The VENTUNO Q controller's local model translates a natural-language request for a posture change into a symbol and rates the move high risk; the controller's policy holds the symbol with one approval and allows it with two, the verdict leaves the controller over the Ethernet bus for the robot's computer, whose executing part enforces the bound the agent cannot rewrite across a short walk over a step and three arm pick-and-place cycles and refuses a stand of no duration; the controller's STM32H5 keeps the control event through a power cut as a field map under the take's content contract, with the event's intent and its bound constraint at the same address, and a reader applies that contract to the record the cut left and to one altered byte of it: the record's stated admission follows from its own approval counts, and one approval instead of two contradicts it; a NUCLEO carrier verifies the content of the controller's record, a reader recomputes the verdict and the bound from one bound record with the policy and the records it cites, and an ECP5 recomputes the address of the bound record, the controller record, and every record the bound record cites.",
+      "content_hash": "sha256:b87c83dee3033111707816b4608081756888bcc8f52936e841a5f9913ab76ba7",
+      "surfaces": [
+        "cli"
+      ],
+      "basis": [
+        "gate",
+        "reference"
+      ],
+      "kind": "fact",
+      "establishes": [
+        {
+          "part": "stm32h5",
+          "cell": "hw"
+        },
+        {
+          "part": "qcs8275",
+          "cell": "hw"
+        },
+        {
+          "part": "qcs8275",
+          "cell": "blk"
+        },
+        {
+          "part": "qcs8275",
+          "cell": "bus"
+        },
+        {
+          "part": "bcm2712",
+          "cell": "hw"
+        },
+        {
+          "part": "bcm2712",
+          "cell": "bus"
+        },
+        {
+          "part": "ecp5",
+          "cell": "hw"
+        },
+        {
+          "part": "stm32f7",
+          "cell": "hw"
+        }
+      ],
+      "object": {
+        "path": "https://pub-836aff2583c345ec8edfbd9fc6083ef0.r2.dev/demo/mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound/20270102-102655.mp4",
+        "bytes": 119865767,
+        "digest": "sha256:d510072ca58fb625555b906020479e699ca43fbd336e238a5f7ad5f4446d76d9"
       }
     }
   ],
@@ -4316,8 +4378,8 @@
       }
     ],
     "counts": {
-      "established": 19,
-      "planned": 58,
+      "established": 21,
+      "planned": 56,
       "impossible": 7
     },
     "targets": [
@@ -4369,6 +4431,7 @@
         "established": [
           "pkg",
           "hw",
+          "bus",
           "blk"
         ]
       },
@@ -4948,6 +5011,7 @@
             "records": [
               "demo/383443a/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T13:54:23Z",
               "demo/8a21c1e/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T21:06:58Z",
+              "demo/1320a6a/host/mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound/2027-01-02T10:26:55Z",
               "demo/7e6c87f/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-11T23:39:01Z"
             ]
           },
@@ -5004,7 +5068,8 @@
             "provisional": false,
             "records": [
               "demo/ac09ab8/bare-metal/mcu-ventunoq-cut/2026-12-27T14:45:49Z",
-              "demo/640edee/bare-metal/mcu_fpga-ventunoq_icesugarpro-verify/2026-12-28T00:37:39Z"
+              "demo/640edee/bare-metal/mcu_fpga-ventunoq_icesugarpro-verify/2026-12-28T00:37:39Z",
+              "demo/1320a6a/host/mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound/2027-01-02T10:26:55Z"
             ]
           },
           {
@@ -5110,7 +5175,8 @@
             "state": "established",
             "provisional": false,
             "records": [
-              "demo/ac09ab8/bare-metal/mcu-ventunoq-cut/2026-12-27T14:45:49Z"
+              "demo/ac09ab8/bare-metal/mcu-ventunoq-cut/2026-12-27T14:45:49Z",
+              "demo/1320a6a/host/mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound/2027-01-02T10:26:55Z"
             ]
           },
           {
@@ -5123,14 +5189,19 @@
           },
           {
             "kind": "bus",
-            "state": "planned"
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "demo/1320a6a/host/mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound/2027-01-02T10:26:55Z"
+            ]
           },
           {
             "kind": "blk",
             "state": "established",
             "provisional": false,
             "records": [
-              "demo/ac09ab8/bare-metal/mcu-ventunoq-cut/2026-12-27T14:45:49Z"
+              "demo/ac09ab8/bare-metal/mcu-ventunoq-cut/2026-12-27T14:45:49Z",
+              "demo/1320a6a/host/mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound/2027-01-02T10:26:55Z"
             ]
           },
           {
@@ -5173,6 +5244,7 @@
               "demo/caff845/host/os_fpga-rpi5_icesugarpro-verify/2026-12-29T15:12:16Z",
               "demo/8a21c1e/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-13T21:06:58Z",
               "demo/640edee/bare-metal/mcu_fpga-ventunoq_icesugarpro-verify/2026-12-28T00:37:39Z",
+              "demo/1320a6a/host/mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound/2027-01-02T10:26:55Z",
               "demo/47910c3/host/os_fpga-rpi5_icesugarpro-verify/2026-12-29T21:44:17Z",
               "demo/e4bfce7/host/os_fpga-rpi5_icesugarpro-verify/2026-12-31T19:38:00Z",
               "demo/7e6c87f/bare-metal/mcu_fpga-nucleof767_esp32c6_esp32s3_icesugarpro-record/2026-12-11T23:39:01Z"
@@ -5353,6 +5425,7 @@
             "records": [
               "demo/0cd008c/host/os_fpga-rpi5_icesugarpro-verify/2026-12-29T22:47:30Z",
               "demo/caff845/host/os_fpga-rpi5_icesugarpro-verify/2026-12-29T15:12:16Z",
+              "demo/1320a6a/host/mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound/2027-01-02T10:26:55Z",
               "demo/47910c3/host/os_fpga-rpi5_icesugarpro-verify/2026-12-29T21:44:17Z",
               "demo/e4bfce7/host/os_fpga-rpi5_icesugarpro-verify/2026-12-31T19:38:00Z"
             ]
@@ -5367,7 +5440,11 @@
           },
           {
             "kind": "bus",
-            "state": "planned"
+            "state": "established",
+            "provisional": false,
+            "records": [
+              "demo/1320a6a/host/mcu_os_fpga-ventunoq_rpi5_nucleof767_icesugarpro-bound/2027-01-02T10:26:55Z"
+            ]
           },
           {
             "kind": "blk",
