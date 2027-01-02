@@ -9,7 +9,7 @@ ktma:
   line: "cockpit-over-the-record"
   order: -5
   kind: "video"
-  products: ["Ktema", "Kletos", "Krisis", "Dokime"]
+  products: ["Ktema", "Kletos", "Krisis"]
   platforms: ["bare-metal", "host", "fpga"]
   surfaces: ["cli"]
   basis: ["reference", "gate"]
