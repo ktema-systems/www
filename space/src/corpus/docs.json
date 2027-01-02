@@ -94,7 +94,7 @@
     },
     {
       "id": "request-bound-record",
-      "title": "The record an agent cannot rewrite, and the readers that check it",
+      "title": "The record the agent cannot hide, and the hardware that re-checks it",
       "category": "demonstration"
     },
     {

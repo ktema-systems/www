@@ -1,5 +1,5 @@
 ---
-title: "The record an agent cannot rewrite, and the readers that check it"
+title: "The record the agent cannot hide, and the hardware that re-checks it"
 description: >-
   An agent's log is a claim its writer can change. This take keeps the decision, the limit, and
   the record on hardware the agent does not run on, and re-checks them without the model across a
@@ -52,7 +52,7 @@ ktma:
 An agent's log can say whatever its writer wants. The process that made a decision holds the
 record of it, and the limit it reports having obeyed may have been changed before the write.
 What a site owner, a safety officer, or an insurer can act on is a record the agent cannot
-rewrite and a check made by parts that share none of the agent's code.
+hide and a check made by parts that share none of the agent's code.
 
 This take separates those three things and puts each where the agent does not run. The limit is
 enforced on the robot's executing part, in a process separate from the agent, which refuses a
