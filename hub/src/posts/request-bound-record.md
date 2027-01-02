@@ -34,13 +34,15 @@ ktma:
     - label: "Verification without the model"
       value: "the verdict and the bound are recomputed from the policy and the cited records, on the robot and on the host; the model runs once, when the request becomes a symbol"
     - label: "Three readers, no shared code"
-      value: "a NUCLEO-F767ZI carrier verifies each record's content hash, a host reader applies the record contracts, a part with no processor core recomputes the addresses"
+      value: "a NUCLEO-F767ZI carrier verifies each record's content hash, a host reader applies the record contracts, a part with no processor core recomputes the addresses; each implements the same published rules in different code"
     - label: "One byte cannot hide"
       value: "changing one byte of the approval count from two to one still decodes; the content hash, the contract, and the carrier all report it"
     - label: "Refusal at the executing boundary"
       value: "the robot's executing part, in a process separate from the agent, refuses a stand of no duration with its own code and bound digest before the servo bus"
     - label: "Across the cut"
       value: "431 committed control events read back after the power is cut during the write; the interrupted next event is not on the medium"
+    - label: "Physical witness"
+      value: "not yet checked: the physical outcome is the robot's own joint readings, taken by the executing part that drove them; no sensor observes it on a separate path"
     - label: "Platforms"
       value: "VENTUNO Q (QCS8275, STM32H5); Raspberry Pi 5 (BCM2712); NUCLEO-F767ZI (STM32F7); iCESugar-Pro (ECP5-25F)"
 ---
@@ -100,7 +102,7 @@ field map, and three checks report it:
 - the content hash no longer matches the recorded one;
 - the NUCLEO carrier, which opens the slice from its own flash and verifies every record, reports
   112 records, 111 intact, 1 altered, and names the record;
-- the content contract, applied to the changed bytes, reports that the record states an admission
+- the content contract, applied to the changed byte, reports that the record states an admission
   its own counts no longer make.
 
 ## One power cut: the write is interrupted
@@ -116,12 +118,21 @@ events its own recorder kept beside it.
 | Reader | What it holds | What it does | What it does not do |
 | --- | --- | --- | --- |
 | NUCLEO-F767ZI carrier | A slice of the controller's region in its own flash | Verifies each record's content hash; names the altered record | Recompute addresses or apply contracts |
-| Host reader | The policy, the bound record, and every record it cites | Applies the klet and krisis record contracts; recomputes the verdict and the bound without the model | Read the controller's flash |
+| Host reader | The policy, the bound record, and every record it cites | Applies the Kletos and Krisis record contracts; recomputes the verdict and the bound without the model | Read the controller's flash |
 | iCESugar-Pro (ECP5-25F) | Lines derived from the records' addresses | Recomputes each address in gates; refuses an exchanged pair that keeps the same total | Read the payload or hold a CPU |
 
 The die's control is the exchanged pair: two packs are exchanged between lines and keep the
 same total, so a sum over the set adds up. The die compares each line with the code it recomputes
-and answers 0 for the exchanged file and 1 for the take's records, on one pin.
+and answers on one pin: high for the take's records and low for the exchanged file. A low is the
+die's own comparison failing on the file it was handed.
+
+The authority on the bound is the robot's executing part, which admits or refuses a command. The
+host reader is the recomputation over the record: it answers whether the stored verdict and bound
+follow from the policy and the records the bound record cites. Neither stands in for the other.
+
+The three share no code with each other or with the writer, and they implement one published
+set of rules: the record types, the content contract, and the address derivation are a single
+specification. The independence is diversity of implementation over that contract.
 
 ## The parts, as the take ran them
 
@@ -129,10 +140,10 @@ and answers 0 for the exchanged file and 1 for the take's records, on one pin.
 | --- | --- | --- | --- |
 | Arduino VENTUNO Q (QCS8275) | The controller: the model turns the request into a symbol, the policy judges it, the verdict crosses the bus | QCS8275, Arm | Judge, policy, and the model on the board's NPU |
 | Arduino VENTUNO Q (STM32H5) | The record keeper: the control event in its own flash across the cut | STM32H5, Cortex-M33 | Bare-metal firmware |
-| SpiderPi Pro (Raspberry Pi 5) | Executes: enforces the bound, runs the routine, writes the posture point and the bound record | BCM2712, Cortex-A76 | Kletos control, Ktema engine and audit reader on aarch64 |
+| SpiderPi Pro (Raspberry Pi 5) | Executes: enforces the bound, runs the routine, writes the posture point; its recorder keeps the volume | BCM2712, Cortex-A76 | Kletos control and the Ktema engine on aarch64 |
 | NUCLEO-F767ZI | Content reader | STM32F7 | Carrier firmware over read-only flash |
 | iCESugar-Pro | Address reader | ECP5-25F, no processor core | Gate flow |
-| Host | Contract reader and bound record writer | Host | Record audit reader and value tools |
+| Host | Recomputation over the record: writes the bound record and applies the contracts | Host | Record audit reader and value tools |
 
 The run: the agent's request to lower the robot into a standing posture is written as an intent
 with the accepted stand into the robot's own volume before anything moves. The controller's model
