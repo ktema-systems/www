@@ -21,7 +21,7 @@ export default defineConfig({
         '- [Ktema Systems](https://ktema.systems/): the company this blog writes from',
         '- [Corpus Hub](https://hub.ktema.systems/): the demonstrations and measurements the writing refers to',
         '- [Documentation](https://docs.ktema.systems)',
-        '- [Email](mailto:demo@ktema.systems)',
+        '- [Email](mailto:poc@ktema.systems)',
       ],
     }),
   ],
