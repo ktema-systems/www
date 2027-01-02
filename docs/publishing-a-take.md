@@ -65,7 +65,7 @@ Each step reads what the step before it wrote, so the order is fixed.
    shows a demonstration of it. A part that only appears in the take, as a reader, a bus, or a
    bench, does not earn its product's tag. Dokime is the case the rule was written for: the carrier
    and the die sit in most takes, and the tag belongs to the demonstrations about the verification
-   station itself, where the reader answers on its own arithmetic, measures a fault, or refuses a
+   gate itself, where the reader answers on its own arithmetic, measures a fault, or refuses a
    value. The same holds for every product: the tag is the capability the take shows.
 
    Every page, recorded or planned, opens in the language a buyer or an authority reads first: the

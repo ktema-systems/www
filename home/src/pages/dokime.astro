@@ -35,7 +35,7 @@ const blocks = [
       },
       {
         k: 'Status',
-        v: 'Pass when every slot is attested, partial when some are, unattested when none are.',
+        v: 'Pass when every slot is attested, partial when at least one is and not all are, unattested when none are.',
       },
       {
         k: 'Gate record',
@@ -56,7 +56,7 @@ const blocks = [
     rows: [
       {
         k: 'Profile file',
-        v: 'A versioned declaration: the clause, the evidence slots, and the checker each references.',
+        v: 'A versioned declaration of obligations: the clause, the evidence slots, and the checker for each.',
       },
       {
         k: 'Named gaps',
@@ -81,7 +81,7 @@ const blocks = [
     rows: [
       {
         k: 'Host and keeper',
-        v: 'A service on the host evaluates the gate, and a separate microcontroller keeps its gate records in its own flash.',
+        v: "A service on the host evaluates the gate, and a separate microcontroller keeps the gate's records in its own flash.",
       },
       {
         k: 'Bounded queue',
